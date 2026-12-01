@@ -1155,8 +1155,9 @@ function kbLage(){
   const zeile=(sym,was,text,kl,klein)=>`<div class="kbn${kl?' '+kl:''}">${sym.length>2?`<img src="bilder/${sym}.webp" alt="">`:`<span class="kbsym">${sym}</span>`}<div><b>${was}</b> <em>${text}</em>${klein?`<small>${klein}</small>`:''}</div></div>`;
   if(auf) Z.push(zeile('🎖️',T.aufstieg,wbT(T.aufgestiegen,{rang:esc(rangN(S.rang))}),'gold'));
   if(m>=7&&m<=10) for(const id of weinberge()){const f=S.felder[id]; if(!f.reben) continue;
-    const name=S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz):SORTEN[id].name, O=wbOeAn(id)?wbOe(id):null;
-    Z.push(zeile('aufg-traube',name+':',O?`${Math.round(f.oe)}°${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?`, ${O.t}`:''}`:f.gelesen?T.gelesen:T.keine))}
+    // Seit 17.4.4.5: Weinstil und "noch … bis …" aus wbReife wie auf der Weinbergkarte (bis 17.4.3 die Öchsle-Stufe aus wbOe).
+    const name=S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz):SORTEN[id].name, W=wbReife(id);
+    Z.push(zeile('aufg-traube',name+':',W?`${W.oe}°${wbPlus(f)}, ${stilName(W.z.stil)}, ${W.noch}`:f.gelesen?T.gelesen:T.keine))}
   // Seit 17.4.1.7 (Maik 30.11.2026, Variante A): der Jahrgang als Zeile, nur wenn er nicht normal ist. Platzhalter, Wortlaut 17.8.
   {const J=S.jg&&S.jg.j===S.jahr&&JAHRGANG_TEXT[S.jg.art]; if(J&&J.zeile){const [a,b]=J.zeile.split(': '); Z.push(zeile(J.sym,a+':',b))}}
   const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
@@ -1447,29 +1448,35 @@ const wbT=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
 // Stufe mit zwei Angaben (Entscheidung 3): wo man steht und was bis zur nächsten Stufe fehlt, dazu die Füllung des Balkens innerhalb der Stufe.
 function wbStufe(st,z,SW,N,fmt){if(st>=N.length-1) return {p:100,t:wbT(WB_TEXT.top,{st:N[st]})};
   const a=SW[st],b=SW[st+1]; return {p:Math.max(0,Math.min(100,(z-a)/(b-a)*100)),t:wbT(WB_TEXT.bis,{st:N[st],n:fmt(Math.max(0,b-z)),next:N[st+1]})}}
-// Öchsle: erreichte Weinstufe nach den Öchsle, nächste Stufe, die diese Sorte erreichen kann (Beeren- und Trockenbeerenauslese nur mit Edelfäulnis wie in der Lese-Hilfe),
-// das Siegel der erreichten Stufe ab Qualitätswein (Entscheidung 15), Eiswein in Platin, wenn er möglich ist.
-// Seit 16.1.7 (Maik 25.11.2026): Das Siegel zeigt die Stufe aus besteJetzt, also dieselbe Rechnung wie Lese-Hilfe und Anmeldung, nicht nur die Öchsle. Der Text "noch X° bis …" bleibt die Öchsle-Angabe.
-const WB_OE=['tafel','kab','spat','aus','ba','tba']; // seit 17.4.3 ohne Qualitätswein
-// Seit 17.4.2.7: Die Wochen rechnen die Öchsle mit Kommastellen (wendeWoche), gezeigt und verglichen wird gerundet wie beim Lesen (feldQ).
-function wbOe(id){const f=S.felder[id], M=R().min, oe=Math.round(f.oe), darf=s=>(s!=='ba'&&s!=='tba'||f.edel)&&rolleDarf(id,s);
-  let st=null; for(const s of WB_OE) if(oe>=M[s]&&darf(s)) st=s;
-  const next=WB_OE.find(s=>darf(s)&&M[s]>oe&&M[s]<=oeGrenze(id)), g=n=>wbT(WB_TEXT.grad,{n});
-  const t=next?(st?wbT(WB_TEXT.bis,{st:STUFEN[st].name,n:g(M[next]-oe),next:STUFEN[next].name}):wbT(WB_TEXT.unter,{n:g(M[next]-oe),next:STUFEN[next].name})):st?wbT(WB_TEXT.top,{st:STUFEN[st].name}):'';
-  const b=besteJetzt(f).best, sg=b&&b!=='sekt'&&(b==='eis'||STUFEN[b].rang>=STUFEN.kab.rang)?b:null;
-  return {t,sg,p:Math.min(100,oe/1.5)}}
+// Seit 17.4.4 (Bauplan 17.4.4, Annahmen 1 bis 4): Reife des Weinbergs aus der Lese-Rechnung (leseZeilen), damit Karte und Lese-Fenster dasselbe sagen.
+// z ist die Zeile, die das Lese-Fenster oben nennt (vorausgewählt nach Geld, Annahme 2), zo die Zielzone ihres Weinstils (REIFE_ZONE), noch der Satz nach Annahme 3.
+// Vom 1. August (Monat im Code 7, im Konzept 8) bis zur Lese, solange der Weinberg Trauben trägt. Bis 17.4.3 stand hier wbOe mit der Öchsle-Stufe des alten Spiels.
+function wbReife(id){const f=S.felder[id]; if(!f||!f.reben||S.monat<7) return null; const L=leseZeilen(id); if(!L) return null;
+  const z=L.zeilen[L.vor], zo=REIFE_ZONE[STIL_ZONE[z.stil]]||REIFE_ZONE.menge;
+  return {L,z,zo,oe:L.oe,sa:L.sa,noch:wbNoch(id,L.oe,zo)}}
+// Annahme 3: Abstand zur nächsten Schwelle der Leiter des Weinbergs (LESE_STIL), die Rang, Rolle und Deckel erlauben; gibt es keine, die Zielzone.
+// Die Sekt-Sorte hat nur ihr Fenster von bis Grad.
+const wbZone=zo=>zo.oe[1]>=zo.skala[1]?wbT(WB_TEXT.zoneAb,{a:zo.oe[0]}):wbT(WB_TEXT.zone,{a:zo.oe[0],b:zo.oe[1]});
+function wbNoch(id,oe,zo){const rl=rolleK(id), M=R().min, SK=LESE_STIL.sekt, g=n=>wbT(WB_TEXT.grad,{n});
+  if(rl==='sekt') return oe<SK.von?wbT(WB_TEXT.unter,{n:g(SK.von-oe),next:stilName('sekt')}):oe>SK.bis?wbT(WB_TEXT.keinSekt,{n:SK.bis}):wbZone(REIFE_ZONE.sekt);
+  const st=(LESE_STIL[rl]||LESE_STIL.menge).find(s=>M[s]>oe&&M[s]<=oeGrenze(id)&&stilDarf(id,s));
+  return st?wbT(WB_TEXT.unter,{n:g(M[st]-oe),next:STUFEN[st].name}):wbZone(zo)}
+// Siegel des Weinstils wie im Lese-Fenster, Tafelwein und Sekt mit dem Siegel des Grundweins (Entwurf weinberg.html).
+const wbSiegel=st=>'siegel-'+(st==='tafel'||st==='sekt'?'qba':st);
+const wbPlus=f=>f.plus>0?` <span class="plus">+${f.plus}°</span>`:'';
 // Seit 16.1.7 (Maik 25.11.2026): "Düngen nötig" ab einem Jahresschnitt des Bodens unter der ersten Stufe von VERLUST (darunter steigt das Rebensterben), rot unter DUENG_ROT, statt der eigenen 80 %. Dünger-Balken rot wie der rote Hinweis.
 const wbDuengNoetig=id=>bodenSchnitt(id)<VERLUST[0][0], wbDuengRot=id=>bodenSchnitt(id)<DUENG_ROT;
 const wbBalken=(p,kl)=>`<div class="wbbar${kl?' '+kl:''}"><i style="width:${Math.round(p)}%"></i></div>`;
-// Seit 17.3.3.1 (Bauplan 17.3.3, Weinbergkarte A, Maik 30.11.2026): zugeklappt unter dem Hinweis nur noch eine kleine Zeile, ab Juli die Öchsle mit Stufe,
-// davor die Phase, im Juni die erwartete Menge (Entscheidung 5 aus 16.1). Der Öchsle-Balken steht seitdem aufgeklappt in der Balkenliste (wbReihen).
-// wbOeAn sagt, ob es Öchsle am Stock gibt, wbZustand liefert den Satz, wenn nicht. Beides nutzt auch die Zeile Öchsle in der Balkenliste.
-const wbOeAn=id=>{const f=S.felder[id]; return !!f.reben&&!f.gelesen&&f.menge>0&&S.monat>5};
+// Seit 17.3.3.1 (Bauplan 17.3.3, Weinbergkarte A, Maik 30.11.2026): zugeklappt unter dem Hinweis nur noch eine kleine Zeile, davor die Phase,
+// im Juni die erwartete Menge (Entscheidung 5 aus 16.1). Seit 17.4.4.1 (Annahme 1, Entwurf "84° +3° · Kabinett ★★★★☆"): vom 1. August bis zur Lese
+// Öchsle, Zuwachs im letzten Monat, Weinstil und Sterne aus wbReife, im Juli "Lese ab August", danach wbZustand (gelesen, verloren).
 function wbZustand(id){const f=S.felder[id], m=S.monat;
-  return !f.reben?WB_TEXT.nicht:f.gelesen?WB_TEXT.gelesen:f.teil&&f.menge<=0?WB_TEXT.teil:m<5?PHASE[m]:m===5?wbT(WB_TEXT.erwartet,{l:num(f.menge)}):f.menge<=0?WB_TEXT.leer:''}
-function wbZuZeile(id){const f=S.felder[id];
-  if(!wbOeAn(id)) return `<div class="wbunter wbzz">${wbZustand(id)}</div>`;
-  const O=wbOe(id); return `<div class="wbunter wbzz"><b class="zahl">${Math.round(f.oe)}°</b>${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?` · ${O.t}`:''}</div>`}
+  if(f.reben&&f.gelesen&&f.lese&&f.lese.j===S.jahr) return wbT(WB_TEXT.geleseIm,{m:MON[f.lese.m],l:num(f.lese.l),e:f.lese.st==='sekt'?'Flaschen':'l',st:stilName(f.lese.st)});
+  if(f.reben&&f.faul&&m>=7) return WB_TEXT.faul;
+  return !f.reben?WB_TEXT.nicht:f.gelesen?WB_TEXT.gelesen:f.teil&&f.menge<=0?WB_TEXT.teil:m<5?PHASE[m]:m===5?wbT(WB_TEXT.erwartet,{l:num(f.menge)}):f.menge<=0?WB_TEXT.leer:m===6?WB_TEXT.abAug:''}
+function wbZuZeile(id){const f=S.felder[id], W=wbReife(id);
+  if(!W) return `<div class="wbunter wbzz">${wbZustand(id)}</div>`;
+  return `<div class="wbunter wbzz"><b class="zahl">${W.oe}°</b>${wbPlus(f)} · ${stilName(W.z.stil)} ${sterneH(W.z.sterne)}</div>`}
 // Dünger-Balken (Weinbergkarte A): zugeklappt immer zu sehen, rot wie der rote Hinweis, gelb, sobald "Düngen nötig" gilt (dieselben Grenzen wie der Hinweis).
 // Seit 17.3.8.5 (Maik 01.12.2026, "Der gehört natürlich daneben, nicht ins Bild rein"): rechts neben dem Bild unter der Öchsle-Zeile statt unten im Bild.
 const wbDuengKl=id=>wbDuengRot(id)?'rot':wbDuengNoetig(id)?'gelb':'';
@@ -1485,12 +1492,20 @@ function wbInfo(t,wer,kl){if(!t) return ''; const s=String(t), m=/^([^\p{L}\d<(�
 // kn: {lesen, schneiden, duengen} als fertige Knöpfe aus vBerg. Platzhalter, Wortlaut in Meilenstein 17.8.
 const wbStufeRest=(st,z,SW,N,fmt)=>st>=N.length-1?WB_TEXT.hoechste:wbT(WB_TEXT.unter,{n:fmt(Math.max(0,SW[st+1]-z)),next:N[st+1]});
 const wbAuto=t=>`<span class="wbauto"><img src="bilder/leute-erntehelferin.jpg" alt="">${t}</span>`;
+// Seit 17.4.4.2 (Bauplan 17.4.4, Maiks Entscheidungen 2 und 3, Entwurf weinberg.html Variante A): die Reihe "Öchsle" als Reife-Balken mit dem Siegel des Weinstils,
+// Skala und gestrichelter Zielzone (REIFE_ZONE des Weinstils), Knopf Lesen daneben. Unterzeile je Spielstufe (Annahme 4): in den Lehrjahren Sterne und
+// "noch … bis …", sonst dazu Reife-Treffer in Prozent und Säure. Ohne Trauben am Stock wie bis 17.4.3 der Zustand (wbZustand), vor Juni dazu "Lese ab August".
+const wbProz=(x,[a,b])=>Math.max(0,Math.min(100,(x-a)/(b-a)*100));
+const wbZoneBalken=(x,sk,zo)=>`<div class="wbbar zone"><s style="left:${wbProz(zo[0],sk).toFixed(1)}%;width:${(wbProz(zo[1],sk)-wbProz(zo[0],sk)).toFixed(1)}%"></s><i style="width:${wbProz(x,sk).toFixed(1)}%"></i></div>`;
+function wbReifeReihe(id,z,lesen){const f=S.felder[id], W=wbReife(id);
+  if(!W) return z('aufg-traube',WB_TEXT.oe,wbZustand(id)||WB_TEXT.leer,wbBalken(0),lesen,S.monat<6&&!f.gelesen?WB_TEXT.abAug:'');
+  const L=S.schwer==='einfach', zw=L?wbT(WB_TEXT.reifeL,{s:sterneH(W.z.sterne),noch:W.noch}):wbT(WB_TEXT.reife,{s:sterneH(W.z.sterne),rt:W.z.rt,sa:num1(W.sa),noch:W.noch});
+  return z(wbSiegel(W.z.stil),WB_TEXT.oe,`${W.oe}° ${stilName(W.z.stil)}`,wbZoneBalken(W.oe,W.zo.skala,W.zo.oe),lesen,zw)}
 function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
   const pt=n=>wbT(WB_TEXT.punkte,{n:epT(n)}), st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt), bs=wbBoden(id), B=wbStufe(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt), Q=qualTeile(id);
   const z=(sym,k,wert,bar,knopf,zweit)=>`<div class="wbreihe5"><img src="bilder/${sym}.webp" alt=""><div><div class="wbkv"><b>${k}</b><span>${wert}</span></div>${bar}${zweit?`<div class="wbzweit">${zweit}</div>`:''}</div><div class="wbrk">${knopf||''}</div></div>`;
-  const O=wbOeAn(id)?wbOe(id):null, T=WB_TEXT.boden, auto=WB_TEXT.auto;
-  const oe=O?z(O.sg?'siegel-'+O.sg:'aufg-traube',WB_TEXT.oe,`${Math.round(f.oe)}°${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}`,wbBalken(O.p),kn.lesen,O.t)
-    :z('aufg-traube',WB_TEXT.oe,wbZustand(id)||WB_TEXT.leer,wbBalken(0),kn.lesen,S.monat<7&&!f.gelesen?WB_TEXT.abAug:'');
+  const T=WB_TEXT.boden, auto=WB_TEXT.auto;
+  const oe=wbReifeReihe(id,z,kn.lesen);
   const pfl=z('sym-rebstufe',WB_TEXT.pflege,PFLEGE_STUFEN[st],wbBalken(R_.p),kn.schneiden||(helferSchneidet(id)?wbAuto(auto.schneiden):''),
     wbStufeRest(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt)+(f.schnitt===S.jahr?`, ${WB_TEXT.geschnitten}`:''));
   const due=z('sym-duenger',WB_TEXT.dueng,`${f.boden} %`,wbBalken(f.boden,wbDuengKl(id)),kn.duengen||(helferDuengt(id)?wbAuto(auto.duengen):''),

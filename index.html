@@ -862,6 +862,11 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .wbauto{display:flex;align-items:center;gap:5px;font:italic 13px/1.2 var(--schrift);color:var(--f-leise)}
 .wbk .wbunter>.plus,.wbreihe5 .plus{color:var(--f-hinw-gruen)}   /* seit 17.3.3.5: Plus-Öchsle auf der Karte 4,9 statt 4,1:1 (Abgleich Weinberg) */
 .wbauto>img{flex:none;width:24px;height:24px;border-radius:50%}
+/* Seit 17.4.4 (Bauplan 17.4.4, Entwurf weinberg.html): Reife-Balken mit gestrichelter Zielzone in Hinweis-Grün, Sterne klein in der Zeile, Farben aus der Stilfibel. */
+.wbbar.zone{position:relative;overflow:visible}
+.wbbar.zone>s{position:absolute;top:-4px;bottom:-4px;border:1.5px dashed var(--f-hinw-gruen);border-radius:4px;background:rgba(92,154,53,.16);text-decoration:none}
+.wbbar.zone>i{position:relative;border-radius:5px 0 0 5px}
+.wbk .wbunter .sterne,.wbreihe5 .wbzweit .sterne{font-size:14px;letter-spacing:0}
 .wbform{font-weight:400;font-style:italic}
 .wbkn>button.pk{min-width:0}
 /* Seit 16.5.3: Name der Abfüllanlage in der Karte "Wein abfüllen" im Keller. */

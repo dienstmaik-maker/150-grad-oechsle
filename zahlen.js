@@ -1731,6 +1731,9 @@ const WB_TEXT={
   formen:'Erziehungsform', formSatz:'Dein {form} bringt {m} % Menge und {q} Punkte Qualität.', pflege:'Pflege', qual:'Qualität', von100:'{n} von 100', hoechste:'höher geht es nicht', abAug:'Lese ab August', geschnitten:'✂️ geschnitten', auto:{schneiden:'Helfer schneiden', duengen:'Helfer düngen'},
   bis:'{st}, noch {n} bis {next}', top:'{st}, höher geht es nicht', unter:'noch {n} bis {next}', punkte:'{n} Punkte', grad:'{n}°',
   erwartet:'rund {l} l erwartet', gelesen:'Für dieses Jahr gelesen', teil:'Ein Teil ist gelesen, der Rest ist verloren', leer:'Keine Trauben mehr am Stock', nicht:'Nicht angebaut',
+  // Seit 17.4.4 (Bauplan 17.4.4, Annahmen 1 bis 4 und 6): Reife- und Mengenbalken der Weinbergkarte. Platzhalter, Wortlaut in Meilenstein 17.8.
+  geleseIm:'Gelesen im {m}: {l} {e} {st}', faul:'Die Graufäule hat alle Trauben genommen, die noch hingen', zone:'Zielzone {a} bis {b}°', zoneAb:'Zielzone ab {a}°',
+  keinSekt:'über {n}° wird es kein Sekt mehr', reifeL:'Reife {s}, {noch}', reife:'Reife {s} {rt} %, Säure {sa} g/l, {noch}',
   gesperrt:'Ab dem Rang {rang}',
   fakt:{reben:'Reben', menge:'Menge am Stock', form:'Erziehungsform', lage:'Lage', eignung:'Eignung', rolle:'Rolle', plan:'Einsatzplan', preis:'Preis je Rebe', ertrag:'Ertrag je Rebe'},
   lage:'{lage}, Platz für {n} Reben', slLage:'{name}, {ha} Hektar, Platz für {n} Reben',

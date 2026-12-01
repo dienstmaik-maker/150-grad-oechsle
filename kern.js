@@ -1593,7 +1593,7 @@ function mgrWarnung(){
   return ges>0&&w>mgrWarnAb()*ges?{ids:W,anteil:w/ges}:null;
 }
 // Seit 17.4.2 ohne f.wagnis, f.weg und f.rosin (altes Wagnis), dazu unreif, sa, frostW, faul und oeM der Reife im Weinberg.
-function feldReset(f){Object.assign(f,{oe:0,oeM:0,plus:0,menge:0,unreif:0,reif:0,ueber:0,sa:0,frostW:0,faul:0,edel:false,edelGeprueft:false,gelesen:false,teil:false,gefroren:false,frostF:1,leseW:0,jh:0})}
+function feldReset(f){Object.assign(f,{oe:0,oeM:0,plus:0,menge:0,unreif:0,reif:0,ueber:0,sa:0,frostW:0,faul:0,edel:false,edelGeprueft:false,gelesen:false,teil:false,gefroren:false,frostF:1,leseW:0,jh:0,lese:null})}
 
 // Seit 13.7.2: Stände bis 13.6 verlieren Befall, Warnung und Spritzen, der Schalter beim Weingut-Manager fällt weg.
 function altSchaed(){const w=(S.manager||{}).weingut; if(w&&w.an) delete w.an.spritzen; for(const x of ['schaed','schaedNext','schaedLetzt','spritzN','schaedAb']) delete S[x]}
@@ -3365,7 +3365,7 @@ function lese(id,st,hefe){
   f.leseW=(f.leseW||0)+z.wert;
   S.lots.push(neu);
   if(!f.teil) f.boden=Math.max(0,f.boden-4);
-  f.gelesen=true; f.menge=0;
+  f.gelesen=true; f.menge=0; f.lese={j:S.jahr,m:S.monat,l,st};   // seit 17.4.4.1: für "Gelesen im …" auf der Weinbergkarte (Annahme 1)
   kompLese(id,l); fx('schere'); geh('gut','keller');
   return neu;
 }
