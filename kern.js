@@ -607,7 +607,7 @@ function roh(i){try{const o=JSON.parse(localStorage.getItem(KEYS[i])||'null');re
 function lies(i){const o=roh(i);return o&&o.v174?o:null}
 function liesAlt(i){const o=roh(i);return o&&!o.v174?o:null}
 // Übernimmt einen gelesenen Spielstand und bringt alte Stände auf den heutigen Stand.
-function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null;if(S.gaestehaus==null) S.gaestehaus=0;if(S.trupp===undefined) S.trupp=null; altSchau(); altHang(); altPresse()}   // seit 17.6.2.1: Presse (S.presseJ) und Durchfallen (l.durch) still weg; seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen; seit 17.5.4 Gästehaus (S.gaestehaus 0) und Lesetrupps (S.trupp null, alle frei) in Ständen bis 17.5.3
+function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null;if(S.gaestehaus==null) S.gaestehaus=0;if(S.trupp===undefined) S.trupp=null; altSchau(); altHang(); altPresse(); altOrdnung()}   // seit 17.6.2.1: Presse (S.presseJ) und Durchfallen (l.durch) still weg; seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen; seit 17.5.4 Gästehaus (S.gaestehaus 0) und Lesetrupps (S.trupp null, alle frei) in Ständen bis 17.5.3
 // Seit 8.3: Spielstände ohne Uhr fangen bei 0 an und merken sich, dass sie erst seit 8.3 zählen.
 // Seit 8.5: Kellermeister Stufe 1 keltert statt abzufüllen. Hatte ein alter Spielstand auf Stufe 1 das Abfüllen an, ist jetzt das Keltern an.
 // Version 12.1 (Maik 20.11.2026): Alte Spielstände ab Winzer bekommen den Sektkeller geschenkt (Bestandsschutz), mit einer Zeile im Winzerboten (sektBote).
@@ -844,6 +844,9 @@ const lageNurSatz=id=>LAGE_SATZ.nur.replace('{lage}',LAGE_SATZ.auf[lageVon(id)])
 // Stehen mehr Spitzen-Reben, bleiben sie stehen, nachgepflanzt wird nur auf freiem Südhang. Kam die Spitzenlage schon unter den Hammer, kommt sie nicht noch einmal.
 // Seit 17.6.2.1 (Annahme 4, Regel 9): Das Wagnis beim Weinprüfer und die Presse gibt es nicht mehr. Stände bis 17.6.1 verlieren still S.presseJ,
 // ein durchgefallener Wein (l.durch) gilt als normal angemeldet mit seiner Stufe nach dem Urteil.
+// Seit 17.6.3.4 (Bauplan 17.6.3 Annahme 8): Behalten ist eine Regel. Damit Managerin und Daueraufträge nach dem Laden eines Stands bis 17.6.3.3 nicht
+// stillstehen, bekommt jeder fertige Wein ohne Ordnung einmal "Verkaufen", unter seiner Mindestreife "Reifen". S.ord17 merkt, dass es gelaufen ist (neue Partien haben es).
+function altOrdnung(){if(S.ord17) return; S.ord17=1; for(const l of S.lots||[]) if(l.status==='flasche'&&!l.ord) l.ord=l.flMonate<lager(l).min?'r':'v'}
 function altPresse(){delete S.presseJ; for(const l of S.lots||[]){delete l.durch; delete l.oeT}}   // seit 17.6.3.2 auch die Öchsle vor dem Zuckern (l.oeT), der Öchsle-Zuschlag ist weg
 function altHang(){if(S.hang) return; const sued=Math.min(SUED_MAX-(S.spitze||S.spitzeVers?0:SPITZE_HA),S.ha,Math.max(S.spitze?SPITZE_HA:0,Math.ceil(handReben()/HA_REBEN)));
   S.hang={einfach:Math.round((S.ha-sued)*10)/10,hoehe:0,sued}; S.suedMax=sued; if(S.spitze||S.spitzeVers) S.spitzeAuk=S.spitzeVers||S.jahr}
@@ -2166,7 +2169,7 @@ function kompAuf(id){
 function neuesSpiel(){
   if(NEU.schwer===MEISTER_STUFE&&!meisterFrei()) NEU.schwer=MEISTER_VON; // seit 13.7.7, gesperrt bis zur ersten Übergabe in den Gesellenjahren
   const reg=REG(NEU.region,!!ROLLEN_NEU);
-  S={v:1,v13:1,v147:1,v174:1,chefsache:{...CHEFSACHE_START},sektWahl:SEKT_REIFE,zf:zfNeu(),name:NEU.name.trim().slice(0,NAME_MAX)||'Rebenreich',ich:(NEU.ich||'').trim().slice(0,30),anrede:NEU.anrede==='w'?'w':'m',region:NEU.region,jahr:2027,monat:0,geld:startGeld(NEU.schwer,NEU.region),ha:3,hang:{einfach:3,hoehe:0,sued:0},bodenSt:0,bodenP:{einfach:0,hoehe:0,sued:0},duengungen:0,
+  S={v:1,v13:1,v147:1,v174:1,ord17:1,chefsache:{...CHEFSACHE_START},sektWahl:SEKT_REIFE,zf:zfNeu(),name:NEU.name.trim().slice(0,NAME_MAX)||'Rebenreich',ich:(NEU.ich||'').trim().slice(0,30),anrede:NEU.anrede==='w'?'w':'m',region:NEU.region,jahr:2027,monat:0,geld:startGeld(NEU.schwer,NEU.region),ha:3,hang:{einfach:3,hoehe:0,sued:0},bodenSt:0,bodenP:{einfach:0,hoehe:0,sued:0},duengungen:0,
     felder:{},fassraum:6000,flaschen:3000,lots:[],nextId:1,wetter:'kalt',wetterNext:'kalt',prognose:'kalt',markt:1,ansehen:0,ansV:1,leuteV:1,
     jahrEin:0,jahrAus:0,edel33:1,bericht:null,helfer:ALLEIN_HA?0:1,lagerarb:ALLEIN_FASS?0:1,maschinen:[],kredit:null,ehrungen:[],ehrZeig:0,meilen:0,mahnung:0,pleite:false,kontr:{in:rint(24,48),scharf:0},fu:fuNeu(),zeit:0,zeitAb:0,zeitRang:[],rangMon:{0:START_JAHR*12},freiBote:{},taten:{},komp:{},kompV:3,v121:1,ein:{f:[]},...(ROLLEN_NEU?{rollen:1}:{})};
   for(const id of reg.sorten){S.felder[id]={reben:0,pflSt:0,ep:0,boden:BODEN_START}; feldReset(S.felder[id])}
@@ -2952,10 +2955,16 @@ function sternPreisText(){
   const L=[[3,STERN_PREIS_3],[2,STERN_PREIS_2],[1,STERN_PREIS_1]].filter(([n,f])=>f!==1).map(([n,f])=>`bei ${'★'.repeat(n)} ${Math.round(Math.abs(f-1)*100)} % ${f>1?'mehr':'weniger'}`);
   return L.length?` Dazu bringt der Wein ${L.join(', ')} Geld.`:'';
 }
+// Seit 17.6.3.4 (Bauplan 17.6.3 Annahmen 8 und 10, Maiks Entscheidung 4 vom 01.12.2026): "Behalten" ist eine Regel. Handels-Managerin, ihr Laden-Regal und die
+// Daueraufträge nehmen nur, was im Kellerbuch unter Verkaufen steht (wie wkLage): l.ord 'v', "Reifen" erst, wenn der Wein nur noch zwölf Monate hält, dazu jeden Wein,
+// der bald verdirbt (lotRest höchstens 2) und den Federweißen, der nur drei Monate hält (Annahme von Claude 17.6.3.4). Ohne Eintrag gilt Behalten. Nie etwas aus
+// der Schatzkammer (inSchatzkammer, gebaut in 17.6.5 mit l.schatzJ, dort verdirbt nichts). Der Chef selbst darf jeden Wein verkaufen.
+const inSchatzkammer=l=>l.schatzJ!=null;
+const mgrDarf=l=>{if(inSchatzkammer(l)) return false; const r=lotRest(l); return r<=2||l.stufe==='feder'||l.ord==='v'||l.ord==='r'&&r<=12};
 function dauerAuftrag(){
   const d=S.dauer||{}, aL=aufgabeAktiv('laeden'), aH=aufgabeAktiv('handel'); if(!aL&&!aH) return;
   const res=DAUER_RESERVE.includes(+d.reserve)?+d.reserve:0, frei=l=>lotRest(l)<=2?l.liter:Math.max(0,l.liter-res), L=[];
-  const ls=()=>S.lots.filter(l=>l.status==='flasche'&&!l.regal&&l.liter>0&&preis(l)>0).sort(BSORT_F.dringend);
+  const ls=()=>S.lots.filter(l=>l.status==='flasche'&&!l.regal&&l.liter>0&&preis(l)>0&&mgrDarf(l)).sort(BSORT_F.dringend);
   // Seit 14.7.6 (Annahme 24), seit dem Nachtrag vor 14.7.8 für jede einzelne Flasche (Maik 25.11.2026): in keinem Kanal eine Flasche unter mgrGrenze. Was nur wegen des Tagespreises liegen bleibt, zählt warte.
   let nL=0,eL=0,nH=0,eH=0; const warte=new Set(), wartet=(l,p)=>p<mgrGrenze(l)&&!!warte.add(l);
   if(aL) for(const [r,la] of Object.entries(S.laeden)) for(const l of ls().filter(l=>ladenPasst(l,r))){
@@ -3086,7 +3095,7 @@ function mgrHandel(){
     for(const l of regalWeine()) if(lotRest(l)<=2){l.regal=false; raus+=l.liter; weinZusammen(l)}
     rw=regalWeine().reduce((a,l)=>a+l.liter*preis(l),0);
     const res=DAUER_RESERVE.includes(+(S.dauer||{}).reserve)?+S.dauer.reserve:0, ziel=ladenEigen()*MGR_REGAL;
-    for(const l of S.lots.filter(l=>l.status==='flasche'&&!l.regal&&preis(l)>0&&lotRest(l)>=MGR_REGAL_HALT).sort(BSORT_F.dringend)){
+    for(const l of S.lots.filter(l=>l.status==='flasche'&&!l.regal&&preis(l)>0&&lotRest(l)>=MGR_REGAL_HALT&&mgrDarf(l)).sort(BSORT_F.dringend)){   // seit 17.6.3.4 nur nach mgrDarf
       if(rw>=ziel) break; const p=preis(l), n=Math.min(l.liter-res,Math.ceil((ziel-rw)/p)); if(n<=0) continue;
       regalStellen(l,n); rw+=n*p; rein+=n;
     }

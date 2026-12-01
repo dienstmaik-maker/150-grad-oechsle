@@ -2400,7 +2400,7 @@ function weinKarten(ls,o={}){
       +`<div class="wkzu"><div><b class="zahl">${num(fl)}</b> Flaschen${li?`<div class="wbunter">${wbT(T.fassL,{l:num(li)})}</div>`:''}</div>${best?wkSiegel(best,'wksgz'):''}</div>`;
     return wbKarte(pre+'_'+id,esc(so.name),ro?ro.name:'',kopf,`<div class="fzl wkl">${L.map(l=>o.zeile?o.zeile(l):wkZeile(l,o)).join('')}</div>`,{bild:wkBild(id,L),bildArt:'webp',iId:pre+'_'+id,iName:so.name,kl:'wkarte'})}).join('')}
 // Seit 17.3.5.4 (Bauplan 17.3.5, Entscheidung 2, Annahmen 1 und 2, kellerbuch.html): die Ordnung der Weine. l.ord merkt sich je Wein "v" (Verkaufen) oder "r" (Reifen),
-// ohne Eintrag gilt Behalten, alte Spielstände laden ohne Umrechnung. Nur Anzeige: kein Preis, kein Verkauf und kein Manager liest l.ord (Entscheidung 7, Regel ab 17.6).
+// ohne Eintrag gilt Behalten. Kein Preis liest l.ord, seit 17.6.3.4 aber Handels-Managerin und Daueraufträge (mgrDarf in kern.js, dort auch altOrdnung für alte Stände).
 // wkLage: Was bald verdirbt (dieselbe Grenze wie die rote Zeile), steht oben, dann Verkaufen, Behalten, Wein im Fass, Reifen, noch nicht verkaufsfertig. "Reifen" rückt zu
 // Verkaufen, sobald der Wein nur noch zwölf Monate hält. Bei gleicher Lage wie bisher BSORT_F.dringend.
 const WK_RANG={bald:0,v:1,b:2,fass:3,r:4,reift:5};
@@ -3081,7 +3081,7 @@ const AKT={
   spBogen(){openSheet(`<h3>🪵 Der Holzbogen</h3>${spBogenHtml()}<div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
   // Seit 17.3.1: Keller und Lager sind ein Ort (Kellerei), "Zum Lager" rollt zum Teil, der bis 16.9 das Lager war.
   abfFenster(){if(einZu('abfuellen')) return; openSheet(abfFenster()); ABF_AUF=true},   // seit 17.3.5.2 aus der Karte Fässer, ein Fenster für von Hand und mit der Anlage
-  // Seit 17.3.5.4: Ordnung je Wein weiterschalten (Behalten, Verkaufen, Reifen), nur Anzeige (Annahme 1). Behalten löscht den Eintrag wieder.
+  // Seit 17.3.5.4: Ordnung je Wein weiterschalten (Behalten, Verkaufen, Reifen), seit 17.6.3.4 eine Regel für Managerin und Daueraufträge (mgrDarf). Behalten löscht den Eintrag wieder.
   ordnung(d){const l=lot(d.id); if(!l||l.status!=='flasche') return; const n={b:'v',v:'r',r:'b'}[l.ord||'b']; if(n==='b') delete l.ord; else l.ord=n; save(); const y=window.scrollY; render(); window.scrollTo(0,y)},
   // Seit 17.3.5.4: Angemeldet wird nur im Rathaus (Fenster-Plan, Prüfung), Kellerei und Kellerbuch springen zur Karte "Wein anmelden" und lassen den Wein leuchten.
   zumAnmelden(d){closeSheet(); geh('stadt','amt'); render(); FI_AUF.clear(); FI_AUF.add('wb:anmelden'); render(); const el=$('#wb_anmelden'); if(el) el.scrollIntoView({block:'start'});
