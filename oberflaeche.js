@@ -387,7 +387,7 @@ function archivGeh(teil){
   bueroKarte(teil==='lexikon'?'wissen':'erfolge',teil==='lexikon'?'lexikon':'brett');
 }
 // Öffnet im Büro einen Bereich mit genau dieser Karte offen (seit 16.7.5). Erst zeichnen, denn render() schließt beim Ortswechsel alle offenen Karten.
-function bueroKarte(bereich,id){geh('gut','buero'); BUERO=bereich; render(); FI_AUF.clear(); FI_AUF.add('wb:'+id); render(); bueroRoll(id)}
+function bueroKarte(bereich,id){geh('buero',bereich); render(); FI_AUF.clear(); FI_AUF.add('wb:'+id); render(); bueroRoll(id)}
 // Rollt eine Karte im Büro an den oberen Rand unter die Kopfzeile (seit 16.7.3).
 function bueroRoll(id){const el=$('#wb_'+id); if(!el) return; const top=($('#top')||{}).offsetHeight||0; window.scrollBy(0,el.getBoundingClientRect().top-top-14)}
 // Seit 16.7.6 (Bauplan 16.7, Entscheidung 9) ist das Fenster "Weinarchiv" im Büro (kompFenster) gelöscht, der Zähler steht beim Siegelbrett.
@@ -885,10 +885,10 @@ function wgZeig(){
   b.querySelector('.wgtxt').innerHTML=zu?`<i>🔒</i><b>${rn}</b>Nächster Rang`:`<b>${rn}</b>Stufe ${st} · ${wgSeit(st-1)}`;
   (b.closest('.fen')||b.parentNode).querySelectorAll('.wgst button[data-st]').forEach(x=>x.classList.toggle('sec',+x.dataset.st!==st));
 }
-// Seit 16.7.5 (Bauplan 16.7, Entscheidung 7.1): die Namenstafel oben in der Familie, Teil 3 des Weingut-Panoramas mit dem Schild-Text aus tafelText (PANO_TAFEL.gut.familie).
+// Seit 16.7.5 (Bauplan 16.7, Entscheidung 7.1): die Namenstafel oben in der Familie, Teil 3 des Weingut-Panoramas mit dem Schild-Text aus tafelText (PANO_TAFEL.buero.familie, bis 16.9 gut.familie).
 // Das Bild steht still, ohne Gleiten und Zoomen, so vergrößert, dass die Tafel vier Fünftel der Breite füllt.
 function ntafelZeig(){const b=document.querySelector('.ntafel>i'); if(!b||b.dataset.ok) return; b.dataset.ok=1;
-  const T=PANO_TAFEL.gut.familie, W=b.parentNode.clientWidth, H=b.parentNode.clientHeight, k=W*.8/(T[2]-T[0]);
+  const T=PANO_TAFEL.buero.familie, W=b.parentNode.clientWidth, H=b.parentNode.clientHeight, k=W*.8/(T[2]-T[0]);
   b.style.cssText=`width:${PANO_BILD[0]*k}px;height:${PANO_BILD[1]*k}px;left:${W/2-(T[0]+T[2])/2*k}px;top:${H/2-(T[1]+T[3])/2*k}px;background-image:url(bilder/${PANO_TEILE.gut.aktuell}.jpg)`;
   tafelText(b,T)}
 function wgStart(){const b=document.querySelector('.wgbild'); if(!b||b.dataset.ok) return; b.dataset.ok=1; wgZeig()}
@@ -985,12 +985,9 @@ function wbPanelBetrieb(){
     +`<p style="margin:0 0 6px">Jedes Gebiet hat eine eigene Stärke. In warmen Gebieten gibt es öfter edelsüße Weine, in kühlen öfter Eiswein, in der Mitte mehr Medaillen oder mehr Geld. Der Steckbrief zeigt, welche Sorten hier passen, was sich lohnt und wie du am besten vorgehst.</p>${mib('betrieb')} ${mib('gebiete')}`;
   return wbPanelRahmen(S.name,wbAbschnitt('🏡',WB_TEXT.zustand,z)+wbAbschnitt('💶',WB_TEXT.kosten,ko)+wbAbschnitt('💡',WB_TEXT.tipps,tipp));
 }
-function vBetrieb(){
-  const F=hoffestHtml();
-  // Seit 16.4.4: Die Manager-Karten p_weingut und p_handel entfallen, die zwei Köpfe stehen oben in "Deine Leute" (mgrHtml bleibt ungenutzt stehen).
-  return (F.jetzt?F.h:'')+wbBetriebKarte()
-    +leuteHtml()+(F.jetzt?'':F.h||'')+(F.zu||'')+vMaschinen();   // seit 16.4.1: die Maschinen unten im Betrieb (bis 16.3 eigener Unterreiter)
-}
+// Seit 17.3.1 (Bauplan 17.3.1, Annahme 3): Leute und Maschinen sind eigene Orte im Reiter Betrieb und zeigen vorerst die Karten "Deine Leute" und die Maschinen
+// wie bis 16.9 im Ort Betrieb. Ihr neues Aussehen baut 17.3.4. Ohne Köpfe und Leute hat der Ort Leute keinen Inhalt und keine Zunge (Annahme 5).
+function vLeute(){return leuteHtml()}
 // Seit 7.5: Erntehelfer und Lagerarbeiter im Betrieb, je eine Zeile mit Anzahl, Aufgabe und Lohn. Eingestellt und entlassen wird im Arbeitsamt.
 // Seit 16.4.4 (Maiks Entscheidung 2, Annahmen 5 und 6): Karte "Deine Leute" im Kartenbaustein. Immer zu sehen: oben die zwei Köpfe mit Porträt (Tipp öffnet ihr Fenster,
 // data-a="mgr" wie bisher), noch nicht da ausgegraut mit Schloss und Freischalt-Text, darunter die zwei Leitern mit Bild, Anzahl, Stufenname, Lohn und der Warnung.
@@ -1288,10 +1285,9 @@ function namenFenster(){
 // Seit 16.7.1 (Bauplan 16.7, Entscheidung 1, Timos Bild 09): Das Büro öffnet mit den Kacheln groß zwei mal zwei (BUERO ''), ein Tipp öffnet den Bereich.
 // Im Bereich steht oben eine schmale Leiste mit den Kacheln klein zum Wechseln, der offene Bereich hervorgehoben. Die Zunge Büro führt zurück zu den großen Kacheln (AKT.sub).
 // Die Bilder sind die Kacheln aus Bild 09 (bilder/buero-<Bereich>.webp), in der Leiste nur ihr Motiv. Fehlen Bereiche (bueroBer), stehen nur die Kacheln, die es gibt.
-let BUERO='';
+// Seit 17.3.1 (Annahme 1): Die Bereiche sind die Zungen des Reiters Büro, die kleine Leiste mit den Kacheln im Bereich entfällt, gewählt wird über die Zunge.
 function bueroKacheln(){const BB=bueroBer();
-  if(!BUERO) return `<div class="bgross" role="list" aria-label="Bereiche im Büro">${BB.map(([k,s,n])=>`<button class="bkg" role="listitem" data-a="buero" data-id="${k}" aria-label="${n}" style="background-image:url(bilder/buero-${k}.webp)">${bueroNeu(k)}</button>`).join('')}</div>`;
-  return `<div class="bkach bklein" role="tablist" aria-label="Bereiche im Büro">${BB.map(([k,s,n])=>`<button class="wahl${BUERO===k?' an':''}" role="tab" aria-selected="${BUERO===k}" data-a="buero" data-id="${k}"><i style="background-image:url(bilder/buero-${k}.webp)"></i>${n}${bueroNeu(k)}</button>`).join('')}</div>`}
+  return `<div class="bgross" role="list" aria-label="Bereiche im Büro">${BB.map(([k,s,n])=>`<button class="bkg" role="listitem" data-a="buero" data-id="${k}" aria-label="${n}" style="background-image:url(bilder/buero-${k}.webp)">${bueroNeu(k)}</button>`).join('')}</div>`}
 // Seit 16.7.4 (Entscheidung 5): neue Seiten im Weinlexikon zeigen "Neu" klein an der Kachel Wissen.
 const bueroNeu=k=>k==='wissen'&&(lexInit(),lexNeuZahl())?'<span class="lneu">Neu</span>':'';
 // Seit 16.7.2 (Bauplan 16.7, Entscheidungen 2 und 3): Die Erfolge sind Karten im Kartenbaustein (sKarte), Kennungen wie die alten Fenster, offen ist immer nur eine.
@@ -1940,6 +1936,8 @@ function vStadt(){
         z:wbKv(T.eingezahlt,vonGeld(bez,b)),k:wbKv(wbT(T.stufe,{s}),eur(b)),
         i:`Die Stiftung holt nach, was du auf dem Weg nach oben nicht gespendet hast, eine Stufe nach der anderen und zum ${STIFT_FAKTOR===2?'doppelten':STIFT_FAKTOR+'-fachen'} Preis. Du zahlst in Raten wie bei den Spenden, mit demselben Steuervorteil (höchstens ${pz(SP_DECKEL)} des Gewinns).<br><br>Beim vollen Betrag gibt es das Ansehen und die Ehrung der Spende, aber nicht mehr ihre Belohnung. Nur der Holzbogen der letzten Stufe kommt mit. Auf die Stimmung im Verband zählt dieses Ansehen nicht. Sind alle ${SPENDEN.length-1} Stufen erledigt, hast du den Schlüssel „Dorf“ für die Weltweinschau.`});
     }}
+    // Seit 17.3.1 (Maik 30.11.2026, Fenster-Plan "Der Ort Betrieb entfällt"): Weinfest und Hoffest stehen im Rathaus, von Juni bis August oben, sonst unten, wie bis 16.9 im Betrieb.
+    {const F=hoffestHtml(); h=(F.jetzt?F.h:'')+h+(F.jetzt?'':F.h||'')+(F.zu||'')}
     if(einZu('anmelden')&&!S.amt&&S.rang<1&&!stOffen()) h+=einKarte('rathaus','Noch kein Wein','Im Rathaus meldest du deinen Wein an, sobald er im Fass liegt. Erst dann darf er in die Flasche.');
   }
   // Großhandel (seit 7.4 auf dem Fenster-Baustein): "Markt diesen Monat" mit Marktlage und Budget, darunter "Deine Weine". Budget und Exporthandel stehen im i.
@@ -2481,6 +2479,8 @@ function fuLeuchte(z){
   setTimeout(()=>el.classList.remove('fleuchte'),4200);
 }
 
+// Seit 17.3.1 (Annahme 5): Die Zungen des Reiters, ein Ort ohne Inhalt bekommt keine. Im Büro nur die Bereiche, die es gibt (bueroBer), im Betrieb die Leute erst mit Köpfen oder Leuten.
+function zungen(){const L=SUBS[TAB]||[]; if(TAB==='buero'){const BB=bueroBer(); return L.filter(s=>BB.some(b=>b[0]===s[0]))} return TAB==='gut'?L.filter(s=>s[0]!=='leute'||SUB==='leute'||leuteHtml()):L}
 function render(){
   if(S&&typeof chefNorm==='function') chefNorm();
   if(!S){fuehrerWeg(); FU_PAUSE=false; ortFarbe('gut'); ORT_ALT=null; musikOrt(musikWahl()); $('#app').innerHTML=START==='neu'||![0,1,2].some(i=>roh(i))?vStart():vSlots(); return}
@@ -2489,27 +2489,28 @@ function render(){
   einPruef(); fuehrerPruef(); fuErlCheck();
   // Seit 10.3: Beim Monatswechsel wird ein Kopf abgelegt (fuAblegen), Kern-Blasen und Warnungen kommen danach wieder. Eine offene Blase kommt ohnehin wieder.
   if(!SUBS[TAB]){if(FU_AKT&&!FU_OFFEN) fuAblegen(); else fuehrerWeg()}
-  if(SUBS[TAB]&&!SUBS[TAB].some(s=>s[0]===SUB)&&!imKlemm()&&!amPlatz()) SUB=START_SUB[TAB];
+  if(SUBS[TAB]&&!SUBS[TAB].some(s=>s[0]===SUB)&&!imKlemm()&&!amPlatz()&&!amKacheln()) SUB=START_SUB[TAB];
   // Kellerbuch und Aktuelles öffnen sich mit einem eigenen Geräusch.
   ortFarbe(SUBS[TAB]?TAB:'gut');
   // Seit 16.1: Im Weinberg liegt das Holzbrett hinter den Karten. Seit 16.3.2 auch hinter dem Klemmbrett (Bild 05).
-  document.documentElement.classList.toggle('brett',TAB==='gut'&&(SUB==='berg'||SUB==='aktuell'||SUB==='betrieb'||SUB==='buero')||TAB==='keller'&&(SUB==='start'||SUB==='lager')||stadtBrett());   // seit 16.4.2 auch im Betrieb (Bild 22), seit 16.5.2 im Keller (Bild 23), seit 16.5.6 im Lager, seit 16.6.1 auf dem Stadtplatz
+  document.documentElement.classList.toggle('brett',TAB==='gut'||TAB==='buero'||stadtBrett());   // seit 16.4.2 auch im Betrieb (Bild 22), seit 16.5.2 im Keller (Bild 23), seit 16.5.6 im Lager, seit 16.6.1 auf dem Stadtplatz, seit 17.3.1 alle Orte von Betrieb und Büro
   const ort=SUBS[TAB]?TAB+'/'+SUB:TAB; if(ort!==ORT_ALT){FI_AUF.clear(); if(ORT_ALT&&ort==='gut/aktuell') fx('menue'); ORT_ALT=ort}   // seit 16.7.6 ohne keller/buch
   musikOrt(musikWahl());
   if(ort==='stadt/laeden') S.ladenSeh=S.jahr*12+S.monat;
-  const v={monat:vMonat,feier:vFeier,gut:vGut,keller:vKeller,stadt:vStadt,ende:vEnde}[TAB]();
+  const v={monat:vMonat,feier:vFeier,gut:vGut,stadt:vStadt,buero:vBuero,ende:vEnde}[TAB]();
   if(TAB==='ende'){$('#app').innerHTML=v; return}
   if(TAB==='feier'){$('#app').innerHTML=v; feierStart(); return}
   // Seit 16.3.4 steht "Nächster Monat" nicht mehr in der Leiste, sondern unten im Klemmbrett (Fahrplan 16.0, Maik 25.11.2026, 18:49 Uhr, Abweichung vom Grundaufbau).
   // Seit 16.2.2 (Bild 06): Timos Symbole statt 🏡, Fass und 🏛️, dazu der Reiter Klemmbrett. Bis 16.3 öffnet er "Aktuelles" (Maik 25.11.2026, 18:18 Uhr),
   // seine Zahl sind die Einträge in "Das steht an" ohne die grauen Hinweise, rot, sobald einer davon rot ist (Annahme 1 im Bauplan 16.2).
-  const tabs=[['gut','tab-weingut','Weingut'],['keller','tab-kellerei','Kellerei'],['stadt','tab-stadt','Stadt']], B=badges();
+  // Seit 17.3.1 (Leiste B, Maik 30.11.2026): Betrieb, Stadt, Büro und Klemmbrett. Betrieb nimmt das Symbol des Weinguts, das Büro sein Emoji, bis Timo eins malt (Annahme 7).
+  const tabs=[['gut','tab-weingut','Betrieb'],['stadt','tab-stadt','Stadt'],['buero','🏆','Büro']], B=badges();
   const klemmAn=imKlemm(), KA=aufgaben().filter(a=>!a.ruhig), kn=KA.length, krot=KA.some(a=>a.rot);
   if(TAB==='monat'){$('#app').innerHTML=v; zWehen(); return}
   // Seit 12.7 (Maik 21.11.2026): Gebiet und Ansehen fliegen aus der Statusleiste, rechts steht nur noch der Rang, in der Mitte sitzt der Kopf des Spielführers.
   $('#app').innerHTML=`<div id="top"><div class="wtr" data-a="wetterInfo"><b>${MON[S.monat]} ${S.jahr}</b><small>${wetterText()}</small></div>${fuBereit()?'<button id="tkopf" data-a="fuKopf"></button>':''}<div class="geld" data-a="geldInfo"><b>${geldKurz(S.geld)}</b><small>${duK()}</small></div></div>
   <main>${v}</main>
-  <nav id="dock">${SUBS[TAB]&&!klemmAn?`<div id="subs">${SUBS[TAB].map(s=>`<button class="${SUB===s[0]?'an':''}" data-a="sub" data-id="${s[0]}"><i>${s[1]}</i><b>${SUB_NAME[s[0]]}</b>${SUB===s[0]?'':badge(B[TAB+'/'+s[0]])}</button>`).join('')}</div>`:''}<div id="tabs">${tabs.map(t=>`<button class="${TAB===t[0]&&!klemmAn?'an':''}" data-a="tab" data-id="${t[0]}"><img src="bilder/${t[1]}.webp" alt=""><b>${t[2]}</b>${badge(B[t[0]])}</button>`).join('')}<button id="klemm" class="${klemmAn?'an':''}" data-a="tab" data-id="gut" data-sub="aktuell" aria-label="Klemmbrett, ${kn} Aufgaben"><img src="bilder/tab-klemmbrett.webp" alt="">${kn?`<em class="kzahl${krot?' rot':''}">${kn}</em>`:''}</button></div></nav>`;
+  <nav id="dock">${SUBS[TAB]&&!klemmAn?`<div id="subs">${zungen().map(s=>`<button class="${SUB===s[0]?'an':''}" data-a="sub" data-id="${s[0]}"><i>${s[1]}</i><b>${SUB_NAME[s[0]]}</b>${SUB===s[0]?'':badge(B[TAB+'/'+s[0]])}</button>`).join('')}</div>`:''}<div id="tabs">${tabs.map(t=>`<button class="${TAB===t[0]&&!klemmAn?'an':''}" data-a="tab" data-id="${t[0]}">${t[1].startsWith('tab-')?`<img src="bilder/${t[1]}.webp" alt="">`:`<span aria-hidden="true">${t[1]}</span>`}<b>${t[2]}</b>${badge(B[t[0]])}</button>`).join('')}<button id="klemm" class="${klemmAn?'an':''}" data-a="tab" data-id="gut" data-sub="aktuell" aria-label="Klemmbrett, ${kn} Aufgaben"><img src="bilder/tab-klemmbrett.webp" alt="">${kn?`<em class="kzahl${krot?' rot':''}">${kn}</em>`:''}</button></div></nav>`;
   panoStell(); wgStart(); ntafelZeig();
   fuKopfStell(); fuTopMess(); if(FU_OFFEN) fuLage();
   fuehrerZeig(); fuPunkt();
@@ -2772,9 +2773,9 @@ const AKT={
   },
   spBank(){openSheet(`<h3>🪑 Die Bank am Wanderweg</h3><div class="spbogen" style="background-image:url(bilder/${bankBild()}.jpg)"></div>${spBankTafel()}<p class="mut">Über der Spitzenlage, mit Blick über den Fluss ins Tal.</p><div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
   spBogen(){openSheet(`<h3>🪵 Der Holzbogen</h3>${spBogenHtml()}<div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
-  sub(d){SUB=TAB==='stadt'&&d.id===SUB?'platz':d.id; if(TAB==='gut'&&d.id==='buero') BUERO=''; render();window.scrollTo(0,0)},   // seit 16.6.1: zweiter Tipp auf die aktive Zunge der Stadt führt auf den Platz, seit 16.7.1 die Zunge Büro zu den großen Kacheln
+  sub(d){SUB=TAB==='stadt'&&d.id===SUB?'platz':TAB==='buero'&&d.id===SUB?'kacheln':d.id; render();window.scrollTo(0,0)},   // seit 16.6.1: zweiter Tipp auf die aktive Zunge der Stadt führt auf den Platz, seit 17.3.1 im Büro auf die großen Kacheln
   // Seit 11.2: Bereich im Büro wählen und die ganze Rangliste als Fenster von unten.
-  buero(d){if(BUERO===d.id) return; const gross=!BUERO; BUERO=d.id; FI_AUF.clear(); render(); if(gross) window.scrollTo(0,0)},   // seit 16.7.1 auch aus den großen Kacheln
+  buero(d){if(TAB==='buero'&&SUB===d.id) return; const gross=amKacheln(); geh('buero',d.id); FI_AUF.clear(); render(); if(gross) window.scrollTo(0,0)},   // seit 16.7.1 auch aus den großen Kacheln, seit 17.3.1 über geh
   rangliste(){openSheet(`<h3>Rangliste</h3><p class="mut">${GEGNER_AKT[aktNr()-1]}</p>${weltForm()?`<p class="mut">${weltFormZeile()}</p>`:''}<p class="mut">${RANGL_I}</p>${ranglisteHtml()}<div class="btns"><button class="sec" data-a="close">Okay</button></div>`)},
   arbeitsamt(){closeSheet();geh('stadt','arbeit');render();window.scrollTo(0,0)},
   // Seit 11.1 öffnet der Knopf im Kellerbuch das Weinkompendium. Der Name der Aktion bleibt, die Sprechblasen zeigen darauf.

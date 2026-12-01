@@ -607,19 +607,23 @@ const AUK_ZU_GROSS='Das Los ist zu groß für deinen Rang.';
 const FASS='<img class="fass" src="bilder/fass.png" alt="">';
 const SUBS={
   // Seit 16.3.1 (Bauplan 16.3): Aktuelles ist keine Zunge mehr. Der Ort 'aktuell' bleibt als Klemmbrett (imKlemm), erreichbar nur über den Reiter Klemmbrett.
-  gut:[['berg','🍇'],['betrieb','🏡'],['buero','🏆']],   // seit 16.4.1 ohne Maschinen, sie stehen im Betrieb
-  keller:[['start',FASS],['lager','📦']],   // seit 16.5.1 ohne Hintertür, ihre Karten stehen unten im Keller, seit 16.7.6 ohne Weinarchiv (Siegelbrett und Lexikon stehen im Büro)
+  // Seit 17.3.1 (Bauplan 17.3.1, Leiste B, Maik 30.11.2026): Der Reiter Betrieb heißt intern weiter gut und hat die Orte Weinberg, Kellerei (keller, bis 16.9 Keller
+  // und Lager im eigenen Reiter keller), Leute und Maschinen. Der Ort Betrieb entfällt, das Büro ist ein eigener Reiter mit den vier Bereichen als Zungen.
+  gut:[['berg','🍇'],['keller',FASS],['leute','👥'],['masch','🚜']],
   // Seit 10.6 (Maik 20.11.2026): Großhandel mit Waage statt Laden, Arbeitsamt mit Winzer statt Bauarbeiter.
-  stadt:[['amt','🏛️'],['handel','⚖️'],['laeden','🍷'],['bank','🏦'],['arbeit','🧑‍🌾']]
+  stadt:[['amt','🏛️'],['handel','⚖️'],['laeden','🍷'],['bank','🏦'],['arbeit','🧑‍🌾']],
+  // Seit 17.3.1: Zungen wie BUERO_B, eine Zunge nur, wenn der Bereich da ist (bueroBer). Startbild sind die vier Kacheln (SUB 'kacheln', amKacheln, keine Zunge).
+  buero:[['erfolge','🏆'],['wissen','📖'],['familie','👪'],['einst','⚙️']]
 };
-const START_SUB={gut:'betrieb',keller:'start',stadt:'amt'};
+// Seit 17.3.1 (Fenster-Plan "Startorte"): Betrieb öffnet den Weinberg, ein Sprung in die Stadt ohne Ort das Rathaus, das Büro die Kacheln.
+const START_SUB={gut:'berg',stadt:'amt',buero:'kacheln'};
 // Seit 16.6.1 (Bauplan 16.6, Entscheidungen 1 und 2, Timos Bild 08): Der Reiter Stadt landet auf dem Stadtplatz (SUB 'platz', keine Zunge, amPlatz), direkte Sprünge
 // gehen weiter über START_SUB ins Gebäude. Je Gebäude die Tippfläche in Prozent des Bilds (links, oben, Breite, Höhe) in der Reihenfolge der Zungen und die Stelle
 // rechts oben am Schild, wo der Punkt aus badges() sitzt. Die Schilder malt das Bild, das Spiel malt keine eigenen darüber.
 const STADT_PLATZ=[['amt',41,3.9,27.4,43.6],['handel',0,18.9,41,32.5],['laeden',68.4,19.5,31.6,39.1],['bank',0,51.4,50.8,28],['arbeit',51.8,59.2,48.2,33.3]];
 const STADT_SCHILD={amt:[68,25.2],handel:[37.4,29.8],laeden:[96.5,39.2],bank:[35.6,56.8],arbeit:[89,67.2]};
 // Kurze Namen für die Unterreiter-Leiste unten.
-const SUB_NAME={berg:'Weinberg',betrieb:'Betrieb',aktuell:'Klemmbrett',buero:'Büro',start:'Keller',lager:'Lager',amt:'Rathaus',handel:'Großhandel',laeden:'Weinhandel',bank:'Bank',arbeit:'Arbeitsamt'};
+const SUB_NAME={berg:'Weinberg',keller:'Kellerei',leute:'Leute',masch:'Maschinen',aktuell:'Klemmbrett',erfolge:'Erfolge',wissen:'Wissen',familie:'Familie',einst:'Einstellungen',amt:'Rathaus',handel:'Großhandel',laeden:'Weinhandel',bank:'Bank',arbeit:'Arbeitsamt'};
 // Seit 13.1 (Maik 21.11.2026): Spielstände von vor dem großen Umbau (bis 12.9.5, Marke v7) laufen nicht weiter. Neue tragen v13, lies gibt nur diese zurück.
 // liesAlt findet alle älteren. Sie bleiben liegen, bis ein neues Spiel den Platz überschreibt oder der Spieler sie löscht. Album und Bestenliste liegen getrennt und bleiben.
 // Davor (seit 7.0, Maik 16.11.2026) galt dasselbe mit der Marke v7 für Stände aus 5.1 und älter.
@@ -659,15 +663,16 @@ const NETZ=location.protocol!=='file:';
 // seit dem letzten Tipp wieder ab, der nächste Tipp lässt sie weiterlaufen. S.zeit = Sekunden, S.zeitRang = [{r,j,s}] je Aufstieg,
 // S.zeitAb = Spielmonat, ab dem gezählt wird (alte Spielstände: ab dem Laden in 8.3, dazu S.zeitAlt).
 const ZEIT_LEER=60;
-const PANO_TEILE={gut:{berg:'panorama-weingut-sommer-teil-1',betrieb:'panorama-weingut-sommer-teil-2',aktuell:'panorama-weingut-sommer-teil-3',buero:'panorama-weingut-sommer-teil-5'},
-  keller:{start:'panorama-keller-teil-3',lager:'panorama-keller-teil-4'},   // seit 16.5.1 ohne Teil 2 (Hintertür), seit 16.7.6 ohne Teil 1 (Weinarchiv)
+// Seit 17.3.1 auf die neuen Orte umgeschrieben (Annahme 8). Kein Ort zeigt ein Panorama, gebraucht wird nur Teil 3 für die Namenstafel. Ansehen und Liste macht 17.3.2.
+const PANO_TEILE={gut:{berg:'panorama-weingut-sommer-teil-1',keller:'panorama-keller-teil-3',leute:'panorama-weingut-sommer-teil-2',masch:'panorama-weingut-sommer-teil-2',aktuell:'panorama-weingut-sommer-teil-3'},
+  buero:{kacheln:'panorama-weingut-sommer-teil-5',erfolge:'panorama-weingut-sommer-teil-5',wissen:'panorama-weingut-sommer-teil-5',familie:'panorama-weingut-sommer-teil-5',einst:'panorama-weingut-sommer-teil-5'},
   stadt:{amt:'panorama-stadt-teil-1',handel:'panorama-stadt-teil-2',laeden:'panorama-stadt-teil-3',bank:'panorama-stadt-teil-4',arbeit:'panorama-stadt-teil-5'}};
 const PANO_BILD=[1536,1024];
 // Seit 16.3.1 zeigt kein Ort mehr Teil 3 mit der Tafel (Aktuelles entfällt). Die Einträge bleiben, bis die Namenstafel einen neuen Platz hat (offen).
 // PANO_TAFEL: die leere Fläche der Anschlagtafel in Bildpixeln (links, oben, rechts, unten). Darauf steht der Schild-Text, dorthin zoomt das Bild nach der Ankunft.
 // Seit 16.7.5 (Bauplan 16.7, Entscheidung 7.1): Die Tafel steht oben in der Familie im Büro (ntafelZeig), der Eintrag heißt deshalb familie statt aktuell.
 // Kein Panorama-Ort heißt familie, Gleiten und Zoomen greifen also nicht. Das Bild bleibt Teil 3 (PANO_TEILE.gut.aktuell).
-const PANO_TAFEL={gut:{familie:[418,312,848,574]}};
+const PANO_TAFEL={buero:{familie:[418,312,848,574]}};   // seit 17.3.1 unter dem Reiter Büro
 // Zeiten in Millisekunden (Maik 18.11.2026, Testseite _stationen.html): Gleiten, Ruhe vor dem Zoom, Zoom auf die Tafel, Zoom zurück vor dem Weggehen.
 const GLEIT_MS=700, TAFEL_RUHE=300, TAFEL_REIN=900, TAFEL_RAUS=350, TAFEL_ZOOM=1.75, PANO_KURVE='cubic-bezier(.45,.05,.3,1)';
 // Bild oben in einem Fenster (Weinkontrolle, Auktion, Prämierung, Rathaus, Kellerbuch, Pleite).

@@ -550,7 +550,7 @@ const eur2=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionD
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const misch=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const neuStart=()=>({name:'',ich:'',anrede:'m',region:'mosel',gegner:3,schwer:'mittel',fu:'1'});
-let S=null, TAB='gut', SUB='betrieb', NEU=neuStart(), SLOT=0, START=null, ZIEL=0;
+let S=null, TAB='gut', SUB='berg', NEU=neuStart(), SLOT=0, START=null, ZIEL=0;
 // Große Beträge ab einer Million kurz, damit die Statusleiste nie überläuft.
 const geldKurz=b=>Math.abs(b)>=1e6?(b/1e6).toLocaleString('de-DE',{maximumFractionDigits:2})+'\u00a0Mio.\u00a0€':eur(b);
 // Punkte an den Reitern: rot bei Dringendem aus "Das steht an", gelb bei allem anderen. Seit 12.6.2 kommt grün für den Weg der offenen Blase dazu (fuPunkt).
@@ -569,6 +569,8 @@ function geh(tab,sub){TAB=tab; SUB=sub||START_SUB[tab]||SUB}
 function imKlemm(){return TAB==='gut'&&SUB==='aktuell'}
 // Seit 16.6.1: Der Stadtplatz ist der Ort stadt/platz, ohne Zunge. Der Reiter Stadt und ein zweiter Tipp auf die aktive Zunge der Stadt führen hin (AKT.tab, AKT.sub).
 function amPlatz(){return TAB==='stadt'&&SUB==='platz'}
+// Seit 17.3.1: Das Büro ist ein eigener Reiter, sein Startbild sind die vier Kacheln (buero/kacheln, keine Zunge), die Bereiche sind die Zungen.
+function amKacheln(){return TAB==='buero'&&SUB==='kacheln'}
 // Ehrungen für das Büro: Medaillen und Aufstiege. a=1 kennzeichnet einen Aufstieg, x ist ein Zusatz für die Infoseite (was die Ehrung bringt).
 // S.ehrZeig zählt, wie viele Ehrungen die Infoseite schon gezeigt hat. Neue blendet sie beim nächsten Monatswechsel ein.
 // Seit 7.2 merkt sich ein Aufstieg seinen Rang in r, für die Urkundenwand im Büro.
@@ -2810,11 +2812,9 @@ function wgSeit(i){if(!i) return `Der Anfang, ${START_JAHR}`; const e=(S.ehrunge
 // Kopf jeder Ansicht: das Bild des Ortes mit dem Titel darin.
 function kopf(titel){return ortBild(titel)}
 function vGut(){
-  const T={berg:'Weinberg',betrieb:S.name,buero:'Büro'};
-  // Seit 16.1 (Bauplan 16.1, Entscheidung 1): Im Weinberg entfällt das große Bild oben, die Karten liegen auf dem Holzbrett. Seit 16.3.1 auch im Klemmbrett.
-  // Seit 16.4.2 (Bild 22) auch im Betrieb, der Name des Weinguts steht als Titel der Karte "Dein Betrieb".
-  // Seit 16.7.1 (Bild 09) auch im Büro, die vier Kacheln stehen gleich oben, die Zunge nennt den Ort. Teil 5 des Panoramas zeigt damit keinen Ort mehr.
-  return (SUB==='berg'||SUB==='aktuell'||SUB==='betrieb'||SUB==='buero'?'':kopf(T[SUB]))+{berg:vBerg,betrieb:vBetrieb,aktuell:vKlemm,buero:vBuero}[SUB]();
+  // Seit 17.3.1 (Bauplan 17.3.1, Leiste B): Betrieb mit Weinberg, Kellerei, Leute und Maschinen, alle auf dem Holzbrett ohne Bild oben. Der Ort Betrieb und das Büro als Zunge entfallen,
+  // "Dein Betrieb" steht bis 17.3.3 unter dem Klemmbrett (Annahme 4), das Fest im Rathaus.
+  return {berg:vBerg,keller:vKellerei,leute:vLeute,masch:vMaschinen,aktuell:()=>vKlemm()+wbBetriebKarte()}[SUB]();
 }
 // Seit 13.3.1 nur noch ein Schild, warm wirkt nicht mehr.
 const gebietArt=r=>r.warm>0?['🔥','Warm']:r.warm<0?['🧊','Kühl']:['⛰️','Mitte'];
@@ -3106,10 +3106,10 @@ function einZu(id){const k=einKey(id); return !!(S&&S.ein&&EIN_REGEL[k]&&!S.ein.
 const famFrei=()=>['meingut','chronik','besten'].some(einFrei);
 function bueroBer(){return BUERO_B.filter(([k])=>k==='erfolge'?['rangliste','ehrungen','ruf','urkunden'].some(einFrei):k==='familie'?famFrei()||!S.ich:true)}
 function vBuero(){
-  // Seit 16.7.1: BUERO '' sind die großen Kacheln, ein Bereich, den es (noch) nicht gibt, führt auch dorthin.
-  const BB=bueroBer(); if(BUERO&&!BB.some(b=>b[0]===BUERO)) BUERO='';
+  // Seit 16.7.1: die großen Kacheln, ein Bereich, den es (noch) nicht gibt, führt auch dorthin. Seit 17.3.1 ist der Bereich die Zunge des Reiters Büro (SUB), die Kacheln sind buero/kacheln.
+  const BB=bueroBer(); if(!amKacheln()&&!BB.some(b=>b[0]===SUB)) SUB='kacheln';
   // Seit 16.7.5 steht "Deine Namen" in der Familie (Entscheidung 7.2), nicht mehr oben in jedem Bereich.
-  return bueroKacheln()+(BUERO?{erfolge:bueroErfolge,wissen:bueroWissen,familie:bueroFamilie,einst:bueroEinst}[BUERO]():'');
+  return amKacheln()?bueroKacheln():{erfolge:bueroErfolge,wissen:bueroWissen,familie:bueroFamilie,einst:bueroEinst}[SUB]();
 }
 // Seit 16.7.5 (Bauplan 16.7, Entscheidung 7): oben die Namenstafel (ntafelZeig zeichnet sie nach dem Aufbau), darunter "Deine Namen", solange der Name fehlt,
 // dann Mein Weingut, Chronik und Bestenliste als Karten. Platzhalter, Wortlaut in Meilenstein 17.
@@ -3123,12 +3123,8 @@ function bueroFamilie(){
     +bKarte('besten','Bestenliste',L.length?L.map(bestenZeile).join(''):[],{sym:'🏆',
       kopf:`<div class="wbunter">${L.length?`${L.length} ${L.length===1?'Partie':'Partien'}, vorn ${esc(L[0].name)}`:'Noch leer'}</div>`,leer:'Noch leer.',buch:'ende',i:BESTEN_I});
 }
-function vKeller(){
-  // Seit 16.5.1 (Bauplan 16.5, Entscheidung 2): Die Hintertür ist kein Unterreiter mehr, ihre Karten stehen unten im Keller (vSabotage in vKellerStart).
-  // Seit 16.5.2 (Bild 23): Der Keller liegt wie Weinberg und Betrieb auf dem Holzbrett ohne großes Bild oben.
-  // Seit 16.5.6 auch das Lager (Karten unter Deine Weine). Seit 16.7.6 ohne Weinarchiv (vBuch gelöscht, Bauplan 16.7, Entscheidung 9).
-  return {start:vKellerStart,lager:vLager}[SUB]();
-}
+// Seit 17.3.1 (Annahme 3): Die Kellerei zeigt vorerst untereinander, was bis 16.9 in Keller und Lager stand. Ihr neues Aussehen baut 17.3.5.
+function vKellerei(){return vKellerStart()+vLager()}
 // Kellerausbau in drei Stufen. Seit 13.5.8 (Entscheidung 9) gibt der erste angemeldete Wein der Stufe in KELLER_WEIN sie frei, nicht mehr der Rang.
 // S.kellerW ist der höchste Rang (STUFEN.rang) eines angemeldeten Weins ohne Sekt, ein höherer Wein gibt die Stufen darunter mit frei.
 // Vor dem ersten Kabinett ist das Fenster ausgeblendet (seit 10.6, damals vor Jungwinzer), danach steht unter dem Stand, womit die nächste Stufe geht.
