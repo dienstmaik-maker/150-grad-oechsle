@@ -1680,7 +1680,7 @@ function wbPanel(iId){
   if(!f||!so) return '';
   let z='', k='';
   if(f.reben){const st=f.pflSt||0, Q=qualTeile(id), F=FORMEN[formVon(id)];
-    z=wbKv(`Rebschnitt ${S.jahr}`,f.schnitt===S.jahr?'✂️ geschnitten':m<=SCHNITT_BIS?'offen bis Ende April':`nicht geschnitten, verwildert um ${VERWILDERN[Math.min(VERWILDERN.length,(f.wild||0)+1)-1]} Punkte`,f.schnitt!==S.jahr&&m>SCHNITT_BIS?'rot':'')
+    z=wbKv(`Rebschnitt ${S.jahr}`,f.schnitt===S.jahr?'✂️ geschnitten':m<=SCHNITT_BIS?'offen bis Ende April':`nicht geschnitten, verwildert um ${wildVerlust(f.wild||0)} Punkte`,f.schnitt!==S.jahr&&m>SCHNITT_BIS?'rot':'')
       +wbKv('Wirkung der Stufe',`${PFLEGE_STUFEN[st]}: ${Math.round(STUFE_MENGE[st]*100)}\u00a0% Menge`)
       +wbKv('Qualität',`${Q.q} von 100 Punkten: Pflege ${Math.round(Q.pflege)}, Boden ${Math.round(Q.boden)}, Form ${Q.form}, Laubschnitt ${Q.laub}${ausdFrei()?`, Ausdünnen ${Q.ausd}`:''}`)
       +wbKv('Erziehungsform',`${F.name}, ${Math.round(formMenge(id)*100)} % Menge, ${F.qual} Punkte Qualität, Lese ${formLese(id,formVon(id))}`)

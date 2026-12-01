@@ -231,14 +231,15 @@ const VERLUST=[[70,0,1],[50,4,7],[35,7,11],[0,12,18]], FROST_2=2, FROST_3=4, SPA
 // PFLEGE_STUFEN (Jungrebe) in 14.2.2, FREI.helfer2 (Premier Cru der Menge-Sorte) in 14.2.3, BODEN_SCHWELLE (0, 10, 40, 90 Punkte) in 14.2.5,
 // DECKEL_BASIS (90, 90, 104), BODEN_ST_OE und PFLEGE_ST_OE (0), BODEN_ST_QP (Liste), LAUB_QP (5) und PFLEGE_PREIS (0) in 14.2.6.
 // Entwicklungspunkte je Weinberg (f.ep): 0 bis EP_MAX, Premier Cru ab EP_PREMIER, Grand Cru ab EP_GRAND, Rebstock nach EP_REBSTOCK_JAHRE Chef-Jahren
-// der Form (Flachbogen und Kordon 7,5, Einzelpfahl 12 Punkte).
-const EP_MAX=100, EP_PREMIER=40, EP_GRAND=90, EP_REBSTOCK_JAHRE=3; // EP_PREMIER seit 14.4.3 40 (bis 14.2 45)
+// der Form (Flachbogen 7,5, Kordon 9, Einzelpfahl 12 Punkte, Kordon bis 17.6.1 7,5).
+const EP_MAX=100, EP_GRAND=90, EP_REBSTOCK_JAHRE=3; // EP_PREMIER steht seit 17.6.1 im Abschnitt Konzept 17 (Rebschnitt), 45 Punkte
 // Erziehungsform je Weinberg: Punkte je Jahr mit dem Chef (ep), Rebschnitt je Hektar in der Erziehung bis Rebstock (haErz) und danach (ha),
 // Maschine (masch: 1 jede Erntemaschine, 'voll' nur der Vollernter, 0 nie). Seit 14.5.3 (Entscheidungen 30, 32, 39, 40 und 42) gilt jede Form für jede Sorte
 // (bis 14.4 der Einzelpfahl nur für die Spitzen-Sorte mit nur, der Kordon mit Maschine ab Rebstock).
 // Seit 14.5.1 (Bauplan 14.5, Entscheidungen 30, 32 und 39): qual Punkte der Form in der Qualität, menge Anteil der Menge für jede Sorte,
 // schutz am Kordon der Anteil, den Spätfrost und Regen im Oktober noch kosten (formSchutz). qual seit 14.5.2, menge und schutz seit 14.5.3.
-const FORMEN={flach:{name:'Flachbogen',ep:2.5,haErz:250,ha:250,masch:1,qual:5,menge:1},kordon:{name:'Kordon',ep:2.5,haErz:500,ha:375,masch:'voll',qual:10,menge:.95,schutz:.5},pfahl:{name:'Einzelpfahl',ep:4,haErz:750,ha:750,masch:0,qual:15,menge:.9}};
+// Seit 17.6.1 (Teil 2 Abschnitt 3, Bauplan 17.6.1 Annahme 1): Kordon ep 3,0 (bis 17.6.1 2,5), siehe Abschnitt Konzept 17 (Rebschnitt).
+const FORMEN={flach:{name:'Flachbogen',ep:2.5,haErz:250,ha:250,masch:1,qual:5,menge:1},kordon:{name:'Kordon',ep:3,haErz:500,ha:375,masch:'voll',qual:10,menge:.95,schutz:.5},pfahl:{name:'Einzelpfahl',ep:4,haErz:750,ha:750,masch:0,qual:15,menge:.9}};
 // Empfohlene Form je Rolle für den alten Winzer, die Vorauswahl in den Lehrjahren und den Test-Spieler (Annahme 11).
 const FORM_PASST={menge:'flach',sekt:'kordon',spitze:'pfahl'};
 // Seit 14.5.3: Wetterverluste, die der Kordon zur Hälfte abfängt (FORMEN.kordon.schutz, Annahme 9): Spätfrost lässt SPAETFROST_MENGE der Menge,
@@ -249,11 +250,11 @@ const SPAETFROST_MENGE=.7; // REGEN_OKT_MENGE (.9) ist seit 17.4.2 weg, Regen ko
 const STUFE_MENGE=[.5,1,1,.9]; // STUFE_QPF ist seit 14.5.2 weg, die Pflege zählt in der Qualität über QUAL_PFLEGE_AB und QUAL_PFLEGE_EP
 // Zuwachs nach dem, der schneidet oder düngt: der Chef ganz, Erntehelfer je Stufe (Index 1 bis 3).
 const ZUWACHS={chef:1,helfer:[0,0,.5,.9]};
-// Anteil der Punkte aus dem Rebschnitt und aus einem guten Bodenjahr (9 zu 1, Startwert nach Entscheidung 37). Verwildern ohne Schnitt im
-// ersten, zweiten und ab dem dritten Jahr. Ab Grand Cru bringt jeder Rebschnitt mindestens GC_HALTEN. Chef-Grenze vorbereitet, 3 heißt keine.
+// Anteil der Punkte aus dem Rebschnitt und aus einem guten Bodenjahr (9 zu 1, Startwert nach Entscheidung 37). Chef-Grenze vorbereitet, 3 heißt keine.
 // Seit 14.4.3 (Entscheidungen 12, 15 und 17): Der Rebschnitt zählt ganz für die Rebe (EP_SCHNITT 1, EP_BODEN 0, bis 14.2 0,9 und 0,1), die Chef-Grenze ist 1
-// (bis 14.2 3, keine Grenze), Premier Cru ab 40 Punkten (EP_PREMIER oben). Wie der Chef zugeteilt wird, sagt CHEF_RAT (ganz unten).
-const EP_SCHNITT=1, EP_BODEN=0, VERWILDERN=[5,10,20], GC_HALTEN=1, CHEF_SCHNITT_MAX=1;
+// (bis 14.2 3, keine Grenze, Maik 01.12.2026 Frage 3 im Bauplan 17.6.1: bleibt 1). Wie der Chef zugeteilt wird, sagt CHEF_RAT (ganz unten).
+// Verwildern und Premier Cru stehen seit 17.6.1 im Abschnitt Konzept 17 (Rebschnitt). GC_HALTEN (1) ist seit 17.6.1 weg.
+const EP_SCHNITT=1, EP_BODEN=0, CHEF_SCHNITT_MAX=1;
 // Bodenpunkte je Lage und gutem Jahr, wenn der Chef düngt (Entscheidung 39).
 const BODEN_PUNKTE={einfach:1.5,hoehe:2,sued:3.5};
 // Ansehen bei der Anmeldung: Grundwert der Weinstufe plus 1 je ANS_JE_QP Punkte Qualität. Seit 14.5.6 (Entscheidung 25) 10, bis dahin 5.
@@ -2176,3 +2177,17 @@ const TAKT_TEXT={fehlt:'Es fehlen {l} l Fassraum', sprung:'Zum Fassraum', mgr:'D
   mgrGeld:'Es fehlen {l} l Fassraum, dein {mgr} kauft keinen unter deiner Geldgrenze', mgrLeute:'Es fehlen {l} l Fassraum, deinem {mgr} fehlen Kellerleute dafür',
   gaert:'gärt bis {mon}', hinGaert:'Der Wein gärt', zeile:'{l} l {name} gären bis {mon}', hinweis:'Jede Lese gärt im Lesemonat und im Monat danach im Fass, erst dann kannst du sie anmelden.',
   sekt:'Gärt bis {mon} im Fass, danach kommt er in den Sektkeller.', sektKm:'Gärt bis {mon} im Fass, danach legen ihn deine Kellerleute in den Sektkeller.'};
+// --- Rebschnitt (seit 17.6.1, Teil 2 Abschnitt 2 und 3, Teil 3 Abschnitt 4 verarbeite_winterschnitt, Bauplan 17.6.1 Annahme 1) ---
+// Premier Cru ab EP_PREMIER Punkten (Teil 2 Abschnitt 2, bis 17.6.1 40, bis 14.2 45). Der Kordon bringt 3,0 Punkte je Jahr (FORMEN.kordon.ep oben, bis 17.6.1 2,5).
+// Ohne Rebschnitt verliert ein Weinberg VERWILDERN Punkte mal die Jahre ohne Schnitt (f.wild), also 2, 4, 6 … (bis 17.6.1 die Liste 5, 10, 20).
+// GC_HALTEN (1, mindestens ein Punkt je Rebschnitt ab Grand Cru) ist weg: Erntehelfer Stufe 1 bringen genau 0 Punkte, sie halten den Weinberg nur (Teil 3).
+const EP_PREMIER=45, VERWILDERN=2;
+// --- Anschnitt (seit 17.6.1, Teil 2 Abschnitt 2 Hebel B, Teil 3 Abschnitt 4 wende_anschnitt_effekte_an, Bauplan 17.6.1 Annahmen 2 und 3) ---
+// Je Weinberg viel, normal oder wenig (f.an, ohne Eintrag normal). liter Anteil mehr oder weniger Liter (auf die Menge im Juni), grad Öchsle auf den Startwert
+// am 1. August, faktor Qualitätsfaktor am Wein (für den Preis in 17.6.3). Alles mal dem Können dessen, der schneidet (koennen: chef, helfer je Stufe 1 bis 3, Index 0 ungenutzt).
+// Ohne Rebschnitt in diesem Jahr wirkt kein Anschnitt. Neue Werte, es gab vorher keinen Anschnitt.
+const ANSCHNITT={
+  wahl:{viel:{liter:.15,grad:-5,faktor:.9},normal:{liter:0,grad:0,faktor:1},wenig:{liter:-.15,grad:5,faktor:1.15}},
+  reihe:['viel','normal','wenig'],
+  koennen:{chef:1,helfer:[0,0,.5,1]}
+};

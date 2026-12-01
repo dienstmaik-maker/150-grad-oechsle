@@ -59,13 +59,15 @@ function handLeseReben(){return weinberge().filter(id=>!maschDarf(id)).reduce((a
 const schnittHa=id=>{const F=FORMEN[formVon(id)]; return inErziehung(id)?F.haErz:F.ha};
 const epRund=x=>Math.round(x*1000)/1000, epT=x=>String(Math.round(x*10)/10).replace('.',',');
 // Punkte eines Jahres: EP_SCHNITT aus dem Rebschnitt mal Zuwachs dessen, der schneidet (zs), EP_BODEN aus einem guten Bodenjahr mal Zuwachs
-// dessen, der düngt (zd), beides mal den Punkten der Form. Ab Grand Cru bringt jeder Rebschnitt mindestens GC_HALTEN.
-function epPlus(id,gutBoden,zs,zd){const e=FORMEN[formVon(id)].ep; let p=EP_SCHNITT*e*zs+(gutBoden?EP_BODEN*e*zd:0); if(((S.felder[id]||{}).ep||0)>=EP_GRAND) p=Math.max(p,GC_HALTEN); return p}
-// Zum Jahreswechsel: geschnitten (f.schnitt im abgelaufenen Jahr) gibt epPlus, sonst verwildert der Weinberg (VERWILDERN nach Jahren ohne Schnitt, f.wild).
+// dessen, der düngt (zd), beides mal den Punkten der Form. Seit 17.6.1 ohne GC_HALTEN (Teil 3: Erntehelfer Stufe 1 bringen genau 0 Punkte).
+function epPlus(id,gutBoden,zs,zd){const e=FORMEN[formVon(id)].ep; return EP_SCHNITT*e*zs+(gutBoden?EP_BODEN*e*zd:0)}
+// Verlust beim nächsten Jahreswechsel ohne Schnitt, wenn schon w Jahre ohne Schnitt sind (seit 17.6.1 nach Teil 3: VERWILDERN mal Jahre ohne Schnitt, bis dahin die Liste 5, 10, 20).
+const wildVerlust=w=>VERWILDERN*(w+1);
+// Zum Jahreswechsel: geschnitten (f.schnitt im abgelaufenen Jahr) gibt epPlus, sonst verwildert der Weinberg (wildVerlust nach Jahren ohne Schnitt, f.wild).
 // Annahme von Claude: Ohne Rebschnitt zählt auch das Boden-Zehntel nicht.
 function epJahr(f,id,gutBoden,zs=1,zd=1){
   if(f.schnitt===S.jahr-1){f.wild=0; f.ep=epRund(Math.min(EP_MAX,(f.ep||0)+epPlus(id,gutBoden,zs,zd)))}
-  else{f.wild=(f.wild||0)+1; f.ep=epRund(Math.max(0,(f.ep||0)-VERWILDERN[Math.min(VERWILDERN.length,f.wild)-1]))}
+  else{f.ep=epRund(Math.max(0,(f.ep||0)-wildVerlust(f.wild||0))); f.wild=(f.wild||0)+1}
 }
 // Neue Reben verdünnen die Punkte genau um ihren Anteil (Entscheidung 4), auch beim Nachpflanzen. Die Stufe folgt zum Jahreswechsel.
 // Seit 14.2.5 verdünnt neu bepflanzte Fläche auch die Bodenpunkte ihrer Lage (bodenVerduennen).
