@@ -1882,6 +1882,8 @@ function kompSektText(){
 for(const r of Object.keys(REGIONEN)) kompWissen('gebiet_'+r,'gebiet',REGIONEN[r].name,()=>`${REGIONEN[r].text} ${r===S.region?'Hier steht dein Weingut.':`So spielt es sich in einer Partie ${WO[r]}.`}`);
 kompWissen('spitze','gebiet','Spitzenlage',()=>`Die beste Lage weit und breit: ${SPITZE_HA} Hektar Steilhang in voller Südsonne. Dort ist es ${KLIMA_WORT.spitzenlage} als am einfachen Hang, die Trauben bekommen mehr Öchsle. Sie ist steiler Südhang, und unter den Hammer kommt sie nur einmal, ${freiText('spitzenlage')}.`);
 // Seit dem Nachtrag zu 14.5.4: Klima je Weinberg, nur in Worten (KLIMA_KOMP). Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 17.4.1.7: die Klimagruppe des Gebiets nach Konzept 17 (Platzhalter, Wortlaut 17.8).
+kompWissen('klimagruppe','gebiet','Klimagruppe',()=>KLIMA_GRUPPE_KOMP.replace('{liste}',['warm','mittel','kuehl'].map(g=>`${KLIMA_NAME[g]} sind ${Object.values(REGIONEN).filter(r=>r.klima===g).map(r=>r.name).join(' und ')}`).join(', ')).replace('{du}',`${REGIONEN[S.region].name} ist ${KLIMA_NAME[REGIONEN[S.region].klima]}.`));
 kompWissen('klima','gebiet','Klima je Weinberg',()=>KLIMA_KOMP.replace(/\{(\w+)\}/g,(m,k)=>KLIMA_WORT[k]));
 // Nachtrag zu 14.5 (Maik 25.11.2026): Jede Lage hat ihre Sorte, mit der sicheren Auktion. Platzhalter, Wortlaut in Meilenstein 17.
 kompWissen('lagen','gebiet','Jede Lage hat ihre Sorte',()=>LAGE_SATZ.komp.replace('{hoehe}',RAENGE[AUK_SICHER[0].r].name).replace('{sued}',RAENGE[AUK_SICHER[1].r].name));
@@ -1944,7 +1946,7 @@ function kompIds(kap){
 function kompSeiten(kap){
   if(kap==='sorte') return [...kompIds(kap),...sortenFolge().map(id=>'sorte_'+id)];
   if(kap==='stufe') return [...kompIds(kap),'edel','zeichen','regeln'];
-  if(kap==='gebiet') return ['gebiet_'+S.region,'spitze','klima','lagen',...Object.keys(REGIONEN).filter(r=>r!==S.region).map(r=>'gebiet_'+r)];
+  if(kap==='gebiet') return ['gebiet_'+S.region,'klimagruppe','spitze','klima','lagen',...Object.keys(REGIONEN).filter(r=>r!==S.region).map(r=>'gebiet_'+r)];
   if(kap==='technik') return [...KELLER_PREISE.map((p,i)=>'keller'+(i+1)),'sektkeller','reife','zuckern',...Object.keys(MASCH).map(id=>'masch_'+id)];
   if(kap==='gefahr') return ['hagel','spaetfrost','kaelte','skandal','kontrolle','maschine','helferweg',...Object.keys(SCHAED).filter(a=>schaedAn()&&(S.schaedGes||{})[a])];
   return kompIds(kap);
@@ -2337,7 +2339,7 @@ function monatLauf(){
     if(gew>0){steuer=Math.round((gew-abz)*STEUER); jb+=` Die positive Bilanz bringt +${ruhm(4)} Ansehen.${abz?` Deine Spenden senken den Gewinn um ${eur(abz)}.`:''} Steuer auf den Gewinn: ${eur(steuer)}.`}
     if(spJ&&!abz) jb+=` Gespendet hast du ${eur(spJ)}, ohne Gewinn senkt das keine Steuer.`;
     schlag(50,`Jahresbilanz ${S.jahr}: ${gew>=0?'Gewinn':'Verlust'} von ${eur(Math.abs(gew))}`,jb,'amt',{archiv:1});
-    S.monat=0; S.jahr++; S.jahrEin=0; S.jahrAus=0; S.spJahr=0; S.duengungen=0; zahle(steuer); jgSetzen(); // seit 17.4.1: das Wetterjahr am 1. Januar
+    S.monat=0; S.jahr++; S.jahrEin=0; S.jahrAus=0; S.spJahr=0; S.duengungen=0; zahle(steuer); jgSetzen(); S.jgZeig=1; // seit 17.4.1: das Wetterjahr am 1. Januar, das Info-Fenster dazu zeigt zeigeJahrgang (17.4.1.7)
     // Reben-Abnutzung: je Sorte ein gewürfelter Anteil aus der Spanne des Bodenschnitts, Frost kommt obendrauf. S.verlust merkt die Zahlen für Aktuelles.
     // Seit 14.7.4 (Annahme 10): Bodenschnitt, gutes Bodenjahr und Zuwachs beim Düngen je Weinberg (BS, G). schnitt ist für den Winzerboten der Schnitt
     // über alle bepflanzten Weinberge nach ihren Reben. Ohne Monatsstände (gerade erst bepflanzt) zählt der Stand von heute.
@@ -2425,7 +2427,7 @@ function monatLauf(){
   const ehr=(S.ehrungen||[]).slice(S.ehrZeig||0); S.ehrZeig=(S.ehrungen||[]).length;
   S.bericht=zeitung(Z,W,ehr,{basis:K.basis,loehne:K.loehne,rate:K.tilgung+K.zins,ueberz:uz,steuer});
   TAB='monat'; save(); render(); window.scrollTo(0,0);
-  if(S.pleite) zeigePleite(); else if(nfOffen()) zeigeNachfolger(); else if(S.pruefer) zeigePruefer(); else if(erbeOffen()) zeigeErbe(); else if(S.erz) zeigeErz();
+  if(S.pleite) zeigePleite(); else if(nfOffen()) zeigeNachfolger(); else if(S.pruefer) zeigePruefer(); else if(erbeOffen()) zeigeErbe(); else if(S.erz) zeigeErz(); else if(S.jgZeig) zeigeJahrgang();
 }
 // ---- Spielende: Sonderausgabe und Bestenliste ----
 // 7.8: Einzahl bei genau einem Jahr ("nach 1 Jahr" statt "nach 1 Jahren").

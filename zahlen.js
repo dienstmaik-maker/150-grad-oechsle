@@ -2022,12 +2022,14 @@ const HAGEL={chance:10,mon:[6,9],staerke:[20,40]};
 // sonst ab 2 Kühlen Nächten kalt, sonst mild.
 const KARTEN_WETTER={regen:2,sonnig:3,kalt:2};
 // Platzhalter-Texte zum Jahrgang (Annahme 10 im Bauplan 17.4.1, Wortlaut in 17.8): Titel, was das Jahr bringt, was es für die Lese heißt.
-// zeile steht auf dem Klemmbrett unter "Lage", nur wenn der Jahrgang nicht normal ist. bild bis Timos jahrgang kommt.
+// zeile steht auf dem Klemmbrett unter "Lage", nur wenn der Jahrgang nicht normal ist (vor dem Doppelpunkt fett), sym davor (höchstens zwei Zeichen lang, sonst liest kbLage es als Bildname). bild bis Timos jahrgang kommt.
 const JAHRGANG_TEXT={
-  normal:{name:'normaler Jahrgang',t:'Ein normaler Jahrgang',x:'Die Alten erwarten ein Jahr wie viele andere, ohne große Ausreißer. Im Herbst entscheiden die Wochen selbst, wann du liest.',bild:'herbst'},
-  warm:{name:'warmer Jahrgang',t:'Ein warmer Jahrgang',x:'Die Alten erwarten einen warmen Herbst mit weniger Regen. Die Trauben werden süß, warte nicht zu lange mit der Lese.',bild:'herbst',zeile:'Warmer Jahrgang: weniger Regen, mehr Sonne im Herbst.'},
-  kuehl:{name:'kühler Jahrgang',t:'Ein kühler Jahrgang',x:'Die Alten erwarten einen kühlen Herbst mit vielen kalten Nächten. Die Säure bleibt hoch, und im Dezember friert es eher.',bild:'herbst',zeile:'Kühler Jahrgang: kalte Nächte, im Dezember öfter Frost.'},
-  nass:{name:'nasser Jahrgang',t:'Ein nasser Jahrgang',x:'Die Alten erwarten einen nassen Herbst. Regen kostet Trauben, lies lieber etwas früher.',bild:'herbst',zeile:'Nasser Jahrgang: viel Regen im Herbst.'},
-  jh:{name:'Jahrhundertjahrgang',t:'Ein Jahrhundertjahrgang',x:'So ein Jahr gab es seit hundert Jahren nicht: ein goldener Herbst ohne Graufäule. Wer jetzt Geduld hat, holt den Wein seines Lebens.',bild:'supersommer',zeile:'Jahrhundertjahrgang: goldener Herbst ohne Graufäule.'}};
+  normal:{sym:'🍇',name:'normaler Jahrgang',t:'Ein normaler Jahrgang',x:'Die Alten erwarten ein Jahr wie viele andere, ohne große Ausreißer. Im Herbst entscheiden die Wochen selbst, wann du liest.',bild:'herbst'},
+  warm:{sym:'☀️',name:'warmer Jahrgang',t:'Ein warmer Jahrgang',x:'Die Alten erwarten einen warmen Herbst mit weniger Regen. Die Trauben werden süß, warte nicht zu lange mit der Lese.',bild:'herbst',zeile:'Warmer Jahrgang: weniger Regen, mehr Sonne im Herbst.'},
+  kuehl:{sym:'🌙',name:'kühler Jahrgang',t:'Ein kühler Jahrgang',x:'Die Alten erwarten einen kühlen Herbst mit vielen kalten Nächten. Die Säure bleibt hoch, und im Dezember friert es eher.',bild:'herbst',zeile:'Kühler Jahrgang: kalte Nächte, im Dezember öfter Frost.'},
+  nass:{sym:'🌧',name:'nasser Jahrgang',t:'Ein nasser Jahrgang',x:'Die Alten erwarten einen nassen Herbst. Regen kostet Trauben, lies lieber etwas früher.',bild:'herbst',zeile:'Nasser Jahrgang: viel Regen im Herbst.'},
+  jh:{sym:'🌟',name:'Jahrhundertjahrgang',t:'Ein Jahrhundertjahrgang',x:'So ein Jahr gab es seit hundert Jahren nicht: ein goldener Herbst ohne Graufäule. Wer jetzt Geduld hat, holt den Wein seines Lebens.',bild:'supersommer',zeile:'Jahrhundertjahrgang: goldener Herbst ohne Graufäule.'}};
 // Platzhalter (Wortlaut 17.8): die Klimagruppen in Worten für "Dein Gebiet", die Gebietswahl und das Lexikon.
 const KLIMA_NAME={kuehl:'kühl',mittel:'mittel',warm:'warm'};
+// Lexikon-Kapitel Gebiet, Eintrag Klimagruppe (Fenster-Plan, Neue Fenster Nr. 5). {liste} sind die Gruppen mit ihren Gebieten, {du} dein Gebiet mit Gruppe.
+const KLIMA_GRUPPE_KOMP='Jedes Gebiet gehört zu einer Klimagruppe: {liste}. {du} In warmen Gebieten reifen die Trauben schneller, in kühlen langsamer, dafür gibt es dort im November keine Graufäule. Die mittleren Gebiete bekommen einen Ausgleich: die Mosel 10 % mehr Ansehen, Rheinhessen 10 % mehr Menge.';
