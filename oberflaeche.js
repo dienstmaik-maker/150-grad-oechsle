@@ -2908,7 +2908,7 @@ const AKT={
   buchDetail(d){
     const l=lot(d.id); if(!l||l.status==='trauben') return;
     const fl=l.status==='flasche', L=l.stufe?lager(l):null, p=preis(l), W=wege(l), kn=[];
-    if(!fl&&!l.stufe) kn.push(`<button data-a="anmelden" data-id="${l.id}">Im Rathaus anmelden</button>`);
+    if(!fl&&!l.stufe) kn.push(`<button data-a="zumAnmelden" data-id="${l.id}">Im Rathaus anmelden</button>`);   // seit 17.3.6.2 der Sprung ins Rathaus wie an Fässern und Kellerbuch (Anmelden nur im Rathaus)
     if(!fl&&l.stufe) kn.push(`<button data-a="abfuellen" data-id="${l.id}">Abfüllen (${num(l.liter)} Flaschen)</button>`);
     if(fl&&ladenFrei()) kn.push(l.regal?`<button data-a="regalRaus" data-id="${l.id}">Aus dem Regal nehmen</button>`:p?`<button data-a="regal" data-id="${l.id}">Ins Regal stellen</button>`:'');
     if(W.length&&!l.regal) kn.push(`<button data-a="verkaufen" data-id="${l.id}">Verkaufen ${W[0].flag} ${eur2(W[0].p)}</button>`);
