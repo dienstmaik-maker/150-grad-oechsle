@@ -1444,6 +1444,8 @@ function tempFuer(m,w,streu){
   if(w==='frost') return (m>=2&&m<=4?-2:-4)+(streu!=null&&streu!==false?st(-2,1):0);
   return Math.max(1,TEMP_MONAT[m]+TEMP_WETTER[w]+(streu!=null&&streu!==false?st(-1,1):0));
 }
+// Seit 17.3.2.5 (Maik 30.11.2026, Entscheidung "Das Wetter steht oben nur bei Frost oder Regen zur Lese"): Besonderes ist Frost oder Regen von September bis November.
+const wetterBes=()=>S.wetter==='frost'||(S.wetter==='regen'&&S.monat>=8&&S.monat<=10);
 const wetterText=()=>`${WETTER[S.wetter].join(' ')}, ${S.temp!=null?S.temp:tempFuer(S.monat,S.wetter)} °C`;
 
 // Seit 13.4.2 (Bauplan 13.4, Maik 21.11.2026): Edelfäulnis kommt nicht mehr von selbst und schiebt das Öchsle nicht mehr an. Sie ist, wie der Frost

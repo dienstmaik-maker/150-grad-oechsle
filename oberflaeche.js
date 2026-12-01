@@ -974,7 +974,9 @@ function wbBetriebKarte(){
   const G=steckbrief(S.region,{fen:1}), ga=FI_AUF.has('gebiet+');
   const geb=`<div class="wbgebiet"><div class="wbkv"><b>${T.gebiet}</b></div><div class="gkopf"><img class="gs" src="bilder/gebiet-${S.region}.webp" alt=""><div class="kv"><span>${G.name}</span><span>${G.art}</span></div></div>
     <div class="sb fklapp"${ga?'':' hidden'}>${G.rumpf}</div><div class="wbkn"><button class="klein sec" data-a="klapp" data-id="gebiet" data-auf="${T.zuklappen}" data-zu="${T.zeigen}">${ga?T.zuklappen:T.zeigen}</button></div></div>`;
-  return wbKarte('betrieb',esc(S.name),wbT(T.klein,{gebiet:R().name}),kopf,`<dl class="wbfakt">${L.join('')}</dl>`+(einZu('gebiet')?'':geb),{bild:wgBild(wgStufe(),JZ[S.monat]),iId:'betrieb',iName:S.name,unter});
+  // Seit 17.3.2.5: Das Rang-Schild der Kopfzeile führt hierher statt in "Dein Stand", deshalb bis 17.3.3 hier der Weg dorthin (Platzhalter, Wortlaut in Meilenstein 17.8).
+  const stand=`<div class="wbkn"><button class="klein sec" data-a="geldInfo">📋 Dein Stand</button></div>`;
+  return wbKarte('betrieb',esc(S.name),wbT(T.klein,{gebiet:R().name}),kopf,`<dl class="wbfakt">${L.join('')}</dl>`+stand+(einZu('gebiet')?'':geb),{bild:wgBild(wgStufe(),JZ[S.monat]),iId:'betrieb',iName:S.name,unter});
 }
 // Info-Panel der Karte "Dein Betrieb": Zustand, Kosten und als Tipps die i-Texte der alten Fenster "Dein Betrieb" und "Dein Gebiet".
 function wbPanelBetrieb(){
@@ -2521,7 +2523,10 @@ function render(){
   const klemmAn=imKlemm(), KA=aufgaben().filter(a=>!a.ruhig), kn=KA.length, krot=KA.some(a=>a.rot);
   if(TAB==='monat'){$('#app').innerHTML=v; zWehen(); return}
   // Seit 12.7 (Maik 21.11.2026): Gebiet und Ansehen fliegen aus der Statusleiste, rechts steht nur noch der Rang, in der Mitte sitzt der Kopf des Spielführers.
-  $('#app').innerHTML=`<div id="top"><div class="wtr" data-a="wetterInfo"><b>${MON[S.monat]} ${S.jahr}</b><small>${wetterText()}</small></div>${fuBereit()?'<button id="tkopf" data-a="fuKopf"></button>':''}<div class="geld" data-a="geldInfo"><b>${geldKurz(S.geld)}</b><small>${duK()}</small></div></div>
+  // Seit 17.3.2.5 (Bauplan 17.3.2, Maik 30.11.2026): Unter dem Monat steht das Wetter nur bei Besonderem (wetterBes), sonst der Monat mit ›, ein Tipp öffnet wetterInfo.
+  // Das Rang-Schild rechts (Geld und Rang) führt von überall aufs Klemmbrett (rangSchild), bis 17.3.3 zur Karte "Dein Betrieb" (Annahme 7).
+  const wb=wetterBes();
+  $('#app').innerHTML=`<div id="top"><div class="wtr${wb?'':' still'}" data-a="wetterInfo" role="button" aria-label="${MON[S.monat]} ${S.jahr}, Wetter und Vorhersage"><b>${MON[S.monat]} ${S.jahr}</b>${wb?`<small>${wetterText()}</small>`:''}</div>${fuBereit()?'<button id="tkopf" data-a="fuKopf"></button>':''}<div class="geld" data-a="rangSchild" role="button" aria-label="Dein Rang, ${duK()}"><b>${geldKurz(S.geld)}</b><small>${duK()}</small></div></div>
   <main>${v}</main>
   <nav id="dock">${SUBS[TAB]&&!klemmAn?`<div id="subs">${zungen().map(s=>`<button class="${SUB===s[0]?'an':''}" data-a="sub" data-id="${s[0]}"><i>${s[1]}</i><b>${SUB_NAME[s[0]]}</b>${SUB===s[0]?'':badge(B[TAB+'/'+s[0]])}</button>`).join('')}</div>`:''}<div id="tabs">${tabs.map(t=>`<button class="${TAB===t[0]&&!klemmAn?'an':''}" data-a="tab" data-id="${t[0]}">${t[1].startsWith('tab-')?`<img src="bilder/${t[1]}.webp" alt="">`:`<span aria-hidden="true">${t[1]}</span>`}<b>${t[2]}</b>${badge(B[t[0]])}</button>`).join('')}<button id="klemm" class="${klemmAn?'an':''}" data-a="tab" data-id="gut" data-sub="aktuell" aria-label="Klemmbrett, ${kn} Aufgaben"><img src="bilder/tab-klemmbrett.webp" alt="">${kn?`<em class="kzahl${krot?' rot':''}">${kn}</em>`:''}</button></div></nav>`;
   panoStell(); wgStart(); ntafelZeig();
@@ -2633,6 +2638,9 @@ const AKT={
     <h4 class="gk">Jeden Monat fällig</h4>${kv('Löhne',eur(K.loehne))}${kv('Feste Kosten',eur(K.basis))}${k?kv('Zinsen',eur(K.zins))+kv('Tilgung',eur(K.tilgung))+kv('Kredit offen',eur(k.rest)):''}${kv('Zusammen',eur(K.basis+K.loehne+K.zins+K.tilgung))}${ziel}${rangLeiter()}${zeitStand()}
     ${mib('geld')}<div class="btns"><button class="sec" data-a="close">Okay</button><button data-a="zurBank">🏦 Zur Bank</button></div>`)},
   // Version 7.6: Wetter oben links als Blatt.
+  // Seit 17.3.2.5 (Annahme 7): Tipp aufs Rang-Schild der Kopfzeile, aufs Klemmbrett und dort "Dein Betrieb" aufgeklappt, bis 17.3.3 den Rang-Knopf baut.
+  // Erst den Ort wechseln (render schließt dabei alle Karten und spielt den Ton des Klemmbretts), dann die Karte öffnen, wie bueroKarte.
+  rangSchild(){const da=TAB==='gut'&&SUB==='aktuell'; geh('gut','aktuell'); if(da) fx('menue'); render(); FI_AUF.clear(); FI_AUF.add('wb:betrieb'); render(); window.scrollTo(0,0); bueroRoll('betrieb')},
   wetterInfo(){fx('menue'); const kv=(a,x)=>`<div class="kv"><span>${a}</span><span>${x}</span></div>`;
     openSheet(`<h3>🌤️ Wetter</h3>${kv('Gebiet',R().name)}${kv('Heute, '+MON[S.monat],wetterText())}${kv('Vorhersage '+MON[(S.monat+1)%12],progText())}<p class="mut" style="margin:10px 0 0">Die Vorhersage stimmt meistens, aber nicht immer.</p><div class="btns"><button class="sec" data-a="close">Okay</button></div>`)},
   zurBank(){closeSheet();geh('stadt','bank');render();window.scrollTo(0,0)},

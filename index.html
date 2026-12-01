@@ -900,6 +900,9 @@ button.leise:active{transform:translateY(1px);filter:none;opacity:.8}
 #top .geld{padding-left:42px;background:url(bilder/kopf-muenzen.webp) 5px 50%/33px auto no-repeat,linear-gradient(#f6e8c6,#e4ca95)}
 #top .geld b{color:#3a1a0c}
 #top .geld b::after,#top .wtr small::after{opacity:.55}
+/* Seit 17.3.2.5 (Entwurf Teil 3): ohne Besonderes steht nur der Monat mit ›, das Schild bleibt so hoch wie das Rang-Schild. */
+#top .wtr.still{display:flex;align-items:center;align-self:stretch}
+#top .wtr.still b::after{content:' ›';opacity:.55;font-weight:400}
 #tkopf{width:54px;height:54px;margin:-27px 0 0 -27px;border:3px solid #d9a845;box-shadow:0 0 0 1.5px #4a2a10,0 0 0 3px rgba(255,214,120,.35),0 3px 6px rgba(0,0,0,.65);font:24px/48px system-ui,sans-serif}
 #tkopf.offen{box-shadow:0 0 0 1.5px #4a2a10,0 0 0 5px rgba(242,199,102,.6),0 3px 6px rgba(0,0,0,.65)}
 /* Seit 16.6.1 (Bauplan 16.6, Timos Bild 08): der Stadtplatz auf dem Holzbrett, das Bild über die volle Breite, die Gebäude als unsichtbare Tippflächen
