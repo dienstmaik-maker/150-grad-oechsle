@@ -1884,3 +1884,15 @@ const WB_TEXT={
     bald:'Ein Wein verdirbt bald', baldN:'{n} Weine verderben bald', fassL:'dazu {l} l im Fass', imFass:'Im Fass', sekt:'Sekt', wein:'Wein', nichtAn:'nicht angemeldet',
     reif:'reif in {n} {mon}', fass:'im Fass', weine:'Weine', flaschen:'Flaschen', imFassL:'Im Fass', wert:'Geschätzter Wert',
     i:'Alle deine Weine im Fass und in der Flasche, je Sorte eine Karte. Was zuerst verdirbt, steht oben. Rot heißt, bald ist es zu spät. Ein Tipp auf einen Wein zeigt alle Angaben und die Knöpfe. Die drei kleinen Siegel zeigen, wie weit der Eintrag auf dem Siegelbrett ist, für den dieser Wein zählt. Wein im Fass, gepanschter Wein und Stufen aus einer anderen Sorte zählen nicht.'}};
+// Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 5, Maik 26.11.2026): Sichtbarkeit je Spielstufe aus dem Fenster-Plan 17, Spalten L (einfach), G (mittel), M (schwer).
+// 'da' von Anfang an, 'aus' ausgeblendet bis frei, eine Zahl heißt grau mit Schloss ab diesem Rang (0 = grau von Anfang an), bis das Fenster frei ist.
+// Was fehlt, ist 'aus' bis frei (die ganze Stadt und alles, was am ruhigen Einstieg hängt). Die Weinberge stehen nach ihrer Rolle (berg_<Rolle>), weil die Sorte je Gebiet anders heißt.
+// Gelesen über sicht(id, frei) in oberflaeche.js. Eingeschaltet wird je Ort in seiner Etappe: Weinberg 17.3.3, Leute und Maschinen 17.3.4, Kellerei 17.3.5, Büro 17.3.6.
+const SICHT={
+  berg_menge:['da','da','da'], berg_sekt:['aus',3,3], berg_spitze:['aus',5,5], berg_sl:['aus','aus','aus'],
+  ein_keller:['da','da','da'], k_sekt:['aus',3,3], schatz:['aus',4,4],
+  leute:['aus',0,0], ein_maschinen:['aus',1,1],
+  botschafter:['aus',5,5], urkunden:['aus',0,0], brett:['da','da','da'],
+  anleitung:['da','da','da'], lexikon:['da','da','da'],
+  namen:['da','da','da'], meingut:['aus',0,0], chronik:['aus',0,0],
+  ton:['da','da','da'], fuehrer:['da','da','da'], spiel:['da','da','da'], idee:['da','da','da']};

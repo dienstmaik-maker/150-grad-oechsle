@@ -1448,6 +1448,12 @@ function wbKarte(id,titel,klein,kopf,auf,o={}){
     ${offen?`<div class="fin wbauf"><div class="wbtrenn">❦</div>${o.unter?`<div class="wbunterz">${o.unter}</div>`:''}${auf||''}</div>`:''}${zu?`<button class="wbzu" data-a="karte" data-id="${id}" aria-label="${esc(titel)} auf- oder zuklappen"><span>${offen?'▴':'▾'}</span></button>`:''}</section>`}
 // Bild der Karte: o.bild (Name ohne Endung, dazu o.bildArt) vor dem Bild der Sorte im Weinberg. o.ohneBild zeigt bis 17.3.2.3 eine leere Bildfläche.
 function wbKBild(id,o){if(o.ohneBild&&!o.bild) return ''; return `bilder/${o.bild||wbBild(id)}.${o.bildArt||'jpg'}`}
+// Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 5): Sichtbarkeit eines Fensters je Spielstufe nach SICHT (zahlen.js). frei ist die Bedingung, die der Ort schon prüft.
+// Liefert 'da', 'aus' oder 'grau'. Grau steht nur der nächste Schritt (Grundaufbau "Umfang und Fortschritt"), alles Spätere bleibt aus.
+function sicht(id,frei){const e=SICHT[id], v=e?e[['einfach','mittel','schwer'].indexOf(S.schwer)]??e[1]:'aus';
+  if(frei||v==='da') return 'da'; return typeof v==='number'&&S.rang>=v?'grau':'aus'}
+// Grauer Zustand im Grundmuster (Stilfibel "Gesperrt"): grauer Punkt mit Schloss und "Ab dem Rang …" als Hinweis, für wbKarte mit o.gesperrt (aufklappbar mit o.aufbar).
+const wbGrauKopf=r=>`<div class="hinw grau wbgrau"><i></i><img src="bilder/sym-schloss.webp" alt="Gesperrt"><em>${wbT(WB_TEXT.gesperrt,{rang:rangN(r)})}</em></div>`;
 // Seit 16.1.3 (Entscheidung 9): Pflanzen und Roden gehen von Januar bis März, wenn die Sorte frei ist (Bedingung wie bis 16.0).
 const wbPflanz=id=>S.monat<=2&&sorteFrei(id)&&!(sektSorte(id)&&!S.sektkeller)&&!(istSL(id)&&slPlatz()<10);
 // Inhalt von "Mehr": Form ändern, der Einsatzplan dieses Weinbergs (beim Weingut-Manager nur der Weg dorthin) und Roden. Platzhalter, Wortlaut in Meilenstein 17.
@@ -1555,7 +1561,7 @@ function vBerg(){
     const f=S.felder[id], so=SORTEN[id], titel=dot(id)+so.name, klein=istSL(id)?`${LAGEN.sued.sym} ${SL_NAME}`:`${LAGEN[lageVon(id)].sym} ${LAGEN[lageVon(id)].kurz}`;
     if(einZu('feld_'+id)) continue;
     // Seit 16.1 (Entscheidung 2): Gesperrte Sorten stehen wieder da, zugeklappt, ausgegraut, mit Timos Schloss, ganz unten (bis 16.0 ausgeblendet).
-    if(!f.reben&&!sorteFrei(id)){zu+=wbKarte(id,titel,klein,`<img class="wbschloss" src="bilder/sym-schloss.webp" alt=""><div class="wbunter">${wbT(WB_TEXT.gesperrt,{rang:RAENGE[sorteAb(id)].name})}</div>`,'',{gesperrt:1,iName:so.name}); continue}
+    if(!f.reben&&!sorteFrei(id)){zu+=wbKarte(id,titel,klein,wbGrauKopf(sorteAb(id)),'',{gesperrt:1,iName:so.name}); continue}   // seit 17.3.2.2 der graue Zustand des Grundmusters
     const sektOhne=sektSorte(id)&&!S.sektkeller, kannLesen=m>=7&&f.menge>0&&!f.gelesen&&(m<11||f.gefroren||f.edel)&&!sektOhne, pflanz=m<=2&&sorteFrei(id)&&!sektOhne&&!(istSL(id)&&slPlatz()<10), schnitt=schnittOffen(id), haengt=f.reben&&f.menge>0&&!f.gelesen&&m>5&&m<7;
     // Seit 16.1.3 (Entscheidung 8): ein Hinweis je Karte, der wichtigste zuerst. Rot vor Düngen, Schneiden, Sommerarbeit, Pflanzen, Eiswein und Überreif, Lesen, erledigt.
     // Sommerschnitt, Ausdünnen und Pflanzen sind zwischen Schneiden und Überreif eingeordnet (Annahme der Bau-Sitzung 16.1).
