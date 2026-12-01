@@ -667,7 +667,11 @@ function vMonat(){
   let b=S.bericht||{titel:`${MON[S.monat]} ${S.jahr}`,zeilen:[]};
   // Alte Spielstände kennen nur Zeilen: Die erste wird zur Schlagzeile.
   if(!b.kopf){const z=b.zeilen||[]; b={...b,kopf:z.length?{t:z[0],text:''}:{t:FLAUTE[S.monat],text:FLAUTE_TEXT[S.monat]},art:[],zeilen:z.slice(1)}}
-  const k=b.kopf, W=b.wetter||[], E=(b.ehr||[]).filter(e=>!e.a), bild=monatBild(), Z=b.zeilen||[], F=b.fuss||[];
+  // Seit 17.3.7.3 (Bauplan 17.3.7, Annahme 3, Maik 26.11.2026 "nur der Kauf und vielleicht das Wetter"): Die erste Ausgabe (Nr. 1) zeigt nur die Meldung zum Kauf und das Wetter.
+  // Artikel, Rubrik, Markt, "Dein Weingut" und Fußzeilen werden weiter erzeugt (zeitung), hier nur nicht gezeichnet, ab Nr. 2 ist alles wie bisher.
+  // Der Wortlaut des Weggelassenen steht in _geschichte entwurf.md unter "Aus 17.3 für 17.8", für den Spielführer.
+  const erst=b.nr===1&&!b.kopf.sonder&&!b.kopf.ende;
+  const k=b.kopf, W=erst?[]:b.wetter||[], E=erst?[]:(b.ehr||[]).filter(e=>!e.a), bild=monatBild(), Z=erst?[]:b.zeilen||[], F=erst?[]:b.fuss||[];
   // Version 9.0: Weingut der eigenen Stufe. Beginnt eine neue Jahreszeit, liegt erst die alte darunter (S.bildJz merkt sich die zuletzt gezeigte), außer im Monat eines Aufstiegs.
   const wg=/^weingut-/.test(bild), st=wgStufe(), jz=JZ[S.monat], wech=wg&&S.bildJz&&S.bildJz!==jz&&!wgAuf(S.feier)?wgBild(st,S.bildJz):null;
   const blur=wg&&!wgGross(st)?`<div class="iblur" style="background-image:url(bilder/${bild}.jpg)"></div>`:'';
@@ -677,7 +681,7 @@ function vMonat(){
   const liste=x=>x.liste?`<div class="zliste">${x.liste.map(r=>`<div class="${r.du?'du':''}"><span>${esc(r.platz)}.</span><b>${r.m?esc(r.m)+' ':''}${esc(r.name)}</b><span>${esc(r.p)} P.</span></div>`).join('')}</div>`:'';
   // Artikel: höchstens ein kleines Foto, und nie dasselbe wie oben.
   let frei=1;
-  const art=(b.art||[]).map(a=>{const f=(frei||a.foto)&&a.bild&&a.bild!==k.bild?(a.foto||(frei=0),foto(a,'klein')):''; return `<div class="zart">${f}<h3>${esc(a.t)}</h3>${a.text?`<p>${esc(a.text)}</p>`:''}${liste(a)}</div>`}).join('');
+  const art=(erst?[]:b.art||[]).map(a=>{const f=(frei||a.foto)&&a.bild&&a.bild!==k.bild?(a.foto||(frei=0),foto(a,'klein')):''; return `<div class="zart">${f}<h3>${esc(a.t)}</h3>${a.text?`<p>${esc(a.text)}</p>`:''}${liste(a)}</div>`}).join('');
   const haengt=S.monat>=7&&weinberge().some(id=>S.felder[id].menge>0&&!S.felder[id].gelesen);
   const nah=wg?nahBild(st):null;
   // Seit 16.2.1: Kachel Boden wie die Sorten-Karten (wbDuengNoetig, wbDuengRot), bis 16.1 Rot und Düngen ist dran unter 80.
@@ -694,10 +698,10 @@ function vMonat(){
     ${E.map(e=>`<div class="zehr"><span>${esc(e.i)}</span><b>${esc(e.t)}</b></div>`).join('')}
     ${liste(k)}${k.ende?endeHtml(k):''}
     <div class="zwetter"><div><small>Wetter heute</small>${wetterText()}</div><div><small>Vorhersage ${MON[(S.monat+1)%12]}</small>${progText()}</div></div>
-    ${ratHtml(b,k)}${art}
+    ${erst?'':ratHtml(b,k)}${art}
     ${W.length?`<div class="zart"><h3>Aus dem Weinberg</h3><ul>${W.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>`:''}
     ${Z.length?`<div class="zart"><h3>Kurz gemeldet</h3><ul>${Z.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>`:''}
-    <div class="zzwei"><div>${haengt?oeBericht():marktBericht()}</div><div>${rechts}</div></div>
+    ${erst?'':`<div class="zzwei"><div>${haengt?oeBericht():marktBericht()}</div><div>${rechts}</div></div>`}
     ${F.length?`<div class="zfussz">${F.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
   </div><div class="zende"></div></div>
   <div class="ifuss"><button data-a="infoWeiter">${k.schluss?'Zum Küchentisch':k.ende?'Weiterspielen':'Weiter'} ▶</button></div><div class="ischw"></div></div>`;
@@ -775,10 +779,11 @@ function spFeierStart(){
 // Bei der Wende erst nach dem Rauszoomen überblenden.
 function vWachs(F){
   // Seit 10.2.1 auch beim Spielstart nach dem Kaufvertrag: Hof 1 im Sommer blendet in die Jahreszeit des Startmonats über, dann kommt der Winzerbote (Maik 19.11.2026).
+  // Seit 17.3.7.3 (Annahme 2, Maik 26.11.2026): Der Satz beim Überblenden erklärt den Sprung vom Sommer in den Januar (START_NOTAR), bis dahin "Viel Arbeit, aber jetzt gehört er dir.".
   if(F.start){const bs=(z,kl)=>`<div class="wbild ${kl}" style="background-image:url(bilder/${wgBild(1,z)}.jpg);--wr:1.5"></div>`;
     return `<div id="feier" class="buehne wachs wtor" data-a="wachsAlle">${bs('sommer','walt')}${bs(JZ[S.monat],'wneu')}<div class="fverl"></div>
     <div class="fkarte"><small>🏡 ${esc(S.name)}</small><h2><span class="wvon">Gekauft im Sommer</span><span class="wzu">${MON[S.monat]} ${S.jahr}: Es geht los</span></h2>
-    <p class="wsatz">Viel Arbeit, aber jetzt gehört er dir.</p></div>
+    <p class="wsatz">${wbT(START_NOTAR,{jz:JZ_NAME[JZ[S.monat]]||'Winter'})}</p></div>
     <div class="ifuss"><button data-a="feierEnde">Zum Winzerboten ▶</button></div><div class="ischw"></div></div>`}
   const a=F.von+1, b=F.zu+1, rn=i=>esc(frau()&&RAENGE[i].w||RAENGE[i].name);
   const bild=(st,kl)=>`<div class="wbild ${kl}${wgGross(st)?' gross':''}" style="background-image:url(bilder/${wgBild(st,'sommer')}.jpg);--wr:${wgGross(st)?1.777:1.5}"></div>`;

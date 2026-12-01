@@ -627,6 +627,8 @@ const SUB_NAME={berg:'Weinberg',keller:'Kellerei',leute:'Leute',masch:'Maschinen
 // Seit 13.1 (Maik 21.11.2026): Spielstände von vor dem großen Umbau (bis 12.9.5, Marke v7) laufen nicht weiter. Neue tragen v13, lies gibt nur diese zurück.
 // liesAlt findet alle älteren. Sie bleiben liegen, bis ein neues Spiel den Platz überschreibt oder der Spieler sie löscht. Album und Bestenliste liegen getrennt und bleiben.
 // Davor (seit 7.0, Maik 16.11.2026) galt dasselbe mit der Marke v7 für Stände aus 5.1 und älter.
+// Seit 17.3.7.3 (Bauplan 17.3.7, Annahme 2): Satz beim Überblenden vom Sommerbild in den Startmonat, {jz} ist die Jahreszeit. Platzhalter, Wortlaut in Meilenstein 17.8.
+const START_NOTAR='Bis beim Notar alles fertig war, ist es {jz} geworden. Jetzt gehört er dir.';   // {jz} aus JZ_NAME
 const ALT_SATZ='Dieser Spielstand stammt aus der Zeit vor dem großen Umbau und läuft hier nicht weiter. Album und Bestenliste bleiben, hier fängt eine neue Familie an.';
 // Seit 12.2 (Maik 20.11.2026, Frage 4): Beim ersten Kauf jeder Maschinenart und beim Sektkeller schreibt der Winzerbote im nächsten Monat einmal einen Artikel mit Bild.
 // Die Käufe merkt sich S.boteKauf bis zur nächsten Ausgabe, S.maschBote welche Maschinenarten schon einen Artikel hatten.
