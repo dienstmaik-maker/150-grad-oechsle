@@ -2332,7 +2332,7 @@ const FU_ZEIG={
   'e1-07':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-08':{sel:['#top .wtr']},
   'e1-09':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
-  'e1-10':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},   // seit 16.5.6 das i der Karte Fassraum
+  'e1-10':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_faesser"]']},   // seit 16.5.6 das i der Karte Fassraum, seit 17.3.5.1 der Karte Fässer (Lager aufgelöst)
   'e1-11':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'e1-12':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-13':{tab:'gut',sub:'keller',karte:'k_keltern',sel:['[data-a="keltern"]','#wb_k_keltern']},   // seit 16.5.2 mit aufgeklappter Karte
@@ -2405,13 +2405,13 @@ const FU_ZEIG={
   'w5':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'w6':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(S.lots.find(fuLange)),sel:()=>{const l=S.lots.find(fuLange); return [l?`.bzeile[data-a="buchDetail"][data-id="${l.id}"]`:'','.wkband']}},
   'w7':{tab:'stadt',sub:'bank',sel:[fiSel('kredit')]},
-  'w8':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},
+  'w8':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_faesser"]']},
   'w9':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'h1':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'h2':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   'h3':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   // Kniffe
-  'k02':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},
+  'k02':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_faesser"]']},
   'k03':{tab:'buero',sub:'erfolge',sel:[fiSel('brett'),'[data-a="buero"][data-id="erfolge"]']},   // seit 16.7.6 die Karte Siegelbrett, das Weinarchiv gibt es nicht mehr
   'k04':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'k05':{tab:'gut',sub:'aktuell',karte:'rang',sel:['[data-a="gebietSb"]','#wb_rang']},   // seit 17.3.3.4 im Rang-Block auf dem Klemmbrett (bis 17.3.3 in der Karte Dein Betrieb)
