@@ -1844,12 +1844,15 @@ function kKeltern(){
 function kFass(){
   const K=WB_TEXT.keller, H=K.hin, T=WB_TEXT.lager, fa=einZu('abfuellen')?[]:S.lots.filter(l=>l.status==='fass'), bald=fa.filter(l=>l.fassMonate>=5).length, bereit=fa.filter(l=>l.stufe).length;
   const bel=fassBelegt(), frei=Math.max(0,S.fassraum-bel), kf=fassKap()-S.fassraum, KM=MGR_BEREICHE.weingut.name;
-  const hw=!fa.length?['grau',wbT(H.fassFrei,{l:num(frei)})]:bald?['rot',bald===1?H.bald:wbT(H.baldN,{n:bald})]:bereit?['gelb',bereit===1?H.bereit:wbT(H.bereitN,{n:bereit})]:['gelb',H.anmelden];
-  const kopf=kHin(...hw)+kBal(K.faesser,S.fassraum?Math.min(100,bel/S.fassraum*100):0,bald?'rot':'fass',wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}));
-  const Z=fa.map(l=>{const rest=8-l.fassMonate; return fz(dot(l.sorte)+lotName(l),
+  const hw=!fa.length?['grau',wbT(H.fassFrei,{l:num(frei)})]:bald?['rot',bald===1?H.bald:wbT(H.baldN,{n:bald})]:bereit?['gelb',bereit===1?H.bereit:wbT(H.bereitN,{n:bereit})]:fa.some(l=>!gaert(l))?['gelb',H.anmelden]:['grau',TAKT_TEXT.hinGaert];   // seit 17.5.5: nur gärende Weine
+  // Seit 17.5.5 (Bauplan 17.5.5 Annahme 7, Fenster-Plan Nr. 9): am Fass-Balken je Lese in der Gärzeit eine Zeile "6.000 l Riesling gären bis September" (auch die
+  // Sekt-Trauben, die im Fass gären). Ein gärendes Fass hat statt "Im Rathaus" die Zeile "gärt bis …", nur als Federweißer darf es schon ins Rathaus (Annahme 2).
+  const gz=S.lots.filter(l=>(l.status==='fass'||l.status==='sektTr')&&gaert(l)).map(l=>`<div class="wbunter">${wbT(TAKT_TEXT.zeile,{l:num(l.liter),name:SORTEN[l.sorte].name+(l.sekt?'-Sekt':''),mon:gaerMon(l)})}</div>`).join('');
+  const kopf=kHin(...hw)+kBal(K.faesser,S.fassraum?Math.min(100,bel/S.fassraum*100):0,bald?'rot':'fass',wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}))+gz;
+  const Z=fa.map(l=>{const rest=8-l.fassMonate, ga=gaert(l)&&!l.stufe, gT=ga?wbT(TAKT_TEXT.gaert,{mon:gaerMon(l)}):''; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
-      `${l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen.</span>`:''}`,
-      l.stufe?`<button class="klein" data-a="abfFenster" data-id="${l.id}">Abfüllen</button>`:`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.keller.imRathaus}</button>`)});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus
+      `${ga?gT[0].toUpperCase()+gT.slice(1)+'. ':l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen.</span>`:''}`,
+      ...(l.stufe?[`<button class="klein" data-a="abfFenster" data-id="${l.id}">Abfüllen</button>`]:ga&&pruefeAnmeldung(l,'feder').length?[]:[`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.keller.imRathaus}</button>`]))});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus
   const raum=`<div class="wbtrenn">❦</div><h4 class="kanl">${K.fassraumT}</h4>`+kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
     +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`
     +`<div class="wbklein">${kf<500?'Für mehr Fassraum brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kf)} l.`}</div>`
@@ -1865,10 +1868,11 @@ function kSekt(){
   const an=!!S.sektAnlage, ak=!an&&fuR65Zeit();   // 13.5.8: frei ist hier der freie Fassraum, deshalb über fuR65Zeit (Fehler seit 13.5.1)
   const l3=kellerMacht('sekt'), sk=sektKosten(), T=sektTrauben(), A=sektAufHefe();   // seit 14.7.5 nur auf Automatik
   const rest=A.map(l=>lager(l).min-l.flMonate), fertig=rest.some(n=>n<=0), naechst=A.length?Math.min(...rest):null;
-  const hw=T.length?['gelb',H.sektTr]:fertig?['gelb',H.sektFertig]:A.length?['gruen',H.sektReift]:['grau',H.sektLeer];
+  // Seit 17.5.5 (Annahme 5): Sekt-Trauben gären erst im Fass, solange ohne Knopf und ohne Mahnung, mit "Gärt bis …" (gaert, kern.js).
+  const hw=T.some(l=>!gaert(l))?['gelb',H.sektTr]:fertig?['gelb',H.sektFertig]:A.length?['gruen',H.sektReift]:T.length?['grau',TAKT_TEXT.hinGaert]:['grau',H.sektLeer];
   const p=A.length?Math.max(...A.map(l=>Math.min(100,l.flMonate/lager(l).min*100))):0;
   const kopf=kHin(...hw)+kBal(K.hefe,p,'',A.length?(fertig?K.hefeFertig:wbT(K.hefeUnter,{n:naechst,mon:naechst===1?'Monat':'Monate'})):'');
-  const Z=[...T.map(l=>fz(dot(l.sorte)+lotName(l),`${num(l.liter)} Flaschen · frisch gelesen · ${l.hefe||SEKT_REIFE} Monate auf der Hefe gewählt`,
+  const Z=[...T.map(l=>gaert(l)?fz(dot(l.sorte)+lotName(l),`${num(l.liter)} Flaschen · frisch gelesen · ${l.hefe||SEKT_REIFE} Monate auf der Hefe gewählt`,wbT(l3?TAKT_TEXT.sektKm:TAKT_TEXT.sekt,{mon:gaerMon(l)})):fz(dot(l.sorte)+lotName(l),`${num(l.liter)} Flaschen · ${l.gaerBis!=null?'vergoren':'frisch gelesen'} · ${l.hefe||SEKT_REIFE} Monate auf der Hefe gewählt`,
       l3?'Deine Kellerleute legen ihn beim Weiterblättern in den Sektkeller.':`<span class="rot">Muss diesen Monat in den Sektkeller, sonst verdirbt alles.</span> Sektflasche, Korken und Agraffe kosten ${eur(Math.round(l.liter*sk))}.`,
       `<button class="klein" data-a="sektUmlagern" data-id="${l.id}">In den Sektkeller</button>`)),
     ...A.map(l=>{const n=lager(l).min-l.flMonate, fe=n<=0; return fz(dot(l.sorte)+lotName(l),`${num(l.liter)} Flaschen · Qualität ${l.qp}`,
@@ -3396,25 +3400,31 @@ const AKT={
     const L=S.schwer==='einfach', M=S.schwer==='schwer', Z=leseZeilen(id);
     let h=`<div class="lesefen"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}${M&&Z?` · ${Z.oe}° Öchsle · ${num1(Z.sa)} g/l Säure`:''}</p>`;
     if(!Z) return leseSpielSheet(id);
-    const vz=Z.zeilen[Z.vor], an=M?null:vz.stil, vw=kellerMacht('sekt'), H=[[SEKT_REIFE,`${SEKT_REIFE} Monate auf der Hefe`],[HEFE_LANG,`${HEFE_LANG} Monate auf der Hefe, +${HEFE_LANG_P} % Preis und Jury-Punkte`]].filter(([x])=>!vw||x===sektVorwahl());
+    // Seit 17.5.5 (Bauplan 17.5.5 Annahme 4, Maiks Entscheidung 4): Eine Zeile, deren Liter nicht in den freien Fassraum passen, ist grau mit "Es fehlen … l Fassraum",
+    // darunter ein leiser Sprung "Zum Fassraum" (zumFassraum), die aufgedeckten Wochen bleiben. Kauft der Weingut-Manager den Fassraum, sagt die Zeile das und bleibt frei.
+    // Ist die vorausgewählte Zeile grau, ist die nächste freie vorausgewählt, sonst keine.
+    const FZ=z=>leseFass(z.liter), zu=z=>{const F=FZ(z); return !!F&&!F.mgr}, vz0=Z.zeilen[Z.vor], vz=zu(vz0)?Z.zeilen.find(z=>!zu(z))||vz0:vz0, KM=MGR_BEREICHE.weingut.name;
+    const fzT=F=>F?wbT(F.mgr?TAKT_TEXT.mgr:F.grund==='geld'?TAKT_TEXT.mgrGeld:F.grund==='leute'?TAKT_TEXT.mgrLeute:TAKT_TEXT.fehlt,{l:num(F.mgr?F.n:F.fehlt),mgr:KM}):'';
+    const an=M||zu(vz)?null:vz.stil, vw=kellerMacht('sekt'), H=[[SEKT_REIFE,`${SEKT_REIFE} Monate auf der Hefe`],[HEFE_LANG,`${HEFE_LANG} Monate auf der Hefe, +${HEFE_LANG_P} % Preis und Jury-Punkte`]].filter(([x])=>!vw||x===sektVorwahl());
     h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${M?`<span class="tr">${vz.rt} %</span>`:''}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`;
     if(!L&&!M){const n=leseNoch(id,Z.oe); if(n) h+=`<p class="lzeile">${n}</p>`}
     if(Z.roh!==Z.zeilen[0].stil&&Z.roh!=='tafel') h+=`<p class="lzeile">Für ${stilName(Z.roh)} reicht dein Rang noch nicht, das geht ab dem Rang ${rangN(stufeFreiAb(Z.roh))}.</p>`;
     h+=`<p class="mut" style="margin:8px 0">Welcher Wein soll es werden?</p>`;
-    const zeile=(z,hf,ht)=>{const sg=z.stil==='tafel'?'qba':z.stil==='sekt'?null:z.stil, istAn=an===z.stil&&(!hf||hf===H[0][0]);
-      return `<button class="wahl stil${istAn?' an':''}" data-a="wahlSetz" data-ziel="leseJa" data-id="${id}" data-stil="${z.stil}"${hf?` data-h="${hf}"`:''} ${z.liter<=0?'disabled':''}>${sg?`<img src="bilder/siegel-${sg}.webp" alt="">`:'<span class="sgl">🍾</span>'}<div><span class="sn">${stilName(z.stil)}</span><span class="sw">${LESE_TRAUBEN[z.la]}${ht?', '+ht:''}</span><span class="sl">${num(z.liter)} ${z.stil==='sekt'?'Flaschen':'l'} ${sterneH(z.sterne)}${M?` ${z.rt} %`:''}<span class="se"> · Wert rund ${eur(z.wert)}</span></span></div></button>`};
+    const zeile=(z,hf,ht)=>{const sg=z.stil==='tafel'?'qba':z.stil==='sekt'?null:z.stil, istAn=an===z.stil&&(!hf||hf===H[0][0]), F=FZ(z), g=zu(z);
+      return `<button class="wahl stil${istAn?' an':''}" data-a="wahlSetz" data-ziel="leseJa" data-id="${id}" data-stil="${z.stil}"${hf?` data-h="${hf}"`:''} ${z.liter<=0||g?'disabled':''}>${sg?`<img src="bilder/siegel-${sg}.webp" alt="">`:'<span class="sgl">🍾</span>'}<div><span class="sn">${stilName(z.stil)}</span><span class="sw">${LESE_TRAUBEN[z.la]}${ht?', '+ht:''}</span><span class="sl">${num(z.liter)} ${z.stil==='sekt'?'Flaschen':'l'} ${sterneH(z.sterne)}${M?` ${z.rt} %`:''}<span class="se"> · Wert rund ${eur(z.wert)}</span></span>${F?`<span class="sl lfass${g?' rot':''}">${fzT(F)}</span>`:''}</div></button>`};
     h+=Z.zeilen.map(z=>z.stil==='sekt'?H.map(([x,ht])=>zeile(z,x,ht)).join(''):zeile(z)).join('');
+    if(Z.zeilen.some(zu)) h+=`<div class="btns lleise"><button class="leise" data-a="zumFassraum">${TAKT_TEXT.sprung}</button></div>`;
     if(!M) h+=`<div class="tipp"><i>💬</i><span>${leseRat(Z)}</span></div>`;
     if(leseFaktor(id)<1) h+=`<p class="rot">Deine Ernteleistung reicht nur für ${Math.floor(leseFaktor(id)*100)}\u00a0%. Den Rest liest keiner, er ist verloren.</p>`;
     if(handFeld(f)) h+=`<p class="hilfe" style="margin:8px 0 0">${handText(f,'')}</p>`;
-    h+=`<p class="mut" style="margin:8px 0 0">Jeden Weinberg liest du einmal im Jahr, ganz. Die Trauben kelterst du noch diesen Monat.${Z.zeilen.some(z=>z.stil==='sekt')?` Den Sekt legst du danach in den Sektkeller${vw?', das machen deine Kellerleute':''}, Flasche, Korken und Agraffe kosten ${eur(Math.round(Z.zeilen[0].liter*sektKosten()))}.`:''}</p>`;
+    h+=`<p class="mut" style="margin:8px 0 0">Jeden Weinberg liest du einmal im Jahr, ganz. Die Trauben kelterst du noch diesen Monat.${taktAn()?' '+TAKT_TEXT.hinweis:''}${Z.zeilen.some(z=>z.stil==='sekt')?` Den Sekt legst du danach in den Sektkeller${vw?', das machen deine Kellerleute':''}, Flasche, Korken und Agraffe kosten ${eur(Math.round(Z.zeilen[0].liter*sektKosten()))}.`:''}</p>`;
     const vor=an?{ziel:'leseJa',id,stil:an,...(an==='sekt'?{h:H[0][0]}:{})}:null;
     lesefenZeig(h+`${mib('lese')}<div class="btns unten"><button class="leise" data-a="lesen" data-id="${id}">${LESE_SPIEL.zurueck}</button>${wahlKnopf('Lesen',vor)}</div></div>`);
   },
   // Version 4.4: danach im Weinberg bleiben und neu zeichnen, damit der Lesen-Knopf sofort verschwindet. Seit 17.4.3 mit dem Weinstil (und beim Sekt dem Hefelager).
   // Seit 17.5.2 zum Stand der aufgedeckten Wochen (lese mit jetzt, Annahme 3).
   leseJa(d){closeSheet(); const t=TAB,s=SUB,y=window.scrollY, l=lese(d.id,d.stil,d.h?+d.h:undefined,true); TAB=t; SUB=s; save(); render(); window.scrollTo(0,y);
-    if(l&&l.sekt) meldung('Sekt-Trauben im Keller',`${num(l.liter)} Flaschen ${lotName(l)} warten im Keller. ${kellerMacht('sekt')?'Deine Kellerleute legen sie beim Weiterblättern in den Sektkeller.':'Leg sie noch diesen Monat im Keller in den Sektkeller, sonst verderben sie.'} Nach ${lager(l).min} Monaten auf der Hefe wird abgefüllt.`,'sektkeller')},
+    if(l&&l.sekt) meldung('Sekt-Trauben im Keller',`${num(l.liter)} Flaschen ${lotName(l)} warten im Keller. ${gaert(l)?wbT(kellerMacht('sekt')?TAKT_TEXT.sektKm:TAKT_TEXT.sekt,{mon:gaerMon(l)}):kellerMacht('sekt')?'Deine Kellerleute legen sie beim Weiterblättern in den Sektkeller.':'Leg sie noch diesen Monat im Keller in den Sektkeller, sonst verderben sie.'} Nach ${lager(l).min} Monaten auf der Hefe wird abgefüllt.`,'sektkeller')},
   // Seit 13.5.8: die zwei Handgriffe beim Sekt, bis Lagerarbeiter Stufe 3.
   sektUmlagern(d){const l=lot(d.id); if(!sektUmlagern(l)) return; save(); render(); meldung('Sekt auf der Hefe',`${num(l.liter)} Flaschen ${lotName(l)} liegen jetzt im Sektkeller, abfüllen kannst du ${inMonaten(lager(l).min)}.${l.ans?` +${l.ans} Ansehen für den ersten Sekt des Jahres.`:''}`,'sektkeller')},
   sektAbfuellen(d){const l=lot(d.id); if(!l||!sektFertig(l)) return; sektAbfuellen(l); save(); render()},
@@ -3551,6 +3561,8 @@ const AKT={
     if(S.geld<GAESTEHAUS_PREIS) return meldung('Zu wenig Geld',wbT(K.geld,{preis:P}),'nah-gaestezimmer');
     frageSheet(`${sbild('nah-gaestezimmer')}<h3>${esc(K.frage)}</h3><p>${esc(wbT(K.frageText,{preis:P}))}</p><p class="mut">${esc(K.frageKlein)}</p><div class="btns"><button class="sec" data-a="close">${esc(K.nein)}</button><button class="vb" data-a="gaestehausJa">${esc(K.bauen)}</button></div>`)},
   // Sprung aus dem Hinweis "Lesetrupps unterwegs" (truppUnterwegs): Fenster zu, Ort Leute, Karte Gästehaus aufgeklappt und sichtbar.
+  // Seit 17.5.5 (Annahme 4): aus der Weinstil-Wahl in die Kellerei, Karte Fässer aufgeklappt mit "Fässer kaufen". Die aufgedeckten Wochen bleiben (S.woche).
+  zumFassraum(){closeSheet(); geh('gut','keller'); render(); FI_AUF.clear(); FI_AUF.add('wb:k_faesser'); render(); const k=$('#wb_k_faesser [data-a="kaufFass"]')||$('#wb_k_faesser'); if(k) k.scrollIntoView({block:'center'})},
   zumGaestehaus(){closeSheet(); geh('gut','leute'); render(); FI_AUF.clear(); FI_AUF.add('wb:gaestehaus'); render(); const k=$('#wb_gaestehaus'); if(k) k.scrollIntoView({block:'center'})},   // wie zumAnmelden
   gaestehausJa(){if(!gaestehausBauen()) return; fx('stempel'); closeSheet(); save(); render(); meldung(TRUPP_TEXT.karte.fertig,TRUPP_TEXT.karte.fertigText,'nah-gaestezimmer')},
   sektKeller(){

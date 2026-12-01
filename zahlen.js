@@ -2174,5 +2174,5 @@ const GAERZEIT=1;
 // zeile am Fass-Balken der Kellerei je Lese in der Gärzeit, sekt und sektKm in der Sekt-Karte und nach der Sekt-Lese.
 const TAKT_TEXT={fehlt:'Es fehlen {l} l Fassraum', sprung:'Zum Fassraum', mgr:'Dein {mgr} kauft {l} l Fassraum dazu',
   mgrGeld:'Es fehlen {l} l Fassraum, dein {mgr} kauft keinen unter deiner Geldgrenze', mgrLeute:'Es fehlen {l} l Fassraum, deinem {mgr} fehlen Kellerleute dafür',
-  gaert:'gärt bis {mon}', zeile:'{l} l {name} gären bis {mon}', hinweis:'Jede Lese gärt im Lesemonat und im Monat danach im Fass, erst dann kannst du sie anmelden.',
+  gaert:'gärt bis {mon}', hinGaert:'Der Wein gärt', zeile:'{l} l {name} gären bis {mon}', hinweis:'Jede Lese gärt im Lesemonat und im Monat danach im Fass, erst dann kannst du sie anmelden.',
   sekt:'Gärt bis {mon} im Fass, danach kommt er in den Sektkeller.', sektKm:'Gärt bis {mon} im Fass, danach legen ihn deine Kellerleute in den Sektkeller.'};
