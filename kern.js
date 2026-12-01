@@ -309,7 +309,7 @@ function bodenVerduennen(){const T=lagenBelegung().T, F=S.bodenFl=S.bodenFl||{ei
 // Seit 14.7.4 (Annahme 10) je Weinberg: G[id] = {gut, zd} aus seinem eigenen Bodenschnitt und seinen Düngungen. Jede Lage trägt genau eine Sorte (lageVon).
 function bodenJahr(G,Z){bodenVerduennen(); const T=lagenBelegung().T, P=S.bodenP, L=S.bodenStL=S.bodenStL||{};
   for(const id of R().sorten){const lg=lageVon(id), g=G[id]; if(g&&g.gut&&T[lg]>0) P[lg]=epRund(Math.min(BODEN_MAX,(P[lg]||0)+BODEN_PUNKTE[lg]*g.zd))}
-  // Seit 14.4.4: Die Spitzenlage hat eigene Bodenpunkte (f.bodenP), sammelt wie der Südhang und wird durch Zukauf nicht verdünnt. Beim Terroir kommen Weinkenner und Presse.
+  // Seit 14.4.4: Die Spitzenlage hat eigene Bodenpunkte (f.bodenP), sammelt wie der Südhang und wird durch Zukauf nicht verdünnt. Beim Terroir kommen Weinkenner und Weinjournalisten.
   const sl=slFeld(); if(sl&&sl.reben>0){const k=slKenn(), g=G[k]||{}; if(g.gut) sl.bodenP=epRund(Math.min(BODEN_MAX,(sl.bodenP||0)+BODEN_PUNKTE.sued*g.zd)); const st=wbBoden(k);
     if(st>(sl.bodenSt||0)){sl.bodenSt=st; S.bodenSt=Math.max(S.bodenSt||0,st); Z.push(BODEN_LAGE_BOTE.replace('{lage}',SORTEN[k].name).replace('{stufe}',BODEN_STUFEN[st]));
       if(st>=BODEN_STUFEN.length-1) Z.push(SL_BOTE.terroir.replace('{lage}',SL_NAME).replace('{ans}',ruhm(SL_ANS_TERROIR)))}}
@@ -322,7 +322,7 @@ function pflegeAuf(Z,id,st){
   if(st===1&&rl==='menge'&&!G.rebstock){G.rebstock=S.jahr; Z.push(GESCH_TEXT.rebstock)}
   if(st===2&&!G.premier){G.premier=S.jahr; Z.push(GESCH_TEXT.premier)}
   if(st===3&&!G['gc_'+rl]){G['gc_'+rl]=S.jahr; if(!(rl==='spitze'&&terroir(id))) feierNachDazu({welt:'gc',k:rl,id})}
-  // Seit 14.4.4: Grand Cru der Spitzenlage bringt einmal SL_ANS_GC Ansehen mit dem Besuch von Weinkennern und Presse.
+  // Seit 14.4.4: Grand Cru der Spitzenlage bringt einmal SL_ANS_GC Ansehen mit dem Besuch von Weinkennern und Weinjournalisten.
   if(st===3&&istSL(id)&&!S.felder[id].gcAns){S.felder[id].gcAns=S.jahr; Z.push(SL_BOTE.gc.replace('{lage}',SL_NAME).replace('{ans}',ruhm(SL_ANS_GC)))}
   if(st===3&&rl==='spitze') vollendetPruef(Z);
 }
@@ -546,7 +546,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a), rint=(a,b)=>Math.floor(rnd(a,b+1)), clam
 // immer dieselbe Zahl zwischen 0 und 1 (Rechnung wie zufallH in _h.js). Neu laden ändert Wetter, Kälteeinbruch, Vorhersage und Weinberg also nicht.
 // Themen: 1 Wetter, 2 Kälteeinbruch (ruht seit 13.4.2), 3 Vorhersage, 4 Edelfäulnis (ruht seit 13.4.2), 5 Öchsle-Streuung, 6 Ertrag, 7 Reben-Sterben, 8 Temperatur,
 // 9 Schädlinge (Plan), 10 Schädlinge (Schaden), 11 Herbst-Wagnis (seit 13.4.2), 12 Jahrhundertjahre, 13 Verschiebung beim Wagnis (seit 13.7.1),
-// 15 Jahrgang, 17 Wetterkarten ziehen, 18 Hagel (seit 17.4.1, jahrgang). nr trennt Sorten und Würfe im selben Monat.
+// 14 Freischaltung mit Spanne (FREI.ab), 15 Jahrgang, 16 Auktionen (sichere Jahre), 17 Wetterkarten ziehen, 18 Hagel (seit 17.4.1, jahrgang),
+// 19 bis 22 Vorhersage im Juli (seit 17.5.1, VH_THEMA: Zeichen, Bauernregel, Wetterfrosch, Wetterwarte). nr trennt Sorten und Würfe im selben Monat.
 // Die Startzahl entsteht über Math.random, damit Messläufe mit festem Zufall wiederholbar bleiben. Ohne Startzahl würfelt fest() wie früher.
 const zfNeu=()=>Math.floor(Math.random()*4294967296)|0;
 function fest(thema,nr,jahr=S.jahr,monat=S.monat){

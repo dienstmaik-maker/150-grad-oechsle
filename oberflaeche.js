@@ -54,12 +54,13 @@ setInterval(()=>{
   if(t-ZEIT_TIPP>=ZEIT_LEER*1000){if(ZEIT_OFFEN){S.zeit=Math.max(0,S.zeit-ZEIT_OFFEN); ZEIT_OFFEN=0}; return}
   S.zeit+=d; ZEIT_OFFEN+=d;
 },1000);
+// Seit 17.6.6.5 (Bauplan 17.6.6, Annahme 8): "Bis zum Rang" mit der Kurzform (rangK), sonst bricht "Weingutsbesitzerin" bei 375 Pixel um (seit 17.3).
 function zeitStand(){
   if(S.zeit==null) return '';
   const kv=(a,x)=>`<div class="kv"><span>${a}</span><span>${x}</span></div>`, mon=monatNr()-(S.zeitAb||0);
   const L=(S.zeitRang||[]).slice().sort((a,b)=>a.r-b.r);
   return `<h4 class="gs">⏱️ Spielzeit</h4>${kv('Gesamt',zeitTxt(S.zeit))}${kv('Je Spieljahr',mon>=1?zeitTxt(S.zeit/mon*12):'noch kein Monat')}
-    ${L.length?`<h4 class="gk">Bis zum Rang</h4>${L.map(x=>kv(esc(rangN(x.r)),`Jahr ${x.j}, nach ${zeitTxt(x.s)}`)).join('')}`:''}
+    ${L.length?`<h4 class="gk">Bis zum Rang</h4>${L.map(x=>kv(esc(rangK(x.r)),`Jahr ${x.j}, nach ${zeitTxt(x.s)}`)).join('')}`:''}
     ${S.zeitAlt?`<p class="mut" style="margin:6px 0 0">Gezählt seit 8.3, die Zeit davor kennt das Spiel nicht.</p>`:''}`;
 }
 document.addEventListener('visibilitychange',()=>{
