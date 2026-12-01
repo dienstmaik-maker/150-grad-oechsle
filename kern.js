@@ -28,8 +28,6 @@ const gebietText=(r,neu)=>(neu??rollenAn())?{...GEBIET_TEXT[r],lohnt:GEBIET_ROLL
 const eignung=(id,r)=>(SORTEN[id]||{}).rolle?1:(EIGNUNG[r||S.region]||{})[id]||.85;
 // Zucker der Sorte im Gebiet: Die beste Sorte startet überall gleich. Die anderen behalten ihren Abzug und liegen mindestens 1° darunter.
 // Seit 11.4: Sorten mit Rolle bringen den Zucker ihres Profils mit (ROLLEN), in jedem Gebiet gleich.
-// Seit dem Nachtrag zu 14.5.4 (Klima je Weinberg): Sorten mit Rolle rechnen mit dem Klima ihres Weinbergs (klimaOe), bis dahin ROLLEN.zucker und SPITZE_OE.
-const zuckerIm=(id,r)=>SORTEN[id].rolle?klimaOe(id):eignung(id,r)>=1?0:Math.min(-1,SORTEN[id].zucker);
 const eigText=e=>e>=1?'★★★ sehr gut geeignet':e>=.85?'★★ gut geeignet':'★ geht noch';
 // Seit 11.4: das Schild einer Sorte. Mit Rolle steht dort die Rolle und was sie kann, sonst die Sterne im Gebiet.
 const rolleVon=id=>ROLLEN[(SORTEN[id]||{}).rolle];
@@ -86,18 +84,17 @@ function rebenDazu(id,n){const f=S.felder[id]; if(f) n=Math.min(n,platzFuer(id))
 // Seit 14.5.4 (Annahme 14): Grand Cru für alle Sorten, nach der Pflegestufe bei der Lese (bis 14.5.3 nur die Spitzen-Sorte, dort 0).
 const pflegePreis=st=>PFLEGE_PREIS[st||0]||0;
 // Seit 13.2.3: Deckel fürs Öchsle eines Weinbergs aus Rolle, Boden-Stufe und Pflegestufe.
-function deckel(id){const f=S.felder[id]||{}; return DECKEL_BASIS[rolleK(id)]+BODEN_ST_OE*wbBoden(id)+PFLEGE_ST_OE*(f.pflSt||0)}
+function deckel(id){return DECKEL17[hangVon(id)]} // seit 17.4.2 fest je Hang (Teil 1), bis dahin Rolle plus Boden- und Pflegestufe (DECKEL_BASIS)
 // Obergrenze im Monatsmodell: der Deckel, mit Edelfäulnis bei der Spitzen-Sorte OE_MAX (seit 14.5.4 175°, bis 14.5.3 150°).
 // Seit dem Nachtrag zu 14.5.4: mit Edelfäulnis höchstens EDEL_OE_MAX, erst nach den Rosinen (f.rosin) OE_MAX.
-function oeGrenze(id){const f=S.felder[id]; return f&&f.edel&&rolleK(id)==='spitze'?(f.rosin?OE_MAX:EDEL_OE_MAX):deckel(id)}
+function oeGrenze(id){return deckel(id)} // seit 17.4.2 nur der Deckel des Hangs, Edelfäule und Rosinen heben ihn nicht mehr (Annahme 5)
 // Klima je Weinberg (Nachtrag zu 14.5.4, Maik 25.11.2026): Lage plus Sorte plus Gebiet, die Spitzenlage mit ihrem eigenen Wert. Gerundet auf ganze Grad.
 // Seit dem Nachtrag zu 14.5 (jede Lage eine Sorte) steht jeder Weinberg auf genau seiner Lage (lageVon), bis dahin zählte der Schnitt nach Reben.
 const gebietKlima=r=>r.klima; // seit 17.4.1.6 die Klimagruppe nach Konzept 17 (REGIONEN[..].klima), bis dahin nach dem Feld warm
 function klimaLagen(id){return istSL(id)?{spitzenlage:1}:{[lageVon(id)]:1}}
-function klimaOe(id){const A=klimaLagen(id); return Math.round(Object.keys(A).reduce((a,lg)=>a+A[lg]*KLIMA_LAGE[lg],0)+KLIMA_SORTE[rolleK(id)]+KLIMA_GEBIET[gebietKlima(R())])}
 // In Worten für den Weinberg, ohne Zahlen. Platzhalter, Wortlaut in Meilenstein 17.
 function klimaText(id){const A=klimaLagen(id), L=Object.keys(A).map(lg=>`${lg==='spitzenlage'?SL_NAME:LAGEN[lg].kurz} ${KLIMA_WORT[lg]}`);
-  return [L.join(', '),KLIMA_SORTE_WORT[rolleK(id)],KLIMA_GEBIET[gebietKlima(R())]?KLIMA_GEBIET_WORT[gebietKlima(R())]:''].filter(Boolean).join(', ')}
+  return [L.join(', '),KLIMA_SORTE_WORT[rolleK(id)]].filter(Boolean).join(', ')} // seit 17.4.2 ohne Grad, nur Worte (Platzhalter bis 17.8)
 const feldId=f=>weinberge().find(id=>S.felder[id]===f);
 // Seit 13.3.2: Freischaltung nach Rang (FREI) und welche Stufen eine Sorte nach ihrer Rolle machen darf (WEIN_ROLLE).
 const freiAb=k=>(FREI[k]||{r:0}).r;
@@ -1447,7 +1444,6 @@ function neuePrognose(){
 }
 // Vorhersage als Text. Seit 13.4.2 gibt es den Kälteeinbruch als eigene Vorhersage nicht mehr.
 const progText=()=>WETTER[S.prognose].join(' ');
-const wbonus=w=>({sonnig:5,mild:0,regen:-4,kalt:-3,frost:-3}[w]);
 // Seit 11.6: streu darf eine feste Zahl zwischen 0 und 1 sein (fest), true würfelt wie früher.
 function tempFuer(m,w,streu){
   const st=(a,b)=>typeof streu==='number'?festI(a,b,streu):rint(a,b);
@@ -1458,34 +1454,72 @@ function tempFuer(m,w,streu){
 const wetterBes=()=>S.wetter==='frost'||(S.wetter==='regen'&&S.monat>=8&&S.monat<=10);
 const wetterText=()=>`${WETTER[S.wetter].join(' ')}, ${S.temp!=null?S.temp:tempFuer(S.monat,S.wetter)} °C`;
 
-// Seit 13.4.2 (Bauplan 13.4, Maik 21.11.2026): Edelfäulnis kommt nicht mehr von selbst und schiebt das Öchsle nicht mehr an. Sie ist, wie der Frost
-// für den Eiswein, das Wagnis im Herbst der Spitzen-Sorte (herbstWagnis). Der Kälteeinbruch als eigener Wurf ist weg, er erklärt nur noch ein misslungenes Wagnis.
+/* ================= Reife im Weinberg (seit 17.4.2, Konzept 17 Teil 1 Abschnitte 3 und 6, Teil 3 Abschnitt 2) ================= */
+// Jeder Weinberg reift ab dem 1. August Woche für Woche nach den vier gezogenen Karten seines Monats (S.jg, 17.4.1). Gleiches Wetter für alle, eigene Reaktion je Hang.
+// Felder je Weinberg: unreif, reif, ueber (Anteile in Prozent aller Trauben vom 1. August, Annahme 2), oe (Öchsle), sa (Säure g/l), edel (Südhang ab Oktober),
+// frostW (Woche mit Nachtfrost, für den Eiswein in 17.4.3), faul (Graufäule hat die Trauben genommen), oeM (Öchsle zu Monatsbeginn, für f.plus).
+// Monate im Code: S.monat 7 ist August, 11 Dezember (im Konzept 8 bis 12, Regel 7).
+const hangVon=id=>istSL(id)?'sued':HANG_ROLLE[rolleK(id)]||'normal';
+// Gebietsfaktor der Klimagruppe wirkt auf alles, der Klimafaktor des Spieljahrs nur auf die Öchsle (Teil 1 Abschnitt 6). Zwischen den Stützwerten gerade Linie.
+const gebietF=()=>KLIMA_GRUPPE[R().klima]||1;
+function klimaF(sj=zeitSpieljahr()){const K=KLIMA_JAHR; if(sj<=K[0][0]) return K[0][1];
+  for(let i=1;i<K.length;i++) if(sj<=K[i][0]){const [a,fa]=K[i-1],[b,fb]=K[i]; return fa+(fb-fa)*(sj-a)/(b-a)} return K[K.length-1][1]}
+// Startwerte am 1. August (Teil 1 Abschnitt 3).
+function hangStart(id){const f=S.felder[id], s=HANG_START[hangVon(id)]; Object.assign(f,{unreif:100-s.reif,reif:s.reif,ueber:0,oe:s.oe,oeM:s.oe,sa:s.sa,plus:0,edel:false,frostW:0,faul:0})}
+// Eine Wochenkarte k auf den Weinberg id, genau nach wende_woche_an (Teil 3 Abschnitt 2). m Monat im Code, w Woche 1 bis 4, gf Gebietsfaktor, kf Klimafaktor.
+// Die Reife schiebt erst von unreif nach reif, dann von reif nach überreif, je höchstens, was dort liegt (Annahme 2). Regen nimmt den reifen Trauben ihren Anteil,
+// den überreifen doppelt, der Kordon halbiert es (FORMEN.kordon.schutz). Was fehlt, ist verloren.
+function wendeWoche(id,k,m,w,gf=gebietF(),kf=klimaF()){
+  const f=S.felder[id], h=hangVon(id), T=HANG_SCHRITT[h][m], K=KARTE_WIRKUNG[k];
+  if(k==='faeule'){f.menge=0; f.faul=1; return}
+  const d=m>=10&&h==='sued'?(SUED_NOV_DEZ[m][k]||0)*gf*kf:(T.oe/4*K.oe+K.bonus)*gf*kf;
+  f.oe=Math.min(DECKEL17[h],Math.max(OE_BODEN,f.oe+d));
+  f.sa=Math.max(SA_BODEN,f.sa-T.sa/4*K.sa*gf);
+  const a=Math.min(f.unreif,T.reif/4*K.reife*gf); f.unreif-=a; f.reif+=a;
+  const b=Math.min(f.reif,T.ueber/4*K.reife*gf); f.reif-=b; f.ueber+=b;
+  if(K.verlust){const s=FORMEN[formVon(id)].schutz, v=K.verlust[m]/100*(s==null?1:s); f.reif*=1-v; f.ueber*=Math.max(0,1-2*v)}
+  if(k==='frost') f.frostW=w;
+  if(h==='sued'&&m>=EDEL_AB) f.edel=true;
+}
+// Gekoppelte Wochen (Teil 3 Abschnitt 2, Annahme 3): S.woche zählt die schon gerechneten Wochen des laufenden Monats (0 bis 4) für alle Weinberge zusammen.
+// wochenBis(n) rechnet alle hängenden Weinberge bis Woche n, gelesene rechnen nicht weiter. Graufäule nimmt alle hängenden Trauben (Annahme 6),
+// der Erntedank-Segen kommt in der ersten Septemberwoche dazu (Annahme 8). L sammelt die Zeilen für den Winzerboten.
+function wochenBis(n,L=[]){
+  const m=S.monat; if(m<7||m>11) return L;
+  const Z=jgVon().stapel[m].zug, gf=gebietF(), kf=klimaF();
+  while((S.woche||0)<Math.min(n,Z.length)){
+    const w=S.woche=(S.woche||0)+1, k=Z[w-1], H=feldHaengt();
+    for(const id of H){const f=S.felder[id]; if(f.sa==null||f.unreif==null) hangStart(id); if(w===1) f.oeM=f.oe; wendeWoche(id,k,m,w,gf,kf);
+      if(m===8&&w===1&&S.segenJ===S.jahr&&f.menge>0) f.oe=Math.min(DECKEL17[hangVon(id)],f.oe+SP_SEGEN);
+      f.plus=Math.round(f.oe-f.oeM)}
+    if(k==='faeule'&&H.length){const N=H.map(id=>SORTEN[id].name).join(', ');
+      L.push(`Graufäule in der ${w}. Woche: Die hängenden Trauben sind verloren (${N}).`);
+      schlag(70,'Graufäule im Weinberg',`In der ${w}. Woche im ${MON[m]} hat die Graufäule zugeschlagen. Was noch am Stock hing, ist verloren: ${N}.`,'mehltau',{du:1})} // Platzhalter, Wortlaut 17.8, Bild bis Timos eigenes
+  }
+  return L;
+}
+// Beim Monatswechsel vor S.monat++: den alten Monat bis Woche 4 fertig rechnen. Nach Dezember verfault, was noch hängt (Annahme 7).
+function herbstEnde(){
+  const L=wochenBis(4);
+  if(S.monat===11) for(const id of feldHaengt()){S.felder[id].menge=0; L.push(`Die hängenden ${SORTEN[id].name}-Trauben sind im Dezember verfault.`)}
+  return L;
+}
+// Beim Monatswechsel nach S.monat++ mit dem neuen Monat m: Spätfrost, Menge im Juni, Startwerte am 1. August, S.woche auf 0.
 function wachse(m){
-  const reg=R(), L=[];
-  // Seit 8.2: Erntedank-Segen nach der Spende fürs Kirchenfenster, einmal im September SP_SEGEN Öchsle mehr.
-  const segen=m===8&&S.spSegen; if(segen){S.spSegen=0; if(weinberge().some(id=>S.felder[id].menge>0&&!S.felder[id].gelesen)) L.push(`Erntedank-Segen: Deine Trauben bekommen diesen Monat ${SP_SEGEN}° Öchsle extra.`)}
-  // Seit 13.4.2: Im Dezember richtet sich das Wetter nach dem Frost-Wagnis, wenn ein Feld darauf wartet (wagnisWetter).
-  if(m===11) wagnisWetter();
+  const reg=R(), L=[]; S.woche=0;
+  // Seit 8.2: Erntedank-Segen nach der Spende fürs Kirchenfenster, einmal im September SP_SEGEN Öchsle mehr. Seit 17.4.2 in der ersten Septemberwoche (wochenBis).
+  if(m===8&&S.spSegen){S.spSegen=0; S.segenJ=S.jahr; if(feldHaengt().length) L.push(`Erntedank-Segen: Deine Trauben bekommen diesen Monat ${SP_SEGEN}° Öchsle extra.`)}
   const w=S.wetter;
-  // Seit 14.4.4 alle Weinberge, die Spitzenlage würfelt wie der Weinberg ihrer Sorte (si der Sorte). Seit dem Nachtrag zu 14.5.4 steckt ihr Klima in zuckerIm (KLIMA_LAGE).
+  // Seit 14.4.4 alle Weinberge, die Spitzenlage würfelt wie der Weinberg ihrer Sorte (si der Sorte). Seit 17.4.2 rechnet sie wie der Südhang (hangVon).
   for(const [si,id] of weinberge().map(x=>[reg.sorten.indexOf(stamm(x)),x])){
     const f=S.felder[id], so=SORTEN[id]; if(!f.reben) continue;
     if((m===3||m===4)&&w==='frost'){f.frostF=formSchutz(id,SPAETFROST_MENGE); L.push(`Spätfrost schädigt die Blüte beim ${so.name}.`)}
     // Seit 13.2.2: statt der Jungreben der Mengen-Faktor der Rebpflege (pflegeMenge).
     // Seit 14.2.4 mal der Menge der Erziehungsform, seit 14.5.3 für jede Sorte gleich (formMenge).
     if(m===5) f.menge=Math.round(f.reben*pflegeMenge(f,id)*formMenge(id)*so.ertrag*(reg.ertragF||1)*(.6+.4*f.boden/100)*(1+BODEN_ST_MENGE*wbBoden(id))*f.frostF*festR(.9,1.1,fest(6,si,S.jahr,m)));
-    // Seit 13.2.3: Das Wetter-Öchsle zählt höchstens bis zur Grenze des Weinbergs (oeGrenze: Deckel, Edelfäulnis der Spitzen-Sorte bis EDEL_OE_MAX, nach den Rosinen bis OE_MAX).
-    if(m===6){f.oe=Math.min(oeGrenze(id),OE_START+zuckerIm(id)+wbonus(w)+festI(-2,2,fest(5,si,S.jahr,m))); f.reif=5; f.ueber=0; f.plus=0}
-    if(m>=7&&f.menge>0&&!f.gelesen){
-      // f.plus merkt den Öchsle-Zuwachs des Monats für die Infoseite.
-      const vor=f.oe;
-      f.oe=Math.min(oeGrenze(id),f.oe+OE_PLUS[m-7]+wbonus(w)+festI(-2,2,fest(5,si,S.jahr,m))+(segen?SP_SEGEN:0)); f.plus=f.oe-vor;
-      f.reif=clamp([35,70,92,100,100][m-7]+(w==='sonnig'?5:w==='regen'?-5:0),0,100);
-      f.ueber=clamp([0,5,20,45,70][m-7]+(w==='sonnig'?5:0)+(f.edel?EDEL_UEBER:0),0,100);
-      if(m===9&&w==='regen') f.menge=Math.round(f.menge*formSchutz(id,REGEN_OKT_MENGE));
-      // Seit 13.4.2: Jeder Monat über Oktober hinaus kostet Menge (WARTEN_MENGE), danach entscheidet das Wagnis.
-      if(m>=10){f.menge=Math.round(f.menge*WARTEN_MENGE); herbstWagnis(id,f,so,m,L)}
-    }
+    // Seit 17.4.2: Am 1. August die Startwerte des Hangs (hangStart), danach rechnen die Wochen (wochenBis). Juli, Monatsreihen, Regen im Oktober
+    // und das Warten ab November nach dem alten Monatsmodell sind weg.
+    if(m===7&&f.menge>0&&!f.gelesen) hangStart(id);
   }
   return L;
 }
@@ -1667,7 +1701,7 @@ function wagnisWetter(){
   if(w!==S.wetter){S.wetter=w; S.temp=tempFuer(11,w,fest(8,0,S.jahr,11))}
 }
 // Seit dem Nachtrag zu 14.5.4: f.rosin (Rosinen eingetrocknet) steht nur, wenn es sie gab, und fällt hier weg.
-function feldReset(f){delete f.rosin; Object.assign(f,{oe:0,plus:0,menge:0,reif:0,ueber:0,edel:false,edelGeprueft:false,gelesen:false,teil:false,gefroren:false,frostF:1,wagnis:0,weg:null,leseW:0,jh:0})}
+function feldReset(f){delete f.rosin; Object.assign(f,{oe:0,oeM:0,plus:0,menge:0,unreif:0,reif:0,ueber:0,sa:0,frostW:0,faul:0,edel:false,edelGeprueft:false,gelesen:false,teil:false,gefroren:false,frostF:1,wagnis:0,weg:null,leseW:0,jh:0})}
 
 /* ================= Schädlingsjahr (seit 13.7.2) ================= */
 // Die Schädlingsjahre der Partie, fest aus der Startzahl, einmal je Startzahl gerechnet. Nur in der Meisterprüfung (schaedAn).
@@ -2330,6 +2364,7 @@ function monatLauf(){
   // Für den Bodenschnitt zählt der Stand am Monatsende. S.nass merkt den Regenmonat für den Hinweis im Weinberg. Seit 14.7.4 je bepflanztem Weinberg.
   for(const id of weinberge()){const f=S.felder[id]; if(f.reben>0){f.bodenSum=(f.bodenSum||0)+f.boden; f.bodenN=(f.bodenN||0)+1}}
   S.nass=S.wetter==='regen'?S.monat:null;
+  const WE=herbstEnde(); // seit 17.4.2: den alten Monat bis Woche 4 fertig rechnen, nach Dezember verfault, was noch hängt
   S.monat++;
   for(const id of weinberge()){const f=S.felder[id]; if(f.reben>0) f.boden=Math.max(0,f.boden-(S.nass!=null?BODEN_REGEN:BODEN_MONAT))}
   if(S.monat>11){
@@ -2381,7 +2416,7 @@ function monatLauf(){
   {const fr=R().sorten.filter(sorteFrei); S.rebenAng=S.monat<=2?fr[rint(0,fr.length-1)]:null}
   if(S.lage&&--S.lage.rest<=0){Z.push(S.lage.typ==='mode'?`Die Mode im Ausland ist vorbei, ${SORTEN[S.lage.sorte].name} kostet wieder so viel wie üblich.`:'Der Weinskandal ist vergessen, die Weinpreise erholen sich.'); S.lage=null}
   neuesLohnAngebot();
-  const W=wachse(S.monat);
+  const W=[...WE,...wachse(S.monat)];
   schaedMonat();
   // Seit 8.0 (Paket B): Der Laubschneider macht im Juni den Sommerschnitt, wenn er im Einsatz ist. Gemeldet wird im Winzerboten vom Juli.
   if(S.monat===6){const lb=S.maschinen.find(x=>x.typ==='laub');

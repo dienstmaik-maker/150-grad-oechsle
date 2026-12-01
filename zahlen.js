@@ -881,10 +881,7 @@ const GEGNER_SEKT=.1;
 // S.temp merkt die gewürfelte Zahl des Monats. Fehlt sie (alte Spielstände, Spielstart), gilt der Wert ohne Streuung.
 const TEMP_MONAT=[2,3,7,11,15,18,20,20,16,11,6,3], TEMP_WETTER={sonnig:4,mild:0,regen:-2,kalt:-5};
 /* ================= Wachstum ================= */
-// Öchsle: Startwert im Juli, Zuwachs August bis Dezember, höchstens bis zur Grenze des Weinbergs (oeGrenze).
-// Im November trocknen die Beeren ein: Die Menge schrumpft, der Zucker steigt deshalb noch einmal kräftig.
-// Beste Sorte im Oktober: normales Jahr um 89°, Sonnenjahr um 100°.
-const OE_START=49, OE_PLUS=[14,14,12,15,4];
+// Seit 17.4.2 reifen die Trauben Woche für Woche nach den Wetterkarten (Abschnitt Konzept 17, HANG_START, HANG_SCHRITT). OE_START und OE_PLUS sind weg.
 // Seit 13.4.2 (Bauplan 13.4, Maik 21.11.2026): der Herbst der Spitzen-Sorte als Wagnis. Bis Oktober ist sicher, was der Deckel erlaubt.
 // Wer länger hängen lässt, wagt den Weg seines Gebiets: warm bis November auf Edelfäulnis (Beerenauslese, mindestens MIN_NORMAL.ba),
 // kühl bis Dezember auf Frost (Eiswein mit dem Öchsle der Trauben). WAGNIS.eigen ist die Chance im eigenen Weg. Klappt es nicht, ist die Ernte des Feldes weg.
@@ -1700,15 +1697,8 @@ const OE_PREIS_JE=.01, OE_PREIS_MAX=.1, OE_JURY_MAX=10, EIS_OE_SCHWELLE=110, EDE
 // Nachtrag zu 14.5.4 (Maik 25.11.2026): Die Edelfäulnis bringt EDEL_OE Grad, aber höchstens EDEL_OE_MAX (bis dahin bis OE_MAX, mit Deckel 124° also 154°).
 // Die Trockenbeerenauslese gibt es damit nur mit den Rosinen im Dezember, ab dem Vizepräsidenten (FREI.weg_tba). Erst die Rosinen öffnen den Weg bis OE_MAX.
 const EDEL_OE_MAX=149;
-// Klima je Weinberg (Nachtrag zu 14.5.4, Maik 25.11.2026), alle Werte des Klimas an dieser Stelle. Die Öchsle starten im Juli bei OE_START plus Lage plus Sorte plus Gebiet.
-// Lage (KLIMA_LAGE): einfacher Hang 0, Höhenlage -2, Südhang +2, Spitzenlage +7 (bis dahin SPITZE_OE 5). Seit dem Nachtrag zu 14.5 steht jeder Weinberg auf genau
-// seiner Lage (SORTE_LAGE), bis dahin zählte der Schnitt nach Reben. Sorte (KLIMA_SORTE): Menge -4, weil sie viel trägt und weniger Zucker bildet, Sekt 0, Spitze -2,
-// weil sie spät reift (bis dahin ROLLEN.zucker -4, -2, 0). Gebiet (KLIMA_GEBIET) kühl, mittel, warm nach dem Feld warm in REGIONEN (gebietKlima), alle 0, die Zahlen
-// entscheidet Maik in Meilenstein 15. Die üblichen Paare bleiben wie vorher: Menge am Hang -4, Sekt in der Höhenlage -2, Spitze am Südhang 0, Spitzenlage +5.
-// Fremde Lagen gibt es seit dem Nachtrag zu 14.5 nicht mehr. Der Deckel bleibt an der Sorte (DECKEL_BASIS): Menge 105°, Spitze 124°, Sekt 90°
-// (seit 14.5.4, Öchsle-Nachtrag, Annahme 35, bis 14.5.3: 90°, 104°, 90°). Das Monatsmodell zählt den kleineren Wert aus Wetter und Deckel.
-const KLIMA_LAGE={einfach:0,hoehe:-2,sued:2,spitzenlage:7}, KLIMA_SORTE={menge:-4,sekt:0,spitze:-2}, KLIMA_GEBIET={kuehl:0,mittel:0,warm:0};
-const DECKEL_BASIS={menge:105,spitze:124,sekt:90};
+// Klima je Weinberg: Seit 17.4.2 rechnen Hang, Klimagruppe und Klimafaktor nach Konzept 17 (Abschnitt Konzept 17). Die festen Grad je Lage, Sorte und Gebiet
+// (KLIMA_LAGE, KLIMA_SORTE, KLIMA_GEBIET) und DECKEL_BASIS sind weg, der Deckel steht in DECKEL17. Die Worte bleiben als Platzhalter bis 17.8.
 // Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz. Platzhalter, Wortlaut in Meilenstein 17.
 const KLIMA_WORT={einfach:'in Ordnung',hoehe:'etwas kühler',sued:'etwas wärmer',spitzenlage:'sehr viel wärmer'},
   KLIMA_SORTE_WORT={menge:'die Sorte bildet weniger Zucker, weil sie viel trägt',sekt:'',spitze:'die Sorte reift spät'},
