@@ -3268,6 +3268,10 @@ function fuNaechste(){
 }
 // Hält "Weiter bis etwas ansteht" an? Nur Blasen mit "Hält an: ja", die übrigen warten auf den nächsten Halt.
 function fuHalt(){fuehrerPruef(); return fuBereit()&&S.fu.q.some(id=>FUEHRER[id]&&fuErlaubt(id)&&fuH(id))}
+// Seit 17.3.3.3 (Bauplan 17.3.3, Annahme 5): Stand des Spielführers vor einem Monat beim Weiterblättern und ob danach ein neuer Tipp da ist (in der Warteschlange
+// oder schon in der Blase). Nur für "Weiter, bis was passiert", ohne Spielführer immer nein. Ändert nichts am Spiel, gewürfelt wird nicht.
+function fuStand(){return fuBereit()?{q:S.fu.q.slice(),a:FU_AKT}:null}
+function fuNeuerTipp(f0){if(!f0||!fuBereit()) return false; fuehrerPruef(); return FU_AKT!==f0.a&&!!FU_AKT||S.fu.q.some(id=>!f0.q.includes(id)&&FUEHRER[id]&&fuErlaubt(id))}
 // Seit 10.3 (A1, Maik 19.11.2026): Nach der ersten Übergabe spricht der alte Winzer nur noch seinen Abschied (g2-1). Seine Blasen sagt der Nachfolger (ss) mit dem
 // Text für später (sp), ohne diese Angaben ein Manager, der schon da ist, mit dem alten Text. chef: aus "mein Lieber" und "Nachbar" wird "Chef".
 // Gibt es noch keinen Manager, kommt der Tipp ohne Gesicht (FU_SPRECHER.gut).

@@ -1158,39 +1158,52 @@ const KB_SYM={berg:'traube',gut:'traktor',keller:'fass',stadt:'haendler'};
 const kbSym=a=>KB_SYM[a.tab==='gut'&&a.sub==='berg'?'berg':a.tab]||'traktor';
 const kbZeile=a=>`<button class="kbz ${a.rot?'rot':a.ruhig?'hin':'gelb'}" data-a="${a.akt||'tab'}" data-id="${a.tab||''}" data-sub="${a.sub||''}"><img src="bilder/aufg-${kbSym(a)}.webp" alt=""><i></i><span>${esc(a.t)}</span><b>›</b></button>`;
 const kbTitel=t=>`<div class="kbtitel"><span class="kbranke">❧</span><h3>${t}</h3><span class="kbranke r">❧</span></div>`;
-// Seit 16.3.3 (Maik 25.11.2026, 18:49 Uhr): Neuigkeiten. Ganz oben das Wetter von heute mit der Vorhersage für den nächsten Monat (dieselben Texte wie Kopfzeile
-// und Winzerbote), im Monat eines Aufstiegs "Aufgestiegen zum …", darunter die wichtigsten Schlagzeilen der aktuellen Ausgabe, zusammen höchstens drei Zeilen.
-// Die Schlagzeilen kommen aus S.bericht (Schlagzeile und Artikel, schon nach p sortiert wie TOP in zeitung()), weil TOP beim Neuladen leer ist. Nur lesen,
-// ohne Zufall: Die Füllzeile eines ruhigen Monats (p 0) zählt nicht, die Aufstiegs-Schlagzeile steht schon als eigene Zeile da (Annahme 4).
-// "Mehr anzeigen" öffnet den ganzen Winzerboten, der eigene Knopf dafür entfällt. Texte sind Platzhalter, Wortlaut in Meilenstein 17.
-function kbNeu(){
-  const b=S.bericht||{}, auf=S.rangNeu===S.jahr*12+S.monat, Z=[];
-  const zeile=(sym,was,text,kl)=>`<div class="kbn${kl?' '+kl:''}"><span class="kbsym">${sym}</span><div><b>${was}</b> <em>${text}</em></div></div>`;
-  Z.push(zeile(WETTER[S.wetter][0],'Wetter:',`${esc(wetterText().replace(/^\S+ /,''))}<small>Vorhersage ${MON[(S.monat+1)%12]}: ${esc(progText())}</small>`));
-  if(auf) Z.push(zeile('🎖️','Aufstieg:',`Aufgestiegen zum Rang ${esc(rangN(S.rang))}`,'gold'));
-  const T=[b.kopf,...(b.art||[])].filter(x=>x&&x.t&&x.p>0&&!(auf&&/^Aufstieg/.test(x.t))).slice(0,auf?2:3);
-  for(const x of T) Z.push(zeile('📰','Winzerbote:',esc(x.t)));
-  return kbTitel('Neuigkeiten')+`<div class="kbneu">${Z.join('')}</div><button class="kbmehr" data-a="tab" data-id="monat">Mehr anzeigen <b>›</b></button>`;
+// Seit 16.3.3 bis 17.3.2 standen hier die Neuigkeiten (Wetter mit Vorhersage, Aufstieg, bis zu drei Schlagzeilen, kbNeu).
+// Seit 17.3.3.3 (Klemmbrett A, Maik 26. und 30.11.2026, klemmbrett.html): darunter die Lage. Von August bis November die Öchsle je Weinberg mit Reben (wie wbZuZeile),
+// dann der Markt mit denselben Grenzen wie die Karte "Markt diesen Monat" im Großhandel (über 1,04 gut, unter 0,96 schwach) und dem Budget des Großhandels.
+// Die Schlagzeile steht nur noch im Monat eines Aufstiegs ("Aufgestiegen zum …"), Wetter und Vorhersage stehen in Kopfzeile und Winzerbote. Nur lesen, ohne Zufall.
+// "Winzerbote lesen" öffnet den ganzen Winzerboten. Platzhalter, Wortlaut in Meilenstein 17.8.
+function kbLage(){
+  const T=KB_TEXT, Z=[], auf=S.rangNeu===S.jahr*12+S.monat, m=S.monat;
+  const zeile=(sym,was,text,kl,klein)=>`<div class="kbn${kl?' '+kl:''}">${sym.length>2?`<img src="bilder/${sym}.webp" alt="">`:`<span class="kbsym">${sym}</span>`}<div><b>${was}</b> <em>${text}</em>${klein?`<small>${klein}</small>`:''}</div></div>`;
+  if(auf) Z.push(zeile('🎖️',T.aufstieg,wbT(T.aufgestiegen,{rang:esc(rangN(S.rang))}),'gold'));
+  if(m>=7&&m<=10) for(const id of weinberge()){const f=S.felder[id]; if(!f.reben) continue;
+    const name=S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz):SORTEN[id].name, O=wbOeAn(id)?wbOe(id):null;
+    Z.push(zeile('aufg-traube',name+':',O?`${f.oe}°${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?`, ${O.t}`:''}`:f.gelesen?T.gelesen:T.keine))}
+  const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
+  Z.push(zeile('⚖️',wbT(T.markt,{lage:T[lg]}),wbT(T.preise,{p:proz(S.markt)}),'',wbT(T.budget,{r:eur(mr),f:eur(mf)})));
+  return kbTitel(T.lage)+`<div class="kbneu">${Z.join('')}</div><button class="kbmehr" data-a="tab" data-id="monat">${T.bote} <b>›</b></button>`;
 }
+// Seit 17.3.3.3 (Maik 30.11.2026, Antwort 5A, Annahme 6): Hat der Spielführer einen Tipp, der noch nicht gelesen ist, steht er als grüne Zeile bei den Hinweisen.
+// Er zählt nicht in die Zahl der Aufgaben. Ein Tipp darauf öffnet die Blase (fuZeile).
+function kbFuZeile(){if(!fuBereit()) return ''; const da=FU_AKT&&!FU_WO, q=S.fu.q.some(id=>FUEHRER[id]&&fuErlaubt(id)); if(!da&&!q) return '';
+  const P=FU_SPRECHER[da?fuSprecher(FU_AKT).s:fuStandSp()]||FU_SPRECHER.winzer;
+  return `<button class="kbz hin" data-a="fuZeile"><span class="kbsym">💬</span><i></i><span>${wbT(KB_TEXT.fuehrer,{name:P.name})}</span><b>›</b></button>`}
+// Seit 17.3.3.3 (Klemmbrett A): Papyrus ohne Klemme, Banner und Hofbild. Oben links Monat und Jahr, darunter nur Besonderes (wetterBes, wie die Kopfzeile),
+// rechts der Rang-Knopf (17.3.3.4). Dann die Aufgaben wie bisher aus aufgaben() (rot, gelb, die Hinweise grün mit Punkt), dazu die Zeile des Spielführers,
+// darunter die Lage. Die Monatsknöpfe stehen fest über der Leiste (kbUnten), damit man nicht rollen muss.
 function vKlemm(){
-  const A=aufgaben(), K=A.filter(a=>!a.ruhig), H=A.filter(a=>a.ruhig), an=stehtAn()||fuSperre(), auf=FI_AUF.has('ansteht');
-  const i='Hier steht, was diesen Monat zu tun ist. Ein Tipp führt dich direkt an den Ort. <b>Rot</b> kann nicht warten, <b>Gelb</b> hat Zeit, <b>Grau</b> ist nur ein Hinweis. Die Punkte an den Reitern zeigen dasselbe, Hinweise bekommen keinen Punkt.<br><br>⏩ „Weiter bis etwas ansteht“ blättert am Stück, höchstens zwölf Monate. Es hält nur bei Rot und bei Schlagzeilen, die dich selbst betreffen. Bei Gelb und bei Hinweisen blättert es weiter. Ausnahme ist die Lese: Von September bis November hält es einmal im Monat, solange Trauben hängen, im Dezember nur bei gefrorenen Trauben.<br><br>Geboten und eingereicht wird im Rathaus, der Tipp hier führt dich hin. „Winzerbote“ zeigt die letzte Ausgabe noch einmal. Tipps gibt dir der Spielführer in der Sprechblase.'+(fuSperre()?(S.ein?'<br><br>Mit dem Spielführer gibt es ⏩ ab April, bis dahin zeigt dir der alte Winzer das Pflanzen.':'<br><br>Mit dem Spielführer gibt es ⏩ erst ab dem Januar des zweiten Jahres, im ersten Jahr kommt fast jeden Monat ein Tipp.'):'');
-  // Seit 16.3.4 (Bauplan 16.3, Annahme 3): Die Monatsknöpfe sitzen unten im Klemmbrett. "Nächster Monat" (#weiter, AKT.weiter) immer, bei fehlText() gesperrt
-  // mit "Leute fehlen" wie bisher in der Leiste, "Weiter, bis was passiert" ist das heutige ⏩ (AKT.weiterBis), nur wenn nichts ansteht und der Spielführer es erlaubt.
-  const fehlt=fehlText();
-  const kn=`<div class="kbknoepfe"><button id="weiter" class="kbnm${fehlt?' zu':''}" data-a="weiter">${fehlt?'<span class="kbschloss">🔒</span>Leute fehlen':'<img src="bilder/kopf-kalender.webp" alt="">Nächster Monat'}</button>${an?'':`<button class="kbbis" data-a="weiterBis"><b>»</b><span>Weiter, bis was passiert</span></button>`}</div>`;
+  const A=aufgaben(), K=A.filter(a=>!a.ruhig), H=A.filter(a=>a.ruhig), an=stehtAn()||fuSperre(), auf=FI_AUF.has('ansteht'), fz_=kbFuZeile();
+  const i='Hier steht, was diesen Monat zu tun ist. Ein Tipp führt dich direkt an den Ort. <b>Rot</b> kann nicht warten, <b>Gelb</b> hat Zeit, <b>Grün</b> ist nur ein Hinweis. Die Punkte an den Reitern zeigen dasselbe, Hinweise bekommen keinen Punkt.<br><br>⏩ „Weiter, bis was passiert“ blättert am Stück, höchstens zwölf Monate. Es hält bei Rot, bei Schlagzeilen, die dich selbst betreffen, und wenn der Spielführer einen neuen Tipp für dich hat. Bei Gelb und bei Hinweisen blättert es weiter. Ausnahme ist die Lese: Von September bis November hält es einmal im Monat, solange Trauben hängen, im Dezember nur bei gefrorenen Trauben.<br><br>Unter „Lage“ stehen von August bis November die Öchsle deiner Weinberge und immer der Markt. Geboten und eingereicht wird im Rathaus, der Tipp hier führt dich hin. „Winzerbote lesen“ zeigt die letzte Ausgabe noch einmal. Tipps gibt dir der Spielführer in der Sprechblase.'+(fuSperre()?(S.ein?'<br><br>Mit dem Spielführer gibt es ⏩ ab April, bis dahin zeigt dir der alte Winzer das Pflanzen.':'<br><br>Mit dem Spielführer gibt es ⏩ erst ab dem Januar des zweiten Jahres, im ersten Jahr kommt fast jeden Monat ein Tipp.'):'');
   // Die i-Taste behält die Kennung 'ansteht', damit Spielführer (e1-05) und Buch sie weiter finden. fi() sucht das nächste .fen.
-  return `<section class="fen klemmbrett"><div class="kbklemme"></div><div class="kbpapier">
-    <header class="kbband"><h2>Klemmbrett, ${MON[S.monat]}</h2></header>
-    <div class="kbbild" style="background-image:url(bilder/${wgBild(wgStufe(),JZ[S.monat])}.jpg)"></div>
+  return `<section class="fen klemmbrett">
+    <div class="kbmon"><div><h2>${MON[S.monat]} ${S.jahr}</h2>${wetterBes()?`<small>${wetterText()}</small>`:''}</div>${kbRangKnopf()}</div>${kbRangBlock()}
     <div class="kbkopf">${kbTitel(`Aufgaben (${K.length})`)}<button class="fi${auf?' an':''}" data-a="fi" data-id="ansteht" aria-label="Erklärung zu Aufgaben" aria-expanded="${auf}"><i>i</i></button></div>
     <div class="finfo"${auf?'':' hidden'}>${i}${mib(BUCH_ORT.aktuell)}</div>
-    <div class="kbliste">${K.map(kbZeile).join('')}${!K.length?`<div class="kbleer">${H.length?'Diesen Monat ist nichts dringend.':'Diesen Monat steht nichts an. Du kannst weiterblättern.'}</div>`:''}${H.length?`<div class="kbhin">${H.map(kbZeile).join('')}</div>`:''}</div>
+    <div class="kbliste">${K.map(kbZeile).join('')}${!K.length?`<div class="kbleer">${H.length||fz_?'Diesen Monat ist nichts dringend.':'Diesen Monat steht nichts an. Du kannst weiterblättern.'}</div>`:''}${H.length||fz_?`<div class="kbhin">${H.map(kbZeile).join('')}${fz_}</div>`:''}</div>
     <div class="kbtrenn">❦</div>
-    ${kbNeu()}
-    ${kn}
-  </div></section>`;   // seit 16.3.5 ohne Rang-Fenster (Maik 25.11.2026, 18:49 Uhr), der Rang steht im Büro (bueroRang)
+    ${kbLage()}
+  </section>${kbKnoepfe(an)}`;
 }
+// Seit 16.3.4 (Bauplan 16.3, Annahme 3): "Nächster Monat" (#weiter, AKT.weiter) immer, bei fehlText() gesperrt mit "Leute fehlen", "Weiter, bis was passiert"
+// (AKT.weiterBis) nur, wenn nichts ansteht und der Spielführer es erlaubt. Seit 17.3.3.3 fest über der Leiste, kbUnten setzt den Abstand nach dem Zeichnen.
+function kbKnoepfe(an){const fehlt=fehlText();
+  return `<div class="kbunten" id="kbunten"><div class="kbknoepfe"><button id="weiter" class="kbnm${fehlt?' zu':''}" data-a="weiter">${fehlt?'<span class="kbschloss">🔒</span>Leute fehlen':'<img src="bilder/kopf-kalender.webp" alt="">Nächster Monat'}</button>${an?'':`<button class="kbbis" data-a="weiterBis"><b>»</b><span>Weiter, bis was passiert</span></button>`}</div></div>`}
+function kbUnten(){const u=$('#kbunten'), d=$('#dock'), m=document.querySelector('main'); if(!m) return; if(!u||!d){m.style.paddingBottom=''; return}
+  const h=d.getBoundingClientRect().height; u.style.bottom=h+'px'; m.style.paddingBottom=(h+u.getBoundingClientRect().height+12)+'px'}
+addEventListener('resize',()=>{if(typeof S!=='undefined'&&S) kbUnten()});
+// Rang-Knopf und Rang-Block oben rechts auf dem Klemmbrett baut 17.3.3.4.
+const kbRangKnopf=()=>'', kbRangBlock=()=>'';
 // Maschinen (seit 7.4 auf dem Fenster-Baustein): "Deine Maschinen" mit einer Zeile je Maschine, darunter je Bauart ein Fenster zum Kaufen.
 // Was der Rang noch sperrt, ist seit 10.6 ausgeblendet (bis 10.5 zugeklappt mit Schloss unten): die kleine Maschine ab Winzermeister, der Vollernter ab Gutsherr.
 // Seit 16.4.6 (Bild 22, Annahmen 1 bis 4): je eigene Maschine eine Karte im Kartenbaustein mit Timos Bild, Hinweis-Zeile und Zustandsbalken, darunter der Knopf
@@ -2535,7 +2548,7 @@ function render(){
   $('#app').innerHTML=`<div id="top"><div class="wtr${wb?'':' still'}" data-a="wetterInfo" role="button" aria-label="${MON[S.monat]} ${S.jahr}, Wetter und Vorhersage"><b>${MON[S.monat]} ${S.jahr}</b>${wb?`<small>${wetterText()}</small>`:''}</div>${fuBereit()?'<button id="tkopf" data-a="fuKopf"></button>':''}<div class="geld" data-a="rangSchild" role="button" aria-label="Dein Rang, ${duK()}"><b>${geldKurz(S.geld)}</b><small>${duK()}</small></div></div>
   <main>${v}</main>
   <nav id="dock">${SUBS[TAB]&&!klemmAn?`<div id="subs">${zungen().map(s=>`<button class="${SUB===s[0]?'an':''}" data-a="sub" data-id="${s[0]}"><i>${s[1]}</i><b>${SUB_NAME[s[0]]}</b>${SUB===s[0]?'':badge(B[TAB+'/'+s[0]])}</button>`).join('')}</div>`:''}<div id="tabs">${tabs.map(t=>`<button class="${TAB===t[0]&&!klemmAn?'an':''}" data-a="tab" data-id="${t[0]}">${t[1].startsWith('tab-')?`<img src="bilder/${t[1]}.webp" alt="">`:`<span aria-hidden="true">${t[1]}</span>`}<b>${t[2]}</b>${badge(B[t[0]])}</button>`).join('')}<button id="klemm" class="${klemmAn?'an':''}" data-a="tab" data-id="gut" data-sub="aktuell" aria-label="Klemmbrett, ${kn} Aufgaben"><img src="bilder/tab-klemmbrett.webp" alt="">${kn?`<em class="kzahl${krot?' rot':''}">${kn}</em>`:''}</button></div></nav>`;
-  panoStell(); wgStart(); ntafelZeig();
+  panoStell(); wgStart(); ntafelZeig(); kbUnten();
   fuKopfStell(); fuTopMess(); if(FU_OFFEN) fuLage();
   fuehrerZeig(); fuPunkt();
   mgrVorstellen();
@@ -2625,6 +2638,8 @@ const AKT={
   // Seit 12.7 (Maik 20.11.2026): Ein Tipp auf den Kopf in der Statusleiste öffnet die Blase jederzeit, noch ein Tipp klappt sie zu.
   // Wie ein Tipp daneben: Wer zuklappt, bekommt den nächsten Tipp erst mit dem Tipp danach (FU_PAUSE).
   fuKopf(){if(FU_OFFEN){fuBlaseZu(); FU_PAUSE=true} else fuOeffne()},
+  // Seit 17.3.3.3: grüne Zeile des Spielführers auf dem Klemmbrett, öffnet die Blase mit dem offenen Tipp oder holt den nächsten aus der Warteschlange.
+  fuZeile(){FU_PAUSE=false; if(FU_OFFEN) return; if(FU_AKT) fuOeffne(); else{FU_RUHE=0; fuehrerZeig()}},
   fuZu(){fuBlaseZu(); FU_PAUSE=true},
   // Blättern: ‹ zurück in der Zeit, › stößt beim neuesten an die Wand. Der Kopf oben wechselt das Gesicht (Entscheidung 13).
   fuBlatt(d){const L=fuListe(); FU_POS=clamp(FU_POS+(+d.id),0,L.length-1); fuBlase(); fuKopfStell()},
@@ -2947,10 +2962,12 @@ const AKT={
       if(S.pleite) return zeigePleite();
       managerArbeit();
       if(fehlText()||sommerFrage().length||verfallListe().length||(S.monat===11&&steuerSchau().steuer>0)){if(n) break; return AKT.weiter()}
-      const m0=MELD_N; SPRUNG=L.slice(); monatWeiter();
+      const m0=MELD_N, f0=fuStand(); SPRUNG=L.slice(); monatWeiter();
       if(S.pleite||S.ende||S.pruefer||erbeOffen()||$('#sheet').classList.contains('an')||MELD_N!==m0) return;
       const top=TOP.slice().sort((a,b)=>b.p-a.p)[0];
+      // Seit 17.3.3.3 (Maik 30.11.2026, Antwort 5A, Annahme 5): hält auch, wenn der Spielführer einen neuen Tipp hat. Nur der Sprung endet früher, die Monate laufen gleich.
       if(sprungHalt().length||fuHalt()) break;
+      if(fuNeuerTipp(f0)){const y=window.scrollY; render(); window.scrollTo(0,y); break}   // neu zeichnen, damit Blase und grüne Zeile gleich da sind
       L.push(`⏩ ${MON[S.monat]}: ${top?top.t:'ein ruhiger Monat'}`);
       await new Promise(r=>setTimeout(r,120));
     }
