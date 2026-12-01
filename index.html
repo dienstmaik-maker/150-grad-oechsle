@@ -818,6 +818,11 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .wbbar.gelb>i{background:linear-gradient(#f0c35a,#c88a1c)}
 /* Seit 17.3.5.1 (keller.html A): Füllanzeigen der Kellerei in den Farben ihres Vorrats, Flaschen voll und leer in einem Balken. Farben aus den Variablen oben (17.3.2.6). */
 .wbbar.traube>i{background:var(--f-balken-traube)}.wbbar.fass>i{background:var(--f-balken-fass)}
+/* Seit 17.3.5.2: das Abfüll-Fenster von unten (keller.html A, .abf .zwei), die umrandete Seite gilt gerade. */
+.abf .abfkopf{display:flex;align-items:center;justify-content:space-between;gap:8px}.abf .abfkopf h3{margin:0}.abf .abfkopf .fi{position:static}
+.abf .abfw{margin:10px 0 4px;padding:8px 0;border-top:1px solid var(--line)}.abf .abfw .row{display:flex;align-items:center;justify-content:space-between;gap:8px}.abf .abfw .row button{min-height:44px}
+.abf .abfzwei{display:flex;gap:8px;margin:6px 0 4px}.abf .abfzwei>div{flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:14px/1.25 var(--schrift)}
+.abf .abfzwei>div.an{border:2px solid var(--f-hinw-gruen);background:rgba(92,154,53,.12)}.abf .abfzwei b{display:block;font-size:17px}.abf .abfzwei small{display:block;color:var(--f-grau-info)}
 .wbbar.flasche{display:flex}.wbbar.flasche>i{border-radius:0}.wbbar.flasche>i.voll{background:var(--f-balken-flasche)}.wbbar.flasche>i.leer{background:var(--f-balken-flasche-leer)}
 /* Seit 16.4.6: Knopf und Fenster "Maschine kaufen" (Bild 22) */
 .mkauf{display:flex;justify-content:center;margin:4px 0 18px}

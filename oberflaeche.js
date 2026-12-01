@@ -1720,12 +1720,12 @@ function kFass(){
   const Z=fa.map(l=>{const rest=8-l.fassMonate; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
       `${l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen.</span>`:''}`,
-      l.stufe?`<button class="klein" data-a="abfuellen" data-id="${l.id}">Abfüllen</button>`:`<button class="klein" data-a="anmelden" data-id="${l.id}">Anmelden</button>`)});
+      l.stufe?`<button class="klein" data-a="abfFenster" data-id="${l.id}">Abfüllen</button>`:`<button class="klein" data-a="anmelden" data-id="${l.id}">Anmelden</button>`)});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster
   const raum=`<div class="wbtrenn">❦</div><h4 class="kanl">${K.fassraumT}</h4>`+kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
     +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`
     +`<div class="wbklein">${kf<500?'Für mehr Fassraum brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kf)} l.`}</div>`
     +kKn(pk('kaufFass','Fässer kaufen',eur2(fassPreis()),{klein:'je Liter',arm:kf<500||S.geld<500*fassPreis()}));
-  return kKarte('faesser',K.faesser,kopf,(einZu('abfuellen')?'':kZeilen(Z,'Alle Fässer sind leer.'))+raum,{bild:'kellerkarte-fass',klein:K.faesserK});
+  return kKarte('faesser',K.faesser,kopf,(einZu('abfuellen')?'':kZeilen(Z,'Alle Fässer sind leer.')+kKn(`<button class="sec" data-a="abfFenster">${K.abfuellen} ›</button>`))+raum,{bild:'kellerkarte-fass',klein:K.faesserK});
 }
 // Sektkeller (Entscheidung 1.3, seit 12.1 eine Karte): vor dem Kauf nur der Kaufknopf, danach die Sekt-Trauben und der Sekt auf der Hefe, Hinweis wie Bild 23
 // ("Reift noch" oder fertig), Balken die Hefezeit des Sekts, der am weitesten ist.
@@ -1753,17 +1753,29 @@ function kSekt(){
   return kKarte('sekt',K.sekt,kopf,auf);
 }
 // Wein abfüllen (Entscheidung 1.4): Schalter oder Chefsache-Zeile zum Abfüllen und die Info-Zeilen dazu. Ohne Abfüllanlage "Von Hand" und ein Sprung zu
-// "Maschine kaufen" im Betrieb, gekauft wird nur dort. Seit 16.5.3 steht die Abfüllanlage hier (bis 16.5.2 als Maschinen-Karte im Betrieb): Hinweis und
-// Zustandsbalken wie auf der Maschinen-Karte, aufgeklappt ihre Zeilen mit Warten (maschWarten), Verkaufen (maschVerkauf) und Verbessern (abfAusbau).
+// "Maschine kaufen" im Betrieb, gekauft wird nur dort. Seit 16.5.3 steht die Abfüllanlage hier (bis 16.5.2 als Maschinen-Karte im Betrieb) mit Warten (maschWarten),
+// Verkaufen (maschVerkauf) und Verbessern (abfAusbau).
+// Seit 17.3.5.2 (Bauplan 17.3.5, Entscheidung 1, keller.html A): keine eigene Karte mehr, sondern ein Fenster von unten aus der Karte Fässer (AKT.abfFenster).
+// Je angemeldetem Fass von Hand und mit der Anlage nebeneinander, die Variante, die gerade gilt, ist umrandet, Abfüllen ruft denselben Befehl wie bisher (abfuellen).
+// Darunter die Info-Zeilen, der Chefsache-Schalter und die Abfüllanlage. ABF_AUF merkt sich, dass das Fenster offen ist, damit render() es nachzieht (abfNeu).
 const kAnlagen=()=>S.maschinen.map((ma,i)=>[ma,i]).filter(([ma])=>ma.typ==='abfuell');
-function kAbfuellen(){
-  const K=WB_TEXT.keller, H=K.hin, KM=MGR_BEREICHE.weingut.name, A=kAnlagen().map(([ma,i])=>maschKarteTeile(ma,i)), fl=`<div class="wbunter">${K.flaschen}: <b class="zahl">${num(S.flaschen)}</b></div>`;
-  const kopf=A.length?A[0].kopf+fl:kHin('grau',H.vonHand)+fl;
-  const auf=kInfo([aufgabeAktiv('flaschen')&&`🍷 Dein ${KM} kauft fehlende Flaschen dazu.`,csBeiMgr()?csZeile('abfuellen'):kellerMacht('abfuellen')?'🍾 Deine Kellerleute füllen angemeldete Weine beim Weiterblättern ab, sobald genug leere Flaschen da sind.':csIst('abfuellen'),bonusMasch('abfuell')&&`🍾 Mit der Abfüllanlage kommen ${Math.round(abfPlus()*100)} % mehr Flaschen aus jedem Fass.`])
-    +kKn(csKnopf('abfuellen'))
-    +(A.length?A.map(m=>`<div class="wbtrenn">❦</div><h4 class="kanl">${m.titel}</h4>${m.auf}`).join(''):`<div class="wbklein">${K.ohneAnlage}</div>`+kKn(`<button class="sec" data-a="abfZumKauf">${K.zumKauf}</button>`));
-  return kKarte('abfuellen',K.abfuellen,kopf,auf,{bild:'maschkarte-abfuell'});
+let ABF_AUF=false;
+function abfFenster(){
+  const K=WB_TEXT.keller, KM=MGR_BEREICHE.weingut.name, A=kAnlagen().map(([ma,i])=>maschKarteTeile(ma,i)), p=abfPlus(), ma0=kAnlagen().map(([ma])=>ma)[0], pA=ma0&&abfStufe(ma0)>1?ABF_PLUS2:ABF_PLUS;   // pA: was die eigene Anlage brächte, ohne Anlage die Stufe 1
+  const fa=S.lots.filter(l=>l.status==='fass'), an=fa.filter(l=>l.stufe), wa=fa.filter(l=>!l.stufe);
+  const zeile=l=>{const rest=8-l.fassMonate, n=abfFl(l), mit=Math.round(l.liter*(1+(p||pA)));
+    return `<div class="abfw"><div class="row"><b>${dot(l.sorte)}${lotName(l)}</b><button class="klein" data-a="abfuellen" data-id="${l.id}">Abfüllen</button></div>`
+      +`<div class="mut">${num(l.liter)} l · angemeldet · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass · <span class="${l.fassMonate>=5?'rot':''}">verdirbt in ${rest} ${kMon(rest)}</span></div>`
+      +`<div class="abfzwei"><div class="${p?'':'an'}">${K.hin.vonHand}<b>${num(l.liter)} Flaschen</b></div><div class="${p?'an':''}">${K.mitAnlage}<b>${num(mit)} Flaschen</b>${p?'':`<small>${A.length?K.anlageAus:K.anlageNicht}</small>`}</div></div>`
+      +`<div class="mut">${K.flaschen}: ${num(S.flaschen)} da${S.flaschen<n?`, <span class="rot">es fehlen ${num(n-S.flaschen)}</span>`:' ✓'}</div></div>`};
+  const warte=wa.length?`<div class="mut" style="margin:8px 0 0">${wa.map(l=>`${lotName(l)}: ${K.nochAnmelden}`).join('<br>')}</div>`:'';
+  const info=kInfo([aufgabeAktiv('flaschen')&&`🍷 Dein ${KM} kauft fehlende Flaschen dazu.`,csBeiMgr()?csZeile('abfuellen'):kellerMacht('abfuellen')?'🍾 Deine Kellerleute füllen angemeldete Weine beim Weiterblättern ab, sobald genug leere Flaschen da sind.':csIst('abfuellen'),bonusMasch('abfuell')&&`🍾 Mit der Abfüllanlage kommen ${Math.round(abfPlus()*100)} % mehr Flaschen aus jedem Fass.`])+kKn(csKnopf('abfuellen'));
+  const anl=A.length?A.map(m=>`<div class="wbtrenn">❦</div><h4 class="kanl">${m.titel}</h4>${m.kopf}${m.auf}`).join(''):`<div class="wbtrenn">❦</div><h4 class="kanl">${K.anlage}</h4><div class="wbklein">${K.ohneAnlage}</div>`+kKn(`<button class="sec" data-a="abfZumKauf">${K.zumKauf}</button>`);
+  return `<div class="sbild" style="background-image:url(bilder/${FENSTER_BILD.k_abfuellen})"></div><div class="abf"><div class="abfkopf"><h3>${K.abfuellen}</h3><button class="fi" data-a="bInfo" data-id="k_abfuellen" aria-label="Erklärung zu ${K.abfuellen}"><i>i</i></button></div><p class="mut">${K.abfSatz}</p>`
+    +(an.length?an.map(zeile).join(''):`<div class="fleer">${K.keinAbf}</div>`)+warte+info+anl+`</div><div class="btns"><button class="sec" data-a="close">Schließen</button></div>`;
 }
+function abfNeu(){const d=$('#sheet>div'); if(!ABF_AUF||!d||!$('#sheet').classList.contains('an')) return; const y=d.scrollTop; d.innerHTML=(SART!=='pflicht'?'<i class="igriff"></i>':'')+abfFenster(); d.scrollTop=y;
+  const B=d.querySelectorAll('.btns'), u=B[B.length-1]; if(u&&!u.nextElementSibling) u.classList.add('unten')}
 // Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, Annahme 3): Flaschen, volle rot und leere hell in einem Balken (keller.html A), aufgeklappt die leeren Flaschen
 // aus dem aufgelösten Lager (bis dahin l_flaschen) mit "Kaufen" (kaufFlaschen) wie bisher und der Weg ins Kellerbuch. Ersetzt die Karte Vorrat (k_vorrat) mit "Zum Lager".
 // Hinweis Rot, wenn ein angemeldetes Fass mehr leere Flaschen braucht, als da sind (dieselbe Rechnung wie die rote Zeile der Fässer).
@@ -1785,7 +1797,6 @@ function kFlaschen(){
 function kellerArbeit(){
   return (einZu('keltern')?einKarte('keller','Noch keine Trauben','Nach der Lese kelterst du hier deine Trauben, später füllst du den Wein ab. Bis zur ersten Lese ab August ist es hier still.'):kKeltern())
     +(einZu('faesser')?'':kFass())
-    +(einZu('abfuellen')?'':kAbfuellen())
     +(einZu('flaschen')?'':kFlaschen());
 }
 // Seit 17.3.5.1: darunter Sektkeller, Kellerausbau und die Hintertür (Fenster-Plan, Kellerei Nr. 5 bis 9).
@@ -2337,7 +2348,7 @@ const FU_ZEIG={
   'e1-12':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-13':{tab:'gut',sub:'keller',karte:'k_keltern',sel:['[data-a="keltern"]','#wb_k_keltern']},   // seit 16.5.2 mit aufgeklappter Karte
   'e1-14':{tab:'stadt',sub:'amt',karte:'anmelden',sel:['[data-a="anmelden"]',fiSel('anmelden')]},
-  'e1-15':{tab:'gut',sub:'keller',karte:'k_faesser',sel:['[data-a="abfuellen"]','[data-a="anmelden"]','#wb_k_faesser']},
+  'e1-15':{tab:'gut',sub:'keller',karte:'k_faesser',sel:['[data-a="abfFenster"]','[data-a="anmelden"]','#wb_k_faesser']},   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster
   'e1-16':{tab:'stadt',sub:'handel',karte:()=>{const l=S.lots.filter(l=>l.status==='flasche'&&!l.regal&&wege(l).length).sort(BSORT_F.dringend)[0]; return l?'wg_'+l.sorte:''},sel:['[data-a="verkaufen"]']},
   'e1-17':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-18':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
@@ -2586,6 +2597,7 @@ function render(){
   fuKopfStell(); fuTopMess(); if(FU_OFFEN) fuLage();
   fuehrerZeig(); fuPunkt();
   mgrVorstellen();
+  abfNeu();   // seit 17.3.5.2: das offene Abfüll-Fenster zeigt den neuen Stand
 }
 
 /* ================= Dialoge ================= */
@@ -2596,11 +2608,11 @@ function render(){
 // Die Kurzmeldung ist kein Fenster, sie läuft über meldung() und das Schild unten.
 let SART='', SZU=null, SUEBER=0;
 const SHEET_ARTEN=['info','frage','pflicht'];
-function openSheet(h,musik,art,zu){const a=SHEET_ARTEN.includes(art)?art:'info', el=$('#sheet'); SART=a; SZU=zu||null; SUEBER=0;
+function openSheet(h,musik,art,zu){const a=SHEET_ARTEN.includes(art)?art:'info', el=$('#sheet'); SART=a; SZU=zu||null; SUEBER=0; ABF_AUF=false;
   el.innerHTML=`<div>${a!=='pflicht'&&!/class="ipanel"/.test(h)?'<i class="igriff"></i>':''}${h}</div>`; el.className='an '+a; SMUSIK=musik||null; musikOrt(musikWahl());
   // Seit 16.8.4: Die letzte Knopfzeile bleibt unten stehen, wenn der Inhalt rollt (.unten), sofern nichts mehr nach ihr kommt.
   const B=el.querySelectorAll('.btns'), u=B[B.length-1]; if(u&&!u.nextElementSibling) u.classList.add('unten')}
-function closeSheet(){const z=SUEBER; $('#sheet').className='';$('#sheet').innerHTML='';SL=null;SMUSIK=null;SART='';SZU=null;SUEBER=0;musikOrt(musikWahl());setTimeout(fuehrerZeig,0); if(z&&!window.BOT) setTimeout(pflichtWieder,0)}
+function closeSheet(){const z=SUEBER; ABF_AUF=false; $('#sheet').className='';$('#sheet').innerHTML='';SL=null;SMUSIK=null;SART='';SZU=null;SUEBER=0;musikOrt(musikWahl());setTimeout(fuehrerZeig,0); if(z&&!window.BOT) setTimeout(pflichtWieder,0)}
 // Seit 16.8.6 (Bauplan 16.8, Entscheidung 6): Wer eine Rückfrage über einem Pflichtfenster schließt (SUEBER: Bestechen, Neues Spiel bei der Pleite), landet sofort
 // wieder im Pflichtfenster, in derselben Reihenfolge wie nach dem Monat (kern.js), nicht erst beim nächsten Tipp. Nur, wenn danach kein anderes Fenster offen ist.
 function pflichtWieder(){if(!S||window.BOT||$('#sheet').classList.contains('an')) return; if(S.pleite) zeigePleite(); else if(nfOffen()) zeigeNachfolger(); else if(S.pruefer) zeigePruefer(); else if(erbeOffen()) zeigeErbe()}
@@ -2853,6 +2865,7 @@ const AKT={
   spBank(){openSheet(`<h3>🪑 Die Bank am Wanderweg</h3><div class="spbogen" style="background-image:url(bilder/${bankBild()}.jpg)"></div>${spBankTafel()}<p class="mut">Über der Spitzenlage, mit Blick über den Fluss ins Tal.</p><div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
   spBogen(){openSheet(`<h3>🪵 Der Holzbogen</h3>${spBogenHtml()}<div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
   // Seit 17.3.1: Keller und Lager sind ein Ort (Kellerei), "Zum Lager" rollt zum Teil, der bis 16.9 das Lager war.
+  abfFenster(){if(einZu('abfuellen')) return; openSheet(abfFenster()); ABF_AUF=true},   // seit 17.3.5.2 aus der Karte Fässer, ein Fenster für von Hand und mit der Anlage
   zuBuch(){const el=document.getElementById('wb_wl_alle'); if(el) el.scrollIntoView({block:'start',behavior:'smooth'})},   // seit 17.3.5.1 aus der Karte Flaschen (bis dahin zuLager)
   sub(d){SUB=TAB==='stadt'&&d.id===SUB?'platz':TAB==='buero'&&d.id===SUB?'kacheln':d.id; render();window.scrollTo(0,0)},   // seit 16.6.1: zweiter Tipp auf die aktive Zunge der Stadt führt auf den Platz, seit 17.3.1 im Büro auf die großen Kacheln
   // Seit 11.2: Bereich im Büro wählen und die ganze Rangliste als Fenster von unten.
