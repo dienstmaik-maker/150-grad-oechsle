@@ -1228,7 +1228,9 @@ function vMaschinen(){
   const M=WB_TEXT.masch, kn=`<div class="mkauf"><button class="mkaufkn" data-a="maschKaufen">⚙️ ${M.kaufen}</button></div>`;
   if(einZu('maschinen')) return einKarte('maschinen','Noch alles von Hand',`Am Anfang machst du alles von Hand. Maschinen kommen nach und nach, der Düngerstreuer ${maschFreiText('duenger')}.`)+kn;
   // Seit 16.5.3 (Bauplan 16.5, Entscheidung 1.4): Die Abfüllanlage steht nur noch in der Karte "Wein abfüllen" im Keller. Die Nummer i bleibt die Stelle in S.maschinen.
-  return S.maschinen.map((ma,i)=>ma.typ==='abfuell'?'':maschKarte(ma,i)).join('')+kn;
+  // Seit 17.3.1 (Fenster-Prüfung, Fund gut/masch leer): Als eigener Ort zeigt Maschinen ohne eigene Maschine die Karte "Noch alles von Hand" (Fenster-Plan), Platzhalter, Wortlaut in Meilenstein 17.8.
+  const K=S.maschinen.map((ma,i)=>ma.typ==='abfuell'?'':maschKarte(ma,i)).join('');
+  return (K||einKarte('maschinen','Noch alles von Hand','Noch machst du alles von Hand. Unten kaufst du deine erste Maschine.'))+kn;
 }
 // Fenster von unten "Maschine kaufen" (Annahme 4): je Typ eine Zeile mit Bild, Angaben und Kaufen-Knopf, gesperrte mit Schloss und Freischalt-Text,
 // der Ausbau der Abfüllanlage als eigene Zeile. Dieselben Bedingungen wie die Kauf-Karten bis 16.4.5 (Januar bis März, schon vorhanden, Geld).
