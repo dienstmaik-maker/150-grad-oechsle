@@ -363,7 +363,7 @@ function vLexikon(){
     `<div class="chips kchips">${KOMP_KAP.map(k=>`<button class="chip ${k[0]===KOMP_AKT?'an':''}" data-a="kompKap" data-id="${k[0]}">${k[1]} ${k[2]}${lexSeiten(k[0]).some(lexNeu)?'<i class="lpunkt"></i>':''}</button>`).join('')}</div>
     <h4 class="gk">${K[1]} ${K[3]} · ${L.length} ${L.length===1?'Seite':'Seiten'}</h4><div class="fzl">${L.map(kompZeile).join('')}</div>`,{sym:'📚',buch:'buch',iName:'Weinlexikon',
     z:wbKv('Seiten',lexAlle().length)+(nz?wbKv('Neu',nz):''),
-    i:'Alles zum Nachlesen, ohne Siegel: deine Rebsorten, die Edelfäulnis und die Regeln zur Reifezeit, Gebiet und Lagen, Keller und Technik und die Gefahren. Oben wählst du ein Kapitel, ein Tipp auf eine Seite zeigt ihre Geschichte und was im Spiel gilt. Neue Seiten, zum Beispiel ein Schädling nach dem ersten Schädlingsjahr, tragen ein gelbes „Neu“, bis du sie einmal geöffnet hast.'});
+    i:'Alles zum Nachlesen, ohne Siegel: deine Rebsorten, die Edelfäulnis und die Regeln zur Reifezeit, Gebiet und Lagen und die Gefahren. Oben wählst du ein Kapitel, ein Tipp auf eine Seite zeigt ihre Geschichte und was im Spiel gilt. Neue Seiten, zum Beispiel ein Schädling nach dem ersten Schädlingsjahr, tragen ein gelbes „Neu“, bis du sie einmal geöffnet hast.'});
 }
 // Eine Seite: Geschichte, die Zeile "Im Spiel" und bei Einträgen mit Siegeln die drei Bedingungen. Die Geschichte gibt es mit dem ersten Siegel, auf Wissens-Seiten sofort.
 function kompEintragHtml(id){
@@ -1253,12 +1253,15 @@ function maschKarteTeile(ma,i){
   return {titel:T.name+nr,typ,kopf,auf};
 }
 // Info-Panel einer Maschine: Zustand, Kosten, als Tipp die Regeln aus dem i des alten Fensters.
+const maschKaufSatz=id=>{const T=MASCH[id]; return (T.bonus?'':`Deckt übers Jahr ${T.helfer} Hektar Reben ab. `)+`Zu kaufen ${maschFreiText(id)} für ${eur(T.preis)}.`};   // seit 17.3.5.6, Platzhalter
 function wbPanelMasch(i){
   const ma=S.maschinen[+i]; if(!ma) return ''; const T=mTyp(ma), M=WB_TEXT.masch, st=maschStatus(ma), ein=st==='im Einsatz';
   const z=wbKv(M.zustand,`${ma.zustand} %${ma.zustand<MASCH_ROT?'':ma.zustand<MASCH_GELB?', '+M.hin.gelb:''}`,ma.zustand<MASCH_ROT?'rot':'')+wbKv(M.einsatzL,st,ein?'':'rot')
     +(T.bonus?wbKv(M.bonus,T.bonus&&MASCH_BONUS[Object.keys(MASCH).find(k=>MASCH[k]===T)]?MASCH_BONUS[Object.keys(MASCH).find(k=>MASCH[k]===T)]():''):wbKv(M.leistung,`${ein?rbn(T.leist*ma.zustand/100):0} Reben`));
   const k=wbKv(M.wartung,wbT(M.jeP,{p:eur(T.wart)}))+wbKv(M.verkauf,`${eur(T.preis*.5*ma.zustand/100)}, ${S.monat<=2?'jetzt':'ab Januar'}`);
-  return wbPanelRahmen(T.name,wbAbschnitt('🚜',WB_TEXT.zustand,z)+wbAbschnitt('💶',WB_TEXT.kosten,k)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${MASCH_TEXT_I()}<br><br>Warten bringt den Zustand wieder hoch, verkaufen bringt die Hälfte vom Neupreis, je nach Zustand.</p>${mib('maschinen')}`));
+  // Seit 17.3.5.6: aus dem Eintrag der Maschine im Kapitel "Keller und Technik" nur, was oben noch nicht steht (Fläche übers Jahr, ab wann und für wie viel zu kaufen).
+  const mid=Object.keys(MASCH).find(x=>MASCH[x]===T), kt=maschKaufSatz(mid);
+  return wbPanelRahmen(T.name,wbAbschnitt('🚜',WB_TEXT.zustand,z)+wbAbschnitt('💶',WB_TEXT.kosten,k)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${kt}<br><br>${MASCH_TEXT_I()}<br><br>Warten bringt den Zustand wieder hoch, verkaufen bringt die Hälfte vom Neupreis, je nach Zustand.</p>${mib('maschinen')}`));
 }
 // Seit 17.3.4.2 (Bauplan 17.3.4, Annahmen 1 und 2, leute-maschinen.html Variante A, Maik 26.11.2026): je eigene Maschine eine Karte in fester Reihenfolge
 // (MASCH_FOLGE: Düngerstreuer, Erntemaschine, Vollernter, Laubschneider, mehrere gleiche untereinander, bis 17.3.3 in Kaufreihenfolge), darunter "Maschine kaufen".
@@ -1571,7 +1574,8 @@ function wbPanel(iId){
   k+=wbKv('Preis je Rebe',eur2(rebenPreis(id)/STOCK_F))+wbKv('Ertrag je Rebe',`rund ${String(Math.round(so.ertrag*(R().ertragF||1)/STOCK_F*10)/10).replace('.',',')} l`);
   const lese=m>=7&&f.reben&&f.menge>0&&!f.gelesen?`<div class="hilfe">${leseHilfe(f)}${wagnisHinweis(id)}</div>`:'';
   if(f.reben&&bonusMasch('duenger')) k+=wbKv('Düngerstreuer',`${STREU_PLUS} statt ${DUENG_PLUS} Punkte Boden, ${Math.round(STREU_RABATT*100)} % billiger`);
-  const tipp=`<p style="margin:0 0 6px">${wbFeldI(id)}</p>${lese}<p style="margin:0 0 6px">${wbBodenTipp()}</p>${mib(m>=7?'lese':'berg')}`;
+  // Seit 17.3.5.6 (Kapitel "Keller und Technik" wird ⓘ): die Erziehungsformen im Vergleich (KOMP.form) stehen hier, wo man die Form wählt.
+  const tipp=`<p style="margin:0 0 6px">${wbFeldI(id)}</p>${f.reben?`<p style="margin:0 0 6px">${KOMP.form.text()}</p>`:''}${lese}<p style="margin:0 0 6px">${wbBodenTipp()}</p>${mib(m>=7?'lese':'berg')}`;
   return wbPanelRahmen(`${S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz)+', ':''}${so.name}`,wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.zustand,z)
     +(f.reben?wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.formen,wbFormVergleich(id)):'')+wbAbschnitt('🪙',P.kosten,k)+wbAbschnitt('💡',P.tipps,tipp));
 }
@@ -1814,13 +1818,17 @@ function wbPanelKeller(k){
   else if(k==='faesser'){z=wbKv(K.weine,fa.length)+wbKv(K.angemeldet,fa.filter(l=>l.stufe).length)+fr+wbKv(LT.betreut,`${num(fassKap())} l`)+wbKv(LT.moeglich,`${num(Math.max(0,fassKap()-S.fassraum))} l`);
     c=kf+kl; t=K_I.abfuellen()+'<br><br>'+L_I.fassraum()}
   else if(k==='ausbau'){const KA=S.keller||0, pr=KELLER_PREISE[KA]; titel=LT.ausbau; buch='lager';   // seit 17.3.5.3, bis dahin wbPanelLager
-    z=wbKv(LT.ausgebaut,wbT(LT.stufe,{k:KA,n:KELLER_PREISE.length}))+(KA?wbKv(LT.zuletzt,KELLER_NAMEN[KA-1]):''); c=pr!=null?wbKv(wbT(LT.naechste,{name:KELLER_NAMEN[KA]}),eur(pr)):''; t=L_I.ausbau()}
+    z=wbKv(LT.ausgebaut,wbT(LT.stufe,{k:KA,n:KELLER_PREISE.length}))+(KA?wbKv(LT.zuletzt,KELLER_NAMEN[KA-1]):'');
+    // Seit 17.3.5.6 alle Stufen mit Preis, bis dahin die Einträge keller1 bis keller3 im Kapitel "Keller und Technik" (die Bedingungen stehen schon im Tipp, kellerRangText).
+    c=KELLER_PREISE.map((p,i)=>wbKv(wbT(LT.stufeN,{k:i+1,name:KELLER_NAMEN[i]}),i<KA?LT.gebaut:eur(p))).join(''); t=L_I.ausbau()}
   else if(k==='flaschen'){const voll=S.lots.filter(l=>l.status==='flasche').reduce((a,l)=>a+l.liter,0);
     z=wbKv(LT.platz,wbT(LT.flUnter,{n:num(S.flaschen),ges:num(flKap())}))+wbKv(LT.moeglich,num(Math.max(0,flKap()-S.flaschen)))+wbKv(WB_TEXT.wein.flaschen,num(voll)); c=kl; t=L_I.flaschen(); buch='lager'}
-  else if(k==='sekt'){const A=sektAufHefe(); z=wbKv(K.sekt,S.sektkeller?'gekauft':'noch nicht gekauft')+wbKv(K.sektHefe,A.length)+(S.sektAnlage?wbKv(SEKT_ANLAGE_NAME,'gebaut'):'');
-    c=(S.sektkeller?'':wbKv(K.sektPreis,eur(SEKTKELLER_PREIS)))+wbKv(K.sektFlasche,eur2(sektKosten()))+(S.sektkeller&&!S.sektAnlage&&fuR65Zeit()?wbKv(wbT(K.anlagePreis,{name:SEKT_ANLAGE_NAME}),eur(SEKT_ANLAGE_PREIS)):''); t=K_I.sekt()}
+  else if(k==='sekt'){const A=sektAufHefe(), KS=WB_TEXT.keller; z=wbKv(K.sekt,S.sektkeller?'gekauft':'noch nicht gekauft')+wbKv(K.sektHefe,A.length)+(S.sektAnlage?wbKv(SEKT_ANLAGE_NAME,'gebaut'):'');
+    c=(S.sektkeller?'':wbKv(K.sektPreis,eur(SEKTKELLER_PREIS)))+wbKv(K.sektFlasche,eur2(sektKosten()))+(S.sektkeller&&!S.sektAnlage&&fuR65Zeit()?wbKv(wbT(K.anlagePreis,{name:SEKT_ANLAGE_NAME}),eur(SEKT_ANLAGE_PREIS)):''); t=K_I.sekt()
+    // Seit 17.3.5.6: was nur im Eintrag "Sektkeller" des Kapitels "Keller und Technik" stand (ab welchem Rang, wann die Anlage kommt).
+    +(sektRang()?'':' '+wbT(KS.sektRang,{rang:RAENGE[R_SEKT].name}))+(S.sektAnlage||fuR65Zeit()?'':' '+wbT(KS.sektAnl,{name:SEKT_ANLAGE_NAME,p:eur(SEKT_ANLAGE_PREIS),ab:freiText('sekt_anlage')}))}
   else if(k==='abfuellen'){const A=kAnlagen(), M=WB_TEXT.masch; z=fl; c=kl; t=K_I.abfuellen();
-    if(!A.length) z=wbKv(K.anlage,K.hin.vonHand)+fl;
+    if(!A.length){z=wbKv(K.anlage,K.hin.vonHand)+fl; t+=`<br><br>${maschKaufSatz('abfuell')}`}   // seit 17.3.5.6 der Eintrag Abfüllanlage aus "Keller und Technik"
     // Seit 16.5.3 mit der Abfüllanlage: Zustand, Einsatz, Stufe, Wartung und Verkauf wie im Panel der Maschinen-Karte, als Tipp dazu ihre Regeln.
     for(const [ma] of A){const T=mTyp(ma), st=maschStatus(ma);
       z=wbKv(M.zustand,`${ma.zustand} %${ma.zustand<MASCH_ROT?'':ma.zustand<MASCH_GELB?', '+M.hin.gelb:''}`,ma.zustand<MASCH_ROT?'rot':'')+wbKv(M.einsatzL,st,st==='im Einsatz'?'':'rot')+wbKv(M.stufe,`${abfStufe(ma)} von 2`)+z;
@@ -2266,7 +2274,7 @@ function wbPanelWein(id){
   const F=ls.filter(l=>l.status==='flasche'), fa=ls.filter(l=>l.status==='fass'), wert=ls.reduce((a,l)=>a+lotWert(l),0);
   const z=wbKv(T.weine,ls.length)+wbKv(T.flaschen,num(F.reduce((a,l)=>a+l.liter,0)))+wbKv(T.imFassL,`${num(fa.reduce((a,l)=>a+l.liter,0))} l`)+wbKv(T.wert,eur(Math.round(wert/100)*100))
     +(ro?wbKv(WB_TEXT.fakt.rolle,`${ro.name}, ${ro.satz}`):'');
-  return wbPanelRahmen(alle?T.titelKb:so.name,wbAbschnitt('🍷',WB_TEXT.zustand,z)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${T.i}${alle?'<br><br>'+T.ordText+' '+T.iMgr:''}</p>${mib('buch')}`));   // seit 17.3.5.4 mit der Ordnung
+  return wbPanelRahmen(alle?T.titelKb:so.name,wbAbschnitt('🍷',WB_TEXT.zustand,z)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${T.i}${alle?'<br><br>'+T.ordText+' '+T.iMgr+'<br><br>'+KOMP.reife.text():''}</p>${mib('buch')}`));   // seit 17.3.5.4 mit der Ordnung
 }
 // Winzerbote: Erst steht das Bild allein da, dann rollt sich die Zeitung wie eine Schriftrolle vom oberen Rand ab, bis ihr Kopf oben steht.
 // Oben hängt immer die Rolle. Ganz hochgeschoben verschwindet die Zeitung darin und gibt das Bild frei, Tippen auf die Rolle rollt sie wieder ab.

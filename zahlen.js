@@ -1011,7 +1011,7 @@ const KOMP_ST=['','Bronze','Silber','Gold'], KOMP_ST_WORT=['','entdeckt','gemeis
 // Goldmedaille heißt im Spiel Platz 1: Gold bei der Landesprämierung, Platz 1 beim Bundeswettbewerb oder bei der Weltweinschau. Sekt tritt erst ab dem Bundeswettbewerb an.
 const KOMP_GOLDMED='eine Goldmedaille (Platz 1 bei einem Wettbewerb)', KOMP_GOLDMED_SEKT='eine Goldmedaille (Platz 1 beim Bundeswettbewerb oder bei der Weltweinschau)';
 // Kapitel: Kennung, Zeichen, kurzer Name für den Knopf, voller Name.
-const KOMP_KAP=[['sorte','🍇','Sorten','Rebsorten'],['stufe','🍷','Stufen','Stufen'],['gebiet','⛰️','Gebiet','Gebiet und Lagen'],['technik','⚙️','Technik','Keller und Technik'],['gefahr','⛈️','Gefahren','Gefahren']];
+const KOMP_KAP=[['sorte','🍇','Sorten','Rebsorten'],['stufe','🍷','Stufen','Stufen'],['gebiet','⛰️','Gebiet','Gebiet und Lagen'],['gefahr','⛈️','Gefahren','Gefahren']];
 // Die Geschichten (seit 11.3): Weinwissen in höchstens vier Sätzen, ohne Zahlen des Spiels. Die Zahlen stehen je Eintrag in der Zeile "Im Spiel" und kommen aus dem Code.
 // Quelle und Faktencheck: Vault-Notiz "Weinbau-Spiel Weinkompendium Texte". Seit 11.4 dazu die zehn neuen Sorten und je Gebiet der Regional-Sekt (sekt_<Sorte>).
 const KOMP_TEXT={
@@ -1880,7 +1880,7 @@ const WB_TEXT={
   // Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, keller.html A): Trauben, Fässer und Flaschen als drei Karten im Ablauf, das Lager ist aufgelöst. Platzhalter, Wortlaut in Meilenstein 17.8.
   keller:{keltern:'Trauben', kelternK:'keltern', faesser:'Fässer', faesserK:'Wein und Fassraum', flaschenT:'Flaschen', flaschenK:'voll und leer', sekt:'Sektkeller', abfuellen:'Wein abfüllen',
     trUnter:'{l} l Fassraum frei', mitAnlage:'Mit der Anlage', anlageAus:'Anlage gerade nicht im Einsatz', anlageNicht:'Anlage bei den Maschinen',
-    abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', imRathaus:'Im Rathaus anmelden', keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
+    abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', sektRang:'Den Sektkeller gibt es ab dem Rang {rang}.', sektAnl:'Die {name} ({p}) gibt es {ab}, dann kostet jede Flasche die Hälfte.', imRathaus:'Im Rathaus anmelden', keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
     hin:{most:'{l} l Most bereit', keineTr:'Keine Trauben im Kelterhaus', fassLeer:'Alle Fässer sind leer', bald:'Ein Fass verdirbt bald', baldN:'{n} Fässer verdirbt bald',
       bereit:'Fass bereit zum Abfüllen', bereitN:'{n} Fässer bereit zum Abfüllen', anmelden:'Wartet auf die Anmeldung', reift:'Reift im Fass',
       sektKauf:'Noch kein Sektkeller', sektTr:'Sekt-Trauben warten', sektFertig:'Sekt fertig zum Abfüllen', sektReift:'Reift noch', sektLeer:'Kein Sekt auf der Hefe',
@@ -1899,7 +1899,7 @@ const WB_TEXT={
   // Seit 16.5.6: Karten im Lager. Platzhalter, Wortlaut in Meilenstein 17.
   lager:{fassraum:'Fassraum', fassKlein:'Fässer kaufen', flaschen:'Flaschen', flKlein:'Leere Flaschen kaufen', ausbau:'Kellerausbau', belegt:'Fassraum belegt',
     fassUnter:'{bel} von {ges} l belegt', platz:'Flaschenplatz belegt', flUnter:'{n} von {ges} Flaschen', ausgebaut:'Ausgebaut', stufe:'Stufe {k} von {n}',
-    betreut:'Betreut bis', moeglich:'Möglich noch', zuletzt:'Zuletzt gebaut', naechste:'Nächste Stufe: {name}',
+    betreut:'Betreut bis', stufeN:'Stufe {k}, {name}', gebaut:'gebaut', moeglich:'Möglich noch', zuletzt:'Zuletzt gebaut', naechste:'Nächste Stufe: {name}',
     hin:{leute:'Mehr Kellerleute nötig', fass:'Noch {l} l möglich', fl:'Noch {n} Flaschen möglich', fertig:'Fertig ausgebaut', zu:'Stufe {st} noch gesperrt', kann:'Stufe {st} möglich'}},
   // Seit 16.5.5 (Bild 07): Deine Weine oben im Lager. Platzhalter, Wortlaut in Meilenstein 17.
   // Seit 17.3.5.4 (Bauplan 17.3.5, Entscheidung 2): Kellerbuch, Ordnung und Flaschenreife. Platzhalter, Wortlaut in Meilenstein 17.8.
