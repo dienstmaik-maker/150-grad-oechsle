@@ -262,24 +262,10 @@ function handText(f,vor){
   if(handFehlt(f)) return `${vor}<b>✋ Handlese:</b> <span class="rot">${w} liest man von Hand, dafür brauchst du ${n} Erntehelfer, du hast ${S.helfer}. Liest du so, liest die Maschine, und es gibt höchstens Qualitätswein.</span>`;
   return `${vor}<b>✋ Handlese:</b> ${w} liest man von Hand. ${n?`Dafür brauchst du ${n} Erntehelfer, ${S.helfer>=n?`deine ${S.helfer} reichen`:`du hast ${S.helfer}, mehr Trauben bleiben hängen`}`:'Dieses Feld schafft deine Familie allein'}.`;
 }
-// Seit 13.4.2 (Bauplan 13.4): was das Hängenlassen bringt, im Weinberg unter der Lese-Hilfe. Wortlaut seit 13.8.
-function wagnisHinweis(id){
-  const f=S.felder[id], m=S.monat, w=feldWeg(id), wm=Math.round((1-WARTEN_MENGE)*100);
-  if(f.gefroren||!(f.menge>0)||f.gelesen) return '';
-  // Seit 13.6.2 steht die Chance vor den Sätzen, die sie nutzen (vorher brach der Hinweis im Wagnis mit einem Fehler ab). jh nennt das Jahrhundertjahr.
-  const p=wagnisChance(id), cz=p!=null&&chanceZeige(p), rat=p!=null&&chanceRat(p), ch=p==null?'':cz?` Chance: <b>${cz}</b>.${rat?` Der alte Winzer: „Ich würde ${rat}.“`:''}`:' Wie gut die Chance ist, verraten nur die Zeichen: der Sommer, ein Schädlingsjahr und die Alten im Winzerboten.', a=wagnisFeld(id)&&jhArt(), jh=a==='winter'?' 🌟 Jahrhundertwinter: Gelingt der Eiswein, wird er der Jahrhundertwein.':a==='sommer'?(tbaOffen()?' 🌟 Jahrhundertsommer: Die Edelfäulnis ist sicher, gelingt die Trockenbeerenauslese, wird sie der Jahrhundertwein.':' 🌟 Jahrhundertsommer: Die Edelfäulnis ist sicher. Der Jahrhundertwein wäre die Trockenbeerenauslese, die gibt es erst ab einem höheren Rang.'):'';
-  if(f.wagnis==='frost') return `<br><b>🎲 Wagnis Eiswein:</b> Dein ${SORTEN[id].name} wartet auf Frost im Dezember. Klappt es nicht, ist die Ernte dieses Feldes weg.${ch}${a==='winter'?jh:''}`;
-  if(f.wagnis==='edel') return m!==10?'':tbaOffen()?`<br><b>🎲 Wagnis Trockenbeerenauslese:</b> Lässt du die Beerenauslese bis Dezember hängen, kann daraus eine Trockenbeerenauslese werden. Klappt es nicht, ist alles weg, und der Monat kostet ${wm} % Menge.${ch}${a==='sommer'?jh:''}`:'<br><span class="rot">Im Dezember verfault, was noch hängt.</span>';
-  const zwei=wegeOffen().length>1, wahl=zwei?` Dein Weg: ${w==='edel'?'bis November auf Edelfäulnis':'bis Dezember auf Frost'}, wählen kannst du bis Oktober.`:'', tend=R().weg==='beide'&&m>=8?` Tendenz im Winzerboten: ${herbstTend().name}.`:'';
-  if(m<=9&&w) return `<br><b>🎲 Wagnis:</b>${tend}${wahl} ${w==='edel'?'Lässt du die Trauben bis November hängen, kann Edelfäulnis eine Beerenauslese bringen.':'Lässt du die Trauben bis Dezember hängen, kann Frost einen Eiswein bringen.'} Klappt es nicht, ist die Ernte dieses Feldes weg. Jeder Monat über Oktober kostet ${wm} % Menge.${ch}${a&&JH_ART[a].weg===w?jh:''}`;
-  if(m>=9) return `<br><span class="rot">${m===9?`Ab November kostet jeder Monat ${wm} % Menge, im Dezember verfault, was noch hängt.`:'Im Dezember verfault, was noch hängt.'}</span>`;
-  return '';
-}
-// Seit 13.4.3: Sind zwei Wege offen, wählt der Spieler bis Oktober, wie lange er wartet. Der gewählte Weg ist der volle Knopf.
-function wagnisKnoepfe(id){
-  const f=S.felder[id], m=S.monat; if(m<7||m>9||f.gelesen||!(f.menge>0)||f.wagnis||!wagnisFeld(id)||wegeOffen().length<2) return [];
-  const w=feldWeg(id); return [['edel','🍯 Bis Nov.'],['frost','❄️ Bis Dez.']].map(([k,t])=>`<button class="klein${w===k?'':' sec'}" data-a="wagnisWahl" data-id="${id}" data-w="${k}">${t}</button>`);
-}
+// Seit 17.4.2 (Annahme 14 im Bauplan 17.4.2): Unter der Lese-Hilfe eine schlichte Zeile mit Öchsle, Säure und reifen Trauben, bis die Balken kommen (17.4.4).
+// Platzhalter, Wortlaut 17.8. Bis 17.4.2.3 stand hier das alte Wagnis (wagnisHinweis, wagnisKnoepfe).
+function reifeZeile(id){const f=S.felder[id]; if(!(f.menge>0)||f.gelesen||f.sa==null) return '';
+  return `<br><b>🍇 Reife:</b> ${Math.round(f.oe)}° Öchsle, ${num(Math.round(f.sa*10)/10)} g/l Säure, ${Math.round(f.reif)} % reif, ${Math.round(f.ueber)} % überreif${f.edel?', Edelfäule':''}`}
 // Seit 16.1.7 (Maik 25.11.2026): die beste Weinstufe, die jetzt gelesen werden kann, über die Lesearten, mit besteStufe und pruefeQualitaet wie die Anmeldung (Öchsle, Qualitätspunkte, Rang, Leseart). Lese-Hilfe und Siegel am Öchsle-Balken rechnen damit.
 function besteJetzt(f){let best=null,bla=null;
   for(const la of ['alles','reif','ueber']){const b=besteStufe(feldQ(f,la)); if(b&&(!best||STUFEN[b].rang>STUFEN[best].rang)){best=b;bla=la}}
@@ -291,7 +277,7 @@ function leseHilfe(f){
   if(f.gefroren){const e=best==='eis'?'':eisFehlt(f); return h+(e?'<br>'+e:'')+handText(f,'<br>')}
   h+=handText(f,'<br>');
   const rang=best?STUFEN[best].rang:0;
-  // Seit 13.4.2: Beerenauslese, Trockenbeerenauslese und Eiswein kommen nur über das Wagnis (wagnisHinweis), sie stehen hier nicht mehr.
+  // Seit 13.4.2: Beerenauslese, Trockenbeerenauslese und Eiswein stehen hier nicht (seit 17.4.3 mit dem Weinstil).
   const ziel=['tafel','qba','kab','spat','aus'].find(st=>STUFEN[st].rang>rang&&rolleDarf(feldId(f),st));
   // Seit 8.0: Liest die Maschine, weil Helfer für die Handlese fehlen, sagt das handText schon, eine "Nächste Stufe" gibt es dann nicht.
   if(ziel&&!handFehlt(f)){
@@ -914,13 +900,11 @@ const sterne=n=>`<span class="sterne">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}<
 // Seit 11.4: o.neu wählt die Fassung (Rollen oder alte Sorten), ohne Angabe gilt die der laufenden Partie (rollenAn).
 function steckbrief(id,o={}){
   const neu=o.neu??rollenAn(), r=REG(id,neu), [sym,art]=gebietArt(r), mi=r.min, pz=x=>Math.round(x*100)+'\u00a0%';
-  // Seit 17.4.1.6 (Maik 01.12.2026): statt der alten Boni nur die Klimagruppe (gebietArt) und bei Mosel und Rheinhessen ihre 10 % (GEBIET_PLUS), dazu der Weg im Herbst.
+  // Seit 17.4.1.6 (Maik 01.12.2026): statt der alten Boni nur die Klimagruppe (gebietArt) und bei Mosel und Rheinhessen ihre 10 % (GEBIET_PLUS). Seit 17.4.2 ohne den Weg im Herbst.
   // Platzhalter, Wortlaut 17.8. Bis 17.4.1.5 standen hier Stärke und Problem aus den Boni in REGIONEN.
   const P=GEBIET_PLUS[id], bonus=P?P[0]:'';
   const stark=[r.klima==='warm'?'Die Trauben reifen im warmen Klima schneller.':r.klima==='kuehl'?'Im November gibt es keine Graufäule.':'',P?P[1]:'',r.sektPreisF>1?`Sekt bringt ${pz(r.sektPreisF-1)} mehr Geld.`:''].join(' ').trim();
-  const schwach=[r.weg==='edel'?'Eiswein gibt es nur in einem harten Winter, den der Winzerbote ankündigt.':r.weg==='frost'?'Trockenbeerenauslese ist schwer: Edelfäulnis gibt es nur in einem goldenen Herbst, den der Winzerbote ankündigt.':'',
-    r.klima==='kuehl'?'Die Trauben reifen im kühlen Klima langsamer.':'',r.ertragF<1?`Die Reben tragen ${pz(1-r.ertragF)} weniger.`:'',r.sektPreisF<1?`Sekt bringt ${pz(1-r.sektPreisF)} weniger Geld.`:''].join(' ').trim();
-  const wegT={edel:'Edelfäulnis, wer bis November wartet',frost:'Eiswein, wer bis Dezember wartet',beide:'Edelfäulnis und Eiswein, mit der Tendenz im Winzerboten'}[r.weg];
+  const schwach=[    r.klima==='kuehl'?'Die Trauben reifen im kühlen Klima langsamer.':'',r.ertragF<1?`Die Reben tragen ${pz(1-r.ertragF)} weniger.`:'',r.sektPreisF<1?`Sekt bringt ${pz(1-r.sektPreisF)} weniger Geld.`:''].join(' ').trim();
   const G=gebietText(id,neu), lohnt=G.lohnt, SF=sortenFolge(id,neu);
   const stars=SF.filter(s=>SORTEN[s].sektStar).map(s=>SORTEN[s].name);
   const sekt=`<span class="sterne">${'🍾'.repeat(G.sekt)}<i>${'🍾'.repeat(3-G.sekt)}</i></span>`;
@@ -933,7 +917,7 @@ function steckbrief(id,o={}){
     <div class="mut" style="font-size:13px">${neu?`Sekt vom ${stars[0]} bringt ${Math.round((SEKT_STAR-1)*100)} % mehr als Sekt aus den anderen Sorten.`:stars.length?`Sekt-Stars hier: ${stars.join(' und ')}, sie bringen als Sekt ${Math.round((SEKT_STAR-1)*100)} % mehr.`:'Hier wächst keine Sekt-Star-Sorte.'} Sekt gibt es ab ${RAENGE[R_SEKT].name}.</div>
     ${stark||schwach?`<div class="sbz">${[stark&&'💪 '+stark,schwach&&'⚠️ '+schwach].filter(Boolean).join('<br>')}</div>`:''}
     <div class="sbz">📏 Hürden: Spätlese ${mi.spat}°, Auslese ${mi.aus}°, Beerenauslese ${mi.ba}°</div>
-    ${kv('🍂 Herbst der Spitzen-Sorte',wegT)}${kv('🌸 Spätfrost im Frühjahr',`rund jedes ${SPAET_JAHR}. Jahr`)}
+    ${kv('🌸 Spätfrost im Frühjahr',`rund jedes ${SPAET_JAHR}. Jahr`)}
     <div class="lohnt">🎯 Lohnt sich hier: ${lohnt}</div>
     <div class="sbz"><b>So gehst du vor</b><ol class="strat">${G.strat.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
   return o.fen?{name:`${sym} ${r.name}`,art:`${art}${bonus?', '+bonus:''}`,rumpf}:`<div class="card sb"><h3>${sym} ${r.name}<small>${art}${bonus?', '+bonus:''}</small></h3>${rumpf}${o.buch?mib('gebiete'):''}</div>`;
@@ -1591,7 +1575,7 @@ function wbPanel(iId){
       +wbKv(EINSATZ_TEXT.schnitt,`${wer}, +${epT(epJahrSoll(id))} Punkte im guten Jahr, ${Math.round(zd*100)}\u00a0% Zuwachs beim Düngen`)}
   else z=P.nicht;
   k+=wbKv('Preis je Rebe',eur2(rebenPreis(id)/STOCK_F))+wbKv('Ertrag je Rebe',`rund ${String(Math.round(so.ertrag*(R().ertragF||1)/STOCK_F*10)/10).replace('.',',')} l`);
-  const lese=m>=7&&f.reben&&f.menge>0&&!f.gelesen?`<div class="hilfe">${leseHilfe(f)}${wagnisHinweis(id)}</div>`:'';
+  const lese=m>=7&&f.reben&&f.menge>0&&!f.gelesen?`<div class="hilfe">${leseHilfe(f)}${reifeZeile(id)}</div>`:'';
   if(f.reben&&bonusMasch('duenger')) k+=wbKv('Düngerstreuer',`${STREU_PLUS} statt ${DUENG_PLUS} Punkte Boden, ${Math.round(STREU_RABATT*100)} % billiger`);
   // Seit 17.3.5.6 (Kapitel "Keller und Technik" wird ⓘ): die Erziehungsformen im Vergleich (KOMP.form) stehen hier, wo man die Form wählt.
   const tipp=`<p style="margin:0 0 6px">${wbFeldI(id)}</p>${f.reben?`<p style="margin:0 0 6px">${KOMP.form.text()}</p>`:''}${lese}<p style="margin:0 0 6px">${wbBodenTipp()}</p>${mib(m>=7?'lese':'berg')}`;
@@ -1661,7 +1645,7 @@ function vBerg(){
     if(f.reben&&planBeiMgr()&&helferKann(1)&&!chefStill()) mg(EINSATZ_TEXT.zeile.replace('{arbeit}',EINSATZ_TEXT.schnitt).replace('{stellung}',EINSATZ_TEXT[helferSchneidet(id)?'auto':'chef']));
     if(laubHandOffen(id)&&autoLaub(id)) le(EINSATZ_TEXT.autoLaub.replace('{wer}',leuteStName('helfer',2)));
     if(ausdOffen(id)&&autoAusd(id)) le(EINSATZ_TEXT.autoAusd.replace('{wer}',leuteStName('helfer',3)));
-    {const ww=wagnisWarnung(); if(ww&&ww.ids.includes(id)) mg(`${WM} warnt: ${Math.round(ww.anteil*100)} % deiner Ernte hängen im Wagnis.`)}
+    {const ww=mgrWarnung(); if(ww&&ww.ids.includes(id)) mg(`${WM} warnt: ${Math.round(ww.anteil*100)} % deiner Ernte hängen noch, die Graufäule droht.`)}
     if(sektOhne) so_('Die Sekt-Sorte macht nur Sekt, erst den Sektkeller kaufen.');
     if(pflanz&&!platz) so_(istSL(id)?'Auf deinem Land ist kein Platz mehr frei.':LAGE_SATZ.voll.replace('{lage}',LAGE_SATZ.auf[lageVon(id)]));
     if(haengt) so_('Lese ab August.');
@@ -1672,15 +1656,15 @@ function vBerg(){
     // Seit 17.3.3.1 (Weinbergkarte A): Lesen, Schneiden und Düngen stehen neben ihrem Balken (wbReihen), Lesen mit Siegel (Stilfibel "Siegel am Hauptknopf"),
     // die übrigen Knöpfe wie bisher unten. Bedingungen und Befehle unverändert.
     const K=[], arm=k=>S.geld<k, kn={};
-    if(kannLesen){kn.lesen=`<button class="klein vb" data-a="lesen" data-id="${id}">Lesen</button>`; K.push(...wagnisKnoepfe(id))}
+    if(kannLesen){kn.lesen=`<button class="klein vb" data-a="lesen" data-id="${id}">Lesen</button>`; }
     if(schnitt&&!helferSchneidet(id)) kn.schneiden=pk('schneiden','Schneiden',eur(schnittKosten(id)),{id,arm:arm(schnittKosten(id))});
     if(dueng&&chefD) kn.duengen=pk('duengen','Düngen',eur(duengKosten(id)),{id,arm:arm(duengKosten(id))});
     if(laubHandOffen(id)&&!autoLaub(id)) K.push(pk('sommerHand','Sommerschnitt',eur(laubHandKosten(id)),{id,arm:arm(laubHandKosten(id))}));
     if(ausdOffen(id)&&!autoAusd(id)) K.push(pk('ausduennen','Ausdünnen',eur(ausdKosten(id)),{id,arm:arm(ausdKosten(id))}));
     if(pflanz&&platz) K.push(helferKann(3)?`<button class="klein" data-a="${formFrage(id)?'formWahl':'pflanzAuftrag'}" data-id="${id}" data-weiter="pflanzAuftrag">Auftrag</button>`:`<button class="klein" data-a="${formFrage(id)?'formWahl':'pflanzen'}" data-id="${id}" data-weiter="pflanzen">Pflanzen</button>`);
     if(wbMehrListe(id).length) K.push(`<button class="klein sec" data-a="bMehr" data-id="${id}">${WB_TEXT.mehr}</button>`);
-    // Zeilen über den Knöpfen: die Chance des Wagnisses (seit 13.4.6) und was das Ausdünnen bringt.
-    const kl=[kannLesen&&wagnisChance(id)!=null&&chanceZeige(wagnisChance(id))&&`🎲 Warten: Chance ${chanceZeige(wagnisChance(id))}${chanceRat(wagnisChance(id))?`, der alte Winzer würde ${chanceRat(wagnisChance(id))}`:''}`,
+    // Zeilen über den Knöpfen: was das Ausdünnen bringt (die Chance des alten Wagnisses ist seit 17.4.2 weg).
+    const kl=[
       ausdOffen(id)&&!autoAusd(id)&&AUSD_LINKS.replace('{kosten}',eur(ausdKosten(id))).replace('{m}',`${Math.round(AUSD_MENGE*100)} %`).replace('{qp}',AUSD_QP)].filter(Boolean);
     const auf=I.join('')+wbReihen(id,kn)+wbFakten(id)+kl.map(x=>`<div class="wbklein">${x}</div>`).join('')+(K.length?`<div class="wbkn">${K.join('')}</div>`:'');
     h+=wbKarte(id,titel,klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`+wbZuZeile(id)+wbDuengZeile(id),auf,{iName:so.name,bildTitel:`${S.rollen?titel+', ':''}${so.name}`});
@@ -2365,9 +2349,10 @@ Object.assign(FU_WANN,{
   'w6':()=>S.lots.some(fuLange),
   'w7':()=>S.geld<0,
   'w8':()=>S.monat===5&&monatNr()>=12&&weinberge().reduce((a,id)=>a+(S.felder[id].reben?S.felder[id].menge||0:0),0)>S.fassraum-fassBelegt(),
-  // Seit 13.4.6: w9 warnt nach Maiks Regel, wenn zu viel der Ernte im Wagnis hängt (wagnisWarnung), h1 erklärt das Wagnis beim ersten Mal.
-  'w9':()=>!!wagnisWarnung(),
-  'h1':()=>S.monat>=7&&S.monat<=9&&weinberge().some(id=>wagnisChance(id)!=null),
+  // Seit 13.4.6: w9 warnt nach Maiks Regel, seit 17.4.2 im November und Dezember vor der Graufäule (mgrWarnung). h1 erklärte das alte Wagnis,
+  // seit 17.4.2 aus, bis das Minispiel in 17.5 kommt (Text bleibt bis 17.8).
+  'w9':()=>!!mgrWarnung(),
+  'h1':()=>false,
   // Seit 13.4.9: h2 und h3 beim ersten angekündigten Los mit kühler Höhenlage und mit steilem Südhang (die Spitzenlage zählt mit).
   'h2':()=>S.rang>=R_AUKTION&&!!S.auktion&&S.auktion.lage==='hoehe',
   'h3':()=>S.rang>=R_AUKTION&&!!S.auktion&&S.auktion.lage==='sued',
@@ -3154,8 +3139,6 @@ const AKT={
     duenge(id);fx('stempel');save();render();
   },
   // Seit 13.2.4: Rebschnitt von Hand, je Sorte einmal von Januar bis April.
-  // Seit 13.4.3: Weg des Wagnisses wählen, solange es noch nicht entschieden ist.
-  wagnisWahl(d){const f=S.felder[d.id]; if(!f||f.wagnis||!wegeOffen().includes(d.w)) return; f.weg=d.w; save(); render()},
   schneiden(d){
     if(!schnittOffen(d.id)) return; const k=schnittKosten(d.id);
     if(S.geld<k) return meldung('Zu wenig Geld',`Der Rebschnitt kostet ${eur(k)}.`);
@@ -3265,7 +3248,7 @@ const AKT={
     }
     const opt=['reif','ueber','alles'].map(la=>{const b=besteStufe(feldQ(f,la)),l=feldLiter(f,la);
       return `<button class="wahl" data-a="leseFrage" data-id="${d.id}" data-la="${la}" ${l<=0?'disabled':''}><b>${LESE[la]}</b><br><span class="mut">${num(l)}\u00a0l mit ${feldQ(f,la).oe}° Öchsle · reicht für: ${b?stufeText(b,feldQ(f,la).oe):'nichts'}${b?`<br>💶 Wert rund ${eur(leseWert(d.id,la,b,l))}<br>${verkaufAb(d.id,b)}`:''}</span></button>`}).join('');
-    frageSheet(`${sbild(f.gefroren?'eiswein':'lese')}<h3>${so.name} lesen</h3><p class="mut">Jedes Feld liest du nur einmal im Jahr. Was die Leseart nicht mitnimmt, ist danach verloren. Die Trauben müssen noch diesen Monat gekeltert werden.${MOST_UEBER<1&&f.ueber>0?` Überreife Trauben sind schon eingetrocknet und geben nur ${Math.round(MOST_UEBER*100)} % Most.`:''}</p>${f.gefroren?`<p class="hilfe" style="margin:0 0 10px">${eisFehlt(f)?eisFehlt(f)+'. Es reicht nur für die Stufen oben.':'Eiswein gibt es nur aus reifen oder aus überreifen Trauben, nicht aus beiden zusammen.'}</p>`:wagnisHinweis(d.id)?`<p class="hilfe" style="margin:0 0 10px">${wagnisHinweis(d.id).replace(/^<br>/,'')}</p>`:''}${leseFaktor()<1?`<p class="rot">Deine Ernteleistung reicht nur für ${Math.floor(leseFaktor()*100)}\u00a0%. Den Rest liest keiner, er ist verloren.</p>`:''}${handFeld(f)?`<p class="hilfe" style="margin:0 0 10px">${handText(f,'')}${handFehlt(f)?' Stell vorher beim Arbeitsamt ein, dann liest die Hand.':''}</p>`:''}${opt}${mib('lese')}<div class="btns"><button class="sec" data-a="close">Abbrechen</button></div>`);
+    frageSheet(`${sbild(f.gefroren?'eiswein':'lese')}<h3>${so.name} lesen</h3><p class="mut">Jedes Feld liest du nur einmal im Jahr. Was die Leseart nicht mitnimmt, ist danach verloren. Die Trauben müssen noch diesen Monat gekeltert werden.</p>${f.gefroren?`<p class="hilfe" style="margin:0 0 10px">${eisFehlt(f)?eisFehlt(f)+'. Es reicht nur für die Stufen oben.':'Eiswein gibt es nur aus reifen oder aus überreifen Trauben, nicht aus beiden zusammen.'}</p>`:wagnisHinweis(d.id)?`<p class="hilfe" style="margin:0 0 10px">${wagnisHinweis(d.id).replace(/^<br>/,'')}</p>`:''}${leseFaktor()<1?`<p class="rot">Deine Ernteleistung reicht nur für ${Math.floor(leseFaktor()*100)}\u00a0%. Den Rest liest keiner, er ist verloren.</p>`:''}${handFeld(f)?`<p class="hilfe" style="margin:0 0 10px">${handText(f,'')}${handFehlt(f)?' Stell vorher beim Arbeitsamt ein, dann liest die Hand.':''}</p>`:''}${opt}${mib('lese')}<div class="btns"><button class="sec" data-a="close">Abbrechen</button></div>`);
   },
   // Version 5.1 (Paket 10): Sicherheitsabfrage, bevor gelesen wird. "Zurück" führt wieder zur Wahl der Leseart.
   leseFrage(d){

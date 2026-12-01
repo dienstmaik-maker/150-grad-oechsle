@@ -388,9 +388,10 @@ function mgrKommen(){
 // Seit 14.7.2 kommt nichts mehr mit Abstand (bis 14.7.1 abBringt und mgrBringt, zum Beispiel "in 3 Jahren die Handels-Managerin"), die Köpfe stehen als Stück in RAENGE.neu.
 // Seit 14.4.8: zwei Teile nach dem Abschnitt Rangtexte, neu ("Neu für dich") und kauf ("Das darfst du jetzt kaufen oder einstellen").
 // Die Leute und seit 14.7.2 auch die Köpfe nennt der Rangtext selbst (leuteBringt, mgrBringt und abBringt nicht mehr).
-// Beim Verbandsvorstand und Vizepräsidenten hängt neu am Weg des Gebiets (R().weg: edel, frost, beide).
+// Beim Verbandsvorstand und Vizepräsidenten hing neu am Weg des Gebiets (edel, frost, beide). Seit 17.4.2 gibt es den Weg nicht mehr, es gilt die Fassung beide
+// (Beerenauslese und Eiswein mit dem Verbandsvorstand, Trockenbeerenauslese mit dem Vizepräsidenten, Teil 1 und Abweichung 4 der Meilenstein-Notiz 17.4).
 function rangTeile(i){const n=SORTE_RANG.indexOf(i), id=n>0&&S?sortenFolge()[n]:null, ri=RAENGE[i], nu=ri.neu||[], so=`die ${n===1?'zweite':'dritte'} Rebsorte${id?' '+SORTEN[id].name:''}`;
-  const N=Array.isArray(nu)?nu:nu[S?R().weg:'edel']||[];
+  const N=Array.isArray(nu)?nu:nu.beide||[];
   // Seit 14.6.7 (Prüfregel F1): Ein Stück, das ein Ereignis nennt, steht erst, wenn es da ist, sonst das Stück ohne (RANG_EV_STUECK).
   const ev=t=>{const x=S&&S.rangMon?RANG_EV_STUECK.find(x=>x.t===t&&!frei(x.ev)):null; return x?x.ohne:t};
   return {neu:N.map(t=>ev(t).replace('{sorte}',so)),kauf:(ri.kauf||[]).slice()}}
@@ -407,7 +408,6 @@ function rahmenSatz(i){const r=RAENGE[i];return r.rahmen>RAENGE[i-1].rahmen?` De
 // Der Zuschlag je Gebiet aus 15.1.4 ist seit 15.8.2 wieder raus (Franken hat in Runde 1 ohne ihn keine Pleite in den Lehrjahren).
 const startGeld=s=>(DIFF[s]||{}).geld||START_GELD, bietF=()=>(DIFF[S.schwer]||{}).biet||1;
 // Gibt es in dieser Partie Schädlingsjahre? Nur auf Stufen mit schaed:1 (Meisterprüfung). Daran hängen die Meldungen im Winzerboten und die Seiten im Weinkompendium.
-const schaedAn=()=>!!(SCHAED_AN&&S&&(DIFF[S.schwer]||{}).schaed);
 function genNr(){return S.gen||1}
 // Seit 13.5.6: der Akt der Partie, eine Generation je Akt.
 const aktNr=()=>clamp(genNr(),1,GEGNER_AKT.length);
@@ -1278,9 +1278,9 @@ function gegnerMonat(){
       else if(auf===1&&gew>g.ha*(t.eink[0]+(t.eink[1]-t.eink[0])*.9)*st) neu(1,`${g.name} meldet ein Rekordjahr.`);
       if(g.kredit>0&&g.geld>0){const r=Math.min(g.kredit,Math.round(g.geld*.5)); g.geld-=r; g.kredit-=r; if(!g.kredit) neu(2,`${g.name} ist bei der Bank wieder schuldenfrei.`)}
     }
-    // Seit 13.4.7: Der Kälteeinbruch der Gegner (warm und Mitte) kommt in den Jahren, in denen die Edelfäulnis im eigenen Weg nicht klappt (uEdel ab WAGNIS.eigen, 30 statt 25 Prozent,
-    // Annahme von Claude). Er trifft, wer noch Trauben hängen hat, die Vorsichtige meist nicht. Der Umbau der Gegner kommt in 13.5.
-    if(m===10&&REGIONEN[g.region].weg!=='frost'&&herbstJahr().uEdel>=WAGNIS.eigen&&auf>.2&&(g.poker||Math.random()<(g.typ==='vorsicht'?.2:.6))){g.geld-=g.ha*(g.poker?2500:1500); g.poker=false; neu(3,`Kälteeinbruch ${wo}: Bei ${g.name} ist erfroren, was noch hing.`)}
+    // Seit 17.4.2 (Annahme 12 im Bauplan 17.4.2): Statt des Kälteeinbruchs trifft die Gegner die Graufäule, im November oder Dezember (Monat im Code 10 und 11),
+    // wenn der gezogene Stapel ihres Gebiets dort Graufäule hat, einmal im Jahr, mit denselben Beträgen und Chancen je Art wie vorher. Text Platzhalter, Wortlaut 17.8.
+    if((m===10||m===11)&&g.faulJ!==S.jahr&&jgZug(m,g.region).includes('faeule')&&auf>.2&&(g.poker||Math.random()<(g.typ==='vorsicht'?.2:.6))){g.faulJ=S.jahr; g.geld-=g.ha*(g.poker?2500:1500); g.poker=false; neu(3,`Graufäule ${wo}: Bei ${g.name} ist verfault, was noch hing.`)}
     if(m===1&&g.jahre){g.ansehen+=rnd(t.ans[0],t.ans[1])*st*auf; if(Math.random()<.5) neu(1,`${g.name} meldet im Rathaus ${t.weine[rint(0,t.weine.length-1)]} an.`)}
     if(m===2&&!heim&&auf===1&&Math.random()<t.med*st){const P=PREISE.land[rint(0,2)]; g.ansehen+=P.ans*st; neu(4,`${g.name} holt ${P.t} bei der Landesprämierung ${wo}.`)}
     if((!heim||g.ha>=gegnerDeckel(g))&&Math.random()<1/18){
@@ -1292,15 +1292,15 @@ function gegnerMonat(){
       if(Math.random()<.35){g.ansehen=Math.max(0,g.ansehen-40); g.geld-=Math.round(Math.max(2000,g.geld*.1)); neu(5,`Weinkontrolle bei ${g.name}: gepanschter Wein gefunden. Das kostet Strafe und Ansehen.`)}
       else{g.geld+=g.ha*(g.typ==='zocker'?2500:1000); g.pansch=rint(6,14); if(Math.random()<.4){g.geruecht=true; neu(8,`Man munkelt, bei ${g.name} werde heimlich nachgezuckert.`)}}
     }
-    // Seit 13.4.7: Der Eiswein-Poker des Zockers hängt am Jahr und am Weg seines Gebiets (wegChance, Wurf aus herbstJahr) statt am alten Frost-Wert.
+    // Seit 17.4.2 (Annahme 12): Der Eiswein-Poker des Zockers gelingt, wenn im Dezember-Stapel seines Gebiets ein Nachtfrost gezogen ist (bis 17.4.2.3 über die Chance des Wegs).
     if(g.typ==='zocker'){
       if(!g.kredit&&Math.random()<.04){const k=12000*(g.rang+1); g.geld+=k; g.kredit=Math.round(k*1.2); neu(2,`${g.name} nimmt einen Kredit über ${eur(k)} auf.`)}
       if(m===9){
-        if(wegChance('frost',g.region)>0&&Math.random()<.35){g.poker=true; neu(2,`${g.name} pokert auf Eiswein und lässt alles hängen.`)}
+        if(Math.random()<.35){g.poker=true; neu(2,`${g.name} pokert auf Eiswein und lässt alles hängen.`)}
       }
       if(m===11&&g.poker){
         g.poker=false;
-        if(herbstJahr().uFrost<wegChance('frost',g.region)){g.ansehen+=16*st; g.geld+=g.ha*3000; g.eisJ=S.jahr; neu(3,`Frost ${wo}: Der Eiswein-Poker von ${g.name} geht auf.`)}
+        if(jgZug(11,g.region).includes('frost')){g.ansehen+=16*st; g.geld+=g.ha*3000; g.eisJ=S.jahr; neu(3,`Frost ${wo}: Der Eiswein-Poker von ${g.name} geht auf.`)}
         else{g.geld-=g.ha*2500; g.eisPl=S.jahr; neu(3,`Kein Frost ${wo}: ${g.name} verliert einen Teil der Ernte.`)}
       }
     }else if(m===8&&Math.random()<.3) neu(0,g.typ==='vorsicht'?`${g.name} liest früh und geht kein Risiko ein.`:`${g.name} lässt die Trauben für eine Auslese hängen.`);
@@ -1523,14 +1523,6 @@ function wachse(m){
   }
   return L;
 }
-/* ================= Herbst der Spitzen-Sorte (seit 13.4) ================= */
-// Die Würfe des Jahres aus dem festen Wetter (Thema 11), für Spieler und Gegner gleich. Neu laden ändert nichts.
-function herbstJahr(j=S.jahr){return {uEdel:fest(11,0,j,0),uFrost:fest(11,1,j,0),uTend:fest(11,2,j,0),uFremd:fest(11,3,j,0),uTba:fest(11,4,j,0)}}
-// Die Tendenz des Herbstes in der Mitte (seit 13.4.3).
-// Seit 13.4.4: ein besonderes Jahr, das in warmen und kühlen Gebieten den fremden Weg öffnet.
-const herbstFremd=(j=S.jahr)=>herbstJahr(j).uFremd<FREMD_JAHR;
-// Seit 13.6.1: Im Jahrhundertjahr meldet die Mitte die passende Tendenz klar (JH_ART), sonst gilt der Wurf.
-const herbstTend=(j=S.jahr)=>{const a=REGIONEN[S.region].weg==='beide'&&jhArt(j); return a?TENDENZEN.find(t=>t.k===JH_ART[a].tend):TENDENZEN[Math.min(TENDENZEN.length-1,Math.floor(herbstJahr(j).uTend*TENDENZEN.length))]};
 /* ================= Jahrgang, Wetterkarten und Hagel (seit 17.4.1, Konzept 17 Teil 3 Abschnitt 1, init_jahr) ================= */
 // Am 1. Januar steht das ganze Wetterjahr fest: Jahrgang, die fünf Monatsstapel August bis Dezember mit je STAPEL_ZUG gezogenen Karten und der Hagel.
 // Alles kommt aus der Startzahl (fest, Themen 15 Jahrgang, 17 Karten ziehen, 18 Hagel), damit Durchklicken und Minispiel gleich rechnen und neu Laden nichts ändert.
@@ -1577,154 +1569,28 @@ function jahrgang(j=S.jahr,r=S.region){
 }
 // Der gespeicherte Jahrgang (S.jg), wenn er zu Jahr und Gebiet passt, sonst frisch gerechnet. jgSetzen legt ihn am 1. Januar, beim Start und beim Laden.
 const jgVon=(j=S.jahr)=>S.jg&&S.jg.j===j&&S.jg.r===S.region?S.jg:jahrgang(j);
+// Die vier gezogenen Wochenkarten des Monats m (im Code 7 bis 11) im Gebiet r, für Spieler und Gegner gleich (seit 17.4.2).
+const jgZug=(m,r=S.region,j=S.jahr)=>(r===S.region?jgVon(j):jahrgang(j,r)).stapel[m].zug;
 function jgSetzen(){if(!S.jg||S.jg.j!==S.jahr||S.jg.r!==S.region) S.jg=jahrgang()}
 /* ================= Jahrhundertjahre (seit 13.6.1, seit 17.4.1.4 aus dem Jahrgang) ================= */
 // Seit 17.4.1.4: Ein Jahrhundertjahr ist ein Jahrgang 'jh' (jgArt, Phasen und Abstand nach Konzept 17 Teil 3), es gibt keinen Vorgeschmack mehr.
 // Bis 17.4.1.3 lagen vier um Jahr 91 (JH_ERST), alle JH_ABSTAND Jahre, das erste nur als Vorgeschmack (JH_VOR). jhListe(bis) sind die Jahrhundertjahre der Partie bis bis.
 function jhListe(bis=S.jahr){const A=jgArten(bis), J=[]; for(let j=START_JAHR;j<=bis;j++) if(A[j]==='jh') J.push(j); return J}
-// Laufende Nummer des Jahrhundertjahrs j ab 0, sonst -1. Die Mitte wechselt damit weiter Sommer und Winter ab (jhArt).
-const jhNr=(j=S.jahr)=>jgArt(j)==='jh'?jhListe(j).length-1:-1;
-// Jedes Jahrhundertjahr ist ein echtes. Bis 17.4.2 (Annahme 9 im Bauplan 17.4.1) gibt jhArt Sommer oder Winter nach dem Weg des Gebiets, damit der alte Herbst weiterrechnet.
-const jhEcht=(j=S.jahr)=>jhArt(j);
-// sommer oder winter im Jahrhundertjahr j, sonst null. Warm Sommer, kühl Winter, die Mitte abwechselnd mit dem Sommer zuerst.
-function jhArt(j=S.jahr){const k=jhNr(j); if(k<0) return null; const g=REGIONEN[S.region].weg; return g==='edel'?'sommer':g==='frost'?'winter':k%2?'winter':'sommer'}
-// Chance des Wegs w (edel oder frost) im Gebiet r im Jahr j, 0 wenn der Weg dort zu ist. Das Rang-Schloss prüft wegeOffen.
-// Seit 13.7.6: Grundwert ohne Verschiebung (wegGrund), daraus die Chance (wegChance). Den Grundwert kennt jeder aus dem Weinkompendium.
-function wegChance(w,r=S.region,j=S.jahr){const p=wegGrund(w,r,j); return p>=1?1:wagP(p,j)}
-function wegGrund(w,r=S.region,j=S.jahr){
-  const g=REGIONEN[r].weg, a=r===S.region&&jhEcht(j); let p=0;
-  // Seit 13.6.2: Im Jahrhundertjahr hat der Weg des Jahres seine eigene Chance, der Sommer die Edelfäulnis sicher, der Winter den Frost mit JH_CHANCE.
-  if(a&&JH_ART[a].weg===w) p=w==='edel'?1:JH_CHANCE;
-  else if(g==='beide') p=herbstTend(j).weg===w?WAGNIS.mitTend:WAGNIS.gegenTend;
-  else if(g===w) p=WAGNIS.eigen;
-  else if(herbstFremd(j)) p=WAGNIS.fremd;
-  return p;
-}
-// Seit 13.7.1: Verschiebung des Jahres j in Prozentpunkten, fest je Partie (Thema 13), in der Spanne der Spielstufe (WAG_SPANNE).
-const wagSpanne=()=>WAG_SPANNE[S.schwer]||[0,0];
-// Seit 13.7.2: aus den Zeichen (WAG_TEILE): Sommerwetter, Schädlingsjahr und kleiner Rest-Zufall.
-function sommerPunkte(j=S.jahr){let s=0; for(let n=SOMMER_MON[0];n<=SOMMER_MON[1];n++) s+=SOMMER_W[wetterFuer(n,j)]||0; /* seit 17.4.1.5 wie das echte Wetter */ return clamp(s,SOMMER_SPANNE[0],SOMMER_SPANNE[1])}
-function wagTeile(j=S.jahr){const T=WAG_TEILE[S.schwer]||[]; return {sommer:T.includes('sommer')?sommerPunkte(j):0,schaed:T.includes('schaed')&&schaedJahr(j)?-SCHAEDJ_MINUS:0,rest:T.includes('rest')?festR(-WAG_REST,WAG_REST,fest(13,0,j,0)):0}}
-function wagRoh(j){const t=wagTeile(j); return t.sommer+t.schaed+t.rest}
-// Der Satz der Alten im September (WAG_SATZ) zur Verschiebung des Jahres.
-const wagSatz=(j=S.jahr)=>WAG_SATZ.find(x=>wagVers(j)>=x[0]);
-function wagVers(j=S.jahr){const [a,b]=wagSpanne(); return Math.round(clamp(wagRoh(j),a,b))}
-// Chance mit Verschiebung, ein geschlossener Weg (0) bleibt zu.
-const wagP=(p,j=S.jahr)=>p>0?clamp(p+wagVers(j)/100,WAG_MIN,WAG_MAX):0;
-// Seit 13.6.2: Chance der Trockenbeerenauslese, im Jahrhundertsommer JH_CHANCE. tbaOffen ist das Rang-Schloss der zweiten Stufe.
-const tbaGrund=(j=S.jahr)=>jhEcht(j)==='sommer'?JH_CHANCE:WAGNIS.tba, tbaChance=(j=S.jahr)=>wagP(tbaGrund(j),j);
-// Seit 13.7.6: Grundwert der Entscheidung, vor der ein Feld gerade steht (für den Test-Spieler, der die Zeichen liest).
-function wagGrundFeld(id){const f=S.felder[id]; if(f.wagnis==='edel') return tbaGrund(); const w=f.wagnis==='frost'?'frost':feldWeg(id); return w?wegGrund(w):0}
-// Seit 13.6.9 (Nachtrag 3): Die Ausnahme aus 13.6.7 ist weg, die zweite Stufe öffnet sich auch im Jahrhundertsommer erst bei R8.
-const tbaOffen=()=>frei('weg_tba');
-// Die Wege, die der Spieler in diesem Jahr wagen darf (frei: weg_eigen).
-// Seit 13.4.4 dazu der fremde Weg (frei: weg_fremd) in einem besonderen Jahr.
-const wegFremd=g=>g==='edel'?'frost':g==='frost'?'edel':null;
-function wegeOffen(){if(!frei('weg_eigen')) return []; const g=R().weg; return (g==='beide'?['edel','frost']:[g,...(frei('weg_fremd')&&herbstFremd()?[wegFremd(g)]:[])]).filter(w=>wegChance(w)>0)}
-// Nur die Spitzen-Sorte wagt (Sorten ohne Rolle in Messläufen auch).
-const wagnisFeld=id=>rolleDarf(id,'ba');
-// Der Weg eines Feldes: schon entschieden (f.wagnis), gewählt (f.weg) oder der mit der besten Chance.
-function feldWeg(id){
-  const f=S.felder[id], W=wegeOffen(); if(!wagnisFeld(id)) return null;
-  if(f.wagnis==='edel'||f.wagnis==='frost') return f.wagnis;
-  if(f.wagnis||!W.length) return null;
-  return f.weg&&W.includes(f.weg)?f.weg:W.slice().sort((a,b)=>wegChance(b)-wegChance(a))[0];
-}
-// Seit 13.4.6: die Chance in Worten und die Chance, um die es gerade geht (null, wenn das Feld nichts wagt).
-const chanceWort=p=>CHANCE_WORT.find(([g])=>p>=g)[1];
-// Seit 13.7.3: die Chance, wie sie am Knopf steht (CHANCE_ZEIGE), leer in der Meisterprüfung. rat: was der alte Winzer in den Lehrjahren tun würde.
-const chanceZeige=p=>({zahl:`${Math.round(p*100)}\u00a0%`,wort:chanceWort(p)})[CHANCE_ZEIGE[S.schwer]]||'';
-const chanceRat=p=>CHANCE_ZEIGE[S.schwer]==='zahl'?(p>=RAT_WARTEN?'warten':'lesen'):'';
+// Seit 17.4.2 (Annahme 11 im Bauplan 17.4.2): Die Warnung des Weingut-Managers (Maiks Regel) kommt im November und Dezember (Monat im Code 10 und 11),
+// wenn die noch hängenden Weinberge, gelesen als bester Weinstil von jetzt, mehr als MGR_WARN der Ernte des Jahres ausmachen, weil die Graufäule droht.
+// Gelesene Weinberge zählen mit f.leseW. Bis 17.4.2.3 warnte er im Oktober und November vor dem alten Wagnis.
 const mgrWarnAb=()=>MGR_WARN_STUFE[S.schwer]!=null?MGR_WARN_STUFE[S.schwer]:MGR_WARN;
-function wagnisChance(id){
-  const f=S.felder[id], m=S.monat; if(!wagnisFeld(id)||!(f.menge>0)||f.gelesen||f.gefroren) return null;
-  if(f.wagnis==='edel') return m===10&&tbaOffen()?tbaChance():null;
-  if(f.wagnis==='frost') return m===10?wegChance('frost'):null;
-  if(f.wagnis||m<7||m>9) return null;
-  const w=feldWeg(id); return w?wegChance(w):null;
-}
-// Seit 13.4.6: Erlös, wenn das Feld jetzt sicher gelesen wird, als Wein der höchsten Stufe, die es gerade erreicht.
-function feldErloes(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) return 0; let b=0;
+function haengWert(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) return 0; let b=0;
   for(const la of ['alles','reif','ueber']){const st=sektSorte(id)?SEKT_GRUND:besteStufe(feldQ(f,la)); if(st) b=Math.max(b,leseWert(id,la,st,feldLiter(f,la)))} return b}
-// Wartende Felder: im Oktober die im Wagnis, im November alles, was noch hängt (Frost, zweite Stufe oder Verfaulen im Dezember).
-function feldWartet(id){const f=S.felder[id], m=S.monat; if(!f||!(f.menge>0)||f.gelesen||f.gefroren) return false; return m===9?!!feldWeg(id):m===10}
-// Die Warnung des Weingut-Managers (Maiks Regel): alle wartenden Felder gegen den erwarteten Erlös der ganzen Ernte des Jahres, gelesene Felder mit f.leseW.
-function wagnisWarnung(){
-  if(mgrSt('weingut')<1||S.monat<9||S.monat>10) return null;
-  const I=weinberge(), W=I.filter(feldWartet); if(!W.length) return null;
-  const w=W.reduce((a,id)=>a+feldErloes(id),0), ges=I.reduce((a,id)=>a+feldErloes(id)+(S.felder[id].leseW||0),0);
+function mgrWarnung(){
+  if(mgrSt('weingut')<1||S.monat<10) return null;
+  const W=feldHaengt(); if(!W.length) return null;
+  const w=W.reduce((a,id)=>a+haengWert(id),0), ges=weinberge().reduce((a,id)=>a+haengWert(id)+(S.felder[id].leseW||0),0);
   return ges>0&&w>mgrWarnAb()*ges?{ids:W,anteil:w/ges}:null;
 }
-// f.wagnis: edel (Edelfäulnis ist da), frost (wartet auf Frost im Dezember), aus (vorbei, das Feld hängt wie jedes andere).
-function herbstWagnis(id,f,so,m,L){
-  const H=herbstJahr(), w=feldWeg(id);
-  if(m===10){
-    if(w==='edel'&&!f.wagnis){
-      // Seit 14.5.4 (Annahmen 35, 36 und 38): Die Edelfäulnis bringt EDEL_OE Grad dazu (bis 14.5.3 fest auf die Schwelle der Beerenauslese) und kostet EDEL_MENGE der Menge,
-      // auch im Jahrhundertsommer. Reicht es mit der überreifen Lese (+5°) nicht für die Beerenauslese, wird es, was die Öchsle hergeben. Text ist Platzhalter, Wortlaut in Meilenstein 17.
-      // Seit dem Nachtrag zu 14.5.4: höchstens EDEL_OE_MAX (149°), die Trockenbeerenauslese kommt erst mit den Rosinen.
-      if(H.uEdel<wegChance('edel')){f.wagnis='edel'; f.edel=true; f.oe=Math.min(EDEL_OE_MAX,f.oe+EDEL_OE); f.menge=Math.round(f.menge*EDEL_MENGE); f.ueber=clamp(f.ueber+EDEL_UEBER,0,100);
-        L.push(`Edelfäulnis beim ${so.name}! Die Trauben haben jetzt ${f.oe}° Öchsle${feldQ(f,'ueber').oe>=R().min.ba?', genug für eine Beerenauslese. Lies sie von Hand, nur überreife Trauben.':`, für eine Beerenauslese (${R().min.ba}°) reicht es nicht.`}`)}
-      else wagnisWeg(f,so,'edel',L);
-    }else if(w==='frost'&&!f.wagnis){f.wagnis='frost'; L.push(`Der ${so.name} hängt weiter und wartet auf Frost im Dezember.`)}
-    return;
-  }
-  if(f.wagnis==='frost'){
-    // Seit 13.6.2: Gelingt der Frost im Jahrhundertwinter, wird der Eiswein der Jahrhundertwein (f.jh). S.jhN zählt die gelungenen Jahrhundert-Wagnisse (Prüfskript).
-    if(H.uFrost<wegChance('frost')){f.gefroren=true; if(jhEcht()==='winter'){f.jh=1; S.jhN=(S.jhN||0)+1; L.push(`Jahrhundertwinter! Der ${so.name} hängt gefroren am Stock. Lies ihn diesen Monat, daraus wird der Jahrhundertwein.`)} else L.push(`Frost! Der ${so.name} hängt gefroren am Stock. Eiswein ist möglich, lies ihn diesen Monat.`)}
-    else wagnisWeg(f,so,'frost',L);
-    return;
-  }
-  // Seit 13.4.5: Die Beerenauslese wagt ab R8 die zweite Stufe, ohne den Rang verfault sie wie alles andere.
-  if(f.wagnis==='edel'&&tbaOffen()){
-    // Seit 13.6.2: Im Jahrhundertsommer wird die Trockenbeerenauslese der Jahrhundertwein (f.jh).
-    // Seit 14.5.4 (Annahmen 35, 36 und 38): Die Rosinen bringen ROSIN_OE Grad dazu (bis 14.5.3 fest auf die Schwelle der Trockenbeerenauslese), höchstens OE_MAX,
-    // und kosten noch einmal ROSIN_MENGE der Menge. Text ist Platzhalter, Wortlaut in Meilenstein 17.
-    if(H.uTba<tbaChance()){f.rosin=true; f.oe=Math.min(OE_MAX,f.oe+ROSIN_OE); f.menge=Math.round(f.menge*ROSIN_MENGE); if(jhEcht()==='sommer'){f.jh=1; S.jhN=(S.jhN||0)+1}
-      L.push(`${f.jh?'Jahrhundertsommer! ':''}Die edelfaulen Beeren vom ${so.name} sind zu Rosinen eingetrocknet: ${f.oe}° Öchsle${feldQ(f,'ueber').oe>=R().min.tba?', genug für eine Trockenbeerenauslese. Lies sie diesen Monat von Hand, nur überreife Trauben.':`, für eine Trockenbeerenauslese (${R().min.tba}°) reicht es nicht.`}`)}
-    else wagnisWeg(f,so,'tba',L);
-    return;
-  }
-  f.menge=0; L.push(`Die hängenden ${so.name}-Trauben sind im Dezember verfault.`);
-}
-// Das Wagnis klappt nicht: Die Ernte des Feldes ist weg, der Winzerbote erklärt es. Seit 13.4.8 auch mit der Spende an die Feuerwehr (Maik 21.11.2026).
-function wagnisWeg(f,so,art,L){
-  const T=WAGNIS_AUS[art];
-  f.wagnis='aus'; f.menge=0;
-  L.push(`${T[0]}: Die Ernte vom ${so.name} ist hin.`);
-  schlag(70,T[0],T[1].replace(/\{s\}/g,so.name),T[2],{du:1});
-}
-// Im Dezember: Wartet ein Feld auf Frost, ist es genau dann frostig, wenn das Wagnis klappt, sonst kommt Tauwetter.
-function wagnisWetter(){
-  if(!weinberge().some(id=>{const f=S.felder[id]; return f.reben&&f.menge>0&&!f.gelesen&&f.wagnis==='frost'})) return;
-  const w=herbstJahr().uFrost<wegChance('frost')?'frost':S.wetter==='frost'?'mild':S.wetter;
-  if(w!==S.wetter){S.wetter=w; S.temp=tempFuer(11,w,fest(8,0,S.jahr,11))}
-}
-// Seit dem Nachtrag zu 14.5.4: f.rosin (Rosinen eingetrocknet) steht nur, wenn es sie gab, und fällt hier weg.
-function feldReset(f){delete f.rosin; Object.assign(f,{oe:0,oeM:0,plus:0,menge:0,unreif:0,reif:0,ueber:0,sa:0,frostW:0,faul:0,edel:false,edelGeprueft:false,gelesen:false,teil:false,gefroren:false,frostF:1,wagnis:0,weg:null,leseW:0,jh:0})}
+// Seit 17.4.2 ohne f.wagnis, f.weg und f.rosin (altes Wagnis), dazu unreif, sa, frostW, faul und oeM der Reife im Weinberg.
+function feldReset(f){Object.assign(f,{oe:0,oeM:0,plus:0,menge:0,unreif:0,reif:0,ueber:0,sa:0,frostW:0,faul:0,edel:false,edelGeprueft:false,gelesen:false,teil:false,gefroren:false,frostF:1,leseW:0,jh:0})}
 
-/* ================= Schädlingsjahr (seit 13.7.2) ================= */
-// Die Schädlingsjahre der Partie, fest aus der Startzahl, einmal je Startzahl gerechnet. Nur in der Meisterprüfung (schaedAn).
-let schaedListe=null;
-function schaedJahre(){
-  if(!schaedAn()) return [];
-  if(schaedListe&&schaedListe.zf===S.zf) return schaedListe.J;
-  const J=[]; for(let j=START_JAHR;;){j+=festI(SCHAEDJ_PAUSE[0],SCHAEDJ_PAUSE[1],fest(9,0,j,0)); if(j>START_JAHR+SCHAEDJ_BIS) break; J.push(j)}
-  schaedListe={zf:S.zf,J}; return J;
-}
-const schaedJahr=(j=S.jahr)=>schaedJahre().includes(j);
-// Name im Winzerboten: der Traubenwickler zuerst, danach einer der Schädlinge, die mit dem Akt schon da sind (SCHAED_AKT).
-function schaedArt(j=S.jahr){const G=S.schaedGes||{}; if(!Object.keys(G).length) return 'wickler'; const A=Object.keys(SCHAED).filter(a=>SCHAED_AKT[a]<=RANG_AKT[S.rang]); return A[Math.min(A.length-1,Math.floor(fest(9,1,j,0)*A.length))]}
-function schaedRegel(a){const T=SCHAED[a]; return `${T.name}: Alle paar Jahre meldet das Weinbauamt im ${MON[SCHAEDJ_MON]} ein Schädlingsjahr. Es nimmt der Ernte nichts, die Menge-Sorte bleibt sicher. Aber wer die Spitzen-Sorte für das Wagnis hängen lässt, hat in diesem Jahr eine deutlich schlechtere Chance.`}
-// Läuft jeden Monat: im Juli die Meldung des Schädlingsjahrs, im September der Satz der Alten. Beides nur in der Meisterprüfung und erst mit dem Wagnis (Entscheidung 8).
-function schaedMonat(){
-  if(!schaedAn()||!frei('weg_eigen')) return;
-  if(S.monat===SCHAEDJ_MON&&schaedJahr()&&!(S.schaedJ&&S.schaedJ.j===S.jahr)){
-    const a=schaedArt(), T=SCHAED[a], G=S.schaedGes=S.schaedGes||{}, erst=!G[a]; G[a]=(G[a]||0)+1; S.schaedJ={j:S.jahr,art:a};
-    schlag(70,`Schädlingsjahr: ${T.name}`,SCHAEDJ_TEXT.replace('{der}',T.der.charAt(0).toUpperCase()+T.der.slice(1))+(erst?' '+SCHAED_FAMILIE[a]:''),'amt',{du:1});
-  }
-  if(S.monat===8){const s=wagSatz(); schlag(44,s[1],s[2].replace('{wo}',WO[S.region]),'lese',{du:feldHaengt().length?1:0})}
-}
 // Seit 13.7.2: Stände bis 13.6 verlieren Befall, Warnung und Spritzen, der Schalter beim Weingut-Manager fällt weg.
 function altSchaed(){const w=(S.manager||{}).weingut; if(w&&w.an) delete w.an.spritzen; for(const x of ['schaed','schaedNext','schaedLetzt','spritzN','schaedAb']) delete S[x]}
 
@@ -1831,12 +1697,14 @@ function maschAbnutzung(reben,M){
 // Seit 14.5.2 mit der Qualität des Weinbergs, seit 14.5.4 über weinWert (Öchsle der Leseart, Pflegestufe des Weinbergs).
 function leseWert(id,la,st,liter){const q=feldQ(S.felder[id],la);
   return Math.round(liter*weinWert(st,{qp:qualWb(id),oe:q.oe,sorte:id,pfl:S.felder[id].pflSt||0,sekt:sektSorte(id)})/100)*100}
-function feldLiter(f,la){const r=f.reif/100,u=f.ueber/100; return Math.round(f.menge*r*(la==='reif'?1-u:la==='ueber'?u*MOST_UEBER:1-u+u*MOST_UEBER)*leseFaktor(feldId(f)))}
+// Seit 17.4.2 (Annahme 13 im Bauplan 17.4.2, Teil 3 Abschnitt 3): reif und überreif sind Anteile aller Trauben vom 1. August. Nur reife Trauben die reifen,
+// nur überreife die überreifen mal LITER_UEBER (edelsüß, eingetrocknet), alle Trauben reif plus überreif mal LITER_MISCH. Bis 17.4.3 mit den alten Lesearten.
+function feldLiter(f,la){const r=f.reif/100,u=f.ueber/100; return Math.round(f.menge*(la==='reif'?r:la==='ueber'?u*LITER_UEBER:r+u*LITER_MISCH)*leseFaktor(feldId(f)))}
 // Ab wann ein Wein frühestens verkauft werden darf, wenn er jetzt gelesen wird.
 // Gekeltert wird im Lesemonat, nach einem Monat im Fass darf er angemeldet und abgefüllt werden, ab Kabinett und beim Eiswein erst im Januar.
 // Danach muss er die Mindestzeit aus lagerBasis in der Flasche liegen. n zählt die Monate ab jetzt.
 // Version 5.0: Edelfäulnis-Regel des Gebiets als kurzer Text (kühl erst ab Auslese, Mitte vorher selten).
-function edelRegel(){return 'Edelfäulnis kommt nur über das Wagnis im Herbst: Wer die Spitzen-Sorte über Oktober hängen lässt und Glück hat, bekommt sie im November'}
+function edelRegel(){return 'Edelfäulnis kommt am Südhang und in der Spitzenlage ab Oktober von selbst'} // seit 17.4.2 (Teil 1 Abschnitt 3), Platzhalter, Wortlaut 17.8
 const inMonaten=n=>{const t=S.monat+n; return `${MON[t%12]} ${S.jahr+Math.floor(t/12)}`};
 function verkaufAb(sorte,st){
   const abf=STUFEN[st].rang>=3?12:S.monat+1, t=abf+lagerBasis({sorte,stufe:st}).min, n=t-S.monat;
@@ -1934,33 +1802,21 @@ for(const id of Object.keys(MASCH)) kompWissen('masch_'+id,'technik',MASCH[id].n
   ()=>{const T=MASCH[id]; return `${T.bonus?MASCH_BONUS[id]():`Schafft ${rbn(T.leist)} Reben bei der Lese und deckt übers Jahr ${T.helfer} Hektar Reben ab`}. Zu kaufen ${maschFreiText(id)} für ${eur(T.preis)}.`});
 kompWissen('hagel','gefahr','Hagel',()=>'Zwischen Juni und September kann ein Unwetter einen Teil der Trauben zerschlagen, die noch am Stock hängen.');
 kompWissen('spaetfrost','gefahr','Spätfrost',()=>'Friert es im April oder Mai noch einmal, leidet die Blüte, und die Ernte des Jahres fällt kleiner aus.');
-// Seit 14.5.4 mit den Öchsle und der Menge von Edelfäulnis und Rosinen, Platzhalter, Wortlaut in Meilenstein 17.
-kompWissen('kaelte','gefahr','Das Wagnis im Herbst',()=>`Wer die Spitzen-Sorte über Oktober hängen lässt, wagt den Weg seines Gebiets. Jeder Monat kostet ${Math.round((1-WARTEN_MENGE)*100)} % Menge, und klappt es nicht, ist die Ernte des Feldes weg, zum Beispiel durch einen Kälteeinbruch im November. Die Edelfäulnis bringt ${EDEL_OE}° Öchsle dazu, höchstens bis ${EDEL_OE_MAX}°, und kostet ${Math.round((1-EDEL_MENGE)*100)} % Menge, die Rosinen noch einmal ${ROSIN_OE}° und ${Math.round((1-ROSIN_MENGE)*100)} %, höchstens bis ${OE_MAX}°.`);
 kompWissen('skandal','gefahr','Weinskandal',()=>'Ein Skandal im Land drückt ein paar Monate lang alle Weinpreise. Danach ist erst einmal Ruhe.');
 kompWissen('kontrolle','gefahr','Weinkontrolle',()=>'Der Prüfer kommt unangemeldet, im Schnitt alle drei Jahre. Findet er gepanschten Wein, wird der vernichtet, es gibt Strafe, und fünf Jahre lang kommt er jedes Jahr wieder.');
 kompWissen('maschine','gefahr','Maschinenschaden',()=>`Ein Schaden kostet eine Maschine auf einen Schlag viel Zustand. Unter ${MASCH_ROT} % fällt sie aus, bis sie gewartet ist.`);
 kompWissen('helferweg','gefahr','Erntehelfer über alle Berge',()=>`Trifft nur, wer einem Erntehelfer höchstens ${eur(lohnF(LOHN_BILLIG))} im Monat zahlt. Dann verschwindet der billigste Helfer über Nacht und nimmt 5 bis 10 % aus der Kasse mit, mindestens ${eur(2000)} und höchstens ${eur(30000)}.`);
-// Seit 11.6: die drei Schädlinge, seit 13.7.2 als Schädlingsjahr. Ihre Seiten erscheinen nur in der Meisterprüfung und erst, wenn der Schädling zum ersten Mal gemeldet war (kompSeiten). Es sind Wissens-Seiten ohne Siegel,
-// die Zähler im Weinkompendium (kompZahlen, kompIds) stimmen also mit und ohne sie.
-for(const a of Object.keys(SCHAED)) kompWissen(a,'gefahr',SCHAED[a].name,()=>schaedRegel(a));
 kompWissen('regeln','stufe','Reifezeit und Regeln',()=>{
   const so=R().sorten, reife=f=>so.map(id=>`${SORTEN[id].name} ${f(SORTEN[id].minL)} Monate`).join(', ');
   return `<b>⏳ Reifezeit in der Flasche bis zum Verkauf</b><br>Tafel- und Qualitätswein: 2 Monate.<br>Kabinett bis Trockenbeerenauslese: ${reife(x=>Math.max(1,x-(S.keller||0)))}.<br>Eiswein: ${reife(x=>Math.max(1,Math.round(x*1.5)-(S.keller||0)))}.${S.keller?`<br>Dein ausgebauter Keller kürzt das schon um ${S.keller} ${S.keller===1?'Monat':'Monate'}.`:''}`
     +`<br><br><b>📜 Gut zu wissen</b><br>Jeder Wein liegt mindestens einen Monat im Fass, höchstens sieben.<br>Ab Kabinett und beim Eiswein darfst du erst im Januar nach der Lese anmelden.<br>Überreife Trauben bringen 5° mehr Öchsle.<br>${edelRegel()}.${S.rollen?'':' Am häufigsten trifft sie die Sorte, die am besten ins Gebiet passt.'} Dann gibt es von dem Feld kein Kabinett und keine Spätlese mehr.<br>Kälteeinbruch im November: im Schnitt jedes vierte Jahr, die Vorhersage warnt meist davor.<br>${frostText()}, nur dann gibt es Eiswein.<br>Bei der Lese zeigt jede Leseart, ab wann der Wein verkaufsfertig ist.`;
 });
 // Die Edelfäulnis ist keine Gefahr, sie ist ein Gütezeichen (Maik 19.11.2026). Ihre Seite steht deshalb bei den Stufen.
-kompWissen('edel','stufe','Edelfäulnis',()=>`${edelRegel()}. Sie bringt ${EDEL_OE}° Öchsle dazu, höchstens bis ${EDEL_OE_MAX}°, ab ${R().min.ba}° reicht es für eine Beerenauslese. Die Trockenbeerenauslese gibt es nur mit den Rosinen im Dezember. Kabinett und Spätlese gibt es von dem Feld dann nicht mehr.`)
+kompWissen('edel','stufe','Edelfäulnis',()=>`${edelRegel()}. Aus ihren überreifen Trauben werden Beerenauslese und Trockenbeerenauslese.`); // Platzhalter bis 17.8
 // Seit 13.7.4 (Bauplan 13.7, Entscheidung 3): Was die Zeichen fürs Warten im Herbst bedeuten, damit niemand raten muss. Die Zahlen kommen aus den Konstanten,
 // der Abschnitt zur Spielstufe sagt, welche Zeichen in dieser Partie zählen. Wortlaut seit 13.8.
-kompWissen('zeichen','stufe','Zeichen fürs Warten',()=>{
-  const T=WAG_TEILE[S.schwer]||[], [u,o]=wagSpanne(), W=SOMMER_W, mitte=Object.keys(REGIONEN).filter(r=>REGIONEN[r].weg==='beide').map(r=>REGIONEN[r].name).join(' und ');
-  const stufe=!T.length?`In den ${DIFF[S.schwer].name}n ist die Chance jedes Jahr gleich und steht als Zahl am Lese-Knopf. Die Zeichen gibt es trotzdem, ab den Gesellenjahren zählen sie.`
-    :`In dieser Partie verschieben die Zeichen die Chance um ${u} bis +${o} Punkte, für alle Felder und Wege im selben Jahr gleich. Sie liegt nie unter ${pz(WAG_MIN)} und nie über ${pz(WAG_MAX)}.${CHANCE_ZEIGE[S.schwer]?'':' Am Lese-Knopf steht hier nichts, du liest die Chance nur aus den Zeichen.'}`;
-  return `${stufe}<br><br><b>☀️ Der Sommer</b><br>Das Wetter von ${MON[SOMMER_MON[0]]} bis ${MON[SOMMER_MON[1]]} zählt fürs Warten: jeder sonnige Monat ${W.sonnig>0?'+':''}${W.sonnig} Punkte, jeder verregnete ${W.regen}, kalt ${W.kalt}, Frost ${W.frost}. Ein verregneter Sommer heißt also: lieber lesen.${T.includes('sommer')?'':' (zählt erst ab den Gesellenjahren)'}`
-    +`<br><br><b>🐛 Das Schädlingsjahr</b><br>Alle ${SCHAEDJ_PAUSE[0]} bis ${SCHAEDJ_PAUSE[1]} Jahre meldet das Weinbauamt im ${MON[SCHAEDJ_MON]} ein Schädlingsjahr. Der Ernte nimmt es nichts, die Menge-Sorte bleibt sicher. Nur wer wartet, verliert ${SCHAEDJ_MINUS} Punkte Chance.${T.includes('schaed')?'':' (nur in der Meisterprüfung)'}`
-    +`<br><br><b>👴 Die Alten im Winzerboten</b><br>Im September sagen die Alten auf der Bank vor der Kirche, was sie vom Jahr halten: zuversichtlich, bedeckt oder besorgt. Sie wissen ein bisschen mehr als der Sommer allein.${T.includes('rest')?'':' (nur in der Meisterprüfung)'}`
-    +`<br><br><b>🍂 Die Tendenz</b><br>In ${mitte} meldet der Winzerbote im September dazu die Tendenz des Herbstes. Sie sagt nur, welcher Weg besser ist, Edelfäulnis oder Frost. Wie gut das Jahr fürs Warten ist, sagen die anderen Zeichen.`
-    +`<br><br><b>💶 Der Markt</b><br>${(DIFF[S.schwer]||{}).land?'Wein- und Landpreise schwanken':'Die Weinpreise schwanken'} von Monat zu Monat, den Stand zeigt der Marktbericht.${(DIFF[S.schwer]||{}).marktSatz?' In der Meisterprüfung schwanken sie stärker, und der Winzerbote meldet, wenn die Händler gerade gut oder schlecht zahlen.':''}`
+kompWissen('zeichen','stufe','Zeichen im Jahr',()=>{ // seit 17.4.2 ohne die Zeichen fürs Warten (altes Wagnis), Platzhalter bis 17.8
+  return `<b>💶 Der Markt</b><br>${(DIFF[S.schwer]||{}).land?'Wein- und Landpreise schwanken':'Die Weinpreise schwanken'} von Monat zu Monat, den Stand zeigt der Marktbericht.${(DIFF[S.schwer]||{}).marktSatz?' In der Meisterprüfung schwanken sie stärker, und der Winzerbote meldet, wenn die Händler gerade gut oder schlecht zahlen.':''}`
     +`<br><br><b>🌍 Die Form der Gegner</b><br>${(DIFF[S.schwer]||{}).form?`Der Favorit der Weltweinschau ist mal stärker, mal schwächer als sonst. Seine Form steht in der Rangliste und im ${MON[WELT_FORM_MON]} im Winzerboten.`:'In der Meisterprüfung verrät der Winzerbote vor der Weltweinschau, in welcher Form der Favorit ist.'}`;
 });
 // Was eine Stufe braucht, mit den Hürden des eigenen Gebiets (früher die Zeilen im Weinlexikon).
@@ -1983,7 +1839,7 @@ function kompSeiten(kap){
   if(kap==='stufe') return [...kompIds(kap),'edel','zeichen','regeln'];
   if(kap==='gebiet') return ['gebiet_'+S.region,'klimagruppe','spitze','klima','lagen',...Object.keys(REGIONEN).filter(r=>r!==S.region).map(r=>'gebiet_'+r)];
   if(kap==='technik') return [...KELLER_PREISE.map((p,i)=>'keller'+(i+1)),'sektkeller','reife','zuckern',...Object.keys(MASCH).map(id=>'masch_'+id)];
-  if(kap==='gefahr') return ['hagel','spaetfrost','kaelte','skandal','kontrolle','maschine','helferweg',...Object.keys(SCHAED).filter(a=>schaedAn()&&(S.schaedGes||{})[a])];
+  if(kap==='gefahr') return ['hagel','spaetfrost','skandal','kontrolle','maschine','helferweg'];
   return kompIds(kap);
 }
 const kompSt=id=>((S.komp||{})[id]||{}).st||0;
@@ -2304,10 +2160,10 @@ function rubrikNeu(nr){
 }
 const eisEigen=()=>S.monat===11&&weinberge().some(id=>S.felder[id].gefroren&&S.felder[id].menge>0);
 const eisT=(art,n,wo)=>{const L=EIS_TEXT[art], x=L[rint(0,L.length-1)], f=s=>s.replace(/\{n\}/g,n||'').replace(/\{wo\}/g,wo||''); return [f(x[0]),f(x[1])]};
-// Seit 13.4.7: Eiswein-Geschichten nur aus Gebieten, in denen der Frost in diesem Jahr gekommen ist (Jahr und Weg statt EIS_KUEHL).
+// Seit 13.4.7: Eiswein-Geschichten nur aus Gebieten, in denen der Frost in diesem Jahr gekommen ist, seit 17.4.2 ein Nachtfrost im Dezember-Stapel.
 function eisGeschichte(){
   if(S.monat!==11||eisEigen()||S.eisZ===S.jahr-1||Math.random()>=EIS_Z) return;
-  const G=S.gegner||[], los=L=>L[rint(0,L.length-1)], kuehl=Object.keys(REGIONEN).filter(r=>herbstJahr().uFrost<wegChance('frost',r));
+  const G=S.gegner||[], los=L=>L[rint(0,L.length-1)], kuehl=Object.keys(REGIONEN).filter(r=>jgZug(11,r).includes('frost')); // seit 17.4.2 nach dem Dezember-Stapel
   if(Math.random()<EIS_PLEITE&&G.length){
     const A=G.filter(x=>x.eisJ!==S.jahr), Zo=A.filter(x=>x.typ==='zocker');
     const g=G.find(x=>x.eisPl===S.jahr)||los(Zo.length?Zo:A.length?A:G);
@@ -2417,7 +2273,6 @@ function monatLauf(){
   if(S.lage&&--S.lage.rest<=0){Z.push(S.lage.typ==='mode'?`Die Mode im Ausland ist vorbei, ${SORTEN[S.lage.sorte].name} kostet wieder so viel wie üblich.`:'Der Weinskandal ist vergessen, die Weinpreise erholen sich.'); S.lage=null}
   neuesLohnAngebot();
   const W=[...WE,...wachse(S.monat)];
-  schaedMonat();
   // Seit 8.0 (Paket B): Der Laubschneider macht im Juni den Sommerschnitt, wenn er im Einsatz ist. Gemeldet wird im Winzerboten vom Juli.
   if(S.monat===6){const lb=S.maschinen.find(x=>x.typ==='laub');
     if(lb){const an=bonusMasch('laub');
@@ -2432,8 +2287,9 @@ function monatLauf(){
   // Wetter als Thema für die Zeitung. Die Einzelheiten je Rebsorte stehen unter "Aus dem Weinberg".
   if(eisEigen()) schlag(66,...eisT('eigen'),'eiswein',{du:1});
   if((S.monat===3||S.monat===4)&&S.wetter==='frost'&&rebenGesamt()) schlag(62,'Spätfrost im Frühjahr','Eine Frostnacht hat die jungen Triebe geschädigt. Die Ernte fällt dieses Jahr kleiner aus.','spaetfrost',{du:1});
-  // Seit 13.6.1: Das Jahrhundertjahr kündigt der Winzerbote im Januar als größte Schlagzeile an (JH_TEXT, Wortlaut seit 13.8).
-  if(S.monat===0&&jhArt()){const a=jhArt(), T=JH_TEXT[a]; schlag(99,T[0],T[1].replace('{wo}',WO[S.region]),JH_ART[a].bild,{gold:1,sonder:1,du:1})}
+  // Seit 13.6.1: Das Jahrhundertjahr kündigt der Winzerbote im Januar als größte Schlagzeile an. Seit 17.4.2 ein Text für jeden Jahrhundertjahrgang (JH_TEXT, Platzhalter),
+  // vorher je nach Weg des Gebiets Sommer oder Winter.
+  if(S.monat===0&&jgArt()==='jh') schlag(99,JH_TEXT[0],JH_TEXT[1].replace('{wo}',WO[S.region]),'supersommer',{gold:1,sonder:1,du:1});
   if(S.monat===0) schlag(28,'Prädikatsweine anmelden','Die Weine vom letzten Jahrgang können jetzt im Rathaus als Prädikatswein angemeldet werden. Bis März ist außerdem Pflanzzeit.','kellerbuch',{archiv:1});
   if(S.monat<=2) schlag(20,'Rebenmarkt geöffnet',rebenMarktText()+'. Gepflanzt wird bis Ende März.','rebenmarkt',{archiv:1});
   if(S.monat===11){const t=steuerSchau(); if(t.steuer>0) schlag(35,'Steuer-Tipp zum Jahresende',`Bisher sind es rund ${eur(t.gew)} Gewinn in diesem Jahr. Darauf fallen im Januar rund ${eur(t.steuer)} Steuer an. Was du im Dezember noch kaufst, zum Beispiel Fassraum, Flaschen, Dünger oder eine Maschinenwartung, senkt den Gewinn.${spOffen()?` Eine Spende im Rathaus senkt ihn auch, um höchstens ${pz(SP_DECKEL)}.`:''} Kredit tilgen senkt ihn nicht.`,eisEigen()?'':'amt',{archiv:1})}
@@ -2441,10 +2297,6 @@ function monatLauf(){
   if(S.spBote&&S.spBote.length){for(const s of S.spBote) spBote(s); S.spBote=[]}
   if(S.stBote&&S.stBote.length){stBote(S.stBote); S.stBote=[]}
   if(S.monat===7) schlag(30,'Die Lese beginnt','Ab jetzt kannst du lesen. Wer länger hängen lässt, bekommt mehr Öchsle, riskiert aber Regen, Fäulnis und Frost.','lese',{archiv:1});
-  // Seit 13.4.3: In der Mitte meldet der Winzerbote im September die Tendenz des Herbstes, sobald der Weg offen ist.
-  if(S.monat===8&&R().weg==='beide'&&frei('weg_eigen')) schlag(45,'Der Herbst kündigt sich an',herbstTend().text.replace('{wo}',WO[S.region]),'lese',{du:feldHaengt().length?1:0});
-  // Seit 13.4.4: Der Winzerbote sagt an, wenn der fremde Weg offen ist, und nur dann.
-  if(S.monat===8&&wegeOffen().includes(wegFremd(R().weg))){const T=FREMD_TEXT[wegFremd(R().weg)]; schlag(46,T[0],T[1].replace('{wo}',WO[S.region]),'lese',{du:1})}
   // Schritt G 7.0: Der Kredit für die Erbschaftssteuer (erbRest) zählt nicht gegen den Kreditrahmen.
   // Seit 14.4.5 (Entscheidung 4): Stundung. Bei der dritten Mahnung in Folge gibt es ab der Generation STUNDUNG_AB_GEN einmal je Generation STUNDUNG_MONATE Monate ohne Mahnung
   // statt der Pfändung (S.stundBis, S.stundGen), die Zinsen laufen weiter, danach zählt die Bank von vorn.
@@ -2794,8 +2646,8 @@ function aufgaben(){
     if(dc.length) A.push({t:`🌱 Düngen ist ${r?'überfällig':'dran'}: ${dc.map(bt).join(', ')}`,tab:'gut',sub:'berg',rot:r?1:0})}
   // Seit 13.2.4: Rebschnitt bis Ende April, im April rot.
   {const sn=weinberge().filter(id=>schnittOffen(id)&&!helferSchneidet(id)); if(sn.length) A.push({t:`✂️ Rebschnitt bis Ende April: ${sn.map(id=>SORTEN[id].name).join(', ')}`,tab:'gut',sub:'berg',rot:S.monat===SCHNITT_BIS?1:0})}
-  // Seit 13.4.6: Der Weingut-Manager warnt, wenn zu viel der Ernte im Wagnis hängt (wagnisWarnung), Rot.
-  {const ww=wagnisWarnung(); if(ww) A.push({t:`${MGR_BEREICHE.weingut.sym} Dein ${MGR_BEREICHE.weingut.name} warnt: ${Math.round(ww.anteil*100)} % deiner Ernte hängen im Wagnis (${ww.ids.map(id=>SORTEN[id].name).join(', ')})`,rot:1,tab:'gut',sub:'berg'})}
+  // Seit 13.4.6: Der Weingut-Manager warnt, Rot. Seit 17.4.2 im November und Dezember vor der Graufäule (mgrWarnung).
+  {const ww=mgrWarnung(); if(ww) A.push({t:`${MGR_BEREICHE.weingut.sym} Dein ${MGR_BEREICHE.weingut.name} warnt: ${Math.round(ww.anteil*100)} % deiner Ernte hängen noch, die Graufäule droht (${ww.ids.map(id=>SORTEN[id].name).join(', ')})`,rot:1,tab:'gut',sub:'berg'})}
   if(m===11){const t=steuerSchau(); if(t.steuer>0){
     A.push({t:`💶 Im Januar rund ${eur(t.steuer)} Steuer auf ${eur(t.gew)} Gewinn. Fassraum oder Flaschen kaufen senkt sie`,tab:'gut',sub:'keller',ruhig:1});
     if(weinberge().some(duengOffen)) A.push({t:'💶 Steuer senken: noch düngen',tab:'gut',sub:'berg',ruhig:1});

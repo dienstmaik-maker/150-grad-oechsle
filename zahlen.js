@@ -43,12 +43,12 @@ const MIN_NORMAL={tafel:50,qba:60,kab:75,spat:85,aus:95,ba:125,tba:150};
 // und das Feld warm sind weg, es gilt nur noch die Klimagruppe (klima) nach Konzept 17. ertragF 1,1 trägt jetzt Rheinhessen (+10 % Menge), die Mosel bekommt +10 % Ansehen in 17.6.4.
 // Texte sind Platzhalter, Wortlaut 17.8. Seit 17.4.1.2: klima ist die Klimagruppe nach Konzept 17 Teil 1 Abschnitt 6 (Maik 01.12.2026, Frage 2 im Bauplan 17.4.1): warm, mittel oder kuehl.
 const REGIONEN={
-  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],klima:'mittel',weg:'beide',text:'Steile Schieferhänge, Riesling-Land, mittleres Klima. Jeder Wein bringt hier 10 % mehr Ansehen.',min:MIN_NORMAL},
-  rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],klima:'warm',weg:'beide',text:'Berühmtes Riesling-Land mit warmem Klima.',min:MIN_NORMAL},
-  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],klima:'mittel',weg:'edel',ertragF:1.1,text:'Silvaner-Land mit mittlerem Klima: Die Reben tragen 10 % mehr, Eiswein selten.',min:MIN_NORMAL},
-  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],klima:'warm',weg:'edel',text:'Warmes Klima mit milden Wintern, Eiswein gibt es selten.',min:MIN_NORMAL},
-  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],klima:'kuehl',weg:'frost',text:'Kühle Silvaner-Heimat mit kalten Wintern, Eiswein-Land.',min:MIN_NORMAL},
-  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],klima:'kuehl',weg:'frost',text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern, Eiswein-Land.',min:MIN_NORMAL}
+  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],klima:'mittel',text:'Steile Schieferhänge, Riesling-Land, mittleres Klima. Jeder Wein bringt hier 10 % mehr Ansehen.',min:MIN_NORMAL},
+  rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],klima:'warm',text:'Berühmtes Riesling-Land mit warmem Klima.',min:MIN_NORMAL},
+  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],klima:'mittel',ertragF:1.1,text:'Silvaner-Land mit mittlerem Klima: Die Reben tragen 10 % mehr, Eiswein selten.',min:MIN_NORMAL},
+  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],klima:'warm',text:'Warmes Klima mit milden Wintern, Eiswein gibt es selten.',min:MIN_NORMAL},
+  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],klima:'kuehl',text:'Kühle Silvaner-Heimat mit kalten Wintern, Eiswein-Land.',min:MIN_NORMAL},
+  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],klima:'kuehl',text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern, Eiswein-Land.',min:MIN_NORMAL}
 };
 // Version 7.0 (Schritt I): Texte für den Steckbrief. stufe aus den Messungen von Schritt H (Präsident auf Mittel in der Mitte: Rheinhessen und Pfalz
 // um Jahr 100, Rheingau und Mosel 108 bis 122, Franken und Württemberg 116 bis 117 mit großer Streuung und weniger Geld). Franken und Württemberg
@@ -234,7 +234,7 @@ const FORMEN={flach:{name:'Flachbogen',ep:2.5,haErz:250,ha:250,masch:1,qual:5,me
 const FORM_PASST={menge:'flach',sekt:'kordon',spitze:'pfahl'};
 // Seit 14.5.3: Wetterverluste, die der Kordon zur Hälfte abfängt (FORMEN.kordon.schutz, Annahme 9): Spätfrost lässt SPAETFROST_MENGE der Menge,
 // Regen im Oktober REGEN_OKT_MENGE (beides bis 14.5.2 als Zahl in wachse).
-const SPAETFROST_MENGE=.7, REGEN_OKT_MENGE=.9;
+const SPAETFROST_MENGE=.7; // REGEN_OKT_MENGE (.9) ist seit 17.4.2 weg, Regen kostet jetzt je Woche (KARTE_WIRKUNG)
 // FORM_WIRKUNG (Menge und Qualität je Rolle und Form) ist seit 14.5.3 weg, die Menge steht in FORMEN.menge, die Qualität in FORMEN.qual.
 // Wirkung je Pflegestufe für alle Rollen gleich: Jungrebe, Rebstock, Premier Cru, Grand Cru. Ersetzen PFLEGE_MENGE, SETZ_MENGE und PFLEGE_QP.
 const STUFE_MENGE=[.5,1,1,.9]; // STUFE_QPF ist seit 14.5.2 weg, die Pflege zählt in der Qualität über QUAL_PFLEGE_AB und QUAL_PFLEGE_EP
@@ -843,7 +843,6 @@ const VARIANTEN={
 };
 const EREIGNIS={
   gut:{
-    supersommer:{ok:()=>(S.monat===6||S.monat===7)&&feldHaengt().length,los(){const n=rint(6,9); for(const id of feldHaengt()) S.felder[id].oe=Math.min(OE_MAX,S.felder[id].oe+n); S.sonne++; schlag(80,'Supersommer!',`Wochenlang Sonne satt ${WO[S.region]}. Deine Trauben legen ${n}° Öchsle zu, und der Sommer zählt als zusätzlicher Sonnenmonat.`,'supersommer',{du:1})}},
     mode:{ok:()=>!S.lage,los(){const fr=S.rollen?R().sorten.filter(sorteFrei):null, id=fr?fr[rint(0,fr.length-1)]:R().sorten.slice().sort((a,b)=>eignung(b)-eignung(a))[0], f=1+rnd(.2,.4), n=rint(4,6); S.lage={typ:'mode',f,rest:n,sorte:id}; schlag(80,`${SORTEN[id].name} ist plötzlich in Mode`,`Ein Fernsehkoch schwärmt ${fr?`von der Rebsorte ${SORTEN[id].name} ${WO[S.region]}, und plötzlich wollen alle diesen Wein`:`vom ${SORTEN[id].name} ${WO[S.region]}, und plötzlich wollen ihn alle`}. ${n} Monate lang bringt er ${Math.round((f-1)*100)}\u00a0% mehr.`,'rieslingmode',{du:1})}},
     erbschaft:{ok:()=>true,los(){const b=Math.round(rint(8,20)*1000*(1+S.rang/2)/100)*100; S.geld+=b; fx('kasse'); schlag(80,'Unverhoffte Erbschaft',`${variante('erbschaft').replace('{b}',eur(b))} Das Geld ist steuerfrei.`,'erbschaft',{du:1})}},
     kritiker:{ok:()=>S.lots.some(kritikerWein),los(){const l=S.lots.filter(kritikerWein).sort((a,b)=>b.qp-a.qp)[0], q=rint(3,5); l.medP=(l.medP||0)+q; /* seit 14.5.7 eigen am Wein (Annahme 25), bis 14.5.6 l.qp */ const a=ruhm(12); schlag(80,`Kritiker lobt deinen ${lotName(l)}`,`Ein bekannter Weinkritiker hat deinen ${lotName(l)} probiert und schwärmt in seiner Kolumne. Der Wein bekommt ${q} Punkte mehr, dazu +${a} Ansehen.`,'weinkritiker',{du:1})}}
@@ -882,45 +881,7 @@ const GEGNER_SEKT=.1;
 const TEMP_MONAT=[2,3,7,11,15,18,20,20,16,11,6,3], TEMP_WETTER={sonnig:4,mild:0,regen:-2,kalt:-5};
 /* ================= Wachstum ================= */
 // Seit 17.4.2 reifen die Trauben Woche für Woche nach den Wetterkarten (Abschnitt Konzept 17, HANG_START, HANG_SCHRITT). OE_START und OE_PLUS sind weg.
-// Seit 13.4.2 (Bauplan 13.4, Maik 21.11.2026): der Herbst der Spitzen-Sorte als Wagnis. Bis Oktober ist sicher, was der Deckel erlaubt.
-// Wer länger hängen lässt, wagt den Weg seines Gebiets: warm bis November auf Edelfäulnis (Beerenauslese, mindestens MIN_NORMAL.ba),
-// kühl bis Dezember auf Frost (Eiswein mit dem Öchsle der Trauben). WAGNIS.eigen ist die Chance im eigenen Weg. Klappt es nicht, ist die Ernte des Feldes weg.
-// WARTEN_MENGE bleibt von der Menge je Monat über Oktober hinaus (für jedes Feld). Seit 13.7.1 sitzt dort, wo bis 13.6 der neutrale Haken WAGNIS_F stand, die Verschiebung je Jahr (WAG_SPANNE).
-// Seit 13.4.3: In der Mitte (weg beide) sind beide Wege eigene, die Chance hängt an der Tendenz: mit ihr WAGNIS.mitTend, dagegen oder bei unklar WAGNIS.gegenTend.
-// Seit 13.4.4: Ab R8 (FREI.weg_fremd) öffnet ein besonderes Jahr den fremden Weg (warm ein harter Winter für den Eiswein, kühl ein goldener Herbst für die Edelfäulnis)
-// mit WAGNIS.fremd. Ein Jahr ist mit FREMD_JAHR besonders (etwa alle acht Jahre), in der Mitte gibt es keinen fremden Weg.
-// Seit 13.4.5: Ab R8 kann eine gelungene Beerenauslese einen Monat länger hängen, mit WAGNIS.tba wird sie Trockenbeerenauslese (MIN_NORMAL.tba), sonst ist alles weg.
-const WAGNIS={eigen:.7,mitTend:.55,gegenTend:.2,fremd:.5,tba:.5}, WARTEN_MENGE=.9, FREMD_JAHR=1/8;
-// Seit 13.7.1 (Bauplan 13.7, Maik 21.11.2026): Jedes Jahr hat eine feste Verschiebung der Chance in Prozentpunkten, gleich für alle Felder, Wege und Stufen
-// des Wagnisses. WAG_SPANNE je Spielstufe [unten, oben]: Lehrjahre 0, Gesellenjahre ±10, Meisterprüfung −30 bis +15. Die Chance ist Grundwert plus Verschiebung,
-// nie unter WAG_MIN und nie über WAG_MAX. Im Jahrhundertjahr gilt sie für Trockenbeerenauslese und Eiswein, die sichere Edelfäulnis im Jahrhundertsommer bleibt sicher (Entscheidung 7).
-const WAG_SPANNE={einfach:[0,0],mittel:[-10,10],schwer:[-30,15]}, WAG_MIN=.05, WAG_MAX=.95;
-// Seit 13.7.2 (Startwerte für 14.2): Woraus die Verschiebung kommt, je Spielstufe (WAG_TEILE). sommer: das feste Wetter von Monat SOMMER_MON[0] bis [1] (Mai bis September),
-// je Monat SOMMER_W Punkte, zusammen in SOMMER_SPANNE. schaed: im Schädlingsjahr minus SCHAEDJ_MINUS. rest: kleiner Zufall ±WAG_REST (Thema 13).
-// Danach gekappt auf WAG_SPANNE. Die Gesellenjahre lernen so die Zeichen schon, gekappt bei ±10 und ohne Schädlingsjahr.
-const WAG_TEILE={einfach:[],mittel:['sommer'],schwer:['sommer','schaed','rest']}, SOMMER_MON=[4,8], SOMMER_W={sonnig:2,mild:0,regen:-3,kalt:-2,frost:-3}, SOMMER_SPANNE=[-15,10], WAG_REST=5;
-// Seit 13.7.2: der vage Satz im Winzerboten im September, nur in der Meisterprüfung und erst mit dem Wagnis. Es gilt die erste Zeile, deren Grenze die Verschiebung erreicht.
-// Eigene Wörter, damit er nicht nach der Tendenz klingt (Entscheidung 6). Wortlaut seit 13.8, {wo} ist der Ort.
-const WAG_SATZ=[[5,'Die Alten im Dorf sind zuversichtlich','Auf der Bank vor der Kirche {wo} sind die Alten zuversichtlich: So ein Jahr belohnt den, der warten kann.'],
-  [-9,'Die Alten im Dorf halten sich bedeckt','Auf der Bank vor der Kirche {wo} wiegen die Alten nur die Köpfe und verraten nichts.'],
-  [-999,'Die Alten im Dorf sind besorgt','Auf der Bank vor der Kirche {wo} sind die Alten besorgt: Wer dieses Jahr zu lange hängen lässt, verliert.']];
-// Seit 13.4.4: Meldung im Winzerboten vom September, wenn der fremde Weg offen ist, nach dem Weg, den sie öffnet. Wortlaut seit 13.8.
-const FREMD_TEXT={
-  frost:['Ein harter Winter kündigt sich an','Die Alten {wo} spüren es in den Knochen: Dieser Winter wird hart, und wer die Spitzen-Sorte bis Dezember hängen lässt, hat diesmal eine Chance auf Eiswein.'],
-  edel:['Ein goldener Herbst kündigt sich an','Warme Tage, feuchte Nächte: {wo} rechnen die Alten mit Edelfäulnis, und wer die Spitzen-Sorte bis November hängen lässt, hat diesmal eine Chance auf Beerenauslese.']};
-// Seit 13.4.3: die Tendenz des Herbstes in der Mitte, je zu einem Drittel (Annahme von Claude), gemeldet im Winzerboten vom September ab R7 (FREI.weg_eigen, Kommentar nachgezogen in 17.3.6.3).
-// weg ist der Weg, zu dem sie passt. text ist die Meldung ({wo} ist der Ort), Wortlaut seit 13.8.
-const TENDENZEN=[
-  {k:'feucht',name:'feuchter, milder Herbst',weg:'edel',text:'Die Wetterkundigen {wo} erwarten einen feuchten, milden Herbst, gut für die Edelfäulnis im November.'},
-  {k:'klar',name:'klare, kalte Nächte',weg:'frost',text:'Die Wetterkundigen {wo} erwarten klare, kalte Nächte, gut für den Eiswein im Dezember.'},
-  {k:'unklar',name:'unklar',weg:null,text:'Die Wetterkundigen {wo} sind sich uneins, und wer jetzt noch wartet, wagt viel.'}];
-// Winzerbote, wenn das Wagnis nicht klappt: Titel, Text ({s} ist die Sorte), Bild. Wortlaut seit 13.8.
-const WAGNIS_AUS={
-  edel:['Kälteeinbruch im November','Über Nacht ist es bitterkalt geworden, und dein {s} hing noch für die Edelfäulnis am Stock. Die Trauben sind erfroren, die Ernte des Feldes ist weg.','frost'],
-  tba:['Die Trockenbeerenauslese ist dahin','Ein nasser Dezember, und die edelfaulen Beeren deines {s} sind am Stock verfault. Wer wartet, wagt eben alles.','frost'],
-  frost:['Tauwetter statt Eiswein','Der Frost bleibt aus, der Dezember ist zu mild, und dein {s} ist am Stock verfault. Aus dem Eiswein wird diesmal nichts.','frost']
-};
-// Seit 13.4.6: die Chance in Worten am Lese-Knopf, ab 0,6 gut, ab 0,35 mittel, sonst gering (Annahme von Claude im Bauplan 13.4).
+// Seit 13.4.6: die Chance in Worten (seit 17.4.2 nur noch beim Anregen der Gegner, anregText), am Lese-Knopf, ab 0,6 gut, ab 0,35 mittel, sonst gering (Annahme von Claude im Bauplan 13.4).
 const CHANCE_WORT=[[.6,'gut'],[.35,'mittel'],[0,'gering']];
 // Seit 13.4.6 (Maik 21.11.2026): Der Weingut-Manager warnt, sobald er eingestellt ist, wenn alle wartenden Felder zusammen mehr als MGR_WARN
 // vom erwarteten Erlös der Ernte des Jahres ausmachen. Erwartet heißt: sichere Lese jetzt, als Wein der höchsten erlaubten Stufe. 13.7 setzt für die Lehrjahre 0,3.
@@ -935,7 +896,7 @@ const MARKT_SATZ=[[1.1,'gut','Die Händler zahlen gerade gut','Im Weinhandel ist
   [0,'schwach','Die Händler halten sich zurück','Die Händler zahlen gerade schlecht, und wer warten kann, verkauft lieber später.']];
 // Seit 13.7.3 (Bauplan 13.7, Maik 21.11.2026): Was am Lese-Knopf steht, je Spielstufe (CHANCE_ZEIGE): Lehrjahre die Zahl, Gesellenjahre das Wort, Meisterprüfung nichts.
 // In den Lehrjahren sagt der alte Winzer dazu, was er tun würde: warten ab RAT_WARTEN, sonst lesen. Seine Warnung kommt dort schon ab MGR_WARN_STUFE.einfach.
-const CHANCE_ZEIGE={einfach:'zahl',mittel:'wort',schwer:''}, RAT_WARTEN=.6, MGR_WARN_STUFE={einfach:.3};
+const MGR_WARN_STUFE={einfach:.3}; // seit 17.4.2 ohne CHANCE_ZEIGE und RAT_WARTEN (altes Wagnis)
 // Seit 13.6.1 (Bauplan 13.6, Maik 21.11.2026): vier Jahrhundertjahre ab dem Terroir. Wer nie Terroir erreicht, bekommt keins.
 // Seit 13.6.9 (Nachtrag 3, Maik 22.11.2026): fest JH_ABSTAND Jahre nach dem Aufstieg zum Terroir, danach JH_ANZAHL-1 weitere alle JH_ABSTAND Jahre
 // (Wunschjahre 90, 95, 100, 105). Die ersten JH_VOR sind nur ein Vorgeschmack: Ankündigung und Wetter, aber in keinem Gebiet ein Jahrhundertwein,
@@ -950,40 +911,13 @@ const CHANCE_ZEIGE={einfach:'zahl',mittel:'wort',schwer:''}, RAT_WARTEN=.6, MGR_
 // Raritäten-Krone gegen ihren Favoriten bei etwa 70 Prozent (gemessen wird in 14.1).
 // JH_ANS: Ansehen einmal bei der Anmeldung eines Jahrhundertweins, zusätzlich zum Ansehen der Stufe (Annahme von Claude).
 // Seit 14.2.6 (Entscheidung 28): Statt JH_QP (bis 14.2.5: 163 feste Punkte) bekam der Jahrhundertwein JH_ZUSCHLAG. Seit 14.5.2 trägt er die Qualität seines Weinbergs.
-const JH_CHANCE=.75, JH_ANS=100;
-const JH_ART={sommer:{name:'Jahrhundertsommer',weg:'edel',tend:'feucht',bild:'supersommer'},winter:{name:'Jahrhundertwinter',weg:'frost',tend:'klar',bild:'eiswein'}};
+const JH_ANS=100; // JH_CHANCE (.75) ist seit 17.4.2 weg
 // Seit 17.4.1.4 ohne sommerVor und winterVor (Vorgeschmack, bis 17.4.1.3), der Wortlaut steht in _geschichte entwurf.md unter "Aus 17.4 für 17.8".
-const JH_TEXT={
-  sommer:['Der Jahrhundertsommer ist da','Die Alten {wo} sind sich einig wie selten: Dieses Jahr wird ein Jahrhundertsommer. Wer die Spitzen-Sorte bis November hängen lässt, bekommt die Edelfäulnis sicher. Wer bis Dezember wartet, kann den Jahrhundertwein holen.'],
-  winter:['Der Jahrhundertwinter ist da','Die Alten {wo} sind sich einig wie selten: Dieser Winter wird ein Jahrhundertwinter. Wer die Spitzen-Sorte bis Dezember hängen lässt, kann den Jahrhundertwein holen, einen Eiswein, wie ihn das Dorf noch nicht gesehen hat.']};
+// Seit 17.4.2 ein Text für jeden Jahrhundertjahrgang (Platzhalter, Wortlaut 17.8), bis 17.4.2.3 je nach Weg Sommer oder Winter.
+const JH_TEXT=['Ein Jahrhundertjahrgang ist da','Die Alten {wo} sind sich einig wie selten: So einen Herbst gab es seit hundert Jahren nicht. Goldene Wochen und keine Graufäule, wer Geduld hat, holt den Wein seines Lebens.'];
 // Seit 13.4.8 (Maik 21.11.2026): Ein misslungenes Wagnis kostet immer das ganze Feld, auch mit der Spende an die Feuerwehr. Ihre Frostfeuer
 // halbieren stattdessen den Frost-Anteil beim Reben-Sterben zum Jahreswechsel (SP_FROSTFEUER). Satz dazu, Wortlaut seit 13.8.
 const FROST_FEUER='Die Frostfeuer der Feuerwehr haben die Hälfte davon abgewendet';
-// Seit 11.5 (Teil C2, Maik 20.11.2026): Edelfäulnis macht schneller überreif. Auf einem Feld mit Edelfäulnis sind EDEL_UEBER Prozentpunkte mehr Trauben überreif,
-// ab dem Monat, in dem sie kommt. Dadurch gibt es weniger Auslese (nur reife Trauben) und mehr für die Beerenauslese.
-// Überreife Trauben sind fast Rosinen und geben weniger Most: 1 Liter überreife Trauben wird zu MOST_UEBER Litern (feldLiter). Bis 11.4: EDEL_UEBER 0, MOST_UEBER 1.
-const EDEL_UEBER=25, MOST_UEBER=.6;
-/* ================= Schädlinge ================= */
-// Seit 13.7.2 (Bauplan 13.7, Maik 21.11.2026): kein Befall, keine Warnung und kein Spritzen mehr, auf keiner Stufe. Übrig bleibt das Schädlingsjahr in der
-// Meisterprüfung (DIFF.schaed, schaedAn): alle SCHAEDJ_PAUSE[0] bis [1] Jahre eins, fest je Partie (Thema 9), bis SCHAEDJ_BIS Jahre nach dem Start.
-// Es senkt nur die Chance beim Wagnis um SCHAEDJ_MINUS Punkte, trifft also nur, wer wartet. Die Menge-Sorte und alles Gelesene bleiben unberührt.
-// Der Winzerbote meldet es im Monat SCHAEDJ_MON (Juli), erst wenn das Wagnis offen ist (Entscheidung 8), mit dem Namen eines Schädlings:
-// der Traubenwickler zuerst, danach einer, der mit dem Akt schon da ist (SCHAED_AKT, Akt nach RANG_AKT). SCHAED_AN=0 schaltet für Messläufe alles ab.
-// Spielstand: S.schaedJ {j,art} das zuletzt gemeldete, S.schaedGes {art: Zahl der Meldungen}.
-const SCHAED_AN=1, SCHAEDJ_PAUSE=[3,5], SCHAEDJ_MINUS=15, SCHAEDJ_MON=6, SCHAEDJ_BIS=400, SCHAED_AKT={wickler:1,mehltau:2,kirsch:3};
-const SCHAED={
-  wickler:{name:'Traubenwickler',der:'der Traubenwickler',dem:'dem Traubenwickler',den:'den Traubenwickler',er:'er',sym:'🐛'},
-  mehltau:{name:'Falscher Mehltau',der:'der Falsche Mehltau',dem:'dem Falschen Mehltau',den:'den Falschen Mehltau',er:'er',sym:'🍂'},
-  kirsch:{name:'Kirschessigfliege',der:'die Kirschessigfliege',dem:'der Kirschessigfliege',den:'die Kirschessigfliege',er:'sie',sym:'🦟'}
-};
-// Beim ersten Befall je Schädling erzählt der Winzerbote, wie es früher war. Die Geschichte wächst von Generation zu Generation.
-// Wortlaut seit 13.8. SCHAEDJ_TEXT ist die Meldung im Juli ({der} ist der Schädling).
-const SCHAEDJ_TEXT='Das Weinbauamt meldet ein Schädlingsjahr, {der} ist unterwegs, und wer die Spitzen-Sorte dieses Jahr fürs Wagnis hängen lässt, wagt mehr als sonst.';
-const SCHAED_FAMILIE={
-  wickler:'Die Alten im Dorf nicken nur: „Den Wurm hat jeder, der Reben hat.“',
-  mehltau:'Die Alten hatten es noch einfacher, damals gab es nur den Traubenwickler. Der Mehltau ist ein Pilz und kommt mit dem Regen.',
-  kirsch:'Die Großeltern kannten nur den Traubenwickler, die Eltern dazu den Mehltau. Die kleine Fliege ist neu im Land und kommt ausgerechnet kurz vor der Lese.'
-};
 const REIHE=['tafel','qba','kab','spat','aus','ba','tba','eis'];
 // Seit 8.0 Handlese: Felder mit Edelfäulnis brauchen je HAND_REBEN Reben einen echten Erntehelfer (Köpfe, Fahrer zählen mit).
 // Seit 11.5 (Teil C1) liest jeder dreimal so viel (HAND_REBEN 3000 statt 1000), und die Familie liest ihre ALLEIN_HA Hektar auch von Hand selbst.
@@ -1398,7 +1332,7 @@ const FU_EIGEN={
   'r6-2':()=>frei('sorte_spitze'), 'r6-3':()=>frei('masch_laub')&&fuKauf(monatNr()), 'r7-1':()=>frei('bund'), 'r8-1':()=>frei('laden'), 'r9-3':()=>frei('kontrolle'),
   'r10-1':()=>frei('spitzenlage'),
   // Monats-Blasen der ersten zwei Jahre mit Themen, die erst später kommen: Anmelden ab dem Kabinett (im Januar), Edelfäulnis mit offenem Weg (im Oktober).
-  'z2-01':()=>S.monat===0&&stufeFrei('kab'), 'z2-07':()=>S.monat===9&&wegeOffen().includes('edel')};
+  'z2-01':()=>S.monat===0&&stufeFrei('kab'), 'z2-07':()=>S.monat===9&&frei('weg_eigen')&&feldHaengt().some(id=>hangVon(id)==='sued')} /* seit 17.4.2 Edelfäule am Südhang ab Oktober */;
 Object.assign(FU_WANN,FU_EIGEN);
 // Warnungen (Paket B): jede nur beim ersten Mal, danach reichen die Punkte. Gesperrte Manager lässt fuSprecher den alten Winzer vertreten.
 // w1: ein Fass, das ab Januar Kabinett wird, und du stehst im Rathaus. w2: Auktion läuft, und nach dem nächsten Gebot reicht das Geld nicht für die Reben.
@@ -1691,12 +1625,7 @@ const AUSD_MELDUNG='Der {sorte} ist für {kosten} ausgedünnt: Die Lese {jahr} b
 const QUAL_PREIS_AB=.5, QUAL_PREIS_JE=.01, SORTE_PREIS={menge:1,sekt:1,spitze:1.05}, JH_PREIS=.1;
 // Öchsle-Nachtrag (Maik 25.11.2026, Annahmen 35 bis 38 im Bauplan 14.5), seit 14.5.4. Preis: OE_PREIS_JE je Grad über der Schwelle der Weinstufe
 // (R().min, beim Eiswein EIS_OE_SCHWELLE), höchstens OE_PREIS_MAX, nicht in der Qualität. Jury: derselbe Überschuss, höchstens OE_JURY_MAX Punkte (ab 14.5.7).
-// Wagnis im Herbst: Edelfäulnis EDEL_OE und Rosinen ROSIN_OE Grad dazu, bis höchstens OE_MAX (bis 14.5.3: fest auf 125° und 150°, Obergrenze 150°),
-// dazu EDEL_MENGE und ROSIN_MENGE der Menge (WARTEN_MENGE je Monat bleibt).
-const OE_PREIS_JE=.01, OE_PREIS_MAX=.1, OE_JURY_MAX=10, EIS_OE_SCHWELLE=110, EDEL_OE=30, ROSIN_OE=25, OE_MAX=175, EDEL_MENGE=.7, ROSIN_MENGE=.7;
-// Nachtrag zu 14.5.4 (Maik 25.11.2026): Die Edelfäulnis bringt EDEL_OE Grad, aber höchstens EDEL_OE_MAX (bis dahin bis OE_MAX, mit Deckel 124° also 154°).
-// Die Trockenbeerenauslese gibt es damit nur mit den Rosinen im Dezember, ab dem Vizepräsidenten (FREI.weg_tba). Erst die Rosinen öffnen den Weg bis OE_MAX.
-const EDEL_OE_MAX=149;
+const OE_PREIS_JE=.01, OE_PREIS_MAX=.1, OE_JURY_MAX=10, EIS_OE_SCHWELLE=110, OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
 // Klima je Weinberg: Seit 17.4.2 rechnen Hang, Klimagruppe und Klimafaktor nach Konzept 17 (Abschnitt Konzept 17). Die festen Grad je Lage, Sorte und Gebiet
 // (KLIMA_LAGE, KLIMA_SORTE, KLIMA_GEBIET) und DECKEL_BASIS sind weg, der Deckel steht in DECKEL17. Die Worte bleiben als Platzhalter bis 17.8.
 // Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz. Platzhalter, Wortlaut in Meilenstein 17.
@@ -2058,3 +1987,6 @@ const KARTE_WIRKUNG={
 const SUED_NOV_DEZ={10:{sonne:10,kuehl:9,regen:1,frost:11,gold:15},11:{sonne:12,kuehl:11,regen:2,frost:11,gold:18}};
 // Edelfäule: Der Südhang hat sie ab Oktober (Monat im Code 9) immer (Teil 1 Abschnitt 3), sie ändert die Rechnung nicht (Annahme 5 im Bauplan 17.4.2).
 const EDEL_AB=9;
+// Liter bei der Lese (Teil 3 Abschnitt 3, berechne_lese_ergebnis): überreife Trauben für Beerenauslese, Trockenbeerenauslese und Eiswein geben LITER_UEBER,
+// alle Trauben zusammen (Tafelwein, minderwertiger Wein) reif plus überreif mal LITER_MISCH.
+const LITER_UEBER=.35, LITER_MISCH=.7;
