@@ -1055,21 +1055,7 @@ function mgrPersonal(b){
     links:n?`Stufe ${n.stufe} kommt ${freiText(mgrK(n))}.`:'',buch:'manager',i:mI+mgrLogHtml(b)});
 }
 function pufferChips(b){const p=mgrPuffer(b); return `<div class="chips" style="flex-wrap:wrap">${MGR_PUFFER.map(n=>`<button class="chip ${p===n?'an':''}" data-a="mgrPuffer" data-b="${b}" data-id="${n}">${n?eur(n):'nichts'}</button>`).join('')}</div>`}
-// Seit 7.5 ein Fenster "Manager" im Arbeitsamt: je Manager eine Zeile mit Stufe und Lohn. Seit 11.5 (Teil C1) ohne Knopf, die Manager kommen von selbst.
-// Vor dem Rang des ersten Managers ist es seit 10.6 ausgeblendet, das bleibt so. Seit 16.6.6 (Bauplan 16.6, Entscheidung 9.3) die Karte "Köpfe" im Kartenbaustein:
-// immer sichtbar die Zeilen der zwei Köpfe wie in "Deine Leute" (leuteKopf: Porträt, Stufe, Lohn, ein Tipp öffnet ihr Fenster), aufgeklappt je Kopf die nächste Stufe.
-function mgrAmt(){
-  const B=Object.keys(MGR_BEREICHE).filter(b=>mgrSt(b)>0), T=WB_TEXT.stadt.amt, L=WB_TEXT.leute;
-  const mgI='Manager nehmen dir Arbeit ab. Jeder kommt mit seinem Rang von selbst dazu und steigt mit späteren Rängen auf, einstellen und befördern musst du niemanden. Jede Stufe bringt neue Aufgaben, sie sind gleich eingeschaltet. Was du lieber selbst machst, schaltest du im Betrieb ab. Manager gehören fest zum Gut, entlassen kannst du sie nicht. Ihr Lohn hängt nur an der Stufe und läuft weiter, auch wenn du alle Schalter ausschaltest.';
-  const stufen=B.map(b=>`<div style="margin-top:6px"><b>${MGR_BEREICHE[b].name}</b><br>${MANAGER.filter(e=>e.bereich===b).map(e=>mgrStufenText(e,mgrSt(b))).join('<br>')}</div>`).join('');
-  if(!B.length) return '';
-  const koepfe=Object.keys(MGR_BEREICHE).sort((a,b)=>a==='weingut'?-1:b==='weingut'?1:0).map(leuteKopf).join('');
-  const auf=B.map(b=>{const st=mgrSt(b), n=mgrNaechste(b), E=MANAGER.filter(e=>e.bereich===b), neu=n?mgrAufg(n).map(k=>MGR_AUFGABEN[k].kurz):[];
-    return `<div class="wbreihe"><div class="wbkv"><b>${MGR_BEREICHE[b].name}</b><span>${wbT(L.stufe,{st,n:E.length})}, ${wbT(L.lohn,{lohn:eur(mgrEintrag(b,st).lohn)})}</span></div>
-      <div class="wbunter">${n?`Stufe ${n.stufe} (${freiText(mgrK(n))})${neu.length?': '+neu.join(', '):''}, dann ${eur(n.lohn)} Lohn`:T.hoechste}</div></div>`}).join('');
-  return sKarte('mgr_amt',T.koepfe,kHin('gruen',wbT(T.imDienst,{n:B.length,m:Object.keys(MGR_BEREICHE).length})),auf,{unter:koepfe,buch:'manager',sym:'<img src="bilder/sym-mitarbeiter.webp" alt="">',
-    z:B.map(b=>wbKv(MGR_BEREICHE[b].name,wbT(L.stufe,{st:mgrSt(b),n:MANAGER.filter(e=>e.bereich===b).length}))).join(''),k:wbKv(L.mgrLohn,eur(mgrLohn())),i:mgI+stufen});
-}
+// Seit 17.3.1 (Maik 30.11.2026, geändert 01.12.2026 in 17.2.9): Die Karte "Köpfe" im Arbeitsamt (mgrAmt, mgr_amt) entfällt, die Köpfe stehen nur im Ort Leute.
 // Schalter je Aufgabe der erreichten Stufen, darunter die noch fehlenden Stufen und die Auswahl für Reserve und Geldgrenze.
 // Steht seit 7.5 im Fenster des Managers im Betrieb und im Fenster von unten, beide zeigen dasselbe.
 // Seit 16.4.5 (Maiks Entscheidung 3): in Abschnitten. Beim Weingut-Manager Aufgaben (mit seiner Geldgrenze), Einsatzplan direkt (planSetz wie im eigenen Fenster)
@@ -1697,7 +1683,7 @@ function kAbfuellen(){
 function kVorrat(){
   const K=WB_TEXT.keller, bel=fassBelegt();
   const kopf=`<div class="wbunter">${K.fassraum}: <b class="zahl">${num(bel)} von ${num(S.fassraum)} l</b></div><div class="wbunter">${K.flaschen} (1 l): <b class="zahl">${num(S.flaschen)}</b></div>`;
-  return kKarte('vorrat',K.vorrat,kopf,`<div class="wbklein">${K_I.vorrat()}</div>`+kKn(`<button class="sec" data-a="sub" data-id="lager">${K.zumLager}</button>`),{ohneBild:1});
+  return kKarte('vorrat',K.vorrat,kopf,`<div class="wbklein">${K_I.vorrat()}</div>`+kKn(`<button class="sec" data-a="zuLager">${K.zumLager}</button>`),{ohneBild:1});
 }
 function kellerArbeit(){
   const C=[];
@@ -2096,7 +2082,7 @@ function vStadt(){
       i:`${lagerRegel()}, mit der Abfüllanlage im Einsatz ${num(ABF_FLASCHEN)} Flaschen. Einer deiner Kellerleute bedient sie. Mehr Fassraum oder Flaschen kaufen kannst du erst mit mehr Leuten. ${amtI}${aufgabeAktiv('lager')?` Dein ${WM} stellt zum Angebot des Monats ein, entlassen musst du selbst.`:''}`});
     // Seit 12.6.4 (Entscheidung 4): Solange die Familie alles schafft, steht hier nur eine Karte.
     if(einZu('helfer')&&einZu('lagerarb')) h+=einKarte('amt','Noch packt die Familie an',`Noch packst du mit deiner Familie allein an. Ab ${ALLEIN_HA} Hektar brauchst du Helfer, dann geht hier die Tür auf.`);
-    h+=mgrAmt();
+    // seit 17.3.1 ohne Köpfe-Karte (mgrAmt), die Köpfe stehen im Ort Leute
   }
   return h;
 }
@@ -2254,6 +2240,8 @@ Object.assign(FU_WANN,{
 const fiSel=id=>`[data-a="fi"][data-id="${id}"],[data-a="bInfo"][data-id="${id}"]`;
 // Seit 16.5.5: die Weinkarte im Lager, in der ein Wein steht, ohne Wein die oberste (sie hat den Wein, der zuerst verdirbt).
 const fuWeinKarte=l=>{l=l||weinLager()[0]; return l?'wl_'+l.sorte:null};
+// Seit 17.3.1 (Bauplan 17.3.1, Wege): Ziele auf die neuen Orte, Keller und Lager auf gut/keller, Betrieb auf Leute, Maschinen, Klemmbrett (Gebiet) oder Rathaus (Fest),
+// Büro-Ziele auf den Reiter buero mit dem Bereich als Ort, die sechs Sprünge zur Köpfe-Karte im Arbeitsamt (mgr_amt) auf den Ort Leute.
 const FU_ZEIG={
   // Seit 12.6: e1-0a ohne Ziel, e1-01 führt in den Weinberg.
   'e1-01':{tab:'gut',sub:'berg',sel:['#subs [data-id="berg"]']},
@@ -2265,12 +2253,12 @@ const FU_ZEIG={
   'e1-07':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-08':{sel:['#top .wtr']},
   'e1-09':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id="duengung"]']},
-  'e1-10':{tab:'keller',sub:'lager',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},   // seit 16.5.6 das i der Karte Fassraum
+  'e1-10':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},   // seit 16.5.6 das i der Karte Fassraum
   'e1-11':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'e1-12':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
-  'e1-13':{tab:'keller',sub:'start',karte:'k_keltern',sel:['[data-a="keltern"]','#wb_k_keltern']},   // seit 16.5.2 mit aufgeklappter Karte
+  'e1-13':{tab:'gut',sub:'keller',karte:'k_keltern',sel:['[data-a="keltern"]','#wb_k_keltern']},   // seit 16.5.2 mit aufgeklappter Karte
   'e1-14':{tab:'stadt',sub:'amt',karte:'anmelden',sel:['[data-a="anmelden"]',fiSel('anmelden')]},
-  'e1-15':{tab:'keller',sub:'start',karte:'k_faesser',sel:['[data-a="abfuellen"]','[data-a="anmelden"]','#wb_k_faesser']},
+  'e1-15':{tab:'gut',sub:'keller',karte:'k_faesser',sel:['[data-a="abfuellen"]','[data-a="anmelden"]','#wb_k_faesser']},
   'e1-16':{tab:'stadt',sub:'handel',karte:()=>{const l=S.lots.filter(l=>l.status==='flasche'&&!l.regal&&wege(l).length).sort(BSORT_F.dringend)[0]; return l?'wg_'+l.sorte:''},sel:['[data-a="verkaufen"]']},
   'e1-17':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-18':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
@@ -2278,83 +2266,83 @@ const FU_ZEIG={
   'e1-19':{tab:'gut',sub:'aktuell',sel:['[data-a="weiterBis"]']},
   'k01':{tab:'gut',sub:'aktuell',sel:['[data-a="weiterBis"]']},
   'z2-02':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="bInfo"][data-id^="feld_"]']},
-  'z2-03':{tab:'keller',sub:'lager',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},   // seit 16.5.5 Deine Weine im Lager
+  'z2-03':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},   // seit 16.5.5 Deine Weine im Lager
   'z2-04':{tab:'stadt',sub:'bank',sel:[fiSel('kredit')]},
   'z2-05':{tab:'stadt',sub:'laeden',sel:[fiSel('laeden'),'#subs [data-id="laeden"]']},
-  'z2-06':{tab:'gut',sub:'buero',buero:'erfolge',sel:[fiSel('rangliste')]},   // seit 16.3.5 der Rang im Büro, das Rang-Fenster im Klemmbrett entfällt
+  'z2-06':{tab:'buero',sub:'erfolge',sel:[fiSel('rangliste')]},   // seit 16.3.5 der Rang im Büro, das Rang-Fenster im Klemmbrett entfällt
   'z2-07':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
-  'z2-08':{tab:'keller',sub:'lager',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},
+  'z2-08':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},
   // Paket B: Rang-Neuheiten. Beim Befördern leuchtet der Knopf des Managers im Arbeitsamt.
   'r3-1':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen'),fiSel('makler')]},
   'r3-2':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
-  'r3-3':{tab:'keller',sub:'lager',sel:['[data-a="bInfo"][data-id="l_ausbau"]']},   // seit 16.5.6 das i der Karte Kellerausbau
+  'r3-3':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_ausbau"]']},   // seit 16.5.6 das i der Karte Kellerausbau
   'r3-4':{tab:'stadt',sub:'amt',sel:[fiSel('spenden')]},
-  'r4-1':{tab:'stadt',sub:'arbeit',sel:[fiSel('mgr_amt')]},
+  'r4-1':{tab:'gut',sub:'leute',sel:[fiSel('leute')]},
   'r4-2':{tab:'stadt',sub:'handel',sel:[fiSel('markt')]},
-  'r4-3':{tab:'keller',sub:'start',sel:['[data-a="bInfo"][data-id="k_sekt"]']},   // seit 16.5.2 das i der Karte Sektkeller
-  'r4-4':{tab:'gut',sub:'betrieb',sel:['[data-a="maschKaufen"]']},   // seit 16.4.6 der Knopf "Maschine kaufen" statt der Kauf-Karten
+  'r4-3':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_sekt"]']},   // seit 16.5.2 das i der Karte Sektkeller
+  'r4-4':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},   // seit 16.4.6 der Knopf "Maschine kaufen" statt der Kauf-Karten
   'r5-1':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},   // seit 14.7.7 die Kellerleute, wie r7-3 und r10-3
   'r5-2':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
-  'r5-3':{tab:'gut',sub:'betrieb',sel:[fiSel('fest')]},
-  'r5-4':{tab:'gut',sub:'betrieb',sel:['[data-a="maschKaufen"]']},
-  'r6-1':{tab:'stadt',sub:'arbeit',sel:[fiSel('mgr_amt')]},
+  'r5-3':{tab:'stadt',sub:'amt',sel:[fiSel('fest')]},
+  'r5-4':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
+  'r6-1':{tab:'gut',sub:'leute',sel:[fiSel('leute')]},
   'r6-2':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
-  'r6-3':{tab:'gut',sub:'betrieb',sel:['[data-a="maschKaufen"]']},
-  'r6-4':{tab:'stadt',sub:'arbeit',sel:['[data-a="mgrStufe"][data-id="handel"]',fiSel('mgr_amt')]},
-  'r6-5':{tab:'keller',sub:'start',karte:'k_sekt',sel:['[data-a="sektAnlage"]','[data-a="bInfo"][data-id="k_sekt"]']},
+  'r6-3':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
+  'r6-4':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="handel"]',fiSel('leute')]},
+  'r6-5':{tab:'gut',sub:'keller',karte:'k_sekt',sel:['[data-a="sektAnlage"]','[data-a="bInfo"][data-id="k_sekt"]']},
   'r7-1':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
-  'r7-2':{tab:'gut',sub:'betrieb',sel:['[data-a="maschKaufen"]']},
+  'r7-2':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
   'r7-3':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},
   'r8-1':{tab:'stadt',sub:'laeden',sel:[fiSel('regalRein'),fiSel('regal')]},
-  'r8-2':{tab:'gut',sub:'betrieb',sel:['[data-a="maschKaufen"]']},
-  'r8-3':{tab:'stadt',sub:'arbeit',sel:['[data-a="mgrStufe"][data-id="weingut"]',fiSel('mgr_amt')]},
-  'r8-4':{tab:'gut',sub:'buero',buero:'erfolge',sel:[fiSel('botschafter')]},
-  'r9-1':{tab:'gut',sub:'betrieb',sel:[fiSel('fest')]},
-  'r9-2':{tab:'stadt',sub:'arbeit',sel:['[data-a="mgrStufe"][data-id="handel"]',fiSel('mgr_amt')]},
+  'r8-2':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
+  'r8-3':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="weingut"]',fiSel('leute')]},
+  'r8-4':{tab:'buero',sub:'erfolge',sel:[fiSel('botschafter')]},
+  'r9-1':{tab:'stadt',sub:'amt',sel:[fiSel('fest')]},
+  'r9-2':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="handel"]',fiSel('leute')]},
   'r9-3':{tab:'stadt',sub:'amt',sel:[fiSel('anreg')]},
   'r10-1':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   'p1':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
   'a1':{tab:'stadt',sub:'amt',sel:[fiSel('verband')]},
-  'm1':{tab:'gut',sub:'buero',buero:'erfolge',sel:[fiSel('urkunden')]},
+  'm1':{tab:'buero',sub:'erfolge',sel:[fiSel('urkunden')]},
   'm2':{tab:'stadt',sub:'amt',sel:[fiSel('makler'),fiSel('auktionen')]},
-  'm3':{tab:'keller',sub:'lager',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},
+  'm3':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},
   'm4':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
   // Seit 12.8: archiv schlägt im Weinarchiv gleich das Siegelbrett auf.
   // Seit 16.7.3: Das Siegelbrett ist eine Karte in den Erfolgen im Büro, m6 klappt sie auf, damit das Album zu sehen ist.
-  'm5':{tab:'gut',sub:'buero',buero:'erfolge',sel:[fiSel('brett')]},
-  'm6':{tab:'gut',sub:'buero',buero:'erfolge',karte:'brett',sel:['.album',fiSel('brett')]},
+  'm5':{tab:'buero',sub:'erfolge',sel:[fiSel('brett')]},
+  'm6':{tab:'buero',sub:'erfolge',karte:'brett',sel:['.album',fiSel('brett')]},
   'p2':{tab:'stadt',sub:'amt',sel:[fiSel('verband')]},
-  'r10-2':{tab:'stadt',sub:'arbeit',sel:['[data-a="mgrStufe"][data-id="weingut"]',fiSel('mgr_amt')]},
+  'r10-2':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="weingut"]',fiSel('leute')]},
   'r10-3':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},
   // Seit 14.7.7: die Figur draußen und Einsatzplan und Chefsache beim Weingut-Manager.
   'l1':{tab:'stadt',sub:'arbeit',sel:[fiSel('helfer')]},
-  'l4':{tab:'gut',sub:'betrieb',sel:['[data-a="mgr"][data-id="weingut"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
-  'l5':{tab:'gut',sub:'betrieb',sel:['[data-a="mgr"][data-id="weingut"]']},
+  'l4':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="weingut"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
+  'l5':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="weingut"]']},
   // Warnungen: sel darf eine Funktion sein, dann leuchtet genau das betroffene Fass.
   'w1':{tab:'stadt',sub:'amt',karte:'anmelden',sel:()=>{const l=S.lots.find(fuKabFrueh); return [l?`[data-a="anmelden"][data-id="${l.id}"]`:'',fiSel('anmelden')]}},
   'w2':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   'w3':{tab:'stadt',sub:'handel',sel:[fiSel('markt')]},
   'w4':{tab:'stadt',sub:'amt',karte:'anmelden',sel:()=>{const l=S.lots.find(fuReiht); return [l?`[data-a="anmelden"][data-id="${l.id}"]`:'',fiSel('anmelden')]}},
   'w5':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id="duengung"]']},
-  'w6':{tab:'keller',sub:'lager',karte:()=>fuWeinKarte(S.lots.find(fuLange)),sel:()=>{const l=S.lots.find(fuLange); return [l?`.bzeile[data-a="buchDetail"][data-id="${l.id}"]`:'','.wkband']}},
+  'w6':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(S.lots.find(fuLange)),sel:()=>{const l=S.lots.find(fuLange); return [l?`.bzeile[data-a="buchDetail"][data-id="${l.id}"]`:'','.wkband']}},
   'w7':{tab:'stadt',sub:'bank',sel:[fiSel('kredit')]},
-  'w8':{tab:'keller',sub:'lager',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},
+  'w8':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},
   'w9':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'h1':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'h2':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   'h3':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   // Kniffe
-  'k02':{tab:'keller',sub:'lager',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},
-  'k03':{tab:'gut',sub:'buero',buero:'erfolge',sel:[fiSel('brett'),'[data-a="buero"][data-id="erfolge"]']},   // seit 16.7.6 die Karte Siegelbrett, das Weinarchiv gibt es nicht mehr
+  'k02':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},
+  'k03':{tab:'buero',sub:'erfolge',sel:[fiSel('brett'),'[data-a="buero"][data-id="erfolge"]']},   // seit 16.7.6 die Karte Siegelbrett, das Weinarchiv gibt es nicht mehr
   'k04':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
-  'k05':{tab:'gut',sub:'betrieb',sel:['[data-a="klapp"][data-id="gebiet"]','[data-a="bInfo"][data-id="betrieb"]']},   // seit 16.4.2 in der Karte Dein Betrieb
-  'k06':{tab:'gut',sub:'betrieb',sel:['[data-a="bInfo"][data-id^="masch_"]','[data-a="maschKaufen"]']},
-  'k07':{tab:'gut',sub:'betrieb',sel:['[data-a="mgr"][data-id="handel"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
-  'k08':{tab:'keller',sub:'start',sel:['[data-a="bInfo"][data-id="k_zuckern"]','[data-a="bInfo"][data-id="k_pruefer"]','#subs [data-id="start"]']},   // seit 16.5.1 im Keller, seit 16.5.4 das i der Karten
+  'k05':{tab:'gut',sub:'aktuell',sel:['[data-a="klapp"][data-id="gebiet"]','[data-a="bInfo"][data-id="betrieb"]']},   // seit 16.4.2 in der Karte Dein Betrieb
+  'k06':{tab:'gut',sub:'masch',sel:['[data-a="bInfo"][data-id^="masch_"]','[data-a="maschKaufen"]']},
+  'k07':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="handel"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
+  'k08':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_zuckern"]','[data-a="bInfo"][data-id="k_pruefer"]','#subs [data-id="keller"]']},   // seit 16.5.1 im Keller, seit 16.5.4 das i der Karten
   // Seit 16.7.1 (Bauplan 16.7, Entscheidung 10): Ziele im Büro tragen ihren Bereich (buero), weil das Büro sonst mit den großen Kacheln öffnet.
-  'k09':{tab:'gut',sub:'buero',buero:'erfolge',sel:[fiSel('rangliste')]},
-  'k10':{tab:'gut',sub:'buero',buero:'erfolge',sel:[fiSel('urkunden')]},
-  'k11':{tab:'gut',sub:'buero',buero:'familie',sel:[fiSel('chronik')]},
+  'k09':{tab:'buero',sub:'erfolge',sel:[fiSel('rangliste')]},
+  'k10':{tab:'buero',sub:'erfolge',sel:[fiSel('urkunden')]},
+  'k11':{tab:'buero',sub:'familie',sel:[fiSel('chronik')]},
   'k12':{sel:['#top .wtr']}
 };
 // Je zwei Sätze ein Absatz, damit lange Tipps am Handy lesbar bleiben.
@@ -2593,7 +2581,7 @@ const AKT={
     meldung('Tipps von vorn','Warnungen und Kniffe kommen wieder, sobald sie passen. In den ersten zwei Jahren kommt auch der Rest des Fahrplans.')},
   // Seit 10.2.1: "Zeig mir, wo" klappt die Blase zum Kopf zusammen, statt sie abzuhaken. Weg ist sie erst mit "Verstanden" oder wenn die Aufgabe erledigt ist.
   // Seit 12.7: "Zeig mir, wo" geht auch bei älteren Tipps aus dem Verlauf. Beim neuen Tipp gilt er damit als gelesen (FU_WO).
-  fuWo(d){const id=d&&d.id||FU_AKT, z=FU_ZEIG[id]; if(!z) return; fuBlaseZu(); if(id===FU_AKT) FU_WO=true; FU_PAUSE=true; fuKopfStell(); if(z.tab){geh(z.tab,z.sub); if(z.sub==='buero'){const m=/data-id="(\w+)"/.exec((z.sel||[])[0]||''); BUERO=z.buero||m&&BUERO_WO[m[1]]||''} render();
+  fuWo(d){const id=d&&d.id||FU_AKT, z=FU_ZEIG[id]; if(!z) return; fuBlaseZu(); if(id===FU_AKT) FU_WO=true; FU_PAUSE=true; fuKopfStell(); if(z.tab){geh(z.tab,z.sub); if(z.tab==='buero'&&!z.sub){const m=/data-id="(\w+)"/.exec((z.sel||[])[0]||''); if(m&&BUERO_WO[m[1]]) SUB=BUERO_WO[m[1]]} render();
     // Seit 16.5.2: z.karte klappt die Karte auf, in der der Knopf steht (Keller), offen ist wie beim Tipp nur diese eine.
     // Seit 16.5.5 darf z.karte eine Funktion sein (die Weinkarte im Lager hängt am Wein).
     const ka=typeof z.karte==='function'?z.karte():z.karte;
@@ -2773,6 +2761,8 @@ const AKT={
   },
   spBank(){openSheet(`<h3>🪑 Die Bank am Wanderweg</h3><div class="spbogen" style="background-image:url(bilder/${bankBild()}.jpg)"></div>${spBankTafel()}<p class="mut">Über der Spitzenlage, mit Blick über den Fluss ins Tal.</p><div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
   spBogen(){openSheet(`<h3>🪵 Der Holzbogen</h3>${spBogenHtml()}<div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
+  // Seit 17.3.1: Keller und Lager sind ein Ort (Kellerei), "Zum Lager" rollt zum Teil, der bis 16.9 das Lager war.
+  zuLager(){const el=document.getElementById('lagerteil'); if(el) el.scrollIntoView({block:'start',behavior:'smooth'})},
   sub(d){SUB=TAB==='stadt'&&d.id===SUB?'platz':TAB==='buero'&&d.id===SUB?'kacheln':d.id; render();window.scrollTo(0,0)},   // seit 16.6.1: zweiter Tipp auf die aktive Zunge der Stadt führt auf den Platz, seit 17.3.1 im Büro auf die großen Kacheln
   // Seit 11.2: Bereich im Büro wählen und die ganze Rangliste als Fenster von unten.
   buero(d){if(TAB==='buero'&&SUB===d.id) return; const gross=amKacheln(); geh('buero',d.id); FI_AUF.clear(); render(); if(gross) window.scrollTo(0,0)},   // seit 16.7.1 auch aus den großen Kacheln, seit 17.3.1 über geh
@@ -2843,7 +2833,7 @@ const AKT={
   namenGeh(){bueroKarte('familie','namen')},
   maschKaufen(){frageSheet(maschKaufFenster())},
   // Seit 16.5.2: Sprung aus der Karte "Wein abfüllen" zum Knopf "Maschine kaufen" im Betrieb, gekauft wird nur dort (Entscheidung 1.4).
-  abfZumKauf(){closeSheet(); geh('gut','betrieb'); render(); setTimeout(()=>fuLeuchte({sel:['[data-a="maschKaufen"]']}),120)},   // seit 16.4.6, das Fenster mit allen Maschinen (Annahme 4)
+  abfZumKauf(){closeSheet(); geh('gut','masch'); render(); setTimeout(()=>fuLeuchte({sel:['[data-a="maschKaufen"]']}),120)},   // seit 16.4.6, das Fenster mit allen Maschinen (Annahme 4)
   bMehr(d){const L=wbMehrListe(d.id); if(!L.length) return; openSheet(`<h3>${dot(d.id)}${wbT(WB_TEXT.mehrKopf,{sorte:esc(SORTEN[d.id].name)})}</h3><div class="wbmehr">${L.join('')}</div><div class="btns"><button class="sec" data-a="close">Zurück</button></div>`)},
   // Knöpfe aus "Mehr" rufen die bisherigen Befehle. Nach einem Schalter im Einsatzplan kommt "Mehr" wieder, sofern kein Hinweis offen ist.
   mehrTu(d){const x=d.x, id=d.id, m0=MELD_N; if(!['formAendern','roden','einsatz','schneider','planSetz'].includes(x)) return; closeSheet(); AKT[x](Object.assign({},d));

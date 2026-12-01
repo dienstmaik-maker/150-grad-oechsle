@@ -1270,7 +1270,8 @@ const WACHS_WECHSEL=2600, WACHS_WENDE=3900;   const WF_POS={
 // Version 4.1: Steckbrief eines Gebiets. Alle Zahlen kommen aus REGIONEN, EIGNUNG und den Hürden, damit die Karte nach dem Abstimmen von selbst stimmt.
 // Spätfrost zur Blüte: April 10 %, Mai 3 % (wuerfelWetter), also in rund jedem achten Jahr, überall gleich.
 const SPAET_JAHR=8;
-const BUCH_ORT={berg:'berg',betrieb:'betrieb',aktuell:'aktuell',buero:'buero',buch:'buch',start:'keller',lager:'lager',amt:'rathaus',handel:'handel',laeden:'weinhandel',bank:'bank',arbeit:'arbeit'};
+// Seit 17.3.1 auf die neuen Orte: Kellerei zum Kapitel Keller, Leute zum Kapitel Betrieb, Maschinen zu Maschinen, alle Bereiche des Büros zum Büro. Die Kapitel selbst schreibt 17.8 neu.
+const BUCH_ORT={berg:'berg',keller:'keller',leute:'betrieb',masch:'maschinen',aktuell:'aktuell',kacheln:'buero',erfolge:'buero',wissen:'buero',familie:'buero',einst:'buero',buch:'buch',amt:'rathaus',handel:'handel',laeden:'weinhandel',bank:'bank',arbeit:'arbeit'};
 // Daueraufträge für den Verkauf (seit 4.4, seit 7.0 beim Handels-Manager: Weinhandlungen ab Stufe 1, Großhandel ab Stufe 2).
 // Sie laufen beim Weiterblättern vor dem Monatswechsel: erst die Weinhandlungen (sie zahlen mehr), dann der Großhandel. Seit 14.7.6 (Annahme 24) in jedem Kanal nie unter
 // MGR_PREIS_MIN vom Listenpreis (listenPreis), der Großhandel auch über das Budget hinaus, bis die letzte Flasche auf diese Grenze fällt (bis 14.7.5 nie unter dem vollen Preis,
@@ -1432,7 +1433,7 @@ const FU_IMMER=['a1','p1','p2','g2-1'];
 const FU_HUERDE={'Qualitätswein':'qba','Kabinett':'kab','Spätlese':'spat','Auslese':'aus','Beerenauslese':'ba'};
 // Erledigt, sobald der Spieler getan hat, was in der Blase steht. Dann verschwindet auch der Kopf. Blasen ohne Eintrag gehen nur mit "Verstanden".
 const FU_ERL={
-  'e1-0a':()=>TAB==='gut'&&SUB==='buero',
+  'e1-0a':()=>TAB==='buero',   // seit 17.3.1 eigener Reiter
   'e1-01':()=>S.ein?TAB==='gut'&&SUB==='berg':TAB==='stadt'&&SUB==='arbeit',
   'e1-02':()=>!S.ein&&helferReben()>=S.ha*HA_REBEN,
   'e1-03':()=>rebenGesamt()>0,
