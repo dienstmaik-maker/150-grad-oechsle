@@ -816,6 +816,9 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .mgrab>h4{margin:0 0 6px;font:700 17px/1.2 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:var(--f-titel)}
 .mgrab .einsatzSh h3{display:none}
 .wbbar.gelb>i{background:linear-gradient(#f0c35a,#c88a1c)}
+/* Seit 17.3.5.1 (keller.html A): Füllanzeigen der Kellerei in den Farben ihres Vorrats, Flaschen voll und leer in einem Balken. Farben aus den Variablen oben (17.3.2.6). */
+.wbbar.traube>i{background:var(--f-balken-traube)}.wbbar.fass>i{background:var(--f-balken-fass)}
+.wbbar.flasche{display:flex}.wbbar.flasche>i{border-radius:0}.wbbar.flasche>i.voll{background:var(--f-balken-flasche)}.wbbar.flasche>i.leer{background:var(--f-balken-flasche-leer)}
 /* Seit 16.4.6: Knopf und Fenster "Maschine kaufen" (Bild 22) */
 .mkauf{display:flex;justify-content:center;margin:4px 0 18px}
 .mkaufkn{min-width:70%;padding:12px 18px;font:700 19px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:#f4e2b8;background:linear-gradient(var(--f-holz-pfeil),#4f2c12);border:2px solid #2e1a0a;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(240,200,130,.35),0 3px 5px rgba(0,0,0,.45)}

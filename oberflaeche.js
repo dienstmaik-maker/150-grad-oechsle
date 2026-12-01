@@ -1675,7 +1675,7 @@ function vBerg(){
 // und Vorrat. Zu: Hinweis mit Punkt und Balken, auf: die Zeilen, Knöpfe und Info-Zeilen der alten Fenster mit denselben Bedingungen und Befehlen (keltern, abfuellen,
 // anmelden, sektKeller, sektUmlagern, sektAbfuellen, sektAnlage, csSetz). Der ruhige Einstieg gilt wie bisher über einZu (keltern, abfuellen, vorrat).
 // Kennungen der Karten k_<arbeit>, das i öffnet das Info-Panel (wbPanelKeller) mit den Texten der alten i. Platzhalter, Wortlaut in Meilenstein 17.
-function vKellerStart(){return kellerArbeit()+vSabotage()}
+// Seit 17.3.5.1 setzt vKellerei (kern.js) die Kellerei aus kellerArbeit, kellerUnten und dem Kellerbuch zusammen (bis dahin vKellerStart und vLager).
 const kMon=n=>n===1?'Monat':'Monaten', kHin=(kl,t)=>`<div class="hinw ${kl}"><i></i><em>${t}</em></div>`;
 const kBal=(t,p,kl,unter)=>`<div class="wbal"><b>${t}</b>${wbBalken(p,kl)}</div>${unter?`<div class="wbunter">${unter}</div>`:''}`;
 const kInfo=L=>L.filter(Boolean).map(t=>wbInfo(t,/^\S*\s*Dein /.test(t)&&/Weingut|Manager/.test(t)?'mgr':'')).join('');
@@ -1689,7 +1689,6 @@ const K_I={
   sekt:()=>{const an=!!S.sektAnlage, ak=!an&&fuR65Zeit(), sektI=`Die ${ROLLEN.sekt.name} macht nur Sekt. Nach der Lese legst du die Trauben noch im selben Monat in den Sektkeller, ohne Grundwein, und ist die Hefezeit um, füllst du ihn ab. Ab dem Kellermeister macht das dein Kellermeister. Er reift ${SEKT_REIFE} Monate, mit ${HEFE_LANG} Monaten auf der Hefe kostet er ${HEFE_LANG_P} % mehr und bekommt bei der Jury ${HEFE_LANG_P} Punkte mehr. Das Hefelager wählst du bei der Lese.`;
     return !S.sektkeller?`Im Sektkeller gärt dein Wein ein zweites Mal, diesmal in der Flasche. Du kaufst ihn einmal für ${eur(SEKTKELLER_PREIS)}, danach machst du hier Sekt. ${sektI} Sektflasche, Korken und Agraffe kosten ${eur2(sektKosten())} je Flasche.`
       :`${sektI} Sektflasche, Korken und Agraffe kosten ${eur2(sektKosten())} je Flasche${an?`, dank der ${SEKT_ANLAGE_NAME} nur die Hälfte`:ak?`. Mit der ${SEKT_ANLAGE_NAME} wird nicht mehr von Hand degorgiert und verkorkt, dann kostet jede Flasche die Hälfte`:''}.`},
-  vorrat:()=>'Fassraum und leere Flaschen kaufst du im Lager, beides braucht Kellerleute. Fassraum am besten vor der Lese kaufen, Flaschen vor dem Abfüllen.',
   // Seit 16.5.4 die i-Texte der drei Fenster der Hintertür.
   zuckern:()=>`Geht nur mit frisch gelesenen Trauben, bevor sie gekeltert sind. Zucker hebt die Öchsle, aber höchstens bis zum Deckel des Weinbergs, aus dem die Trauben kommen. Liegt der Most schon am Deckel, geht kein Zucker mehr. Wasser streckt die Menge und senkt die Öchsle. Beides geht um höchstens ${ZUCKER_MAX} %. Bis ${ZUCKER_ERLAUBT} % sind erlaubt, wenn du den Wein als Tafelwein anmeldest. Alles andere ist Panscherei und geht nur gegen Schmiergeld durchs Rathaus.`,
   pruefer:()=>{const C=kKontr(); return `Hinter der unscheinbaren Tür geht es nicht ganz sauber zu. Der Weinprüfer kommt unangemeldet${C.kz!=='nichts'?`, alle ${C.kA[0]} bis ${C.kA[1]} Monate`:''}. Was bis dahin verkauft ist, findet er nicht mehr.`}};
@@ -1697,28 +1696,36 @@ const K_I={
 // (dieselbe Bedingung wie die rote Zeile), Balken belegter Fassraum. Auf: die Trauben je Sorte mit Keltern, darüber die Info-Zeilen, unten der Chefsache-Schalter.
 function kKeltern(){
   const K=WB_TEXT.keller, H=K.hin, tr=S.lots.filter(l=>l.status==='trauben'), bel=fassBelegt(), frei=Math.max(0,S.fassraum-bel), KM=MGR_BEREICHE.weingut.name;
-  const knapp=tr.some(l=>l.liter>frei), hw=!tr.length?['grau',H.keineTr]:[knapp?'rot':'gelb',wbT(H.most,{l:num(tr.reduce((a,l)=>a+l.liter,0))})];
-  const kopf=kHin(...hw)+kBal(K.fassraum,S.fassraum?Math.min(100,bel/S.fassraum*100):0,knapp?'rot':'',wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}));
+  const knapp=tr.some(l=>l.liter>frei), trL=tr.reduce((a,l)=>a+l.liter,0), hw=!tr.length?['grau',H.keineTr]:[knapp?'rot':'gelb',wbT(H.most,{l:num(trL)})];
+  // Seit 17.3.5.1 (keller.html A): Der Balken zeigt die Trauben, gemessen am Fassraum, "volle Pulle" nach der Lese (Maik 26.11.2026), darunter der freie Fassraum.
+  const kopf=kHin(...hw)+kBal(K.keltern,S.fassraum?Math.min(100,trL/S.fassraum*100):trL?100:0,knapp?'rot':'traube',wbT(K.trUnter,{l:num(frei)}));
   const Z=tr.map(l=>fz(dot(l.sorte)+SORTEN[l.sorte].name,
       `${num(l.liter)} l Trauben · ${l.oe}° Öchsle · ${LESE[l.leseart]}${mani(l)?' · 🤫 '+maniText(l):''}`,
       `<span class="rot">Muss diesen Monat ins Fass, sonst verdirbt alles.${l.liter>frei?` Frei sind nur ${num(frei)} l Fassraum.`:''}</span>`,
       `<button class="klein" data-a="keltern" data-id="${l.id}">Keltern</button>`));
   const auf=kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum dazu.`,csBeiMgr()?csZeile('keltern'):kellerMacht('keltern')?'🛢️ Deine Kellerleute keltern beim Weiterblättern, sobald genug Fassraum frei ist.':csIst('keltern')])
     +kZeilen(Z,'Keine Trauben im Kelterhaus.')+kKn(csKnopf('keltern'));
-  return kKarte('keltern',K.keltern,kopf,auf);
+  return kKarte('keltern',K.keltern,kopf,auf,{klein:K.kelternK});
 }
 // Fässer (Entscheidung 1.2): alle Weine im Fass mit ihrer Zeit im Fass als Balken, Abfüllen oder Anmelden je Wein wie bisher. Hinweis Rot, wenn ein Fass bald
 // verdirbt (dieselbe Grenze wie die rote Zeile, ab 5 Monaten), sonst Gelb, wenn angemeldete Weine abgefüllt werden können oder Weine auf die Anmeldung warten.
+// Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, Annahme 3): Die Karte Fässer zeigt zu den Weinen im Fass auch den Fassraum aus dem aufgelösten Lager (bis dahin l_fassraum),
+// zugeklappt den belegten Fassraum als Balken, aufgeklappt die Weine, darunter Fassraum mit "Fässer kaufen" (kaufFass) wie bisher. Die Karte steht ab Mai oder dem ersten
+// Wein (einZu 'faesser', wie bisher der Fassraum im Lager), die Weine im Fass mit dem ersten Wein (einZu 'abfuellen').
 function kFass(){
-  const K=WB_TEXT.keller, H=K.hin, fa=S.lots.filter(l=>l.status==='fass'), bald=fa.filter(l=>l.fassMonate>=5).length, bereit=fa.filter(l=>l.stufe).length;
-  const hw=!fa.length?['grau',H.fassLeer]:bald?['rot',bald===1?H.bald:wbT(H.baldN,{n:bald})]:bereit?['gelb',bereit===1?H.bereit:wbT(H.bereitN,{n:bereit})]:['gelb',H.anmelden];
-  const alt=fa.length?Math.max(...fa.map(l=>l.fassMonate)):0, r=8-alt;
-  const kopf=kHin(...hw)+kBal(K.imFass,fa.length?alt/8*100:0,bald?'rot':'',fa.length?wbT(K.aeltest,{n:alt,mon:kMon(alt),r,mon2:kMon(r)}):'');
+  const K=WB_TEXT.keller, H=K.hin, T=WB_TEXT.lager, fa=einZu('abfuellen')?[]:S.lots.filter(l=>l.status==='fass'), bald=fa.filter(l=>l.fassMonate>=5).length, bereit=fa.filter(l=>l.stufe).length;
+  const bel=fassBelegt(), frei=Math.max(0,S.fassraum-bel), kf=fassKap()-S.fassraum, KM=MGR_BEREICHE.weingut.name;
+  const hw=!fa.length?['grau',wbT(H.fassFrei,{l:num(frei)})]:bald?['rot',bald===1?H.bald:wbT(H.baldN,{n:bald})]:bereit?['gelb',bereit===1?H.bereit:wbT(H.bereitN,{n:bereit})]:['gelb',H.anmelden];
+  const kopf=kHin(...hw)+kBal(K.faesser,S.fassraum?Math.min(100,bel/S.fassraum*100):0,bald?'rot':'fass',wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}));
   const Z=fa.map(l=>{const rest=8-l.fassMonate; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
       `${l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen.</span>`:''}`,
       l.stufe?`<button class="klein" data-a="abfuellen" data-id="${l.id}">Abfüllen</button>`:`<button class="klein" data-a="anmelden" data-id="${l.id}">Anmelden</button>`)});
-  return kKarte('faesser',K.faesser,kopf,kZeilen(Z,'Alle Fässer sind leer.'),{bild:'kellerkarte-fass'});
+  const raum=`<div class="wbtrenn">❦</div><h4 class="kanl">${K.fassraumT}</h4>`+kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
+    +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`
+    +`<div class="wbklein">${kf<500?'Für mehr Fassraum brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kf)} l.`}</div>`
+    +kKn(pk('kaufFass','Fässer kaufen',eur2(fassPreis()),{klein:'je Liter',arm:kf<500||S.geld<500*fassPreis()}));
+  return kKarte('faesser',K.faesser,kopf,(einZu('abfuellen')?'':kZeilen(Z,'Alle Fässer sind leer.'))+raum,{bild:'kellerkarte-fass',klein:K.faesserK});
 }
 // Sektkeller (Entscheidung 1.3, seit 12.1 eine Karte): vor dem Kauf nur der Kaufknopf, danach die Sekt-Trauben und der Sekt auf der Hefe, Hinweis wie Bild 23
 // ("Reift noch" oder fertig), Balken die Hefezeit des Sekts, der am weitesten ist.
@@ -1757,29 +1764,45 @@ function kAbfuellen(){
     +(A.length?A.map(m=>`<div class="wbtrenn">❦</div><h4 class="kanl">${m.titel}</h4>${m.auf}`).join(''):`<div class="wbklein">${K.ohneAnlage}</div>`+kKn(`<button class="sec" data-a="abfZumKauf">${K.zumKauf}</button>`));
   return kKarte('abfuellen',K.abfuellen,kopf,auf,{bild:'maschkarte-abfuell'});
 }
-// Vorrat (Entscheidung 1.5, Briefing Entscheidung 18): kleine Karte ohne Bild mit Fassraum und leeren Flaschen, auf ein Sprung ins Lager.
-function kVorrat(){
-  const K=WB_TEXT.keller, bel=fassBelegt();
-  const kopf=`<div class="wbunter">${K.fassraum}: <b class="zahl">${num(bel)} von ${num(S.fassraum)} l</b></div><div class="wbunter">${K.flaschen} (1 l): <b class="zahl">${num(S.flaschen)}</b></div>`;
-  return kKarte('vorrat',K.vorrat,kopf,`<div class="wbklein">${K_I.vorrat()}</div>`+kKn(`<button class="sec" data-a="zuLager">${K.zumLager}</button>`));
+// Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, Annahme 3): Flaschen, volle rot und leere hell in einem Balken (keller.html A), aufgeklappt die leeren Flaschen
+// aus dem aufgelösten Lager (bis dahin l_flaschen) mit "Kaufen" (kaufFlaschen) wie bisher und der Weg ins Kellerbuch. Ersetzt die Karte Vorrat (k_vorrat) mit "Zum Lager".
+// Hinweis Rot, wenn ein angemeldetes Fass mehr leere Flaschen braucht, als da sind (dieselbe Rechnung wie die rote Zeile der Fässer).
+function kFlaschen(){
+  const K=WB_TEXT.keller, H=K.hin, T=WB_TEXT.lager, kl=flKap()-S.flaschen, KM=MGR_BEREICHE.weingut.name;
+  const voll=S.lots.filter(l=>l.status==='flasche').reduce((a,l)=>a+l.liter,0), leer=S.flaschen, g=voll+leer;
+  const fehlt=S.lots.some(l=>l.status==='fass'&&l.stufe&&S.flaschen<abfFl(l));
+  const hw=fehlt?['rot',H.flFehlen]:kl<100?['gelb',T.hin.leute]:['gruen',wbT(T.hin.fl,{n:num(kl)})];
+  const bal=`<div class="wbbar flasche"><i class="voll" style="width:${g?Math.round(voll/g*100):0}%"></i><i class="leer" style="width:${g?Math.round(leer/g*100):0}%"></i></div>`;
+  const kopf=kHin(...hw)+`<div class="wbal"><b>${K.flaschenT}</b>${bal}</div><div class="wbunter">${wbT(K.flVL,{v:num(voll),l:num(leer)})}</div>`;
+  const auf=kInfo([aufgabeAktiv('flaschen')&&`🍷 Dein ${KM} kauft fehlende Flaschen beim Abfüllen dazu.`,csChef('flaschen')])
+    +`<div class="kv"><span>Betreust du selbst</span><span>${num(ALLEIN_FL)}</span></div><div class="kv"><span>Kellerleute (${S.lagerarb}) betreuen</span><span>+ ${num(flKap()-ALLEIN_FL)}</span></div>`
+    +`<div class="wbklein">${kl<100?'Für mehr Flaschen brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kl)} leere Flaschen.`}</div>`
+    +kKn(pk('kaufFlaschen','Kaufen',eur2(flaschePreis()),{klein:'je Flasche',arm:kl<100||S.geld<100*flaschePreis()}),!einZu('weine')&&`<button class="sec" data-a="zuBuch">${K.zumBuch}</button>`);
+  return kKarte('flaschen',K.flaschenT,kopf,auf,{bild:'lagerkarte-flaschen',klein:K.flaschenK});
 }
+// Seit 17.3.5.1: oben der Ablauf, wie der Wein durch den Keller geht (Fenster-Plan, Kellerei Nr. 0 bis 4). Bis zur ersten Lese steht statt der Trauben "Noch keine Trauben"
+// (ruhiger Einstieg über einZu wie bisher, alte Spielstände ohne S.ein sehen alle Karten). Fässer ab Mai oder dem ersten Wein, Flaschen mit dem ersten Wein im Fass.
 function kellerArbeit(){
-  const C=[];
-  if(!einZu('keltern')) C.push(kKeltern());
-  if(!einZu('abfuellen')) C.push(kFass());
-  if(sektRang()) C.push(kSekt());
-  if(!einZu('abfuellen')) C.push(kAbfuellen());
-  if(!einZu('vorrat')) C.push(kVorrat());
-  return C.length?C.join(''):einKarte('keller','Noch keine Trauben','Nach der Lese kelterst du hier deine Trauben, später füllst du den Wein ab. Bis zur ersten Lese ab August ist es hier still.');
+  return (einZu('keltern')?einKarte('keller','Noch keine Trauben','Nach der Lese kelterst du hier deine Trauben, später füllst du den Wein ab. Bis zur ersten Lese ab August ist es hier still.'):kKeltern())
+    +(einZu('faesser')?'':kFass())
+    +(einZu('abfuellen')?'':kAbfuellen())
+    +(einZu('flaschen')?'':kFlaschen());
 }
+// Seit 17.3.5.1: darunter Sektkeller, Kellerausbau und die Hintertür (Fenster-Plan, Kellerei Nr. 5 bis 9).
+function kellerUnten(){return (sektRang()?kSekt():'')+lAusbau()+vSabotage()}
 // Info-Panel einer Keller-Karte (Entscheidung 1): Zustand, Kosten, als Tipp der Erklärtext des alten Fensters mit dem Buchkapitel.
 function wbPanelKeller(k){
   const K=WB_TEXT.keller, bel=fassBelegt(), tr=S.lots.filter(l=>l.status==='trauben'), fa=S.lots.filter(l=>l.status==='fass');
   const fr=wbKv(K.fassraum,wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}))+wbKv(K.frei,`${num(Math.max(0,S.fassraum-bel))} l`), fl=wbKv(K.flaschen,num(S.flaschen));
   const kf=wbKv(K.fassPreis,eur2(fassPreis())), kl=wbKv(K.flPreis,eur2(flaschePreis()));
-  let z='', c='', t='', buch='keller', titel=K[k]||K.vorrat;
+  let z='', c='', t='', buch='keller', titel=k==='flaschen'?K.flaschenT:K[k];
+  const LT=WB_TEXT.lager;
   if(k==='keltern'){z=wbKv(K.trauben,`${num(tr.reduce((a,l)=>a+l.liter,0))} l`)+fr; c=kf; t=K_I.keltern()}
-  else if(k==='faesser'){z=wbKv(K.weine,fa.length)+wbKv(K.angemeldet,fa.filter(l=>l.stufe).length)+fr; c=kl; t=K_I.abfuellen()}
+  // Seit 17.3.5.1 mit dem Fassraum und den leeren Flaschen aus dem aufgelösten Lager (bis dahin wbPanelLager), Buchkapitel lager.
+  else if(k==='faesser'){z=wbKv(K.weine,fa.length)+wbKv(K.angemeldet,fa.filter(l=>l.stufe).length)+fr+wbKv(LT.betreut,`${num(fassKap())} l`)+wbKv(LT.moeglich,`${num(Math.max(0,fassKap()-S.fassraum))} l`);
+    c=kf+kl; t=K_I.abfuellen()+'<br><br>'+L_I.fassraum()}
+  else if(k==='flaschen'){const voll=S.lots.filter(l=>l.status==='flasche').reduce((a,l)=>a+l.liter,0);
+    z=wbKv(LT.platz,wbT(LT.flUnter,{n:num(S.flaschen),ges:num(flKap())}))+wbKv(LT.moeglich,num(Math.max(0,flKap()-S.flaschen)))+wbKv(WB_TEXT.wein.flaschen,num(voll)); c=kl; t=L_I.flaschen(); buch='lager'}
   else if(k==='sekt'){const A=sektAufHefe(); z=wbKv(K.sekt,S.sektkeller?'gekauft':'noch nicht gekauft')+wbKv(K.sektHefe,A.length)+(S.sektAnlage?wbKv(SEKT_ANLAGE_NAME,'gebaut'):'');
     c=(S.sektkeller?'':wbKv(K.sektPreis,eur(SEKTKELLER_PREIS)))+wbKv(K.sektFlasche,eur2(sektKosten()))+(S.sektkeller&&!S.sektAnlage&&fuR65Zeit()?wbKv(wbT(K.anlagePreis,{name:SEKT_ANLAGE_NAME}),eur(SEKT_ANLAGE_PREIS)):''); t=K_I.sekt()}
   else if(k==='abfuellen'){const A=kAnlagen(), M=WB_TEXT.masch; z=fl; c=kl; t=K_I.abfuellen();
@@ -1789,7 +1812,6 @@ function wbPanelKeller(k){
       z=wbKv(M.zustand,`${ma.zustand} %${ma.zustand<MASCH_ROT?'':ma.zustand<MASCH_GELB?', '+M.hin.gelb:''}`,ma.zustand<MASCH_ROT?'rot':'')+wbKv(M.einsatzL,st,st==='im Einsatz'?'':'rot')+wbKv(M.stufe,`${abfStufe(ma)} von 2`)+z;
       c=wbKv(M.wartung,wbT(M.jeP,{p:eur(T.wart)}))+wbKv(M.verkauf,`${eur(T.preis*.5*ma.zustand/100)}, ${S.monat<=2?'jetzt':'ab Januar'}`)+c}
     if(A.length) t+=`<br><br>${MASCH_WIE.abfuell} ${MASCH_TEXT_I()}<br><br>Warten bringt den Zustand wieder hoch, verkaufen bringt die Hälfte vom Neupreis, je nach Zustand.`}
-  else if(k==='vorrat'){z=fr+fl; c=kf+kl; t=K_I.vorrat(); buch='lager'}
   // Seit 16.5.4 die Karten der Hintertür, Buchkapitel hintertuer wie die alten Fenster.
   else if(k==='zuckern'){z=wbKv(K.trauben,`${num(tr.reduce((a,l)=>a+l.liter,0))} l`)+wbKv(K.erlaubt,`bis ${ZUCKER_ERLAUBT} %`)+wbKv(K.hoechstens,`${ZUCKER_MAX} %`); t=K_I.zuckern(); buch='hintertuer'}
   else if(k==='pruefer'){const P=panschListe().length, C=kKontr(); z=wbKv(K.pansch,P,P?'rot':'')+(C.kz!=='nichts'?wbKv(K.kontrolle,C.abst,C.scharf?'rot':''):'');
@@ -1807,24 +1829,6 @@ const L_I={
   fassraum:()=>{const KM=MGR_BEREICHE.weingut.name, mk=aufgabeAktiv('fass'), la=aufgabeAktiv('lager'); return `Fassraum brauchst du zum Keltern, kauf ihn am besten vor der Lese. ${ALLEIN_FASS?`${num(ALLEIN_FASS)} l betreust du selbst, jeder Kellermensch ${num(FASS_JE_LAGERARB)} l dazu`:`Ein Kellermensch betreut ${num(FASS_JE_LAGERARB)} l Fassraum`}. Der Preis schwankt jeden Monat.${mk?` Dein ${KM} kauft beim Keltern nur so viel, wie gerade fehlt.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
   flaschen:()=>{const KM=MGR_BEREICHE.weingut.name, mf=aufgabeAktiv('flaschen'), la=aufgabeAktiv('lager'); return `Leere Flaschen brauchst du zum Abfüllen, ein Liter je Flasche. Kauf sie am besten vor dem Abfüllen. ${ALLEIN_FL?`${num(ALLEIN_FL)} leere Flaschen betreust du selbst, jeder Kellermensch ${num(FLASCHEN_JE_LAGERARB)} dazu`:`Ein Kellermensch betreut ${num(FLASCHEN_JE_LAGERARB)} leere Flaschen`}, mit der Abfüllanlage im Einsatz ${num(ABF_FLASCHEN)}. Der Preis schwankt jeden Monat.${mf?` Dein ${KM} kauft beim Abfüllen nur so viele, wie gerade fehlen.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
   ausbau:()=>'Jede Stufe lässt Prädikatsweine und Eiswein einen Monat früher verkaufsreif werden, und jeder Wein gewinnt beim Reifen in der Flasche schneller an Wert.'+kellerRangText()};
-function lFassraum(){
-  const T=WB_TEXT.lager, bel=fassBelegt(), kf=fassKap()-S.fassraum, KM=MGR_BEREICHE.weingut.name;
-  const kopf=kHin(...(kf<500?['gelb',T.hin.leute]:['gruen',wbT(T.hin.fass,{l:num(kf)})]))+kBal(T.belegt,S.fassraum?bel/S.fassraum*100:0,'',wbT(T.fassUnter,{bel:num(bel),ges:num(S.fassraum)}));
-  const auf=kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
-    +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`
-    +`<div class="wbklein">${kf<500?'Für mehr Fassraum brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kf)} l.`}</div>`
-    +kKn(pk('kaufFass','Kaufen',eur2(fassPreis()),{klein:'je Liter',arm:kf<500||S.geld<500*fassPreis()}));
-  return lKarte('fassraum',T.fassraum,T.fassKlein,kopf,auf);
-}
-function lFlaschen(){
-  const T=WB_TEXT.lager, kl=flKap()-S.flaschen, KM=MGR_BEREICHE.weingut.name;
-  const kopf=kHin(...(kl<100?['gelb',T.hin.leute]:['gruen',wbT(T.hin.fl,{n:num(kl)})]))+kBal(T.platz,flKap()?Math.min(100,S.flaschen/flKap()*100):0,'',wbT(T.flUnter,{n:num(S.flaschen),ges:num(flKap())}));
-  const auf=kInfo([aufgabeAktiv('flaschen')&&`🍷 Dein ${KM} kauft fehlende Flaschen beim Abfüllen dazu.`,csChef('flaschen')])
-    +`<div class="kv"><span>Betreust du selbst</span><span>${num(ALLEIN_FL)}</span></div><div class="kv"><span>Kellerleute (${S.lagerarb}) betreuen</span><span>+ ${num(flKap()-ALLEIN_FL)}</span></div>`
-    +`<div class="wbklein">${kl<100?'Für mehr Flaschen brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kl)} Flaschen.`}</div>`
-    +kKn(pk('kaufFlaschen','Kaufen',eur2(flaschePreis()),{klein:'je Flasche',arm:kl<100||S.geld<100*flaschePreis()}));
-  return lKarte('flaschen',T.flaschen,T.flKlein,kopf,auf);
-}
 // Kellerausbau: vor der ersten Freigabe ausgeblendet wie bisher (das Fenster war zu und damit unsichtbar), sonst Stand, Schloss oder Ausbauen.
 function lAusbau(){
   const T=WB_TEXT.lager, K=S.keller||0, pr=KELLER_PREISE[K], N=KELLER_PREISE.length;
@@ -1837,18 +1841,11 @@ function lAusbau(){
       :kKn(pk('kellerAus','Ausbauen',eur(pr),{klein:KELLER_NAMEN[K],arm:S.geld<pr})));
   return lKarte('ausbau',T.ausbau,wbT(T.stufe,{k:K,n:N}),kopf,auf);
 }
-function vLager(){
-  // Ruhiger Einstieg wie bisher: Solange Fässer und Flaschen zu sind und der Keller nichts zu bauen hat, nur der Hinweis "Noch genug Platz".
-  if(einZu('faesser')&&einZu('flaschen')&&!S.keller&&!kellerFrei(0)) return vLagerWeine()+einKarte('lager','Noch genug Platz',`Hier kaufst du Fässer und Flaschen. Noch reichen ${num(S.fassraum)} l Fassraum und ${num(S.flaschen)} leere Flaschen, vor der Lese schaust du wieder rein.`);
-  return vLagerWeine()+(einZu('faesser')?'':lFassraum())+(einZu('flaschen')?'':lFlaschen())+lAusbau();
-}
 // Info-Panel einer Lager-Karte: Zustand, Kosten, als Tipp der alte i-Text mit dem Buchkapitel lager.
 function wbPanelLager(k){
   const T=WB_TEXT.lager, bel=fassBelegt(), K=S.keller||0, pr=KELLER_PREISE[K];
   let z='', c='', t='';
-  if(k==='fassraum'){z=wbKv(T.belegt,wbT(T.fassUnter,{bel:num(bel),ges:num(S.fassraum)}))+wbKv(T.betreut,`${num(fassKap())} l`)+wbKv(T.moeglich,`${num(Math.max(0,fassKap()-S.fassraum))} l`); c=wbKv(WB_TEXT.keller.fassPreis,eur2(fassPreis())); t=L_I.fassraum()}
-  else if(k==='flaschen'){z=wbKv(T.platz,wbT(T.flUnter,{n:num(S.flaschen),ges:num(flKap())}))+wbKv(T.moeglich,num(Math.max(0,flKap()-S.flaschen))); c=wbKv(WB_TEXT.keller.flPreis,eur2(flaschePreis())); t=L_I.flaschen()}
-  else if(k==='ausbau'){z=wbKv(T.ausgebaut,wbT(T.stufe,{k:K,n:KELLER_PREISE.length}))+(K?wbKv(T.zuletzt,KELLER_NAMEN[K-1]):''); c=pr!=null?wbKv(wbT(T.naechste,{name:KELLER_NAMEN[K]}),eur(pr)):''; t=L_I.ausbau()}
+  if(k==='ausbau'){z=wbKv(T.ausgebaut,wbT(T.stufe,{k:K,n:KELLER_PREISE.length}))+(K?wbKv(T.zuletzt,KELLER_NAMEN[K-1]):''); c=pr!=null?wbKv(wbT(T.naechste,{name:KELLER_NAMEN[K]}),eur(pr)):''; t=L_I.ausbau()}
   else return '';
   return wbPanelRahmen(T[k],wbAbschnitt('📦',WB_TEXT.zustand,z)+wbAbschnitt('🪙',WB_TEXT.kosten,c)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${t}</p>${mib('lager')}`));
 }
@@ -2856,7 +2853,7 @@ const AKT={
   spBank(){openSheet(`<h3>🪑 Die Bank am Wanderweg</h3><div class="spbogen" style="background-image:url(bilder/${bankBild()}.jpg)"></div>${spBankTafel()}<p class="mut">Über der Spitzenlage, mit Blick über den Fluss ins Tal.</p><div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
   spBogen(){openSheet(`<h3>🪵 Der Holzbogen</h3>${spBogenHtml()}<div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
   // Seit 17.3.1: Keller und Lager sind ein Ort (Kellerei), "Zum Lager" rollt zum Teil, der bis 16.9 das Lager war.
-  zuLager(){const el=document.getElementById('lagerteil'); if(el) el.scrollIntoView({block:'start',behavior:'smooth'})},
+  zuBuch(){const el=document.getElementById('wb_wl_alle'); if(el) el.scrollIntoView({block:'start',behavior:'smooth'})},   // seit 17.3.5.1 aus der Karte Flaschen (bis dahin zuLager)
   sub(d){SUB=TAB==='stadt'&&d.id===SUB?'platz':TAB==='buero'&&d.id===SUB?'kacheln':d.id; render();window.scrollTo(0,0)},   // seit 16.6.1: zweiter Tipp auf die aktive Zunge der Stadt führt auf den Platz, seit 17.3.1 im Büro auf die großen Kacheln
   // Seit 11.2: Bereich im Büro wählen und die ganze Rangliste als Fenster von unten.
   buero(d){if(TAB==='buero'&&SUB===d.id) return; const gross=amKacheln(); geh('buero',d.id); FI_AUF.clear(); render(); if(gross) window.scrollTo(0,0)},   // seit 16.7.1 auch aus den großen Kacheln, seit 17.3.1 über geh

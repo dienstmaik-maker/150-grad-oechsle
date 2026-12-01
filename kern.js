@@ -3128,8 +3128,9 @@ function bueroFamilie(){
     +bKarte('besten','Bestenliste',L.length?L.map(bestenZeile).join(''):[],{sym:'🏆',
       kopf:`<div class="wbunter">${L.length?`${L.length} ${L.length===1?'Partie':'Partien'}, vorn ${esc(L[0].name)}`:'Noch leer'}</div>`,leer:'Noch leer.',buch:'ende',i:BESTEN_I});
 }
-// Seit 17.3.1 (Annahme 3): Die Kellerei zeigt vorerst untereinander, was bis 16.9 in Keller und Lager stand. Ihr neues Aussehen baut 17.3.5.
-function vKellerei(){return vKellerStart()+'<div id="lagerteil"></div>'+vLager()}
+// Seit 17.3.1 (Annahme 3): Die Kellerei zeigt untereinander, was bis 16.9 in Keller und Lager stand. Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1) ein Ort im Ablauf:
+// oben Trauben, Fässer und Flaschen (kellerArbeit), darunter Sektkeller, Kellerausbau und Hintertür (kellerUnten), unten das Kellerbuch. Das Lager ist aufgelöst.
+function vKellerei(){return kellerArbeit()+kellerUnten()+vLagerWeine()}
 // Kellerausbau in drei Stufen. Seit 13.5.8 (Entscheidung 9) gibt der erste angemeldete Wein der Stufe in KELLER_WEIN sie frei, nicht mehr der Rang.
 // S.kellerW ist der höchste Rang (STUFEN.rang) eines angemeldeten Weins ohne Sekt, ein höherer Wein gibt die Stufen darunter mit frei.
 // Vor dem ersten Kabinett ist das Fenster ausgeblendet (seit 10.6, damals vor Jungwinzer), danach steht unter dem Stand, womit die nächste Stufe geht.

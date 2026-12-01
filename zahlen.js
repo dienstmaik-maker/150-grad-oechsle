@@ -1877,11 +1877,13 @@ const WB_TEXT={
     hand:{titel:'Noch alles von Hand', klein:'Deine Maschinen', hin:'Du machst alles selbst', unter:'Maschinen kommen nach und nach',
       text:'Am Anfang machst du alles von Hand. Mit jedem Rang kannst du dir mehr Arbeit abnehmen lassen, gekauft wird von Januar bis März.'}},
   // Seit 16.5.2 (Bauplan 16.5, Entscheidung 1, Bild 23): Karten im Keller. Platzhalter, Wortlaut in Meilenstein 17.
-  keller:{keltern:'Wein keltern', faesser:'Fässer', sekt:'Sektkeller', abfuellen:'Wein abfüllen', vorrat:'Vorrat',
+  // Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, keller.html A): Trauben, Fässer und Flaschen als drei Karten im Ablauf, das Lager ist aufgelöst. Platzhalter, Wortlaut in Meilenstein 17.8.
+  keller:{keltern:'Trauben', kelternK:'keltern', faesser:'Fässer', faesserK:'Wein und Fassraum', flaschenT:'Flaschen', flaschenK:'voll und leer', sekt:'Sektkeller', abfuellen:'Wein abfüllen',
+    trUnter:'{l} l Fassraum frei', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
     hin:{most:'{l} l Most bereit', keineTr:'Keine Trauben im Kelterhaus', fassLeer:'Alle Fässer sind leer', bald:'Ein Fass verdirbt bald', baldN:'{n} Fässer verdirbt bald',
       bereit:'Fass bereit zum Abfüllen', bereitN:'{n} Fässer bereit zum Abfüllen', anmelden:'Wartet auf die Anmeldung', reift:'Reift im Fass',
       sektKauf:'Noch kein Sektkeller', sektTr:'Sekt-Trauben warten', sektFertig:'Sekt fertig zum Abfüllen', sektReift:'Reift noch', sektLeer:'Kein Sekt auf der Hefe',
-      vonHand:'Von Hand', vorrat:'Fassraum und Flaschen',
+      vonHand:'Von Hand', fassFrei:'{l} l Fassraum frei', flFehlen:'Leere Flaschen fehlen',
       // Seit 16.5.4: Karten der Hintertür. Platzhalter, Wortlaut in Meilenstein 17.
       zuckerMost:'{l} l Most im Kelterhaus', pansch1:'Ein gepanschter Wein im Keller',
       panschN:'{n} gepanschte Weine im Keller', kieker:'Der Prüfer hat dich auf dem Kieker', sauber:'Noch alles sauber'},
@@ -1889,7 +1891,7 @@ const WB_TEXT={
     pansch:'Gepanschte Weine im Keller', kontrolle:'Kontrolle',
     strafe:'Strafe bei einem Fund', kiekerZ:'Der Prüfer hat dich auf dem Kieker.', erlaubt:'Erlaubt als Tafelwein', hoechstens:'Höchstens',
     fassraum:'Fassraum', fassUnter:'{bel} von {ges} l belegt', imFass:'Im Fass', aeltest:'Ältestes Fass seit {n} {mon}, verdirbt in {r} {mon2}', hefe:'Hefezeit',
-    hefeUnter:'Am weitesten: noch {n} {mon}', hefeFertig:'Fertig, jetzt abfüllen', flaschen:'Leere Flaschen', zumLager:'Zum Lager', zumKauf:'Zu „Maschine kaufen“ im Betrieb',
+    hefeUnter:'Am weitesten: noch {n} {mon}', hefeFertig:'Fertig, jetzt abfüllen', flaschen:'Leere Flaschen', zumKauf:'Zu „Maschine kaufen“ im Betrieb',
     anlage:'Abfüllanlage', ohneAnlage:'Ohne Abfüllanlage füllst du von Hand ab, ein Liter je Flasche. Die Anlage kaufst du im Betrieb unter „Maschine kaufen“.',
     trauben:'Trauben im Kelterhaus', frei:'Fassraum frei', weine:'Weine im Fass', angemeldet:'davon angemeldet', sektHefe:'Sekt auf der Hefe', sektFlasche:'Sektflasche, Korken und Agraffe',
     fassPreis:'Fassraum je Liter', flPreis:'Leere Flasche', sektPreis:'Sektkeller, einmal', anlagePreis:'{name}, Ausbau', jeLiter:'{p} je Liter'},
@@ -1930,8 +1932,7 @@ const SICHT={
 const FENSTER_BILD={
   // Kellerei
   ein_keller:'panorama-keller-teil-1.jpg', k_keltern:'kellerkarte-keltern.webp', k_faesser:'kellerkarte-fass.webp', k_abfuellen:'maschkarte-abfuell.webp',
-  k_vorrat:'lagerkarte-flaschen.webp', k_sekt:'kellerkarte-sekt.webp', k_zuckern:'kellerkarte-zuckern.webp', k_pruefer:'kontrolle.jpg',
-  l_fassraum:'lagerkarte-fassraum.webp', l_flaschen:'lagerkarte-flaschen.webp', ein_lager:'lagerkarte-fassraum.webp', wl_alle:'kellerbuch.jpg',
+  k_flaschen:'lagerkarte-flaschen.webp', k_sekt:'kellerkarte-sekt.webp', k_zuckern:'kellerkarte-zuckern.webp', k_pruefer:'kontrolle.jpg', wl_alle:'kellerbuch.jpg',   // seit 17.3.5.1 ohne Lager (l_fassraum, l_flaschen, ein_lager, k_vorrat)
   l_ausbau:'lagerkarte-ausbau.webp',   // Notlösung, bestellt bei Timo: kellerkarte-ausbau, Mail 1
   // Leute und Maschinen
   leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
