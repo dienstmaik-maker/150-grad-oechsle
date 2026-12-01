@@ -1125,6 +1125,21 @@ main>.holzfuss{margin:0 4px 12px;font:italic 15px/1.4 var(--schrift);color:var(-
 .stil .se{font:400 14px/1.2 var(--schrift);color:#4E3D2A}
 .lesefen .tipp{display:flex;gap:8px;margin:10px 0 0;padding:8px 10px;border-left:3px solid #5C9A35;border-radius:0 8px 8px 0;background:rgba(92,154,53,.12);font:italic 15px/1.35 var(--schrift);color:#2b2118}
 .lesefen .tipp i{font-style:normal}
+/* Seit 17.5.2: Minispiel "Noch warten?", die vier Wochenkarten im Holzrahmen (Entwurf lese.html Variante A, Bauplan 17.5.2 Annahme 7) */
+.wkr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.wkk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 3px 5px;border:1.5px solid #9a6a35;border-radius:9px;background:#fbf4e1;box-shadow:0 2px 4px rgba(43,24,12,.25);text-align:center}
+.wkk small{font:13px/1 var(--schrift);color:#4E3D2A}
+.wkk b{min-height:2.2em;display:flex;align-items:center;font:700 13px/1.1 var(--schrift);color:#2b2118}
+.wkb{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:62px;background:#6d4a2c;overflow:hidden}
+.wkb::after{content:"";position:absolute;inset:0;pointer-events:none;border:6px solid transparent;border-image:url(bilder/rahmen.webp) 39/6px stretch}
+.wkb img{width:100%;height:100%;object-fit:cover}
+.wkb i{font-style:normal;font-size:26px;line-height:1}
+.wkk.zu{background:linear-gradient(#6d4a2c,#4a2f1a);border-color:#3a2412}
+.wkk.zu small,.wkk.zu b{color:#e9d3a6;font-weight:400}
+.wkk.neu{box-shadow:0 0 0 3px #7b1e3a,0 2px 4px rgba(43,24,12,.25)}
+.lspiel .wbbar.menge{margin:6px 0 2px}
+.lspiel .lstand{margin:6px 0 0;font-size:14px}
+#sheet .btns.lleise{justify-content:center;margin-top:4px}
 </style>
 </head>
 <body>

@@ -276,9 +276,27 @@ const num1=x=>(Math.round(x*10)/10).toLocaleString('de-DE');
 function leseNoch(id,oe){const rl=rolleK(id), M=R().min, S_=LESE_STIL.sekt;
   if(rl==='sekt') return oe<S_.von?`noch ${S_.von-oe}° bis Sekt`:oe>S_.bis?`über ${S_.bis}° wird es kein Sekt mehr`:'';
   const st=(LESE_STIL[rl]||LESE_STIL.menge).find(s=>M[s]>oe); return st?`noch ${M[st]-oe}° bis ${STUFEN[st].name}`:''}
-// Die vier Wochen des Monats als Liste mit Symbol und Name (Annahme 13), verdeckte mit Ranke. Die Karten im Holzrahmen baut 17.5.
-function leseWochen(){const m=S.monat, Z=m>=7&&m<=11?jgVon().stapel[m].zug:[], w=S.woche||0;
-  return `<div class="wkl">${[0,1,2,3].map(i=>i<w&&Z[i]?`<div><small>Woche ${i+1}</small><i>${KARTEN[Z[i]][0]}</i><span>${KARTEN[Z[i]][1]}</span></div>`:`<div class="zu"><small>Woche ${i+1}</small><i>❦</i><span>noch verdeckt</span></div>`).join('')}</div>`}
+// Seit 17.5.2 (Bauplan 17.5.2 Annahme 7, Maiks Entscheidung 5): die vier Wochen des Monats als Karten im Holzrahmen nebeneinander, aufgedeckte mit ihrem Wetterbild
+// (WOCHE_BILD) und Namen, die neueste mit rotem Rahmen, verdeckte mit Rückseite (WOCHE_RUECK, bis dahin Traube im leeren Rahmen). Bis 17.5.1 eine Liste (leseWochen).
+function leseKartenH(){const m=S.monat, Z=m>=7&&m<=11?jgVon().stapel[m].zug:[], w=S.woche||0;
+  return `<div class="wkr">${[0,1,2,3].map(i=>{const k=i<w?Z[i]:null, t=LESE_SPIEL.woche.replace('{w}',i+1);
+    return k?`<div class="wkk${i===w-1?' neu':''}"><small>${t}</small><span class="wkb"><img src="bilder/${WOCHE_BILD[k]}.jpg" alt=""></span><b>${KARTEN[k][1]}</b></div>`
+      :`<div class="wkk zu"><small>${t}</small><span class="wkb">${WOCHE_RUECK?`<img src="bilder/${WOCHE_RUECK}" alt="">`:`<i>${WOCHE_RUECK_SYM}</i>`}</span><b>${LESE_SPIEL.verdeckt}</b></div>`}).join('')}</div>`}
+// Das Minispiel "Noch warten?" (seit 17.5.2, Annahmen 1, 4, 5 und 8): oben die Karten, darunter Weinname mit Sternen und Mengenbalken des Weinbergs,
+// dann "Noch eine Woche warten" leise und "Jetzt lesen" groß. Nach der vierten Woche heißt der leise Knopf "Bis nächsten Monat hängen lassen" (im Dezember
+// "Hängen lassen, im Januar verfault alles") und schließt das Fenster. Nach Graufäule nur Karte, Satz und "Schließen". In allen Spielstufen gleich bis 17.5.3.
+// Ist das Lese-Fenster schon offen (Warten, Jetzt lesen, Zurück), wird nur der Inhalt getauscht, damit es nicht jedes Mal neu von unten hochfährt.
+function lesefenZeig(h){const d=$('#sheet.an>div'); if(!d||!d.querySelector('.lesefen')) return frageSheet(h);
+  d.innerHTML=(d.querySelector('.igriff')?'<i class="igriff"></i>':'')+h; const B=d.querySelectorAll('.btns'), u=B[B.length-1]; if(u&&!u.nextElementSibling) u.classList.add('unten')}
+function leseSpielSheet(id){const f=S.felder[id], so=SORTEN[id]; if(!f||!so) return; const T=LESE_SPIEL, Z=leseZeilen(id), w=S.woche||0, herbst=S.monat>=7&&S.monat<=11, frageSheet=lesefenZeig;
+  let h=`<div class="lesefen lspiel"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}</p>${herbst?leseKartenH():''}`;
+  if(!Z) return frageSheet(h+`<p class="rot">${f.faul?T.faeule:'Hier hängen keine Trauben mehr. Dieses Jahr gibt es hier nichts mehr zu lesen.'}</p><div class="btns unten"><button class="sec" data-a="close">${T.schliessen}</button></div></div>`);
+  const vz=Z.zeilen[Z.vor], A=wbAnteile(f);
+  h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`
+    +`<div class="wbbar menge" role="img" aria-label="${esc(WB_TEXT.menge)}"><i class="u" style="width:${A.u}%"></i><i class="r" style="width:${A.r}%"></i><i class="ue" style="width:${A.ue}%"></i></div>`
+    +`<p class="lzeile">${wbT(WB_TEXT.anteile,A)+(A.w?wbT(WB_TEXT.weg,A):'')}</p><p class="mut lstand">${T.stand}</p>`;
+  const leise=!herbst?'':w<4?`<button class="leise" data-a="leseWarten" data-id="${id}">${T.warten}</button>`:`<button class="leise" data-a="close">${S.monat===11?T.haengenDez:T.haengen}</button>`;
+  return frageSheet(h+`${leise?`<div class="btns lleise">${leise}</div>`:''}<div class="btns unten">${w<4||!herbst?`<button class="sec" data-a="close">${T.spaeter}</button>`:''}<button data-a="leseJetzt" data-id="${id}">${T.jetzt}</button></div></div>`)}
 const STIL_ART={tafel:'Der',sekt:'Der',kab:'Der',spat:'Die',aus:'Die',ba:'Die',tba:'Die',eis:'Der'};
 function leseRat(Z){const a=Z.zeilen[0], n=stilName(a.stil);
   if(Z.zeilen.length<2) return a.stil==='sekt'?'Ein schöner Grundwein für den Sekt.':'Für einen besseren Wein reicht es noch nicht, hier wird es Tafelwein aus allen Trauben.';
@@ -1148,6 +1166,9 @@ function kbLage(){
     Z.push(zeile('aufg-traube',name+':',W?`${W.oe}°${wbPlus(f)}, ${stilName(W.z.stil)}, ${W.noch}`:f.gelesen?T.gelesen:T.keine))}
   // Von 17.4.1.7 bis 17.4.4.5 stand hier eine Zeile zum Jahrgang, wenn er nicht normal war. Seit 17.4.4.6 bleibt der Jahrgang still (Maiks Entscheidung 5).
   // Seit 17.5.1 (Annahme 7 im Bauplan 17.5.1): von Juli bis Dezember die Bauernregel, darunter, was Wetterfrosch und Wetterwarte gesagt haben, ein Tipp öffnet ihr Fenster (vhAuf).
+  // Seit 17.5.2 (Bauplan 17.5.2 Annahme 9, Fenster-Plan Nr. 3): Ist im Lesemonat (August bis Dezember, im Code 7 bis 11) mindestens eine Woche aufgedeckt,
+  // die Zeile "Lesewoche 2 von 4: Regen" mit der zuletzt aufgedeckten Karte. Mit dem neuen Monat (S.woche 0) geht sie wieder. Platzhalter, Wortlaut 17.8.
+  {const K=leseKarten(); if(K.length){const k=K[K.length-1]; Z.push(zeile(KARTEN[k][0],LESE_SPIEL.klemm.replace('{w}',K.length),KARTEN[k][1]))}}
   if(vhZeile()) Z.push(vhKbZeile());
   const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
   Z.push(zeile('⚖️',wbT(T.markt,{lage:T[lg]}),wbT(T.preise,{p:proz(S.markt)}),'',wbT(T.budget,{r:eur(mr),f:eur(mf)})));
@@ -3150,8 +3171,8 @@ const AKT={
     const art=festArt(), F=FESTE[art];
     if(!art||S.festJahr===S.jahr||S.monat<5||S.monat>7) return;
     if(S.geld<F.preis) return meldung('Zu wenig Geld',`Das ${F.name} kostet ${eur(F.preis)}.`,'hoffest');
-    const a=Math.round(festAns(F)*(HOFFEST_WETTER[S.wetter]||1)*DIFF[S.schwer].ans);
-    frageSheet(`${sbild('hoffest')}<h3>🎉 ${F.name} feiern?</h3><p>${F.kurz}. Das kostet ${eur(F.preis)}.</p><p class="mut">Gefeiert wird Ende ${MON[S.monat]}, das Wetter: ${WETTER[S.wetter].join(' ')}. Damit bringt das Fest rund ${a} Ansehen.</p><div class="btns"><button class="sec" data-a="close">Lieber nicht</button><button class="vb" data-a="hoffestJa">Feiern</button></div>`);
+    const wa=wetterAnz(), a=Math.round(festAns(F)*(wa&&HOFFEST_WETTER[wa]||1)*DIFF[S.schwer].ans);   // seit 17.5.2 mit dem gezeigten Wetter (Annahme 13), im August sonst Kartenwetter
+    frageSheet(`${sbild('hoffest')}<h3>🎉 ${F.name} feiern?</h3><p>${F.kurz}. Das kostet ${eur(F.preis)}.</p><p class="mut">Gefeiert wird Ende ${MON[S.monat]}, das Wetter: ${wa?WETTER[wa].join(' '):LESE_SPIEL.wetterVor}. Damit bringt das Fest rund ${a} Ansehen.</p><div class="btns"><button class="sec" data-a="close">Lieber nicht</button><button class="vb" data-a="hoffestJa">Feiern</button></div>`);
   },
   hoffestJa(){
     const art=festArt(); if(!art||S.festJahr===S.jahr||S.geld<FESTE[art].preis) return;
@@ -3296,17 +3317,25 @@ const AKT={
       ok:n=>{zahle(n*.5);f.reben-=n;if(!f.reben) delete f.form}});
   },
   // Seit 17.4.3 (Bauplan 17.4.3, 17.4.3.5, Entwurf lese.html Variante A, Fenster-Plan "Neue Fenster aus Konzept 17" Nr. 7): Lese-Fenster von unten.
-  // Der Tipp auf Lesen deckt die restlichen Wochen des Monats auf (leseAufdecken, Annahme 1), das Fenster zeigt die vier Wochen und die Weinstil-Wahl in zwei
+  // Bis 17.5.2 deckte der Tipp auf Lesen die restlichen Wochen des Monats auf (leseAufdecken, Annahme 1), das Fenster zeigte die vier Wochen und die Weinstil-Wahl in zwei
   // Schritten (Zeile wählen, dann "Lesen" mit Siegel), höchstens Weinstil und Tafelwein (Annahme 3), bei der Sekt-Sorte Sekt je Hefelager (Annahme 12).
   // Je Spielstufe (Annahme 13): Lehrjahre Weinname mit Sternen, Liter und Satz des alten Winzers, Gesellenjahre dazu "noch X Grad bis …", Meisterprüfung
   // alle Zahlen ohne Rat und ohne Vorauswahl. Bis 17.4.2 wählte man hier die Leseart mit Rückfrage (leseFrage), die Sekt-Sorte nur das Hefelager (sektLeseJa).
+  // Seit 17.5.2 (Bauplan 17.5.2 Annahmen 1 bis 8, Entwurf lese.html Variante A, Fenster-Plan Nr. 3): Der Tipp auf Lesen öffnet erst das Minispiel "Noch warten?"
+  // (leseSpielSheet) und deckt nichts mehr auf. "Noch eine Woche warten" (leseWarten) deckt eine Woche für alle Weinberge auf, "Jetzt lesen" (leseJetzt) führt
+  // in die Weinstil-Wahl unten, "Zurück" von dort ins Minispiel. Gelesen wird erst mit "Lesen" am Siegel (leseJa) zum Stand der aufgedeckten Wochen.
   lesen(d){
     const id=d.id, f=S.felder[id], so=SORTEN[id]; if(!f||!so) return;
     if(sektSorte(id)&&!S.sektkeller) return meldung('Ohne Sektkeller kein Sekt',`Die ${ROLLEN.sekt.name} liest du erst, wenn du einen Sektkeller hast.`);
-    leseAufdecken(); save(); render();
+    leseSpielSheet(id)},
+  // Annahme 2: eine Woche weiter über die Wochen-Funktion (leseWoche, kern.js), aufgedeckt bleibt aufgedeckt. still (Test-Spieler, Prüfskript) zeichnet nichts.
+  leseWarten(d){const k=leseWoche(); if(d.still) return k; save(); const t=TAB,s=SUB,y=window.scrollY; render(); TAB=t; SUB=s; window.scrollTo(0,y); leseSpielSheet(d.id); return k},
+  // Die Weinstil-Wahl aus 17.4.3 zum Stand der aufgedeckten Wochen, ohne aufzudecken.
+  leseJetzt(d){
+    const id=d.id, f=S.felder[id], so=SORTEN[id]; if(!f||!so) return;
     const L=S.schwer==='einfach', M=S.schwer==='schwer', Z=leseZeilen(id);
-    let h=`<div class="lesefen"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}${M&&Z?` · ${Z.oe}° Öchsle · ${num1(Z.sa)} g/l Säure`:''}</p>${leseWochen()}`;
-    if(!Z){h+=`<p class="rot">${f.faul?'Die Graufäule hat alle Trauben genommen, die noch am Stock hingen.':'Hier hängen keine Trauben mehr.'} Dieses Jahr gibt es hier nichts mehr zu lesen.</p><div class="btns unten"><button class="sec" data-a="close">Schließen</button></div></div>`; return frageSheet(h)}
+    let h=`<div class="lesefen"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}${M&&Z?` · ${Z.oe}° Öchsle · ${num1(Z.sa)} g/l Säure`:''}</p>`;
+    if(!Z) return leseSpielSheet(id);
     const vz=Z.zeilen[Z.vor], an=M?null:vz.stil, vw=kellerMacht('sekt'), H=[[SEKT_REIFE,`${SEKT_REIFE} Monate auf der Hefe`],[HEFE_LANG,`${HEFE_LANG} Monate auf der Hefe, +${HEFE_LANG_P} % Preis und Jury-Punkte`]].filter(([x])=>!vw||x===sektVorwahl());
     h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${M?`<span class="tr">${vz.rt} %</span>`:''}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`;
     if(!L&&!M){const n=leseNoch(id,Z.oe); if(n) h+=`<p class="lzeile">${n}</p>`}
@@ -3320,10 +3349,11 @@ const AKT={
     if(handFeld(f)) h+=`<p class="hilfe" style="margin:8px 0 0">${handText(f,'')}</p>`;
     h+=`<p class="mut" style="margin:8px 0 0">Jeden Weinberg liest du einmal im Jahr, ganz. Die Trauben kelterst du noch diesen Monat.${Z.zeilen.some(z=>z.stil==='sekt')?` Den Sekt legst du danach in den Sektkeller${vw?', das machen deine Kellerleute':''}, Flasche, Korken und Agraffe kosten ${eur(Math.round(Z.zeilen[0].liter*sektKosten()))}.`:''}</p>`;
     const vor=an?{ziel:'leseJa',id,stil:an,...(an==='sekt'?{h:H[0][0]}:{})}:null;
-    frageSheet(h+`${mib('lese')}<div class="btns unten"><button class="sec" data-a="close">Später</button>${wahlKnopf('Lesen',vor)}</div></div>`);
+    lesefenZeig(h+`${mib('lese')}<div class="btns unten"><button class="leise" data-a="lesen" data-id="${id}">${LESE_SPIEL.zurueck}</button>${wahlKnopf('Lesen',vor)}</div></div>`);
   },
   // Version 4.4: danach im Weinberg bleiben und neu zeichnen, damit der Lesen-Knopf sofort verschwindet. Seit 17.4.3 mit dem Weinstil (und beim Sekt dem Hefelager).
-  leseJa(d){closeSheet(); const t=TAB,s=SUB,y=window.scrollY, l=lese(d.id,d.stil,d.h?+d.h:undefined); TAB=t; SUB=s; save(); render(); window.scrollTo(0,y);
+  // Seit 17.5.2 zum Stand der aufgedeckten Wochen (lese mit jetzt, Annahme 3).
+  leseJa(d){closeSheet(); const t=TAB,s=SUB,y=window.scrollY, l=lese(d.id,d.stil,d.h?+d.h:undefined,true); TAB=t; SUB=s; save(); render(); window.scrollTo(0,y);
     if(l&&l.sekt) meldung('Sekt-Trauben im Keller',`${num(l.liter)} Flaschen ${lotName(l)} warten im Keller. ${kellerMacht('sekt')?'Deine Kellerleute legen sie beim Weiterblättern in den Sektkeller.':'Leg sie noch diesen Monat im Keller in den Sektkeller, sonst verderben sie.'} Nach ${lager(l).min} Monaten auf der Hefe wird abgefüllt.`,'sektkeller')},
   // Seit 13.5.8: die zwei Handgriffe beim Sekt, bis Lagerarbeiter Stufe 3.
   sektUmlagern(d){const l=lot(d.id); if(!sektUmlagern(l)) return; save(); render(); meldung('Sekt auf der Hefe',`${num(l.liter)} Flaschen ${lotName(l)} liegen jetzt im Sektkeller, abfüllen kannst du ${inMonaten(lager(l).min)}.${l.ans?` +${l.ans} Ansehen für den ersten Sekt des Jahres.`:''}`,'sektkeller')},

@@ -1251,6 +1251,10 @@ function gegnerErbe(g){
   g.name=vn+' '+fam; g.gen=(g.gen||1)+1; g.genVers=rint(1,3);
   return E.text(alt,vn,WO[g.region]);
 }
+// Seit 17.5.2 (Bauplan 17.5.2 Annahme 12): Was die Gegner im laufenden Herbstmonat erleben und die Karten verriete (Graufäule, Ausgang des Eiswein-Pokers),
+// steht erst im Winzerboten des Monats danach, als Rückblick ("Im November: …", LESE_SPIEL.rueck). Gewürfelt wird wie bisher im selben Augenblick,
+// nur die fertige Zeile hebt S.gegnerNach auf (rueckNach), damit Math.random gleich oft und in derselben Reihenfolge fällt (Regel 4 der Meilenstein-Notiz).
+function rueckNach(t){(S.gegnerNach=S.gegnerNach||{Z:[],T:[]}).Z.push(LESE_SPIEL.rueck.replace('{mon}',MON[S.monat])+t)}
 function gegnerMonat(){
   const N=[], m=S.monat, st0=DIFF[S.schwer].ki, neu=(p,t)=>N.push({p,t});
   for(const g of S.gegner){
@@ -1281,7 +1285,7 @@ function gegnerMonat(){
     }
     // Seit 17.4.2 (Annahme 12 im Bauplan 17.4.2): Statt des Kälteeinbruchs trifft die Gegner die Graufäule, im November oder Dezember (Monat im Code 10 und 11),
     // wenn der gezogene Stapel ihres Gebiets dort Graufäule hat, einmal im Jahr, mit denselben Beträgen und Chancen je Art wie vorher. Text Platzhalter, Wortlaut 17.8.
-    if((m===10||m===11)&&g.faulJ!==S.jahr&&jgZug(m,g.region).includes('faeule')&&auf>.2&&(g.poker||Math.random()<(g.typ==='vorsicht'?.2:.6))){g.faulJ=S.jahr; g.geld-=g.ha*(g.poker?2500:1500); g.poker=false; neu(3,`Graufäule ${wo}: Bei ${g.name} ist verfault, was noch hing.`)}
+    if((m===10||m===11)&&g.faulJ!==S.jahr&&jgZug(m,g.region).includes('faeule')&&auf>.2&&(g.poker||Math.random()<(g.typ==='vorsicht'?.2:.6))){g.faulJ=S.jahr; g.geld-=g.ha*(g.poker?2500:1500); g.poker=false; rueckNach(`Graufäule ${wo}: Bei ${g.name} ist verfault, was noch hing.`)}
     if(m===1&&g.jahre){g.ansehen+=rnd(t.ans[0],t.ans[1])*st*auf; if(Math.random()<.5) neu(1,`${g.name} meldet im Rathaus ${t.weine[rint(0,t.weine.length-1)]} an.`)}
     if(m===2&&!heim&&auf===1&&Math.random()<t.med*st){const P=PREISE.land[rint(0,2)]; g.ansehen+=P.ans*st; neu(4,`${g.name} holt ${P.t} bei der Landesprämierung ${wo}.`)}
     if((!heim||g.ha>=gegnerDeckel(g))&&Math.random()<1/18){
@@ -1301,8 +1305,8 @@ function gegnerMonat(){
       }
       if(m===11&&g.poker){
         g.poker=false;
-        if(jgZug(11,g.region).includes('frost')){g.ansehen+=16*st; g.geld+=g.ha*3000; g.eisJ=S.jahr; neu(3,`Frost ${wo}: Der Eiswein-Poker von ${g.name} geht auf.`)}
-        else{g.geld-=g.ha*2500; g.eisPl=S.jahr; neu(3,`Kein Frost ${wo}: ${g.name} verliert einen Teil der Ernte.`)}
+        if(jgZug(11,g.region).includes('frost')){g.ansehen+=16*st; g.geld+=g.ha*3000; g.eisJ=S.jahr; rueckNach(`Frost ${wo}: Der Eiswein-Poker von ${g.name} geht auf.`)}
+        else{g.geld-=g.ha*2500; g.eisPl=S.jahr; rueckNach(`Kein Frost ${wo}: ${g.name} verliert einen Teil der Ernte.`)}
       }
     }else if(m===8&&Math.random()<.3) neu(0,g.typ==='vorsicht'?`${g.name} liest früh und geht kein Risiko ein.`:`${g.name} lässt die Trauben für eine Auslese hängen.`);
     if(g.geld<0){g.kredit+=Math.round(-g.geld*1.15); g.geld=0}
@@ -1444,7 +1448,14 @@ function neuePrognose(){
   S.prognose=fest(3,0,jn,n)<.75?S.wetterNext:wuerfelWetter(n,fest(3,2,jn,n));
 }
 // Vorhersage als Text. Seit 13.4.2 gibt es den Kälteeinbruch als eigene Vorhersage nicht mehr.
-const progText=()=>WETTER[S.prognose].join(' ');
+// Seit 17.5.2 (Bauplan 17.5.2 Annahme 13): Für einen Monat von August bis Dezember (im Code 7 bis 11) der feste Satz LESE_SPIEL.progHerbst, auch im Juli für August.
+// Gerechnet wird weiter mit S.prognose, nur die Anzeige verrät die Karten nicht mehr.
+const herbstMon=m=>m>=7&&m<=11;
+const progText=()=>herbstMon((S.monat+1)%12)?LESE_SPIEL.progHerbst:WETTER[S.prognose].join(' ');
+// Seit 17.5.2 (Annahme 13): das Wetter, das die Anzeigen zeigen. Januar bis Juli S.wetter, von August bis Dezember das Wetter der zuletzt aufgedeckten Woche
+// (kartenWetter mit dieser einen Karte, viermal gezählt, damit eine Karte allein die Schwellen von KARTEN_WETTER erreicht, Platzhalter), vor der ersten Woche null.
+// Gerechnet wird weiter mit S.wetter (Nässe, Temperatur, Hoffest), das aus allen vier Karten kommt.
+function wetterAnz(){if(!herbstMon(S.monat)) return S.wetter; const K=leseKarten(); return K.length?kartenWetter(Array(4).fill(K[K.length-1])):null}
 // Seit 11.6: streu darf eine feste Zahl zwischen 0 und 1 sein (fest), true würfelt wie früher.
 function tempFuer(m,w,streu){
   const st=(a,b)=>typeof streu==='number'?festI(a,b,streu):rint(a,b);
@@ -1452,8 +1463,10 @@ function tempFuer(m,w,streu){
   return Math.max(1,TEMP_MONAT[m]+TEMP_WETTER[w]+(streu!=null&&streu!==false?st(-1,1):0));
 }
 // Seit 17.3.2.5 (Maik 30.11.2026, Entscheidung "Das Wetter steht oben nur bei Frost oder Regen zur Lese"): Besonderes ist Frost oder Regen von September bis November.
-const wetterBes=()=>S.wetter==='frost'||(S.wetter==='regen'&&S.monat>=8&&S.monat<=10);
-const wetterText=()=>`${WETTER[S.wetter].join(' ')}, ${S.temp!=null?S.temp:tempFuer(S.monat,S.wetter)} °C`;
+// Seit 17.5.2 mit dem gezeigten Wetter (wetterAnz), im Herbst mit der Temperatur ohne Streuung, damit S.temp nichts über die übrigen Karten verrät.
+const wetterBes=()=>{const w=wetterAnz(); return w==='frost'||(w==='regen'&&S.monat>=8&&S.monat<=10)};
+const wetterText=()=>{const w=wetterAnz(); if(w==null) return LESE_SPIEL.wetterVor;
+  return `${WETTER[w].join(' ')}, ${herbstMon(S.monat)?tempFuer(S.monat,w):S.temp!=null?S.temp:tempFuer(S.monat,w)} °C`};
 
 /* ================= Reife im Weinberg (seit 17.4.2, Konzept 17 Teil 1 Abschnitte 3 und 6, Teil 3 Abschnitt 2) ================= */
 // Jeder Weinberg reift ab dem 1. August Woche für Woche nach den vier gezogenen Karten seines Monats (S.jg, 17.4.1). Gleiches Wetter für alle, eigene Reaktion je Hang.
@@ -1734,8 +1747,10 @@ function leseWert(id,st,liter){const f=S.felder[id], sk=st==='sekt', w={qp:qualW
 // nur überreife die überreifen mal SCHRUMPF (edelsüß, eingetrocknet), alle Trauben reif plus überreif mal MISCH_UEBER. Seit 17.4.3 folgt la aus dem Weinstil (STIL_TRAUBEN).
 function feldLiter(f,la){const r=f.reif/100,u=f.ueber/100; return Math.round(f.menge*(la==='reif'?r:la==='ueber'?u*SCHRUMPF:r+u*MISCH_UEBER)*leseFaktor(feldId(f)))}
 /* ---- Lese und Weinstil (seit 17.4.3, Konzept 17 Teil 3 Abschnitt 3 berechne_lese_ergebnis, Bauplan 17.4.3 Annahmen 1 bis 6) ---- */
-// Frost-Woche: Bis 17.5 liest jede Lese am Monatsende, Eiswein gibt es nur, wenn der Nachtfrost in der Woche liegt, in der gelesen wird
-// (S.woche, Abweichung 6 der Meilenstein-Notiz). Nachtfrost kommt nur im Dezember (Monat im Code 11, im Konzept 12).
+// Frost-Woche: Eiswein gibt es nur, wenn der Nachtfrost in der zuletzt aufgedeckten Woche liegt, in der gelesen wird (S.woche). Seit 17.5.2 (Bauplan 17.5.2
+// Annahme 6) deckt das Minispiel die Wochen einzeln auf: Die Frost-Woche gilt für jeden Weinberg, der in ihr gelesen wird, auch für einen, der erst danach
+// geöffnet wird (gekoppelte Zeitlinie), ein weiteres Warten beendet sie. Die Ausnahme "Nachtfrost in Woche 4" aus 17.4.3 ist damit weg.
+// Nachtfrost kommt nur im Dezember (Monat im Code 11, im Konzept 12).
 const frostWoche=f=>S.monat===11&&f.frostW>0&&f.frostW===(S.woche||0);
 // Weinstil nach Teil 3 mit Maiks Leiter (Annahme 2), aus den ganzen Grad der Anzeige (feldQ, 17.4.2.7). Die Spitzen-Sorte hat unter der Auslese
 // die Leiter der Menge-Sorte (Frage 1, Antwort A). Sorten ohne Rolle rechnen wie die Menge-Sorte (rolleK).
@@ -1765,10 +1780,19 @@ function leseZeilen(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) re
   const Z=[zeile(st)]; if(st!=='tafel') Z.push(zeile('tafel'));
   const vor=Z.reduce((a,z,i)=>z.wert>Z[a].wert?i:a,0);
   return {id,oe,sa,roh,zeilen:Z,vor,frost:frostWoche(f)}}
-// Lesen am Monatsende (Annahme 1): Vor der Lese deckt "Lesen" alle restlichen Wochen des Monats auf, für alle Weinberge zusammen (wochenBis).
+// Lesen am Monatsende (17.4.3 Annahme 1): deckt alle restlichen Wochen des Monats auf, für alle Weinberge zusammen (wochenBis).
 // Zeilen für den Winzerboten und Schlagzeilen (Graufäule) hebt S.wocheNach bis zum Monatswechsel auf, weil monatWeiter TOP leert (herbstEnde).
+// Seit 17.5.2 (Bauplan 17.5.2 Annahme 10) ruft das Lese-Fenster sie nicht mehr, sie bleibt für lese() ohne Minispiel und für Prüfskripte.
 function leseAufdecken(){const m=S.monat; if(m<7||m>11||(S.woche||0)>=4) return;
   const t=TOP.length, L=wochenBis(4), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t))}
+// Minispiel "Noch warten?" (seit 17.5.2, Bauplan 17.5.2 Annahmen 2 und 5, Regel 4 der Meilenstein-Notiz): "Noch eine Woche warten" rechnet über wochenBis
+// genau eine Woche weiter, für alle hängenden Weinberge zugleich, das Minispiel selbst rechnet nichts. Graufäule nimmt dabei sofort alle hängenden Trauben.
+// Zeilen und Schlagzeilen hebt S.wocheNach wie bei leseAufdecken bis zum Monatswechsel auf, so steht jede Graufäule genau einmal im Winzerboten.
+// Gibt die aufgedeckte Karte zurück, nach der vierten Woche oder außerhalb von August bis Dezember (Monat im Code 7 bis 11) null.
+function leseWoche(){const m=S.monat, w=S.woche||0; if(m<7||m>11||w>=4) return null;
+  const t=TOP.length, L=wochenBis(w+1), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t)); return jgVon().stapel[m].zug[w]||null}
+// Die aufgedeckten Karten des laufenden Lesemonats (0 bis 4, Reihenfolge der Wochen), für Fenster, Klemmbrett und Kopfzeile. Außerhalb des Herbsts leer.
+const leseKarten=()=>{const m=S.monat; return m>=7&&m<=11?jgVon().stapel[m].zug.slice(0,S.woche||0):[]};
 // Ab wann ein Wein frühestens verkauft werden darf, wenn er jetzt gelesen wird.
 // Gekeltert wird im Lesemonat, nach einem Monat im Fass darf er angemeldet und abgefüllt werden, ab Kabinett und beim Eiswein erst im Januar.
 // Danach muss er die Mindestzeit aus lagerBasis in der Flasche liegen. n zählt die Monate ab jetzt.
@@ -2125,9 +2149,11 @@ function verfallListe(){
 }
 // Seit 7.9: o.du=1 heißt, die Schlagzeile betrifft dich selbst. Nur dann hält "Weiter bis etwas ansteht" an.
 function schlag(p,t,text,bild,o){TOP.push({p,t,text:text||'',bild:bild||'',...(o||{})})}
-function flauteKopf(){
+// Seit 17.5.2 (Bauplan 17.5.2 Annahme 12, Regel 4): stumm wählt ohne Zufall (fest aus Jahr und Monat), für den Dezember, dessen einzige Schlagzeile
+// die aufgehobene Eiswein-Geschichte war. So würfelt der Winzerbote genau so oft wie in 17.4.
+function flauteKopf(stumm){
   const m=S.monat, V=[[FLAUTE[m],FLAUTE_TEXT[m]],...FLAUTE_MEHR[m]];
-  let i=rint(0,V.length-1); if(S.flauteZ===m*10+i) i=(i+1)%V.length; S.flauteZ=m*10+i;
+  let i=stumm?(S.jahr+m)%V.length:rint(0,V.length-1); if(S.flauteZ===m*10+i) i=(i+1)%V.length; S.flauteZ=m*10+i;
   return {p:0,t:V[i][0],text:V[i][1],bild:''};
 }
 // Platzhalter in den Dorf- und Rubrik-Texten: {gut}, {wo}, {nachbar}, {gegner} und {er} (sie oder er, passend zum Gegner).
@@ -2260,8 +2286,12 @@ function eisGeschichte(){
   const [t,text]=g?eisT('gegner',g.name,WO[g.region]):eisT('gebiet','',WO[los(kuehl)]);
   S.eisZ=S.jahr; schlag(40,t,text,'eiswein');
 }
+// Seit 17.5.2 (Annahme 12, Regel 4): ZEIT_STUMM steht, wenn im Dezember die Eiswein-Geschichte aufgehoben wurde (etappe3Monat), dann wählt die Flaute ohne Zufall.
+// Im Januar würfelt die Flaute zum Schein, wenn nur aufgehobene Schlagzeilen (nach) da sind, denn ohne sie hätte sie gewürfelt. Beides hält die Zahl der Würfe gleich.
+let ZEIT_STUMM=0;
 function zeitung(Z,W,ehr,k){
-  const T=TOP.slice().sort((a,b)=>b.p-a.p), kopf=T.shift()||flauteKopf(), nr=(S.jahr-START_JAHR)*12+S.monat+1;
+  const T=TOP.slice().sort((a,b)=>b.p-a.p), st=ZEIT_STUMM; ZEIT_STUMM=0; if(T.length&&T.every(x=>x.nach)) flauteKopf();
+  const kopf=T.shift()||flauteKopf(st), nr=(S.jahr-START_JAHR)*12+S.monat+1;
   return {titel:`${MON[S.monat]} ${S.jahr}`,nr,rub:kopf.sonder||kopf.ende?null:rubrikNeu(nr),kopf,art:T,zeilen:Z,wetter:W,fuss:FUSS.slice(),ehr,k};
 }
 function monatWeiter(){
@@ -2489,7 +2519,10 @@ function etappe3Monat(Z){
   }
   tatenMonat(); freiBote(Z); leuteKommen(Z); mgrKommen(); kontrolleMonat(Z);
   if(S.monat===0&&S.rang>=R_BOTSCHAFT) Z.push(`Als Weinbotschafter ${WO[S.region]} warst du auf Messen in aller Welt unterwegs. +${ruhm(BOTSCHAFT_ANS)} Ansehen.`);
-  Z.push(...gegnerMonat()); eisGeschichte();
+  // Seit 17.5.2 (Annahme 12): erst die aufgehobenen Rückblicke des Vormonats (Zeilen und Schlagzeilen), dann die Gegner. Die Eiswein-Geschichte im Dezember
+  // würfelt wie bisher, ihre Schlagzeile steht aber erst im Januar-Winzerboten (S.gegnerNach.T).
+  {const G=S.gegnerNach; delete S.gegnerNach; if(G){Z.push(...G.Z); TOP.push(...G.T.map(x=>({...x,nach:1})))}}
+  Z.push(...gegnerMonat()); {const t0=TOP.length; eisGeschichte(); if(TOP.length>t0){(S.gegnerNach=S.gegnerNach||{Z:[],T:[]}).T.push(...TOP.splice(t0)); ZEIT_STUMM=1}}
   // Wettbewerbe: Ausschreibung im Februar (Land) und alle drei Jahre im Juni (Bund). Eingereicht wird im selben Monat, gewertet beim nächsten Monatswechsel.
   if(S.monat===1){
     neuerWettbewerb('land');
@@ -3395,8 +3428,10 @@ function lot(id){return S.lots.find(l=>l.id===+id)}
 // Seit 17.4.3 (Bauplan 17.4.3, Annahmen 1, 6, 11 und 12): Erst deckt die Lese die restlichen Wochen des Monats auf (leseAufdecken), dann wird der Weinstil st
 // gelesen, eine der Zeilen aus leseZeilen, ohne st oder bei einem anderen die vorausgewählte. Am Fass stehen Weinstil (stil), Säure (sa), Reife-Treffer (rt),
 // die Leseart aus dem Weinstil (STIL_TRAUBEN) und beim Jahrhundertwein jh. Bis 17.4.2 hieß es lese(id,la,p,hefe) mit Leseart und Anteil.
-function lese(id,st,hefe){
-  leseAufdecken();
+// Seit 17.5.2 (Bauplan 17.5.2 Annahmen 3 und 10): Mit jetzt liest sie den Stand der aufgedeckten Wochen (Minispiel, "Jetzt lesen"), bei S.woche 0 den Stand
+// vom Ende des Vormonats, im August die Startwerte vom 1. August. Ohne jetzt deckt sie wie in 17.4 erst den ganzen Monat auf.
+function lese(id,st,hefe,jetzt){
+  if(!jetzt) leseAufdecken();
   const sk=sektSorte(id); if(sk&&!S.sektkeller) return;
   const f=S.felder[id], Z=leseZeilen(id); if(!Z) return;
   const z=Z.zeilen.find(x=>x.stil===st)||Z.zeilen[Z.vor], l=z.liter; st=z.stil; if(l<=0) return;
