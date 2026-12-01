@@ -106,16 +106,18 @@ const STERN_PREIS_3=1, STERN_PREIS_2=1, STERN_PREIS_1=1;
 // Seit 14.5.4 (Entscheidungen 31 und 49): preis ist der Listenpreis bei 50 Punkten Qualität, die alten Preise mal 1,3 (bis 14.5.3: 3, 2,5, 4,5, 7, 10,5, 17, 38, 75, 60).
 // Der Eiswein hat einen Preis, seine drei Wertstufen nach den Öchsle (EIS_WERT, Faktor 1, 1,3, 1,7) sind weg.
 // Seit 17.4.5 ohne lese und edel je Stufe (Leseart und Edelfäulnis bis 17.4.2), welche Trauben ein Wein nimmt, steht in STIL_TRAUBEN (Abschnitt Konzept 17).
+// Seit 17.6.3.1 ohne preis je Stufe, die Flaschenpreise stehen in PREIS17.flasche (Abschnitt Konzept 17). Bis dahin: Federweißer 3,90, Tafelwein 3,25,
+// Qualitätswein 5,85, Kabinett 9,10, Spätlese 13,65, Auslese 22,10, Beerenauslese 52, Trockenbeerenauslese 110,50, Eiswein 91.
 const STUFEN={
-  feder:{name:'Federweißer',rang:0,preis:3.9,jury:2,geb:0,ans:3},
-  tafel:{name:'Tafelwein',rang:1,preis:3.25,jury:3,geb:0,ans:3},
-  qba:{name:'Qualitätswein',rang:2,preis:5.85,jury:6,geb:0,ans:5},
-  kab:{name:'Kabinett',rang:3,preis:9.1,jury:10,geb:60,ans:6},
-  spat:{name:'Spätlese',rang:4,preis:13.65,jury:14,geb:90,ans:8},
-  aus:{name:'Auslese',rang:5,preis:22.1,jury:18,geb:130,ans:14},
-  ba:{name:'Beerenauslese',rang:6,preis:52,jury:24,geb:200,ans:22},
-  tba:{name:'Trockenbeerenauslese',rang:7,preis:110.5,jury:30,geb:300,ans:34},
-  eis:{name:'Eiswein',rang:8,preis:91,jury:28,geb:300,ans:28}
+  feder:{name:'Federweißer',rang:0,jury:2,geb:0,ans:3},
+  tafel:{name:'Tafelwein',rang:1,jury:3,geb:0,ans:3},
+  qba:{name:'Qualitätswein',rang:2,jury:6,geb:0,ans:5},
+  kab:{name:'Kabinett',rang:3,jury:10,geb:60,ans:6},
+  spat:{name:'Spätlese',rang:4,jury:14,geb:90,ans:8},
+  aus:{name:'Auslese',rang:5,jury:18,geb:130,ans:14},
+  ba:{name:'Beerenauslese',rang:6,jury:24,geb:200,ans:22},
+  tba:{name:'Trockenbeerenauslese',rang:7,jury:30,geb:300,ans:34},
+  eis:{name:'Eiswein',rang:8,jury:28,geb:300,ans:28}
 };
 // Seit 13.3.2 (Bauplan 13.3, Maik 21.11.2026): zwei Schlösser je Wein. Der Rang gibt ihn frei (FREI, Schlüssel wein_ und die Stufe), der Deckel muss reichen.
 // Der Deckel wirkt schon übers Öchsle (oeGrenze). Wer mehr Öchsle hat, als sein Rang erlaubt, meldet die höchste erlaubte Stufe an. Die Auslese geht seitdem mit und ohne Edelfäulnis.
@@ -213,8 +215,7 @@ const BODEN_STUFEN=['Rohboden','Fruchtboden','Gutsboden','Terroir'], BODEN_SCHWE
 const PFLEGE_STUFEN=['Jungrebe','Rebstock','Premier Cru','Grand Cru'], PFLEGE_SCHWELLE=[0,5,12,20], PFLEGE_GUT=1, PFLEGE_PATZER=2;
 // Seit 14.2.6 (Entscheidung 24, Annahme 14): Die Pflege hebt den Deckel nicht mehr (PFLEGE_ST_OE 0, bis 14.2.5: 4, seit 17.4.5 ganz raus), PFLEGE_PREIS steht auf 0 (bis 14.2.5: 0, 0, 5, 15 Prozent).
 const SETZ_MENGE=[.4,.48,.55,.63,.7], PFLEGE_MENGE={menge:[1,1,1],sekt:[1,1,1],spitze:[1,.9,.8]};
-// Seit 14.5.4 (Entscheidung 44, Annahme 14): Grand Cru 15 Prozent mehr Preis für alle Sorten, als Sprung nach der Pflegestufe bei der Lese (l.pfl).
-const PFLEGE_PREIS=[0,0,0,.15];
+// Von 14.5.4 bis 17.6.3.1: Grand Cru 15 Prozent mehr Preis (PFLEGE_PREIS 0, 0, 0, 0,15). Seit 17.6.3 steckt Grand Cru nur in den Qualitätspunkten (PREIS17.qual).
 // DECKEL_BASIS steht seit dem Nachtrag zu 14.5.4 beim Klima je Weinberg (unten, Abschnitt 14.5).
 // Seit 13.2.4 (Bauplan 13.2): Rebschnitt von Hand je Sorte von Januar bis SCHNITT_BIS (3 = April), SCHNITT_HA Euro je Hektar der Sorte, so viel wie das Düngen.
 // Wer bis Ende April schneidet, hat ein gutes Pflegejahr (13.2.2). Die Abgabe an die Erntehelfer kommt in 13.5.
@@ -873,9 +874,9 @@ const SEKT_ANS=8;
 // vom Terroir (l.bst ab NAME_BODEN_AB) noch einmal ANS_TERROIR. Gilt für jeden Wein und den Sekt, nicht für gepanschten (Annahme von Claude: auch beim Sekt).
 // Seit 14.2.6 (Annahme 15): ANS_PFLEGE und ANS_TERROIR sind weg, das Ansehen bei der Anmeldung folgt den Qualitätspunkten (ANS_JE_QP).
 // Seit 13.3.3: Die Sekt-Sorte macht nur Sekt, direkt bei der Lese und ohne Grundwein, die Lagerarbeiter stellen ihn her. Sekt aus Qualitätswein oder Kabinett (SEKT_STUFEN) ist weg.
-// Preis und Punkte rechnet der Sekt auf SEKT_GRUND (Annahme von Claude, damit Preis, Reife und Qualitätspunkte wie bisher laufen). SEKT_QP ist seit 14.5.2 weg, der Sekt trägt die Qualität seines Weinbergs.
-// Sekt bringt das SEKT_F-fache, die Sekt-Sorte (sektStar) dazu SEKT_STAR.
-const SEKT_F=1.6, SEKT_STAR=1.1, SEKT_GRUND='qba';
+// Reife und Punkte rechnet der Sekt auf SEKT_GRUND (Annahme von Claude, damit Reife und Qualitätspunkte wie bisher laufen). SEKT_QP ist seit 14.5.2 weg, der Sekt trägt die Qualität seines Weinbergs.
+// Seit 17.6.3.1 hat der Sekt seinen eigenen Flaschenpreis (PREIS17.flasche.sekt, 9,25 €), bis dahin Grundwein mal SEKT_F (1,6). Die Sekt-Sorte (sektStar) bringt dazu SEKT_STAR.
+const SEKT_STAR=1.1, SEKT_GRUND='qba';
 // Version 12.1 (Maik 20.11.2026): Sekt nur mit eigenem Sektkeller, einmal zu kaufen ab R_SEKT für SEKTKELLER_PREIS. Sein Ausbau ist die Degorgier- und Abfüllanlage
 // ab FREI.sekt_anlage (seit 14.4.2 mit dem ersten eigenen Sekt, 13.7.8 bis 14.2 mit dem Rebstock der Sekt-Sorte), sie halbiert die Kosten je Flasche (SEKT_ANLAGE_F), ohne Leute und ohne Wartung, deshalb nicht in der Maschinenliste.
 // SEKT_KOSTEN ist Sektflasche, Korken und Agraffe. Einzige Wahl des Spielers bei der Lese: SEKT_REIFE Monate reifen oder HEFE_LANG Monate auf der Hefe (Feld hefe am Wein).
@@ -1643,12 +1644,13 @@ const SOMMER_HINWEIS='{sorte}: Mit dem {arbeit} reicht die Qualität für {stufe
 const SOMMER_FUSS='Ob die Öchsle auch reichen, zeigt erst die Lese.';
 const AUSD_LINKS='🍇 Ausdünnen: {kosten}, {m} weniger Menge, {qp} Punkte Qualität';
 const AUSD_MELDUNG='Der {sorte} ist für {kosten} ausgedünnt: Die Lese {jahr} bekommt {qp} Punkte Qualität und {m} weniger Menge.';
-// Preis (Entscheidungen 24, 38 und 44): Qualitätsfaktor QUAL_PREIS_AB plus QUAL_PREIS_JE je Punkt, Grundpreis je Sorte, Jahrhundertwein JH_PREIS mehr.
-// Seit 14.5.4 in preis, lotWert, leseWert und schmier (qualPreisF, sortePreisF in kern.js). JH_PREIS seit 14.5.7 (jhPreisF).
-const QUAL_PREIS_AB=.5, QUAL_PREIS_JE=.01, SORTE_PREIS={menge:1,sekt:1,spitze:1.05}, JH_PREIS=.1;
-// Öchsle-Nachtrag (Maik 25.11.2026, Annahmen 35 bis 38 im Bauplan 14.5), seit 14.5.4. Preis: OE_PREIS_JE je Grad über der Schwelle der Weinstufe
-// (R().min, seit 17.4.3 auch beim Eiswein, bis dahin EIS_OE_SCHWELLE 110), höchstens OE_PREIS_MAX, nicht in der Qualität. Jury: von 14.5.7 bis 17.6.2.3 derselbe Überschuss, höchstens OE_JURY_MAX (10) Punkte, jetzt RT_JURY_MAX (Konzept 17).
-const OE_PREIS_JE=.01, OE_PREIS_MAX=.1, OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
+// Preis (Entscheidungen 24, 38 und 44): Grundpreis je Sorte, Jahrhundertwein JH_PREIS mehr, seit 14.5.4 (sortePreisF in kern.js), JH_PREIS seit 14.5.7 (jhPreisF).
+// Der Qualitätsfaktor QUAL_PREIS_AB (0,5) plus QUAL_PREIS_JE (0,01) je Punkt galt von 14.5.4 bis 17.6.3.1, seitdem PREIS17.qual (Abschnitt Konzept 17).
+const SORTE_PREIS={menge:1,sekt:1,spitze:1.05}, JH_PREIS=.1;
+// Öchsle-Nachtrag (Maik 25.11.2026, Annahmen 35 bis 38 im Bauplan 14.5): Von 14.5.4 bis 17.6.3.1 brachte jeder Grad über der Schwelle der Weinstufe OE_PREIS_JE (0,01)
+// mehr Preis, höchstens OE_PREIS_MAX (0,1). Weg seit 17.6.3 (Maiks Entscheidung zu Frage 1 vom 27.11.2026), es zählt der Reife-Treffer (PREIS17.reifeAb).
+// Jury: von 14.5.7 bis 17.6.2.3 derselbe Überschuss, höchstens OE_JURY_MAX (10) Punkte, jetzt RT_JURY_MAX (Konzept 17).
+const OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
 // Klima je Weinberg: Seit 17.4.2 rechnen Hang, Klimagruppe und Klimafaktor nach Konzept 17 (Abschnitt Konzept 17). Die festen Grad je Lage, Sorte und Gebiet
 // (KLIMA_LAGE, KLIMA_SORTE, KLIMA_GEBIET) und DECKEL_BASIS sind weg, der Deckel steht in DECKEL17. Die Worte bleiben als Platzhalter bis 17.8.
 // Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz. Platzhalter, Wortlaut in Meilenstein 17.
@@ -2205,3 +2207,16 @@ const ANSCHNITT_TEXT={titelChef:'{sorte} schneiden', titelHelfer:'Anschnitt am {
     wenig:'Der alte Winzer rät: „Am Südhang lieber wenige Augen, das gibt weniger, aber bessere Trauben.“'},
   knopfChef:'Schneiden', knopfHelfer:'Festlegen', mehr:'Anschnitt festlegen: {an}', zeig:'Anschnitt {jahr}: {an}', info:'Anschnitt', geschnitten:' Anschnitt: {an}.',
   kurz:{viel:'viel',normal:'normal',wenig:'wenig'}, RAT_AKT1:40};
+// --- Preis (seit 17.6.3.1, Teil 2 Abschnitt 4, Maiks Entscheidungen 1 bis 3 vom 27.11.2026, Bauplan 17.6.3 Annahmen 1 bis 5) ---
+// Wert je Flasche eines frischen Weins = Flaschenpreis des Weinstils mal Reife-Faktor (reifeAb plus reifeAb mal Reife-Treffer durch 100, also 0,5 bis 1)
+// mal Qualitätsfaktor (qual.ab plus qual.je je Qualitätspunkt, mal dem Anschnitt-Faktor vom Fass l.anQ, höchstens qual.max). Obendrauf bleibt, was das
+// Konzept nicht kennt: Sorte (SORTE_PREIS), Sterne, Medaillen- und Sekt-Punkte, Jahrhundertwein, Flaschenreife, Markt, Mode und Skandal, Spielstufe.
+// flasche: Teil 2 Spalte "Basis-Faktor" mal 5 € (Anker Tafelwein). Der Federweiße fehlt in Teil 2, 6 € im Verhältnis zum Tafelwein wie bis 17.6.3 (3,90 zu 3,25, Annahme 1).
+// qba (Qualitätswein) gibt es seit 17.4.3 nicht mehr, nur in Ständen davor, er rechnet wie Kabinett (Annahme von Claude 17.6.3.1). Der Sekt nimmt flasche.sekt.
+// Ersetzt: STUFEN.preis (Liste dort), QUAL_PREIS_AB 0,5 und QUAL_PREIS_JE 0,01, PFLEGE_PREIS (Grand Cru 0,15), OE_PREIS_JE 0,01 und OE_PREIS_MAX 0,1, SEKT_F 1,6.
+// qual: 0,70 bei 0, 1,00 bei 25, 1,30 bei 50, 1,90 bei 100 Punkten (Maiks Vorschlag A vom 27.11.2026, Annahme 2), Stellschraube. max ist der "Spitzenwert" aus Teil 2.
+const PREIS17={
+  flasche:{feder:6,tafel:5,qba:7.25,kab:7.25,sekt:9.25,spat:10.5,aus:26,ba:67.5,tba:135,eis:160},
+  qual:{ab:.7,je:.012,max:1.9},
+  reifeAb:.5
+};
