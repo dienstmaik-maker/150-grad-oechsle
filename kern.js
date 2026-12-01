@@ -1717,11 +1717,20 @@ function pruefeAnmeldung(l,st){
   return g;
 }
 function besteStufe(q){let b=null; for(const st of REIHE) if(!pruefeQualitaet(st,q).length) b=st; return b}
-// Seit 14.5.5: die nächste Stufe über der besten sicheren, die der Wein überhaupt werden kann: Die Rolle darf sie machen, gefrorene Trauben gehen nur
+// Von 14.5.5 bis 17.6.2.2 (prueferNaechste, jetzt prueferSagt): die nächste Stufe über der besten sicheren, die der Wein überhaupt werden kann: Die Rolle darf sie machen, gefrorene Trauben gehen nur
 // zum Eiswein (oder bis Qualitätswein), der Eiswein nur aus gefrorenen Trauben, mit Edelfäulnis kein Kabinett und keine Spätlese. Dazu, was ihr fehlt,
 // pruefeQualitaet nennt zuerst den Rang, dann die Öchsle, dann die Punkte (Annahme 16).
 const kannWerden=(q,st)=>rolleDarf(q.sorte,st)&&unterStil(q,st); // seit 17.4.3 mit dem Weinstil als Deckel (bis dahin gefrorene Trauben und Edelfäulnis)
-function prueferNaechste(q){const b=besteStufe(q), st=REIHE.slice(b?REIHE.indexOf(b)+1:0).find(st=>kannWerden(q,st)); return st?{st,g:pruefeQualitaet(st,q)}:null}
+// Seit 17.6.2.2 (Bauplan 17.6.2, Annahmen 1 bis 3 und 10): Der Weinprüfer bestätigt die beste Stufe (besteStufe, mit dem Weinstil als Deckel) und sagt, was zur
+// nächsten fehlt. Nächste Stufe: die erste über der besten, die die Rolle machen darf, auch über dem Weinstil (dann fehlt die Reife), der Eiswein nur aus einer
+// Eiswein-Lese. Die Lücke in der Reihenfolge Gärzeit, Rang, Reife (Weinstil und Öchsle), Qualität, Maschine. q nennt je Schlüssel, was fehlt.
+function prueferNaechstSt(l,b){if(l.stil==='eis') return b==='eis'?null:'eis'; return REIHE.slice(b?REIHE.indexOf(b)+1:0).find(st=>st!=='eis'&&rolleDarf(l.sorte,st))||null}
+function prueferSagt(l){const b=besteStufe(l), n=prueferNaechstSt(l,b);
+  const q=n?{rang:!stufeFrei(n),stil:!unterStil(l,n),oe:Math.max(0,mindest(n)-(l.oe||0)),qp:anspruchFehlt(n,l.qp),masch:!!l.masch&&n!=='tafel'&&n!=='feder'}:null;
+  const luecke=gaert(l)?'gaert':!n?'oben':q.rang?'rang':q.stil||q.oe?'reife':q.qp?'qual':q.masch?'masch':'';
+  return {b,n,q,luecke}}
+// Seit 17.6.2.2 (Annahme 10): Ein Fass wartet im Rathaus nur, wenn es jetzt angemeldet werden kann, gärende Fässer (außer als Federweißer) nicht.
+const anmeldbar=l=>l.status==='fass'&&!l.stufe&&['feder',...REIHE].some(st=>!pruefeAnmeldung(l,st).length);
 /* ---- Ansehen bei der Anmeldung (seit 14.5.6, Entscheidung 25) ---- */
 // Seit 17.6.2.1 (Bauplan 17.6.2, Annahmen 4 und 5): Wagnis, Urteil, Herabstufen, Durchfallen und Presse sind weg (aktJetzt, pruefWagAkt, pruefFehlt,
 // pruefChance, urteil, urteilNr, herabStufe, HERAB_REIHE, ansDurch, presseRecht, presseFrei, presseGeht, pruefRat, presseRat). Der Weinprüfer bestätigt nur.
@@ -2795,7 +2804,7 @@ function aufgaben(){
     if(l.stufe==='feder') A.push({t:`Federweißer ${SORTEN[l.sorte].name} muss diesen Monat abgefüllt werden`,rot:1,tab:'gut',sub:'keller'});
     else if(l.fassMonate>=5) A.push({t:`${lotName(l)}: verdirbt im Fass in ${8-l.fassMonate} Monaten`,rot:1,tab:l.stufe?'gut':'stadt',sub:l.stufe?'keller':'amt'});
   }
-  const anm=S.lots.filter(l=>l.status==='fass'&&!l.stufe&&['feder',...REIHE].some(st=>!pruefeAnmeldung(l,st).length)).length;
+  const anm=S.lots.filter(anmeldbar).length;
   if(anm) A.push({t:`${anm} ${anm===1?'Fass kann':'Fässer können'} im Rathaus angemeldet werden`,tab:'stadt',sub:'amt'});
   const abf=S.lots.filter(l=>l.status==='fass'&&l.stufe&&l.stufe!=='feder');
   for(const l of abf) A.push({t:`${lotName(l)} kann abgefüllt werden`+(S.flaschen<abfFl(l)?` (es fehlen ${num(abfFl(l)-S.flaschen)} Flaschen)`:''),tab:'gut',sub:'keller',ruhig:aufgabeAktiv('flaschen')&&!chefsache('abfuellen')?1:0});

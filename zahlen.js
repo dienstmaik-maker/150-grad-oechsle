@@ -1654,11 +1654,23 @@ const KLIMA_WORT={einfach:'in Ordnung',hoehe:'etwas kühler',sued:'etwas wärmer
   KLIMA_SORTE_WORT={menge:'die Sorte bildet weniger Zucker, weil sie viel trägt',sekt:'',spitze:'die Sorte reift spät'},
   KLIMA_GEBIET_WORT={kuehl:'das Gebiet ist kühl',mittel:'',warm:'das Gebiet ist warm'},
   KLIMA_KOMP='Jeder Weinberg hat sein eigenes Klima, die Öchsle hängen an Lage und Sorte. Der einfache Hang ist {einfach}, die kühle Höhenlage {hoehe}, der steile Südhang {sued} und die Spitzenlage {spitzenlage}. Die Menge-Sorte bildet weniger Zucker, weil sie viel trägt, die Spitzen-Sorte reift spät. Wie hoch die Öchsle steigen können, bestimmt weiter die Sorte.';
-// Seit 14.5.5: Der Weinprüfer im Fenster der Anmeldung nennt, welcher Schlüssel zur nächsten Stufe fehlt. Platzhalter, Wortlaut in Meilenstein 17.
 // Seit 17.6.2.1 (Bauplan 17.6.2, Annahme 4): Wagnis beim Weinprüfer, Urteil, Herabstufen und Presse sind weg, mit ihnen WAGNIS_AB_AKT (2), WAGNIS_JE_PUNKT (0,1),
 // DURCH_PREIS (0,25), DURCH_ANS_AB_AKT (3), DURCH_ANS (0,5), PRUEFER_ZEIGE, PRESSE_RAT_AB (0,8), PRESSE_ERFOLG (2), PRESSE_DURCH (3), PRESSE_JE_JAHR (1),
 // URTEIL_THEMA (15), WAGNIS_MAX_FEHLT (9) und alle Texte (wörtlich in _fuehrer entwurf.md unter "Aus 17.6 für 17.8").
-const PRUEFER_NAECHSTE='🔍 Weinprüfer, zur nächsten Stufe ({stufe}): {fehlt}.', PANSCH_OHNE_ANS=' Gezuckerter oder gewässerter Wein bringt kein Ansehen.';
+// Seit 17.6.2.2 (Bauplan 17.6.2, Annahmen 2, 3 und 10): Sätze des Weinprüfers im Anmelde-Fenster, bis dahin PRUEFER_NAECHSTE
+// ('🔍 Weinprüfer, zur nächsten Stufe ({stufe}): {fehlt}.'). Die Sätze mit M am Ende gelten in der Meisterprüfung, ohne Zahlen. Platzhalter, Wortlaut in Meilenstein 17.8.
+const PRUEFER_TEXT={kopf:'🔍 Der Weinprüfer sagt',reife:'Reife',qual:'Qualität',vorschlag:'Vorschlag',tiefer:'Niedriger anmelden:',andere:'Andere Stufen',
+  reifeZeile:'{oe}°, gelesen als {stil}',reifeOhne:'{oe}° Öchsle',qualZeile:'{qp} Punkte Qualität',naechst:' · {stufe} ab {wert}',
+  gaert:'Der Wein gärt noch bis {mon}, danach prüfe ich ihn.',
+  rang:'{stufe} gibt es erst als {rang}.',
+  reifeOe:'Für {stufe} fehlen deinen Trauben {n} Grad, {stufe} braucht ab {min}°.',
+  reifeStil:'Die Grad hätten deine Trauben für {stufe}, gelesen wurden sie aber als {stil}.',
+  reifeM:'Für {stufe} reicht die Reife deiner Trauben nicht.',
+  qualN:'Die Reife hätte dein Wein, aber dein Weinberg hat noch nicht die Qualität für {stufe}, es fehlen {n} Punkte.',
+  qualM:'Die Reife hätte dein Wein, aber dein Weinberg hat noch nicht die Qualität für {stufe}.',
+  masch:'Mit der Maschine gelesen gibt es höchstens Tafelwein.',
+  oben:'Mehr geht aus diesem Wein nicht.',best:'Ich bestätige {stufe}.',keine:'Bestätigen kann ich noch keine Stufe.'};
+const PANSCH_OHNE_ANS=' Gezuckerter oder gewässerter Wein bringt kein Ansehen.';
 // Jury (Entscheidung 36, Maik 25.11.2026): Jahrhundertwein JH_JURY mehr, Sekt mit dem Wert SEKT_JURY, die Felder WETT_FELD_PLUS höher.
 const JH_JURY=15, SEKT_JURY=11, WETT_FELD_PLUS=40;
 // Sekt (Maik 25.11.2026, Frage 2): langes Hefelager HEFE_LANG_P Punkte, seit 14.5.7 beim Sektkeller (HEFE_LANG), weil Texte dort beim Laden schon gebaut werden.

@@ -1506,6 +1506,30 @@ const wbBild=id=>istSL(id)?'spitzenlage':WB_BILD[lageVon(id)]||'sommer';
 const wbBildPfad=id=>!istSL(id)&&S.rollen&&lageVon(id)==='einfach'?`bilder/jz-${WB_JZ[S.monat]}.webp`:`bilder/${wbBild(id)}.jpg`;
 const wbAuf=id=>FI_AUF.has('wb:'+id);
 const wbT=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
+// Seit 17.6.2.2 (Entwurf kellerbuch.html Variante A, Bauplan 17.6.2 Annahmen 2, 3 und 10): der Weinprüfer im Anmelde-Fenster. Reife zeigt die Öchsle mit dem
+// Siegel des Weinstils aus der Lese und den Sternen aus dem Reife-Treffer, Qualität die Punkte gegen die Anspruch-Leiter, je mit Strich bei der nächsten Stufe
+// (prueferSagt). Darunter ein Satz nach der ersten Lücke. Lehr- und Gesellenjahre mit Zahlen, die Meisterprüfung ohne Strich, ohne die Werte der nächsten Stufe
+// und ohne fehlende Zahlen (Meisterprüfung ohne Rat, Konzept Teil 1 Abschnitt 7). Gärt das Fass, sagt er nur das. Sekt prüft er nicht. Platzhalter bis 17.8.
+function prueferBox(l){
+  if(l.sekt||l.stil==='sekt') return '';
+  const P=prueferSagt(l), T=PRUEFER_TEXT, ohne=S.schwer==='schwer', {b,n,q}=P, N=n?STUFEN[n].name:'';
+  const pc=(v,m)=>Math.max(0,Math.min(100,Math.round(v/m*100)));
+  const sg=st=>{const k=st==='tafel'?'qba':wkSg(st); return k?`<img class="siegel" src="bilder/siegel-${k}.webp" alt="${esc(stilName(st))}">`:''};
+  const bar=(name,v,m,mark,rot,st)=>`<div class="wbal"><b>${name}</b><div class="wbbar mark${rot?' rot':''}">${mark!=null&&!ohne?`<s style="left:${pc(mark,m)}%"></s>`:''}<i style="width:${pc(v,m)}%"></i></div>${st?sg(st):''}</div>`;
+  const leiter=REIHE.filter(st=>rolleDarf(l.sorte,st)&&(st!=='eis'||l.stil==='eis'));
+  const oe=l.oe||0, oeMax=Math.max(oe,...leiter.map(mindest))*1.15, rRot=!!n&&(q.stil||q.oe>0), qRot=!!n&&q.qp>0;
+  const qSt=[...leiter].reverse().find(st=>!anspruchFehlt(st,l.qp))||null;
+  const nz=(w,ok)=>n&&!ohne?wbT(T.naechst,{stufe:N,wert:w})+(ok?' ✓':' ✗'):'';
+  const reife=bar(T.reife,oe,oeMax,n?mindest(n):null,rRot,l.stil||b)
+    +`<div class="wbunter">${l.stil?wbT(T.reifeZeile,{oe,stil:stilName(l.stil)}):wbT(T.reifeOhne,{oe})}${l.rt!=null&&!l.sekt?' '+sterneH(sterneVon(l.rt)):''}${n?nz(mindest(n)+'°',!rRot):''}</div>`;
+  const qual=bar(T.qual,l.qp||0,100,n?ANSPRUCH[n]:null,qRot,qSt)+`<div class="wbunter">${wbT(T.qualZeile,{qp:l.qp||0})}${n?nz(ANSPRUCH[n],!qRot):''}</div>`;
+  let satz;
+  if(P.luecke==='gaert') satz=wbT(T.gaert,{mon:gaerMon(l)});
+  else{const L=P.luecke, s=L==='oben'?T.oben:L==='rang'?wbT(T.rang,{stufe:N,rang:rangN(stufeFreiAb(n))})
+      :L==='reife'?(ohne?wbT(T.reifeM,{stufe:N}):q.oe>0?wbT(T.reifeOe,{stufe:N,n:q.oe,min:mindest(n)}):wbT(T.reifeStil,{stufe:N,stil:stilName(l.stil)}))
+      :L==='qual'?wbT(ohne?T.qualM:T.qualN,{stufe:N,n:q.qp}):L==='masch'?T.masch:'';
+    satz=(s?s+' ':'')+(b?wbT(T.best,{stufe:`<b>${STUFEN[b].name}</b>`}):T.keine)}
+  return `<div class="pruef"><h4>${T.kopf}</h4>${reife}${qual}<p>${satz}</p></div>`}
 // Stufe mit zwei Angaben (Entscheidung 3): wo man steht und was bis zur nächsten Stufe fehlt, dazu die Füllung des Balkens innerhalb der Stufe.
 function wbStufe(st,z,SW,N,fmt){if(st>=N.length-1) return {p:100,t:wbT(WB_TEXT.top,{st:N[st]})};
   const a=SW[st],b=SW[st+1]; return {p:Math.max(0,Math.min(100,(z-a)/(b-a)*100)),t:wbT(WB_TEXT.bis,{st:N[st],n:fmt(Math.max(0,b-z)),next:N[st+1]})}}
@@ -2087,8 +2111,9 @@ function vStadt(){
     // Seit 10.0: Mit Amt steht der Weinbauverband ganz oben.
     if(S.amt) h+=vVerband()+vWeltschau();
     // Wein anmelden (Entscheidung 5.3): "N Fässer warten", Rot unter derselben Bedingung wie die rote Zeile "Verdirbt in …" (ab 5 Monaten im Fass).
-    {const bald=fa.some(l=>l.fassMonate>=5);
-      h+=sKarte('anmelden',T.anmelden,kHin(...(fa.length?[bald?'rot':'gelb',fa.length===1?H.fass1:wbT(H.fassN,{n:fa.length})]:['grau',H.fassKein])),
+    // Seit 17.6.2.2 (Annahme 10): gezählt werden nur Fässer, die jetzt angemeldet werden können (anmeldbar), gärende nicht. In der Liste stehen weiter alle.
+    {const fw=fa.filter(anmeldbar), bald=fw.some(l=>l.fassMonate>=5);
+      h+=sKarte('anmelden',T.anmelden,kHin(...(fw.length?[bald?'rot':'gelb',fw.length===1?H.fass1:wbT(H.fassN,{n:fw.length})]:['grau',H.fassKein])),
         kZeilen(fa.map(l=>{const rest=8-l.fassMonate; return fz(dot(l.sorte)+lotName(l),
           `${num(l.liter)} l · ${l.oe}° Öchsle · ${LESE[l.leseart]} · Edelfäulnis ${l.edel?'ja':'nein'}${mani(l)?' · 🤫 '+maniText(l):''}`,
           `<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${mon(rest)}.</span>`,
@@ -3524,21 +3549,26 @@ const AKT={
       info:n=>`<b>${num(n)} Flaschen</b>kostet ${eur(n*flaschePreis())}`,ok:n=>{fx('stempel');zahle(n*flaschePreis());S.flaschen+=n}});
   },
   anmelden(d){
-    const l=lot(d.id);
+    const l=lot(d.id); if(!l) return;
     const M=mani(l);
-    // Oben die Stufen, die jetzt gehen. Darunter der Hinweis auf Stufen, die nur am Januar scheitern. Der Rest ist zugeklappt.
-    const A=[...REIHE].reverse().concat('feder').filter(st=>rolleDarf(l.sorte,st)).map(st=>({st,g:pruefeAnmeldung(l,st)}));
+    // Seit 17.6.2.2 (Bauplan 17.6.2, Annahme 1): Oben der Weinprüfer (prueferBox), darunter die Stufen bis zur besten, die er bestätigt, die beste als Vorschlag.
+    // Stufen über der besten gibt es nicht mehr zur Auswahl, was dazu fehlt, sagt der Weinprüfer. Darunter der Hinweis auf Stufen, die nur am Januar scheitern,
+    // zugeklappt, was gerade nur an der Anmeldung scheitert (Gebühr, Monat im Fass). Die Gärzeit nennt nur der Weinprüfer, den Federweißer nach seinem Monat keiner mehr.
+    // Die Zeile "° über der Schwelle, Preis +" ist seit 17.6.2.2 weg, weil der Öchsle-Bonus in 17.6.3 wegfällt (Maiks Entscheidung zu Frage 1), Platz für den Weinprüfer.
+    const A=[...REIHE].reverse().concat('feder').filter(st=>rolleDarf(l.sorte,st)&&!pruefeQualitaet(st,l).length).map(st=>({st,g:pruefeAnmeldung(l,st)}));
     const jan=a=>a.g.length&&S.jahr===l.jahrgang&&a.g.every(x=>/Januar/.test(x));
-    const ok=A.filter(a=>!a.g.length), spaeter=A.filter(jan), nein=A.filter(a=>a.g.length);
+    const ok=A.filter(a=>!a.g.length), spaeter=A.filter(jan), nein=A.filter(a=>a.g.length&&!jan(a)&&!(gaert(l)&&a.st!=='feder')&&!(a.st==='feder'&&l.fassMonate>1)), top=ok.length?ok[0].st:null;
     const zeile=({st,g})=>{const s=STUFEN[st],ill=M&&!maniLegal(l,st);
-      return `<div class="stufe"><div class="row"><b>${g.length?'✗':'✓'} ${s.name}</b>${g.length?'':`<button class="klein vb${ill?' wag':''}" data-a="anmeldeJa" data-id="${l.id}" data-st="${st}">${ill?`🤫 Unter der Hand (${eur(s.geb+schmier(l,st))})`:`Anmelden${s.geb?' ('+eur(s.geb)+')':''}`}</button>`}</div>${g.length?`<div class="mut">${g.map(esc).join(' · ')}</div>`:oeUeber(st,l)?`<div class="mut">${oeUeber(st,l)}° über der Schwelle, Preis +${pz(oePreisF(st,l)-1)}</div>`:''}</div>`};
-    // Seit 14.5.5: Der Weinprüfer nennt, welcher Schlüssel zur nächsten Stufe fehlt (Rang, Öchsle, Punkte), in allen Spielstufen.
-    // Gepanschter Most geht an ihm vorbei (unter der Hand, Entscheidungen 53 und 59). Platzhalter, Wortlaut in Meilenstein 17. Wagnis und Presse seit 17.6.2.1 weg.
-    const PN=M?null:prueferNaechste(l), pruefer=PN&&PN.g.length?`<div class="hilfe" style="margin:10px 0">${PRUEFER_NAECHSTE.replace('{stufe}',STUFEN[PN.st].name).replace('{fehlt}',PN.g.map(esc).join(' · '))}</div>`:'';
-    const zeilen=(ok.length?ok.map(zeile).join(''):'<div class="mut">Gerade geht keine Stufe.</div>')+pruefer
+      return `<div class="stufe"><div class="row"><b>${g.length?'✗':'✓'} ${s.name}${st===top&&!M?` <small class="mut">${PRUEFER_TEXT.vorschlag}</small>`:''}</b>${g.length?'':`<button class="klein ${st===top?'vb':'sec'}${ill?' wag':''}" data-a="anmeldeJa" data-id="${l.id}" data-st="${st}">${ill?`🤫 Unter der Hand (${eur(s.geb+schmier(l,st))})`:`Anmelden${s.geb?' ('+eur(s.geb)+')':''}`}</button>`}</div>${g.length?`<div class="mut">${g.map(esc).join(' · ')}</div>`:''}</div>`};
+    // Gepanschter Most geht am Weinprüfer vorbei (unter der Hand, Entscheidungen 53 und 59).
+    // Unter dem Vorschlag zugeklappt "Andere Stufen": die niedrigeren als eine Knopfzeile und was gerade nicht geht, damit das Fenster bei 375 x 760 nicht rollt.
+    // Gepanschter Most wie bisher je Stufe eine Zeile.
+    const tiefer=M?[]:ok.slice(1), knoepfe=tiefer.map(({st})=>`<button class="klein sec" data-a="anmeldeJa" data-id="${l.id}" data-st="${st}">${STUFEN[st].name}${STUFEN[st].geb?' ('+eur(STUFEN[st].geb)+')':''}</button>`).join('');
+    const zeilen=(M?'':prueferBox(l))+(!ok.length?'<div class="mut">Gerade geht keine Stufe.</div>':M?ok.map(zeile).join(''):zeile(ok[0]))
       +(spaeter.length?`<div class="hilfe" style="margin:10px 0">📅 Ab Januar möglich: <b>${spaeter.map(a=>STUFEN[a.st].name).join(', ')}</b>.${ok.length?' Meldest du jetzt an, verschenkst du die bessere Stufe.':''}</div>`:'')
-      +(nein.length?`<details class="stz"><summary>Nicht möglich (${nein.length})</summary>${nein.map(zeile).join('')}</details>`:'');
-    frageSheet(`${sbild('amt')}<h3>${esc(lotName(l))} anmelden</h3><p class="mut">${num(l.liter)}\u00a0l · ${l.oe}° Öchsle · ${LESE[l.leseart]} · Edelfäulnis ${l.edel?'ja':'nein'} · ${l.fassMonate} Monate im Fass</p>${M?`<p class="hilfe" style="margin:0 0 10px">🤫 Dieser Most ist ${maniText(l)}. Erlaubt ist das nur beim Tafelwein bis ${ZUCKER_ERLAUBT}\u00a0%. Alles andere geht nur unter der Hand gegen Schmiergeld, und der Wein gilt dann als gepanscht.</p>`:''}${zeilen}${mib('keller')}<div class="btns"><button class="sec" data-a="close">Schließen</button></div>`);
+      +(tiefer.length+nein.length?`<details class="stz"><summary>${PRUEFER_TEXT.andere} (${tiefer.length+nein.length})</summary>${knoepfe?`<div class="stufe tiefer"><span class="mut">${PRUEFER_TEXT.tiefer}</span>${knoepfe}</div>`:''}${nein.map(zeile).join('')}</details>`:'');
+    // Seit 17.6.2.2 ohne Leseart und Edelfäulnis in der Kopfzeile, den Weinstil der Lese nennt der Weinprüfer.
+    frageSheet(`${sbild('amt')}<h3>${esc(lotName(l))} anmelden</h3><p class="mut">${num(l.liter)}\u00a0l · ${l.oe}° Öchsle · ${l.fassMonate} ${l.fassMonate===1?'Monat':'Monate'} im Fass</p>${M?`<p class="hilfe" style="margin:0 0 10px">🤫 Dieser Most ist ${maniText(l)}. Erlaubt ist das nur beim Tafelwein bis ${ZUCKER_ERLAUBT}\u00a0%. Alles andere geht nur unter der Hand gegen Schmiergeld, und der Wein gilt dann als gepanscht.</p>`:''}${zeilen}${mib('keller')}<div class="btns"><button class="sec" data-a="close">Schließen</button></div>`);
   },
   anmeldeJa(d){
     const l=lot(d.id), st=d.st, s=STUFEN[st]; if(!l||!s) return;
