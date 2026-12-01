@@ -2059,3 +2059,39 @@ const KOMP17_TEXT={
   frost:'Nachtfrost gibt es nur im Dezember. Fällt er in die Woche, in der du liest, werden die überreifen Trauben der Spitzen-Sorte zu Eiswein.',
   lese:'Beim Lesen wählst du den Wein, welche Trauben er nimmt, folgt aus dem Weinstil.',
   kordon:'Der Kordon verliert bei Spätfrost und bei Regen im Herbst nur die Hälfte.'};
+// --- Siebenschläfer und Wettervorhersage (seit 17.5.1, Bauplan 17.5.1, Maiks Entscheidung vom 01.12.2026 "Der Jahrgang bleibt geheim, Hinweise gibt es ab dem Siebenschläfer") ---
+// Teil 3 kennt das nicht, die Zahlen sind Maiks (Regel 2 und Abweichung 5 der Meilenstein-Notiz 17.5). Alles steht am 1. Januar fest (jahrgang, vhJahr in kern.js,
+// fest Themen 19 Zeichen, 20 Bauernregel, 21 Wetterfrosch, 22 Wetterwarte), Kaufen deckt nur auf (Annahme 1). Nie Math.random (Annahme 2).
+// Monat: Der Siebenschläfer (27. Juni) steht im Winzerboten zu Beginn Juli, gekauft wird im Juli. SIEBEN_MONAT ist Monat im Code (0 bis 11, Juli also 6, Regel 9, Annahme 5).
+const SIEBEN_MONAT=6;
+// Zeichen des Jahres (Maik 01.12.2026, "Laune des Wetters"): in ZEICHEN_TREU Prozent der Jahre der echte Jahrgang, sonst ein anderer nach der echten Häufigkeit (vhFremd).
+const ZEICHEN_TREU=80;
+// Treffer gegen den echten Jahrgang in Prozent, über alle Phasen (Maik 01.12.2026: 4, 6 und 8 von 10, "Das sind runde Zahlen"). Nur Ziel der Rechnung, das Spiel nennt sie nie.
+const VH_ZIEL={bauer:40,frosch:60,warte:80};
+// Lese-Quoten in Prozent: so oft liest die Quelle die Zeichen richtig, sonst nennt sie einen anderen Jahrgang als die Zeichen (vhFremd). Ausgerechnet in 17.5.1.2
+// mit _vh1751.js aus VH_ZIEL und ZEICHEN_TREU (Annahme 3): Treffer = Treue*Lesen + (1-Treue)*(1-Lesen)*q, q ist die Chance, dass ein Fremdwurf zufällig den echten trifft.
+// Die Wetterwarte erreicht 80 nur mit 100 (Annahme 3: dann gilt 100). Stellschraube, Feinschliff in 17.7.
+const VH_LESEN={bauer:46,frosch:73,warte:100};
+// Preise je Rang (Index wie RAENGE, 0 Neuling bis 9 Präsident) und Quelle, in Euro. Gerechnet in 17.5.1.5 aus dem Wert der Vorhersage (Annahme 15):
+// mittlerer Mehrwert je Kauf und Rang mal VH_AUFSCHLAG, auf runde Beträge, mit dem Rang steigend, der Wetterfrosch höchstens VH_FROSCH_ANTEIL der Wetterwarte.
+// Platzhalter bis 17.5.1.5. Gleich in allen drei Spielstufen (Maik 01.12.2026, Frage 3 A). Stellschraube, Feinschliff in 17.7.
+const VH_PREIS={frosch:[500,1000,1500,2000,2500,3000,3500,4000,4500,5000],warte:[1000,2000,3000,4000,5000,6000,7000,8000,9000,10000]};
+const VH_AUFSCHLAG=1.3;        // Stellschraube (Annahme 15): Preis = Mehrwert je Kauf mal Aufschlag, so lohnt blindes Kaufen nicht (Maik 01.12.2026, "Preise als Wagnis")
+const VH_FROSCH_ANTEIL=.5;     // Stellschraube (Annahme 15): Wetterfrosch höchstens halb so teuer wie die Wetterwarte (Maik: "deutlich günstiger")
+// Platzhalter-Texte (Annahme 7 bis 9 und 13, Wortlaut 17.8, Regel 12): Keiner nennt, wie oft eine Vorhersage stimmt (Maiks Entscheidung 3).
+// SIEBEN_TEXT: der Spruch der Bauernregel je angesagtem Jahrgang, das Jahrhundertjahr unverwechselbar. kurz: was auf dem Klemmbrett nach "Siebenschläfer:" steht.
+const SIEBEN_TEXT={
+  normal:{spruch:'Wie das Wetter am Siebenschläfer sich verhält, ist es sieben Wochen lang bestellt: ein Herbst wie jeder andere.',kurz:'ein Herbst wie jeder andere'},
+  warm:{spruch:'Ist der Siebenschläfer heiß und klar, wird der Herbst ein süßes Jahr.',kurz:'ein warmer Herbst'},
+  kuehl:{spruch:'Weht am Siebenschläfer kühler Wind, bleibt der Herbst ein frostig Kind.',kurz:'ein kühler Herbst'},
+  nass:{spruch:'Regnet es am Siebenschläfer Tag, regnet es im Herbst noch lange nach.',kurz:'ein nasser Herbst'},
+  jh:{spruch:'Glänzt der Siebenschläfer wie pures Gold, ist dir der Herbst wie seit hundert Jahren nicht hold!',kurz:'ein goldener Herbst wie seit hundert Jahren nicht'}};
+// Die beiden Vorhersagen zum Kaufen: Zeichen, Name, Satz mit {name} (JAHRGANG_TEXT[..].name) und dem kurzen Namen für die Klemmbrett-Zeile.
+const VH_QUELLEN={
+  frosch:{sym:'🐸',name:'Wetterfrosch',kurz:'Frosch',satz:'Der Wetterfrosch quakt: Es wird ein {name}.',fragen:'Der Wetterfrosch vom Dorfbrunnen schaut in den Himmel und quakt dir seine Ansage.'},
+  warte:{sym:'🔭',name:'Wetterwarte',kurz:'Wetterwarte',satz:'Die Wetterwarte meldet: Es wird ein {name}.',fragen:'Die Wetterwarte auf dem Berg rechnet mit ihren Messungen und schickt dir ihre Ansage.'}};
+const SIEBEN_UI={bote:'☀️ Siebenschläfer: Die Bauernregel sagt „{spruch}“',zeile:'Siebenschläfer:',titel:'Siebenschläfer',bauer:'Die Bauernregel',
+  kauf:'Bis Ende Juli kannst du einmal nachfragen.',vorbei:'Gefragt wird nur im Juli.',nicht:'nicht gefragt',fragen:'Fragen',geld:'Zu wenig Geld',
+  bild:'herbst',herbst:'Das haben sie im Sommer gesagt:'};
+// Weinlexikon, Kapitel Gebiet neben "Jahrgang" (Annahme 13), ohne Quoten.
+const SIEBEN_WISSEN='Am Siebenschläfer, dem 27. Juni, sagt eine alte Bauernregel den Jahrgang voraus, sie steht im Winzerboten vom Juli. Im Juli kannst du zusätzlich den Wetterfrosch und die Wetterwarte fragen, das kostet Geld. Alle drei können sich irren, auch wenn sie dasselbe sagen. Was sie gesagt haben, steht bis Dezember auf dem Klemmbrett unter „Lage“.';
