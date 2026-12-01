@@ -1934,7 +1934,7 @@ const FENSTER_BILD={
   // Kellerei
   ein_keller:'panorama-keller-teil-1.jpg', k_keltern:'kellerkarte-keltern.webp', k_faesser:'kellerkarte-fass.webp', k_abfuellen:'maschkarte-abfuell.webp',
   k_flaschen:'lagerkarte-flaschen.webp', k_sekt:'kellerkarte-sekt.webp', k_zuckern:'kellerkarte-zuckern.webp', k_pruefer:'kontrolle.jpg', wl_alle:'kellerbuch.jpg',   // seit 17.3.5.1 ohne Lager (l_fassraum, l_flaschen, ein_lager, k_vorrat)
-  l_ausbau:'lagerkarte-ausbau.webp',   // Notlösung, bestellt bei Timo: kellerkarte-ausbau, Mail 1
+  k_ausbau:'lagerkarte-ausbau.webp',   // seit 17.3.5.3 k_ausbau (bis dahin l_ausbau), Notlösung, bestellt bei Timo: kellerkarte-ausbau, Mail 1
   // Leute und Maschinen
   leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
   kopf_handel:'manager-handel.jpg', kopf_weingut:'manager-weingut.jpg', leute_helfer:'leute-erntehelferin.jpg', leute_lagerarb:'manager-keller.jpg',   // seit 17.3.4.1

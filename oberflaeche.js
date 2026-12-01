@@ -1550,7 +1550,6 @@ function wbPanel(iId){
   if(iId==='ein_maschinen') return wbPanelMaschHand();   // seit 17.3.4.2
   if(/^k_/.test(iId)) return wbPanelKeller(iId.slice(2));   // seit 16.5.2
   if(/^wl_/.test(iId)) return wbPanelWein(iId.slice(3));   // seit 16.5.5
-  if(/^l_/.test(iId)) return wbPanelLager(iId.slice(2));   // seit 16.5.6
   if(ST_PANEL[iId]) return wbPanelStadt(iId);   // seit 16.6.2, Karten der Stadt
   const id=iId.replace(/^feld_/,''), f=S.felder[id], so=SORTEN[id], m=S.monat, P=WB_TEXT;
   if(!f||!so) return '';
@@ -1800,7 +1799,9 @@ function kellerArbeit(){
     +(einZu('flaschen')?'':kFlaschen());
 }
 // Seit 17.3.5.1: darunter Sektkeller, Kellerausbau und die Hintertür (Fenster-Plan, Kellerei Nr. 5 bis 9).
-function kellerUnten(){return (sektRang()?kSekt():'')+lAusbau()+vSabotage()}
+// Seit 17.3.5.3: Sektkeller nach SICHT (Gesellenjahre und Meisterprüfung ab Rang 3 grau mit Schloss, sonst aus bis frei), dann Kellerausbau und Hintertür.
+function kellerUnten(){const sv=sicht('k_sekt',sektRang()), K=WB_TEXT.keller;
+  return (sv==='da'?kSekt():sv==='grau'?wbKarte('k_sekt',K.sekt,'',wbGrauKopf(R_SEKT),'',{gesperrt:1,iId:'k_sekt',iName:K.sekt}):'')+kAusbau()+vHintertuer()}
 // Info-Panel einer Keller-Karte (Entscheidung 1): Zustand, Kosten, als Tipp der Erklärtext des alten Fensters mit dem Buchkapitel.
 function wbPanelKeller(k){
   const K=WB_TEXT.keller, bel=fassBelegt(), tr=S.lots.filter(l=>l.status==='trauben'), fa=S.lots.filter(l=>l.status==='fass');
@@ -1812,6 +1813,8 @@ function wbPanelKeller(k){
   // Seit 17.3.5.1 mit dem Fassraum und den leeren Flaschen aus dem aufgelösten Lager (bis dahin wbPanelLager), Buchkapitel lager.
   else if(k==='faesser'){z=wbKv(K.weine,fa.length)+wbKv(K.angemeldet,fa.filter(l=>l.stufe).length)+fr+wbKv(LT.betreut,`${num(fassKap())} l`)+wbKv(LT.moeglich,`${num(Math.max(0,fassKap()-S.fassraum))} l`);
     c=kf+kl; t=K_I.abfuellen()+'<br><br>'+L_I.fassraum()}
+  else if(k==='ausbau'){const KA=S.keller||0, pr=KELLER_PREISE[KA]; titel=LT.ausbau; buch='lager';   // seit 17.3.5.3, bis dahin wbPanelLager
+    z=wbKv(LT.ausgebaut,wbT(LT.stufe,{k:KA,n:KELLER_PREISE.length}))+(KA?wbKv(LT.zuletzt,KELLER_NAMEN[KA-1]):''); c=pr!=null?wbKv(wbT(LT.naechste,{name:KELLER_NAMEN[KA]}),eur(pr)):''; t=L_I.ausbau()}
   else if(k==='flaschen'){const voll=S.lots.filter(l=>l.status==='flasche').reduce((a,l)=>a+l.liter,0);
     z=wbKv(LT.platz,wbT(LT.flUnter,{n:num(S.flaschen),ges:num(flKap())}))+wbKv(LT.moeglich,num(Math.max(0,flKap()-S.flaschen)))+wbKv(WB_TEXT.wein.flaschen,num(voll)); c=kl; t=L_I.flaschen(); buch='lager'}
   else if(k==='sekt'){const A=sektAufHefe(); z=wbKv(K.sekt,S.sektkeller?'gekauft':'noch nicht gekauft')+wbKv(K.sektHefe,A.length)+(S.sektAnlage?wbKv(SEKT_ANLAGE_NAME,'gebaut'):'');
@@ -1830,18 +1833,16 @@ function wbPanelKeller(k){
   else return '';
   return wbPanelRahmen(titel,wbAbschnitt('🛢️',WB_TEXT.zustand,z)+wbAbschnitt('🪙',WB_TEXT.kosten,c)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${t}</p>${mib(buch)}`));
 }
-// Lager (seit 7.4 auf dem Fenster-Baustein): Fässer, Flaschen, Kellerausbau. Der Zustand steht als Zeilen im Fenster, die Erklärungen im i.
-// Was der Kellermeister von selbst kauft, steht als kurzer Hinweis im Fenster, ob er dafür Lagerarbeiter einstellt, im i.
-// Seit 16.5.6 (Bauplan 16.5, Entscheidung 3): Karten im Kartenbaustein auf dem Holzbrett unter "Deine Weine", Kennungen l_fassraum, l_flaschen, l_ausbau (k_faesser ist die
-// Karte der Weine im Fass im Keller). Bilder aus Timos Kellerbildern (fassgang, panorama-keller-teil-4, keller), Design entschieden. Zu: Hinweis und Balken, auf: die Zeilen
-// und Knöpfe von bisher (kaufFass, kaufFlaschen, kellerAus) mit denselben Bedingungen, das i öffnet das Info-Panel (wbPanelLager). Platzhalter, Wortlaut in Meilenstein 17.
-const lKarte=(k,titel,klein,kopf,auf)=>wbKarte('l_'+k,titel,klein,kopf,auf,{bild:'lagerkarte-'+k,bildArt:'webp',iId:'l_'+k,iName:titel});
+// Lager (seit 7.4 auf dem Fenster-Baustein, seit 16.5.6 Karten l_fassraum, l_flaschen, l_ausbau): seit 17.3.5 aufgelöst (Bauplan 17.3.5, Entscheidung 1).
+// Fassraum steht in der Karte Fässer, die leeren Flaschen in der Karte Flaschen (17.3.5.1), der Kellerausbau als Karte k_ausbau unter dem Sektkeller (17.3.5.3).
+// Die Erklärtexte L_I bleiben die Tipps in den Info-Panels dieser Karten. Platzhalter, Wortlaut in Meilenstein 17.
 const L_I={
   fassraum:()=>{const KM=MGR_BEREICHE.weingut.name, mk=aufgabeAktiv('fass'), la=aufgabeAktiv('lager'); return `Fassraum brauchst du zum Keltern, kauf ihn am besten vor der Lese. ${ALLEIN_FASS?`${num(ALLEIN_FASS)} l betreust du selbst, jeder Kellermensch ${num(FASS_JE_LAGERARB)} l dazu`:`Ein Kellermensch betreut ${num(FASS_JE_LAGERARB)} l Fassraum`}. Der Preis schwankt jeden Monat.${mk?` Dein ${KM} kauft beim Keltern nur so viel, wie gerade fehlt.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
   flaschen:()=>{const KM=MGR_BEREICHE.weingut.name, mf=aufgabeAktiv('flaschen'), la=aufgabeAktiv('lager'); return `Leere Flaschen brauchst du zum Abfüllen, ein Liter je Flasche. Kauf sie am besten vor dem Abfüllen. ${ALLEIN_FL?`${num(ALLEIN_FL)} leere Flaschen betreust du selbst, jeder Kellermensch ${num(FLASCHEN_JE_LAGERARB)} dazu`:`Ein Kellermensch betreut ${num(FLASCHEN_JE_LAGERARB)} leere Flaschen`}, mit der Abfüllanlage im Einsatz ${num(ABF_FLASCHEN)}. Der Preis schwankt jeden Monat.${mf?` Dein ${KM} kauft beim Abfüllen nur so viele, wie gerade fehlen.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
   ausbau:()=>'Jede Stufe lässt Prädikatsweine und Eiswein einen Monat früher verkaufsreif werden, und jeder Wein gewinnt beim Reifen in der Flasche schneller an Wert.'+kellerRangText()};
 // Kellerausbau: vor der ersten Freigabe ausgeblendet wie bisher (das Fenster war zu und damit unsichtbar), sonst Stand, Schloss oder Ausbauen.
-function lAusbau(){
+// Seit 17.3.5.3 eine Karte der Kellerei (k_ausbau, bis dahin l_ausbau im Lager), Bild nach FENSTER_BILD (Notlösung bis Timos kellerkarte-ausbau), Befehl kellerAus wie bisher.
+function kAusbau(){
   const T=WB_TEXT.lager, K=S.keller||0, pr=KELLER_PREISE[K], N=KELLER_PREISE.length;
   if(pr!=null&&!K&&!kellerFrei(0)) return '';
   const fertig=pr==null, zu=!fertig&&!kellerFrei(K);
@@ -1850,15 +1851,7 @@ function lAusbau(){
   const auf=(K?`<div class="kv"><span>Prädikat und Eiswein</span><span>${K} ${K===1?'Monat':'Monate'} früher reif</span></div>`:'')
     +(fertig?`<div class="fleer" style="margin-top:6px">Dein Keller ist fertig ausgebaut.</div>`:zu?`<div class="fleer" style="margin-top:6px">🔒 Stufe ${K+1} (${KELLER_NAMEN[K]}) kannst du mit ${kellerMit(K)} im Kellerbuch ausbauen.</div>`
       :kKn(pk('kellerAus','Ausbauen',eur(pr),{klein:KELLER_NAMEN[K],arm:S.geld<pr})));
-  return lKarte('ausbau',T.ausbau,wbT(T.stufe,{k:K,n:N}),kopf,auf);
-}
-// Info-Panel einer Lager-Karte: Zustand, Kosten, als Tipp der alte i-Text mit dem Buchkapitel lager.
-function wbPanelLager(k){
-  const T=WB_TEXT.lager, bel=fassBelegt(), K=S.keller||0, pr=KELLER_PREISE[K];
-  let z='', c='', t='';
-  if(k==='ausbau'){z=wbKv(T.ausgebaut,wbT(T.stufe,{k:K,n:KELLER_PREISE.length}))+(K?wbKv(T.zuletzt,KELLER_NAMEN[K-1]):''); c=pr!=null?wbKv(wbT(T.naechste,{name:KELLER_NAMEN[K]}),eur(pr)):''; t=L_I.ausbau()}
-  else return '';
-  return wbPanelRahmen(T[k],wbAbschnitt('📦',WB_TEXT.zustand,z)+wbAbschnitt('🪙',WB_TEXT.kosten,c)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${t}</p>${mib('lager')}`));
+  return kKarte('ausbau',T.ausbau,kopf,auf,{klein:wbT(T.stufe,{k:K,n:N})});
 }
 // Hintertür im Keller (seit 7.4 auf dem Fenster-Baustein): Zuckern und Wässern (Verschneiden seit 15.6.9 raus), darunter der Weinprüfer als Zustand. Die Sabotage ist seit 13.5.9 raus.
 // Seit 16.5.4 (Bauplan 16.5, Entscheidung 2): Karten im Kartenbaustein unten im Keller, Kennungen k_zuckern und k_pruefer (k_verschneiden fällt beim Zusammenführen
@@ -1885,7 +1878,8 @@ function kPruefer(){
     +(C.scharf?wbInfo(`🔍 ${K.kiekerZ}`,'','rot'):'');
   return kKarte('pruefer',K.pruefer,kopf,`<div class="wbklein">${K_I.pruefer()}</div>`,{unter});
 }
-function vSabotage(){
+// Seit 17.3.5.3 heißt vSabotage nach ihrem Inhalt vHintertuer (Bauplan 17.3.5, Annahme 6). Die Karten stehen in keiner Spielstufe grau (Entscheidung 6).
+function vHintertuer(){
   // Seit 14.4.6: Im 1. Akt ist die Hintertür zu, sie geht mit dem Rang FREI.hintertuer auf. Platzhalter, Wortlaut in Meilenstein 17.
   // Seit 16.5.1 steht vorher im Keller nichts davon, auch keine Karte "Die Hintertür ist zu" (KONTR_TEXT.zu bleibt für Buch und Spielführer).
   if(!hinterOffen()) return '';
@@ -2365,7 +2359,7 @@ const FU_ZEIG={
   // Paket B: Rang-Neuheiten. Beim Befördern leuchtet der Knopf des Managers im Arbeitsamt.
   'r3-1':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen'),fiSel('makler')]},
   'r3-2':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
-  'r3-3':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_ausbau"]']},   // seit 16.5.6 das i der Karte Kellerausbau
+  'r3-3':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_ausbau"]']},   // seit 16.5.6 das i der Karte Kellerausbau, seit 17.3.5.3 k_ausbau
   'r3-4':{tab:'stadt',sub:'amt',sel:[fiSel('spenden')]},
   'r4-1':{tab:'gut',sub:'leute',karte:'kopf_handel',sel:['[data-a="mgr"][data-id="handel"]','#wb_kopf_handel']},   // seit 17.3.4.1 die Kopf-Fenster im Ort Leute (Einstellungen-Knopf)
   'r4-2':{tab:'stadt',sub:'handel',sel:[fiSel('markt')]},
