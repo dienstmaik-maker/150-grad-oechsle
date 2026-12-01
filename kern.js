@@ -54,7 +54,7 @@ const inErziehung=id=>((S.felder[id]||{}).pflSt||0)<1;
 const vollDa=h=>maschEinsatz(h).some(m=>mTyp(m)===MASCH.gross);
 const formMasch=id=>{const m=FORMEN[formVon(id)].masch; return m===1||(m==='voll'&&vollDa())};
 // Darf die Maschine in den Weinberg (Lese und Laubschneider)? Dazu nie an der Mosel (Annahme 18).
-const maschDarf=id=>!R().steil&&formMasch(id);
+const maschDarf=id=>formMasch(id); // seit 17.4.1.6 ohne Steillage
 // Reben, die von Hand gelesen werden (seit 14.2.4 nach der Form statt nur die Spitzen-Sorte).
 function handLeseReben(){return weinberge().filter(id=>!maschDarf(id)).reduce((a,id)=>a+S.felder[id].reben,0)}
 // Rebschnitt je Hektar nach der Form, in der Erziehung bis Rebstock haErz (Annahme 11).
@@ -92,7 +92,7 @@ function deckel(id){const f=S.felder[id]||{}; return DECKEL_BASIS[rolleK(id)]+BO
 function oeGrenze(id){const f=S.felder[id]; return f&&f.edel&&rolleK(id)==='spitze'?(f.rosin?OE_MAX:EDEL_OE_MAX):deckel(id)}
 // Klima je Weinberg (Nachtrag zu 14.5.4, Maik 25.11.2026): Lage plus Sorte plus Gebiet, die Spitzenlage mit ihrem eigenen Wert. Gerundet auf ganze Grad.
 // Seit dem Nachtrag zu 14.5 (jede Lage eine Sorte) steht jeder Weinberg auf genau seiner Lage (lageVon), bis dahin zählte der Schnitt nach Reben.
-const gebietKlima=r=>r.warm>0?'warm':r.warm<0?'kuehl':'mittel';
+const gebietKlima=r=>r.klima; // seit 17.4.1.6 die Klimagruppe nach Konzept 17 (REGIONEN[..].klima), bis dahin nach dem Feld warm
 function klimaLagen(id){return istSL(id)?{spitzenlage:1}:{[lageVon(id)]:1}}
 function klimaOe(id){const A=klimaLagen(id); return Math.round(Object.keys(A).reduce((a,lg)=>a+A[lg]*KLIMA_LAGE[lg],0)+KLIMA_SORTE[rolleK(id)]+KLIMA_GEBIET[gebietKlima(R())])}
 // In Worten für den Weinberg, ohne Zahlen. Platzhalter, Wortlaut in Meilenstein 17.
@@ -158,8 +158,7 @@ const leuteStName=(k,n)=>(LEUTE_ST[k].stufen||[])[n-1]||`${LEUTE_ST[k].name} Stu
 const leuteBringt=i=>LEUTE_K.flatMap(k=>[1,2,3].filter(n=>FREI[k+n].r===i&&!FREI[k+n].ab&&!FREI[k+n].tat).map(n=>`${leuteStName(k,n)}: ${LEUTE_ST[k].kann[n-1]}`));
 // Seit 13.5.1: Maschinen kommen über FREI (Schlüssel masch_ und der Typ).
 // Seit 14.2.4 auch kein Laubschneider an der Mosel, dort gibt es den Sommerschnitt von Hand (Annahme 18).
-const maschSteil=id=>R().steil&&MASCH[id]&&(MASCH[id].ernte||id==='laub');
-const maschFrei=id=>frei('masch_'+id)&&!maschSteil(id), maschFreiText=id=>maschSteil(id)?'nie in der Steillage':freiText('masch_'+id);
+const maschFrei=id=>frei('masch_'+id), maschFreiText=id=>freiText('masch_'+id); // seit 17.4.1.6 ohne Steillage
 const rolleDarf=(id,st)=>{const rl=id&&SORTEN[id]?SORTEN[id].rolle:null; return !rl||!WEIN_ROLLE[rl]||WEIN_ROLLE[rl].includes(st)};
 // Seit 13.2.4: Rebschnitt von Hand. Kosten nach den Hektar der Sorte, möglich von Januar bis April, einmal im Jahr.
 // Seit 14.2.4 nach der Erziehungsform (schnittHa), SCHNITT_HA bleibt der Wert des Flachbogens.
@@ -427,13 +426,13 @@ function pflegeF(z){return PFLEGE.find(p=>z>=p[0])[1]}
 // Seit 14.6.8 (Maik 25.11.2026, Antwort zu D3): Eine Erntemaschine ohne Weinberg mit passender Form (bepflanzt) steht still und belegt keinen Fahrer, in allen
 // Spielstufen. Passend nach der Maschinen-Regel (FORMEN.masch): Flachbogen jede Erntemaschine, Kordon nur der Vollernter, Einzelpfahl keine, an der Mosel keine.
 // Bis 14.6.7 stand sie "im Einsatz" und band einen Fahrer. Die anderen Maschinen passen immer.
-function maschFormReben(T){if(!T.ernte) return null; if(R().steil) return 0;
+function maschFormReben(T){if(!T.ernte) return null;
   return weinberge().reduce((a,id)=>{const f=S.felder[id], x=FORMEN[formVon(id)].masch; return a+(f&&f.reben&&(x===1||x==='voll'&&T===MASCH.gross)?f.reben:0)},0)}
 // Seit 15.1.1 (Maik 25.11.2026, Bauplan 15.1 Annahme 1): Für den Laubschneider gilt dieselbe Regel. Er darf in einen Weinberg nach maschDarf (Flachbogen immer,
 // Kordon nur mit dem Vollernter im Einsatz, Einzelpfahl nie, an der Mosel nie). Ohne bepflanzten Weinberg, in den er darf, steht er still und belegt keinen Fahrer,
 // in allen Spielstufen. Bis 15.1.0 stand er "im Einsatz", band einen Fahrer und meldete im Juli einen Sommerschnitt ohne geschnittenen Weinberg.
 // voll: ob ein Vollernter im Einsatz ist. Ohne Angabe nach der Verteilung der Erntemaschinen (ernteVerteilung), die den Laubschneider nicht braucht.
-function laubFormReben(voll){if(R().steil) return 0; if(voll==null) voll=ernteVerteilung().E.some(m=>mTyp(m)===MASCH.gross);
+function laubFormReben(voll){if(voll==null) voll=ernteVerteilung().E.some(m=>mTyp(m)===MASCH.gross);
   return weinberge().reduce((a,id)=>{const f=S.felder[id], x=FORMEN[formVon(id)].masch; return a+(f&&f.reben&&(x===1||x==='voll'&&voll)?f.reben:0)},0)}
 const maschPasst=ma=>{const T=mTyp(ma); return T.ernte?maschFormReben(T)>0:T===MASCH.laub?laubFormReben()>0:true};
 // Maschinen, die laufen können, sobald ihre Leute da sind: nicht ausgefallen und mit passendem Weinberg.
@@ -891,8 +890,7 @@ function erbAnsehen(){return spBuerger(genNr())&&spLohn(8)?SP_ERBE:ERB_ANSEHEN}
 // Seit 10.3 (A21): Wer die achte Spende selbst gemacht hat, startet im Verband mit SP_STIMM mehr Stimmung, beim Amtsantritt, nach jeder Wahl und nach einer Abwahl.
 const spStimm=()=>spLohn(8)?SP_STIMM:0;
 function ladenEigen(){return Math.round(LADEN_EIGEN*(spLohn(6)?SP_LADEN:1))}
-// Seit 13.4.1: festF des Gebiets (Württemberg) auf das Ansehen aus Festen.
-function festAns(F){return F.ans*(F===FESTE.hoffest&&spLohn(7)?SP_HOFFEST:1)*(R().festF||1)}
+function festAns(F){return F.ans*(F===FESTE.hoffest&&spLohn(7)?SP_HOFFEST:1)}
 function spDorfLohn(){const a=S.loehne&&S.loehne.helfer; return S.spDorf===S.jahr&&S.monat>=SP_DORF_VON&&S.monat<=SP_DORF_BIS&&a&&a.length?a[a.length-1]:0}
 function altSpende(){if(!S.spenden) S.spenden=[]; if(S.spJahr==null) S.spJahr=0}
 // Eine Rate zahlen. Ist der Betrag voll, kommen Ansehen, Ehrung, Belohnung, die kleine Feier und der Artikel im nächsten Winzerboten.
@@ -998,7 +996,7 @@ function neuerWettbewerb(typ){
   const d=DIFF[S.schwer].feld, bund=typ==='bund', F=[], namen=misch(GUETER);
   // Seit 14.5.7 (Entscheidung 36): die Felder WETT_FELD_PLUS höher, Landesprämierung 48 bis 74, Bundeswettbewerb 60 bis 84 vor Spielstufe und Gegnern.
   for(let i=0;i<(bund?8:9);i++) F.push({name:namen[i],p:(bund?rint(20,44):i<2?rint(20,34):rint(8,26))+WETT_FELD_PLUS+d});
-  for(const g of S.gegner) if(bund||g.region===S.region){const t=GEGNER_TYP[g.typ];F.push({name:g.name,ki:g.id,p:rint(t.ws[0],t.ws[1])+Math.round(g.rang*(bund?1.1:.85))+(bund?4:0)+d+(REGIONEN[g.region].wettPlus||0)})}
+  for(const g of S.gegner) if(bund||g.region===S.region){const t=GEGNER_TYP[g.typ];F.push({name:g.name,ki:g.id,p:rint(t.ws[0],t.ws[1])+Math.round(g.rang*(bund?1.1:.85))+(bund?4:0)+d})}
   S.wett={typ,feld:F,ein:null,zufall:rint(-4,4)};
 }
 // Seit 14.5.7 (Entscheidung 36, Annahmen 24 bis 28): die Jury wertet Qualität plus Wert der Weinstufe (STUFEN.jury, Sekt SEKT_JURY) plus Flaschenreife
@@ -1011,7 +1009,7 @@ const juryGrund=(l,mitReife)=>Object.values(juryTeile(l,mitReife)).reduce((a,b)=
 function juryText(l,mitReife){const t=juryTeile(l,mitReife), n={stufe:l.sekt?'Sekt':'Weinstufe',reife:'Flaschenreife',oe:'Öchsle',jh:'Jahrhundertwein',med:'Medaillen',sekt:'Hefelager'};
   return `${juryGrund(l,mitReife)} Punkte: Qualität ${t.qual}`+Object.keys(n).filter(x=>t[x]).map(x=>`, ${n[x]} ${t[x]>0?'+':'−'}${Math.abs(t[x])}`).join('')}
 // Punkte eines Weins im laufenden Wettbewerb. Stehen beim Einreichen fest.
-function wettPunkte(l){const w=S.wett;return juryGrund(l,w.typ!=='land')+w.zufall+(R().wettPlus||0)}
+function wettPunkte(l){const w=S.wett;return juryGrund(l,w.typ!=='land')+w.zufall}
 // Wertung zu Beginn des Monatswechsels nach der Ausschreibung, das Ergebnis kommt als Thema in die Zeitung.
 // Medaille und Qualitätspunkte bekommt der Wein nur, wenn er noch im Keller ist. Ansehen und Preisgeld gibt es immer.
 // Seit 13.6.3 nur noch Landesprämierung und Bundeswettbewerb, die Weltweinschau wertet schauAuswerten.
@@ -1067,7 +1065,7 @@ function kroneFehltText(kl,art='lang'){const f=kroneFehlt(kl); if(!f.length) ret
 // Regeln wie bisher: abgefüllt, nicht gepanscht, lange genug gelagert, dazu die Klasse. Seit dem Nachtrag vor 14.6.1 für die Raritäten-Krone alle drei Sorten verkauft.
 function schauFaehig(l,s=S.schau){return !!(s&&l&&l.stufe&&!l.pansch&&l.status==='flasche'&&l.flMonate>=lager(l).min&&kroneWein(l,s.kl)&&!kroneFehlt(s.kl).length)}
 // Es zählen die Punkte wie bisher (mit Reife), seit 14.2.6 auch beim Jahrhundertwein seine eigenen. Sie stehen beim Einreichen fest.
-function schauPunkte(l,s=S.schau){return juryGrund(l,1)+s.zufall+(R().wettPlus||0)}
+function schauPunkte(l,s=S.schau){return juryGrund(l,1)+s.zufall}
 function schauNeu(){
   const kl=kroneKl(); if(kl==null) return;
   const K=KRONEN[kl], d=DIFF[S.schwer].feld, namen=misch(WELT_GUETER).slice(0,8);
@@ -1165,14 +1163,13 @@ function landSatz(){if(!LAND_SATZ_STUFEN.includes(S.schwer)||!(DIFF[S.schwer]||{
 function auktionHa(){const r=Math.random();return r<.4?1:r<.73?2:r<.95?3:r<.995?5:10}
 function neueAuktion(spitze,haFest){
   if(spitze){const B=misch(NACHBARN).slice(0,3).map(n=>({name:n,limit:rint(64,144)*5000})); S.auktion={ha:SPITZE_HA,lage:'sued',start:SPITZE_START,schritt:10000,gebot:SPITZE_START,fuehrer:B[rint(0,2)].name,bieter:B,ende:null,text:'',phase:0,spitze:1}; return}
-  // Seit 13.4.1: aukPreisF des Gebiets (Rheinhessen) auf Startgebot und alle Gebote, so wird das Land günstiger.
   // Seit 13.3.7: haFest gibt die Größe des Loses vor (vor dem Winzer AUK_FRUEH_HA).
   // Seit 13.4.9: Lage des Loses nach Rang (aukLage), ein Südhang-Los höchstens so groß, wie suedRest() erlaubt, der Preis mal Faktor je Akt und Lage.
   // Seit 14.4.5: Das Los wird auf deinen Rest bis zum Deckel der Lage gekürzt (landRest). Ist in keiner Lage ein ganzer Hektar frei, bleibt es, wie es ist, und du darfst nicht mitbieten.
   // Nachtrag zu 14.5: Ist eine sichere Lage dran (aukSicherLage), bringt das Los sie, ohne zu würfeln.
   // Seit 14.6.8: S.aukSicher merkt die Nummer des Loses (S.aukNr), die Wiederholung kommt erst AUK_SICHER_WIEDER Lose später.
   const sich=aukSicherLage(); if(sich) (S.aukSicher=S.aukSicher||{})[sich]=S.aukNr||0; S.aukNr=(S.aukNr||0)+1;
-  const lage=sich||aukLage(), ha0=haFest||auktionHa(), rest=Math.floor(landRest(lage)+1e-9), ha=rest>=1?Math.min(ha0,rest):ha0, pf=(R().aukPreisF||1)*aukLageF(lage)*landF(), start=Math.round(ha*8000*pf/500)*500, B=misch(NACHBARN).slice(0,rint(2,3)).map(n=>({name:n,limit:Math.round(ha*rnd(11000,30000)*pf/500)*500}));
+  const lage=sich||aukLage(), ha0=haFest||auktionHa(), rest=Math.floor(landRest(lage)+1e-9), ha=rest>=1?Math.min(ha0,rest):ha0, pf=aukLageF(lage)*landF(), start=Math.round(ha*8000*pf/500)*500, B=misch(NACHBARN).slice(0,rint(2,3)).map(n=>({name:n,limit:Math.round(ha*rnd(11000,30000)*pf/500)*500}));
   for(const g of S.gegner) if(g.region===S.region){
     const t=GEGNER_TYP[g.typ];
     // Der Zufall wird immer gezogen, auch wenn der Gegner am Deckel ist und nicht mitbietet.
@@ -1184,7 +1181,7 @@ function neueAuktion(spitze,haFest){
   S.auktion={ha,lage,start,schritt:Math.max(500,Math.round(start*.1/500)*500),gebot:start,fuehrer:offen.length?offen[rint(0,offen.length-1)].name:null,bieter:B,ende:null,text:'',phase:0};
 }
 // Seit 13.3.7 (Nachtrag 3): Chance je Auktionsmonat. Vor dem Winzer im Schnitt ein Los alle AUK_FRUEH_JAHRE Jahre, danach AUK_CHANCE wie bisher.
-function aukChance(){return (frei('auktion_oft')?AUK_CHANCE:1/(AUK_FRUEH_JAHRE*AUK_MONATE.length))*(R().aukF||1)}
+function aukChance(){return (frei('auktion_oft')?AUK_CHANCE:1/(AUK_FRUEH_JAHRE*AUK_MONATE.length))}
 // Das erste Angebot ab dem Jungwinzer: Kam noch keins und wäre der nächste Auktionsmonat später als AUK_ERST_JAHRE Jahre nach dem Aufstieg, kommt es jetzt.
 // Seit 14.4.2: Vor dem ersten Angebot ab dem Jungwinzer liegen mindestens AUK_ERST_AB Jahre, so lange kommt gar kein Los.
 function aukErstSperre(){const m0=(S.rangMon||{})[R_AUKTION]; return S.rang>=R_AUKTION&&!S.aukErst&&m0!=null&&S.jahr*12+S.monat<m0+12*AUK_ERST_AB}
@@ -1337,7 +1334,7 @@ const spitzeId=id=>(SORTEN[id]||{}).rolle==='spitze';
 function handReben(){return R().sorten.filter(spitzeId).reduce((a,id)=>a+S.felder[id].reben,0)+slFl()} // seit 14.4.4 mit der ganzen Spitzenlage
 // Seit 14.5.3 (Annahme 10): Die Erntemaschine deckt nur Flachbogen-Fläche ab, der Vollernter Flachbogen und Kordon. maschDeckt rechnet, wie viele Reben
 // die Maschinen abdecken können, kl und gr sind Leistung (oder Hektar in Reben) der Erntemaschinen und der Vollernter.
-function maschDeckt(kl,gr){const T={flach:0,voll:0}; if(!R().steil) for(const id of weinberge()){const m=FORMEN[formVon(id)].masch; if(m===1) T.flach+=S.felder[id].reben; else if(m==='voll'&&gr>0) T.voll+=S.felder[id].reben}
+function maschDeckt(kl,gr){const T={flach:0,voll:0}; for(const id of weinberge()){const m=FORMEN[formVon(id)].masch; if(m===1) T.flach+=S.felder[id].reben; else if(m==='voll'&&gr>0) T.voll+=S.felder[id].reben}
   return Math.min(T.flach+T.voll,Math.min(kl,T.flach)+gr)}
 function maschTeile(h,wert){const o={kl:0,gr:0}; for(const m of maschEinsatz(h)) o[mTyp(m)===MASCH.gross?'gr':'kl']+=wert(m); return o}
 function leseTeile(){const sp=handLeseReben(), rest=rebenGesamt()-sp, mL=maschTeile(undefined,m=>Math.round(mTyp(m).leist*m.zustand/100)), mT=Math.min(maschDeckt(mL.kl,mL.gr),rest), need=sp+rest-mT, H=alleinReben()+S.helfer*HELFER_LEISTUNG, hf=need?Math.min(1,H/need):1;
@@ -1381,8 +1378,7 @@ function fehlText(){
   if(f.lagerarb) t.push(kellerZahl(f.lagerarb));
   return t.length?`${f.helfer+f.lagerarb===1?'Es fehlt':'Es fehlen'} ${t.join(' und ')}`:'';
 }
-// Seit 13.4.1: handLohnF des Gebiets (Mosel) auf den Lohn der Erntehelfer, sie lesen von Hand.
-function neuesLohnAngebot(){S.angebot={};for(const k of LOHN_ARTEN) S.angebot[k]=Math.round(rint(LOHN_MIN/10,LOHN_MAX/10)*LOHN_F*(spLohn(3)?SP_LOHN:1)*(k==='helfer'?R().handLohnF||1:1))*10}
+function neuesLohnAngebot(){S.angebot={};for(const k of LOHN_ARTEN) S.angebot[k]=Math.round(rint(LOHN_MIN/10,LOHN_MAX/10)*LOHN_F*(spLohn(3)?SP_LOHN:1))*10}
 // Seit 14.4.1 (Maik 24.11.2026, Löhne je Stufe): Faktor LEUTE_LOHN_F der Gruppe nach ihrer Stufe, ohne Stufe der erste. Startwert 1, dann bleibt alles wie vorher.
 const leuteLohnF=k=>((LEUTE_LOHN_F[k]||[])[Math.max(0,leuteSt(k)-1)]??1);
 function lohnSumme(k){const s=S.loehne[k].reduce((a,b)=>a+b,0), f=leuteLohnF(k); return f===1?s:Math.round(s*f)}
@@ -1401,7 +1397,7 @@ function sektKosten(){return Math.round(SEKT_KOSTEN*(S.sektAnlage?SEKT_ANLAGE_F:
 const hefeLang=l=>(l.hefe||SEKT_REIFE)>SEKT_REIFE;
 // Schritt 3: dazu sektPreisF des Gebiets aus REGIONEN (ohne Eintrag 1). Der Name ist nicht sektF, weil es diese Funktion schon gibt.
 function sektF(l){return l.sekt?SEKT_F*(SORTEN[l.sorte].sektStar?SEKT_STAR:1)*(R().sektPreisF||1):1}
-function regionF(id){const r=REGIONEN[id]; return (r.preisF||1)*(r.ertragF||1)*(1+GEGNER_SEKT*((r.sektPreisF||1)-1))*STERN_PREIS_3}
+function regionF(id){const r=REGIONEN[id]; return (r.ertragF||1)*(1+GEGNER_SEKT*((r.sektPreisF||1)-1))*STERN_PREIS_3}
 // Seit 13.3.3: Sekt-Ansehen einmal im Jahr, in dem mindestens ein Sekt angemeldet wird. Der Sekt gilt mit der Lese als angemeldet.
 function sektAnsText(){return S.sektJahr===S.jahr?`Die ${ansQ(SEKT_ANS,'Weine')} Ansehen für Sekt hast du dieses Jahr schon.`:`Der erste Sekt des Jahres bringt ${ansQ(SEKT_ANS,'Weine')} Ansehen.`}
 // Seit 13.3.5: Zuschlag für Pflegestufe und Terroir aufs Ansehen bei der Anmeldung.
@@ -1513,7 +1509,7 @@ function jgArten(j){
   while(L.bis<j){
     const jj=++L.bis, sj=jj-START_JAHR+1, roll=festI(1,100,fest(15,0,jj,0));
     const ch=sj-L.letzt<=JH_PAUSE?0:JH_PHASEN.find(x=>sj<=x.bis).p;
-    let a; if(roll<=ch){a='jh'; L.letzt=sj} else a=roll<=JAHRGANG.normal?'normal':roll<=JAHRGANG.warm?'warm':roll<=JAHRGANG.kuehl?'kuehl':'nass';
+    let a; if(roll<=ch){a='jh'; L.letzt=sj} else a=JAHRGANG.find(x=>roll<=x[1])[0];
     L.A[jj]=a;
   }
   return L.A;
@@ -1799,7 +1795,7 @@ function maschAbnutzung(reben,M){
 // Version 4.4: ungefährer Listenwert einer Lese als Flaschenwein der Stufe st, ohne Reife und Marktlage.
 // Seit 14.5.2 mit der Qualität des Weinbergs, seit 14.5.4 über weinWert (Öchsle der Leseart, Pflegestufe des Weinbergs).
 function leseWert(id,la,st,liter){const q=feldQ(S.felder[id],la);
-  return Math.round(liter*weinWert(st,{qp:qualWb(id),oe:q.oe,sorte:id,pfl:S.felder[id].pflSt||0,sekt:sektSorte(id)})*(R().preisF||1)/100)*100}
+  return Math.round(liter*weinWert(st,{qp:qualWb(id),oe:q.oe,sorte:id,pfl:S.felder[id].pflSt||0,sekt:sektSorte(id)})/100)*100}
 function feldLiter(f,la){const r=f.reif/100,u=f.ueber/100; return Math.round(f.menge*r*(la==='reif'?1-u:la==='ueber'?u*MOST_UEBER:1-u+u*MOST_UEBER)*leseFaktor(feldId(f)))}
 // Ab wann ein Wein frühestens verkauft werden darf, wenn er jetzt gelesen wird.
 // Gekeltert wird im Lesemonat, nach einem Monat im Fass darf er angemeldet und abgefüllt werden, ab Kabinett und beim Eiswein erst im Januar.
@@ -1816,7 +1812,7 @@ function verkaufAb(sorte,st){
 function lager(l){const b=lagerBasis(l), h=l.hefe||SEKT_REIFE;return l.sekt?{min:h,max:b.max+h-SEKT_REIFE,rate:b.rate}:b}
 function lagerBasis(l){
   // Bis 14.7.1 zählte der Kellermeister als Kopf auf Stufe 3 wie ein Stück Kellerausbau dazu (mgrReife), seit 14.7.2 ist er kein Kopf mehr.
-  const so=SORTEN[l.sorte], K=S.keller||0, rf=so.reife*(1+KELLER_REIFE*(S.keller||0))*(R().reifeF||1);
+  const so=SORTEN[l.sorte], K=S.keller||0, rf=so.reife*(1+KELLER_REIFE*(S.keller||0));
   if(l.stufe==='feder') return {min:0,max:3,rate:0};
   if(l.stufe==='tafel'||l.stufe==='qba') return {min:2,max:Math.max(24,Math.round(so.maxL/3)),rate:rf/2};
   if(l.stufe==='eis') return {min:Math.max(1,Math.round(so.minL*1.5)-K),max:Infinity,rate:rf};
@@ -1849,7 +1845,7 @@ function preisBei(l,m){
   if(l.status!=='flasche') return 0;
   const L=lager(l); if(l.flMonate<L.min) return 0;
   const alter=Math.min(4,1+(l.flMonate-L.min)/12*L.rate);
-  return Math.round(weinWert(l.stufe,l)*alter*m*lageF(l)*sektF(l)*(R().preisF||1)*100)/100;
+  return Math.round(weinWert(l.stufe,l)*alter*m*lageF(l)*sektF(l)*100)/100;
 }
 function preis(l){return preisBei(l,S.markt)}
 function listenPreis(l){return preisBei(l,1)}
@@ -2546,7 +2542,6 @@ function etappe3Monat(Z){
     neueAuktion(1); S.spitzeAuk=S.jahr; S.spitzeVers=S.jahr;
     schlag(57,`Die Spitzenlage ${wo} kommt unter den Hammer`,`Vor dem Rathaus steht das halbe Dorf und liest denselben Zettel: ${SPITZE_HA}\u00a0Hektar steiler Südhang in voller Sonne, die beste Lage weit und breit, nur dieses eine Mal. Versteigert wird nächsten Monat, das Startgebot liegt bei ${eur(SPITZE_START)}. Wer sie bekommt, erntet jedes Jahr süßere Trauben.`,'spitzenlage');
   }
-  // Seit 13.4.1: aukF des Gebiets (Rheingau) auf die Chance einer Auktion.
   // Seit 13.3.7: vor dem Winzer selten und klein (aukChance), ab dem Jungwinzer kommt das erste Angebot spätestens nach AUK_ERST_JAHRE Jahren (aukErstFaellig).
   // Nachtrag zu 14.5: Die erste sichere Auktion einer Lage (aukSicherNeu) kommt ohne Chance und ohne Erst-Sperre.
   if(!S.auktion&&AUK_MONATE.includes(S.monat)&&(aukSicherNeu()||(S.jahr-START_JAHR)*12+S.monat>=6&&!aukErstSperre()&&(aukErstFaellig()||Math.random()<aukChance()))){
@@ -2884,7 +2879,7 @@ function vGut(){
   return {berg:vBerg,keller:vKellerei,leute:vLeute,masch:vMaschinen,aktuell:vKlemm}[SUB]();   // seit 17.3.3.4 ohne "Dein Betrieb" darunter
 }
 // Seit 13.3.1 nur noch ein Schild, warm wirkt nicht mehr.
-const gebietArt=r=>r.warm>0?['🔥','Warm']:r.warm<0?['🧊','Kühl']:['⛰️','Mitte'];
+const gebietArt=r=>({warm:['🔥','Warmes Klima'],kuehl:['🧊','Kühles Klima'],mittel:['⛰️','Mittleres Klima']})[r.klima]; // seit 17.4.1.6 nach der Klimagruppe
 const buchKap=()=>typeof ANLEITUNG==='undefined'?[]:ANLEITUNG.flatMap(t=>t.kap);
 // Schritt 3 (6.0): Satz zu den Sternen am Preis aus STERN_PREIS_3 bis _1. Stehen alle auf 1, erscheint nichts.
 function sternPreisText(){

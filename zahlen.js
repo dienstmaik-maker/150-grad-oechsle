@@ -39,14 +39,16 @@ const MIN_NORMAL={tafel:50,qba:60,kab:75,spat:85,aus:95,ba:125,tba:150};
 // aus Festen), handLohnF (Faktor auf den Lohn der Erntehelfer, die von Hand lesen), aukF (Faktor auf die Chance einer Auktion).
 // Seit 13.5.5 (Bauplan 13.5, Maik 21.11.2026): steil:1 heißt, Erntemaschine und Vollernter fahren dort nicht (Mosel). Düngerstreuer, Laubschneider und Abfüllanlage gehen überall.
 // Der Aufschlag auf den Lohn der Handlese (handLohnF) steht an der Mosel seitdem neutral auf 1, sonst wäre sie doppelt bestraft. Die Konstante bleibt als Stellschraube für 14.2. spiel ist der Satz zur Spielweise, erst der Hinweis für die erste Partie.
-// Seit 17.4.1.2: klima ist die Klimagruppe nach Konzept 17 Teil 1 Abschnitt 6 (Maik 01.12.2026, Frage 2 im Bauplan 17.4.1): warm, mittel oder kuehl.
+// Seit 17.4.1.6 (Maik 01.12.2026, Entscheidung 6 im Bauplan 17.4.1): Die alten Gebiets-Boni oben (preisF, wettPlus, aukPreisF, reifeF, festF, handLohnF, aukF, steil)
+// und das Feld warm sind weg, es gilt nur noch die Klimagruppe (klima) nach Konzept 17. ertragF 1,1 trägt jetzt Rheinhessen (+10 % Menge), die Mosel bekommt +10 % Ansehen in 17.6.4.
+// Texte sind Platzhalter, Wortlaut 17.8. Seit 17.4.1.2: klima ist die Klimagruppe nach Konzept 17 Teil 1 Abschnitt 6 (Maik 01.12.2026, Frage 2 im Bauplan 17.4.1): warm, mittel oder kuehl.
 const REGIONEN={
-  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],warm:0,klima:'mittel',weg:'beide',wettPlus:3,handLohnF:1,steil:1,text:'Steile Schieferhänge, Riesling-Land. Steillagen-Ruf: Bei Wettbewerben zählt jeder Wein 3 Punkte mehr.',min:MIN_NORMAL},
-  rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],warm:0,klima:'warm',weg:'beide',preisF:1.1,aukF:.7,text:'Berühmtes Riesling-Land: Jeder Wein bringt 10 % mehr Geld.',min:MIN_NORMAL},
-  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],warm:3,klima:'mittel',weg:'edel',aukPreisF:.8,text:'Warmes Silvaner-Land: Land ist hier günstig, Eiswein selten.',min:MIN_NORMAL},
-  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],warm:3,klima:'warm',weg:'edel',ertragF:1.1,text:'Warm mit milden Wintern: Die Reben tragen mehr, Eiswein gibt es selten.',min:MIN_NORMAL},
-  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],warm:-10,klima:'kuehl',weg:'frost',reifeF:1.25,text:'Kühle Silvaner-Heimat mit kalten Wintern, Eiswein-Land. Der Wein gewinnt in der Flasche schneller an Wert.',min:MIN_NORMAL},
-  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],warm:-10,klima:'kuehl',weg:'frost',festF:1.5,text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern, Eiswein-Land. Feste bringen hier mehr Ansehen.',min:MIN_NORMAL}
+  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],klima:'mittel',weg:'beide',text:'Steile Schieferhänge, Riesling-Land, mittleres Klima. Jeder Wein bringt hier 10 % mehr Ansehen.',min:MIN_NORMAL},
+  rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],klima:'warm',weg:'beide',text:'Berühmtes Riesling-Land mit warmem Klima.',min:MIN_NORMAL},
+  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],klima:'mittel',weg:'edel',ertragF:1.1,text:'Silvaner-Land mit mittlerem Klima: Die Reben tragen 10 % mehr, Eiswein selten.',min:MIN_NORMAL},
+  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],klima:'warm',weg:'edel',text:'Warmes Klima mit milden Wintern, Eiswein gibt es selten.',min:MIN_NORMAL},
+  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],klima:'kuehl',weg:'frost',text:'Kühle Silvaner-Heimat mit kalten Wintern, Eiswein-Land.',min:MIN_NORMAL},
+  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],klima:'kuehl',weg:'frost',text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern, Eiswein-Land.',min:MIN_NORMAL}
 };
 // Version 7.0 (Schritt I): Texte für den Steckbrief. stufe aus den Messungen von Schritt H (Präsident auf Mittel in der Mitte: Rheinhessen und Pfalz
 // um Jahr 100, Rheingau und Mosel 108 bis 122, Franken und Württemberg 116 bis 117 mit großer Streuung und weniger Geld). Franken und Württemberg
@@ -54,35 +56,38 @@ const REGIONEN={
 // lohnt und strat (zwei bis drei Schritte) stehen im Steckbrief bei "Neues Spiel" und unter "Dein Gebiet".
 // Seit 13.4.1: Die Schilder leicht, mittel, riskant (stufe, stil, GEBIET_STUFE) sind weg. spiel ist der Satz zur Spielweise aus dem Bauauftrag,
 // erst der Hinweis bei der Gebietswahl. Wortlaut seit 13.8, ebenso lohnt und strat.
+// Seit 17.4.1.6: spiel, lohnt und strat nennen statt der alten Boni die Klimagruppe, bei Mosel und Rheinhessen ihre 10 % (Platzhalter, Wortlaut 17.8).
+// Plus der mittleren Gebiete als Satz für den Steckbrief (GEBIET_PLUS), die 10 % Ansehen der Mosel rechnet das Spiel erst ab 17.6.4.
+const GEBIET_PLUS={mosel:['10 % mehr Ansehen','Jeder Wein bringt 10 % mehr Ansehen.'],rheinhessen:['10 % mehr Menge','Die Reben tragen 10 % mehr.']};
 const GEBIET_TEXT={
-  mosel:{spiel:'Über Wettbewerbe gewinnen',sekt:3,lohnt:'Auf Wettbewerbe und Riesling-Auslese setzen, Sekt in kühlen Jahren',
-    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer bringt im Herbst schnelles Geld für den Notfall.','Gute Weine zum Wettbewerb: Der Steillagen-Ruf bringt jedem Wein 3 Punkte mehr.','Ab Winzer Sekt aus Riesling machen, er ist ein Sekt-Star.']},
-  rheingau:{spiel:'Teuer verkaufen',sekt:3,lohnt:'Auf den Verkauf setzen, Riesling darf lange reifen',
-    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Nicht zu viel Land auf einmal kaufen.','Jeder Wein bringt 10 % mehr, lange Flaschenreife lohnt sich hier besonders.','Spätburgunder kommt schon als Jungwinzer, mit dem Riesling hast du zwei Sekt-Stars.']},
-  rheinhessen:{spiel:'Schnell wachsen',sekt:1,lohnt:'Auf Edelfäulnis und große Mengen setzen',
+  mosel:{spiel:'Mittleres Klima, 10 % mehr Ansehen',sekt:3,lohnt:'Auf Riesling-Auslese setzen, Sekt in kühlen Jahren',
+    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer bringt im Herbst schnelles Geld für den Notfall.','Mittleres Klima: Die Trauben reifen normal, dafür bringt jeder Wein 10 % mehr Ansehen.','Ab Winzer Sekt aus Riesling machen, er ist ein Sekt-Star.']},
+  rheingau:{spiel:'Warmes Klima',sekt:3,lohnt:'Riesling darf lange reifen',
+    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Nicht zu viel Land auf einmal kaufen.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Spätburgunder kommt schon als Jungwinzer, mit dem Riesling hast du zwei Sekt-Stars.']},
+  rheinhessen:{spiel:'Mittleres Klima, 10 % mehr Menge',sekt:1,lohnt:'Auf Edelfäulnis und große Mengen setzen',
     strat:['Silvaner bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Im Herbst ruhig länger hängen lassen: mehr Zucker und öfter Edelfäulnis machen Auslese und Beerenauslese leicht.','Sekt nur nebenbei, hier wächst keine Sekt-Star-Sorte.']},
-  pfalz:{spiel:'Viel ernten und verkaufen',erst:'Empfohlen für die erste Partie',sekt:2,lohnt:'Auf Edelfäulnis pokern, Riesling als Sekt',
+  pfalz:{spiel:'Warmes Klima',erst:'Empfohlen für die erste Partie',sekt:2,lohnt:'Auf Edelfäulnis pokern, Riesling als Sekt',
     strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer hilft im Herbst über die Runden.','Warm und sonnig: Edelfäulnis kommt oft, edelsüße Weine gelingen hier am leichtesten.','Eiswein gibt es fast nie, dafür verzeiht die Pfalz viele Wege.']},
-  franken:{spiel:'Flaschen liegen lassen',sekt:1,lohnt:'Auf Eiswein pokern',
+  franken:{spiel:'Kühles Klima, auf Eiswein pokern',sekt:1,lohnt:'Auf Eiswein pokern',
     strat:['Kalte Winter: Im Dezember friert es hier oft, das ist die Chance auf Eiswein.','Bei Edelfäulnis im Herbst ein Feld hängen lassen und auf Frost im Dezember hoffen. Eiswein bringt hier am meisten.','Für Könner: Franken bringt weniger Geld als die anderen Gebiete, jeder Fehler wiegt schwerer.']},
-  wuerttemberg:{spiel:'Feste feiern',sekt:2,lohnt:'Auf Rotwein setzen, Eiswein nur gezielt',
+  wuerttemberg:{spiel:'Kühles Klima, Rotwein-Land',sekt:2,lohnt:'Auf Rotwein setzen, Eiswein nur gezielt',
     strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Eiswein nur mit Riesling oder Spätburgunder versuchen, den Trollinger lieber rechtzeitig lesen.','Für Könner: Württemberg bringt weniger Geld als die warmen Gebiete, jeder Fehler wiegt schwerer.']}
 };
 // Version 11.4: Sorten nach Rollen je Gebiet (Menge, Sekt, Spitze, in dieser Reihenfolge kommen sie auch) und die zweite Fassung von lohnt und strat.
 // REGIONEN_ROLLEN erbt alles andere vom Gebiet, eine umgestellte Zahl in REGIONEN gilt also für beide.
 const GEBIET_ROLLEN={
-  mosel:{sorten:['me_mueller','se_elbling','sp_riesling'],lohnt:'Auf Wettbewerbe setzen, gelesen wird von Hand',
-    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','In der Steillage fährt keine Maschine, plane rechtzeitig Erntehelfer ein. Dafür zählt bei Wettbewerben jeder Wein 3 Punkte mehr.','Der Elbling kommt als Weingutsbesitzer für den Sekt, der Riesling als Gutsherr auf den Südhang. Im Herbst hast du später beide Wege, der Winzerbote sagt, welcher besser ist.']},
-  rheingau:{sorten:['me_weissb','se_riesling','sp_spaetb'],lohnt:'Teuer verkaufen, jedes Stück Land zählt',
-    strat:['Weißburgunder trägt viel und ist nach 6 Monaten verkaufsreif, der Start ist entspannt.','Jeder Wein bringt 10 % mehr. Auktionen sind selten, also biete mit, wenn eine kommt.','Der Riesling kommt als Weingutsbesitzer für den Sekt, der Spätburgunder als Gutsherr auf den Südhang. Im Herbst hast du später beide Wege, der Winzerbote sagt, welcher besser ist.']},
-  rheinhessen:{sorten:['me_silvaner','se_graub','sp_scheu'],lohnt:'Schnell wachsen, Land ist hier günstig',
-    strat:['Silvaner trägt viel und bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Land ist bei Auktionen 20 % günstiger. Kauf zu, sooft es geht.','Der Grauburgunder kommt als Weingutsbesitzer für den Sekt, die Scheurebe als Gutsherr auf den Südhang. Im warmen Herbst wartest du auf Edelfäulnis, Eiswein gibt es nur in einem harten Winter.']},
-  pfalz:{sorten:['me_dornf','se_chard','sp_gewuerz'],lohnt:'Viel ernten und verkaufen',
-    strat:['Dornfelder trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Die Reben tragen hier 10 % mehr. Also viel lesen und viel verkaufen.','Der Chardonnay kommt als Weingutsbesitzer für den Sekt, der Gewürztraminer als Gutsherr auf den Südhang. Im warmen Herbst wartest du auf Edelfäulnis, Eiswein gibt es nur in einem harten Winter.']},
-  franken:{sorten:['me_mueller','se_bacchus','sp_silvaner'],lohnt:'Flaschen liegen lassen, auf Eiswein warten',
-    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Wein gewinnt hier in der Flasche schneller an Wert. Wer nicht alles gleich verkauft, verdient später mehr.','Der Bacchus kommt als Weingutsbesitzer für den Sekt, der Silvaner als Gutsherr auf den Südhang. Im kalten Herbst wartest du auf Eiswein, Edelfäulnis gibt es nur in einem goldenen Herbst.']},
-  wuerttemberg:{sorten:['me_troll','se_schwarzr','sp_lemb'],lohnt:'Feste feiern, auf Eiswein warten',
-    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Feste bringen hier die Hälfte mehr Ansehen. Weinfest und Hoffest lohnen sich jedes Jahr.','Der Schwarzriesling kommt als Weingutsbesitzer für den Sekt, der Lemberger als Gutsherr auf den Südhang. Im kalten Herbst wartest du auf Eiswein, Edelfäulnis gibt es nur in einem goldenen Herbst.']}
+  mosel:{sorten:['me_mueller','se_elbling','sp_riesling'],lohnt:'Auf Ansehen setzen, im Herbst hast du beide Wege',
+    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Mittleres Klima: Die Trauben reifen normal, dafür bringt jeder Wein 10 % mehr Ansehen.','Der Elbling kommt als Weingutsbesitzer für den Sekt, der Riesling als Gutsherr auf den Südhang. Im Herbst hast du später beide Wege, der Winzerbote sagt, welcher besser ist.']},
+  rheingau:{sorten:['me_weissb','se_riesling','sp_spaetb'],lohnt:'Das warme Klima nutzen, die Trauben reifen schnell',
+    strat:['Weißburgunder trägt viel und ist nach 6 Monaten verkaufsreif, der Start ist entspannt.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Riesling kommt als Weingutsbesitzer für den Sekt, der Spätburgunder als Gutsherr auf den Südhang. Im Herbst hast du später beide Wege, der Winzerbote sagt, welcher besser ist.']},
+  rheinhessen:{sorten:['me_silvaner','se_graub','sp_scheu'],lohnt:'Viel ernten, die Reben tragen 10 % mehr',
+    strat:['Silvaner trägt viel und bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Mittleres Klima: Die Reben tragen hier 10 % mehr. Also viel lesen und viel verkaufen.','Der Grauburgunder kommt als Weingutsbesitzer für den Sekt, die Scheurebe als Gutsherr auf den Südhang. Im warmen Herbst wartest du auf Edelfäulnis, Eiswein gibt es nur in einem harten Winter.']},
+  pfalz:{sorten:['me_dornf','se_chard','sp_gewuerz'],lohnt:'Das warme Klima nutzen, auf Edelfäulnis warten',
+    strat:['Dornfelder trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Chardonnay kommt als Weingutsbesitzer für den Sekt, der Gewürztraminer als Gutsherr auf den Südhang. Im warmen Herbst wartest du auf Edelfäulnis, Eiswein gibt es nur in einem harten Winter.']},
+  franken:{sorten:['me_mueller','se_bacchus','sp_silvaner'],lohnt:'Auf Eiswein warten',
+    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer, dafür gibt es im November keine Graufäule.','Der Bacchus kommt als Weingutsbesitzer für den Sekt, der Silvaner als Gutsherr auf den Südhang. Im kalten Herbst wartest du auf Eiswein, Edelfäulnis gibt es nur in einem goldenen Herbst.']},
+  wuerttemberg:{sorten:['me_troll','se_schwarzr','sp_lemb'],lohnt:'Auf Eiswein warten, Rotwein-Land',
+    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer, dafür gibt es im November keine Graufäule.','Der Schwarzriesling kommt als Weingutsbesitzer für den Sekt, der Lemberger als Gutsherr auf den Südhang. Im kalten Herbst wartest du auf Eiswein, Edelfäulnis gibt es nur in einem goldenen Herbst.']}
 };
 const REGIONEN_ROLLEN={};
 for(const r of Object.keys(REGIONEN)) REGIONEN_ROLLEN[r]=Object.assign(Object.create(REGIONEN[r]),{sorten:GEBIET_ROLLEN[r].sorten});
@@ -869,7 +874,7 @@ const SEKT_F=1.6, SEKT_STAR=1.1, SEKT_GRUND='qba';
 // im Preis 1 Punkt gleich 1 Prozent, bei der Jury die Punkte direkt, die Qualität des Weinbergs bleibt unberührt (bis 14.5.6 HEFE_LANG_QP auf die Punkte).
 // Preise und Faktor sind Annahmen von Claude bis zum Messlauf 12.1.7. Die Gegner rechnen ihren Sekt weiter über regionF.
 const SEKTKELLER_PREIS=40000, SEKT_ANLAGE_PREIS=30000, SEKT_ANLAGE_F=.5, SEKT_ANLAGE_NAME='Degorgier- und Abfüllanlage', SEKT_REIFE=9, HEFE_LANG=24, HEFE_LANG_P=6;
-// Schritt 3: Faktor des Gebiets auf das Jahreseinkommen der Gegner. preisF und ertragF voll, Sterne mit ★★★ (ihre beste Sorte),
+// Schritt 3: Faktor des Gebiets auf das Jahreseinkommen der Gegner. ertragF voll (seit 17.4.1.6 ohne preisF), Sterne mit ★★★ (ihre beste Sorte),
 // sektPreisF nur auf den Anteil GEGNER_SEKT, weil Sekt beim Test-Spieler rund 6 bis 14 % der Einnahmen bringt (Messung Schritt 2).
 const GEGNER_SEKT=.1;
 // Temperatur: Gradzahl passend zu Monat und Wetter, nur zur Anzeige. Frost liegt immer unter null, alles andere bei mindestens 1 °C.
@@ -1969,9 +1974,9 @@ const FENSTER_BILD={
 // Alle neuen Zahlen aus Konzept 17 an einer Stelle, nach Thema gebündelt (Regel 6 der Meilenstein-Notiz 17.4). Herkunft je Zeile im Kommentar.
 // Monate: Das Konzept zählt August als 8 bis Dezember als 12, im Code ist S.monat 0 bis 11, August also 7 (Regel 7). Wo unten Monate stehen, ist das gesagt.
 // --- Jahrgang (Teil 3 Abschnitt 1, init_jahr) ---
-// Wurf 1 bis 100 je Jahr (fest, Thema 15): bis JAHRGANG.normal normal, bis .warm warm, bis .kuehl kühl, darüber nass. Ein Jahrhundertjahr nimmt sich vorher
+// Wurf 1 bis 100 je Jahr (fest, Thema 15): bis 40 normal, bis 60 warm, bis 80 kühl, darüber nass (JAHRGANG, Art und obere Grenze). Ein Jahrhundertjahr nimmt sich vorher
 // die untersten Würfe bis zu seiner Chance (roll <= jh_chance), deshalb liegt normal bei 40 Prozent abzüglich der Jahrhundertjahre.
-const JAHRGANG={normal:40,warm:60,kuehl:80};
+const JAHRGANG=[['normal',40],['warm',60],['kuehl',80],['nass',100]];
 const JAHRGANG_ARTEN=['normal','warm','kuehl','nass','jh'];
 // Jahrhundertjahr (Teil 3, get_jahrhundert_chance, Teil 1 Abschnitt 6 Phasen-Chance): Chance in Prozent bis einschließlich Spieljahr bis.
 // Spieljahr ist S.jahr-START_JAHR+1 (zeitSpieljahr, Annahme 2 im Bauplan 17.4.1). JH_PAUSE: so viele Jahre nach einem Jahrhundertjahr gibt es keins

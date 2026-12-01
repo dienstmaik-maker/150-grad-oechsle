@@ -908,14 +908,12 @@ const sterne=n=>`<span class="sterne">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}<
 // Seit 11.4: o.neu wählt die Fassung (Rollen oder alte Sorten), ohne Angabe gilt die der laufenden Partie (rollenAn).
 function steckbrief(id,o={}){
   const neu=o.neu??rollenAn(), r=REG(id,neu), [sym,art]=gebietArt(r), mi=r.min, pz=x=>Math.round(x*100)+'\u00a0%';
-  // Seit 13.4.1: Stärke und Problem aus den Konstanten in REGIONEN, dazu der Weg im Herbst. Wortlaut seit 13.8.
-  const bonus=r.wettPlus?'Steillagen-Ruf':r.preisF?'berühmte Lage':r.ertragF>1?'volle Trauben':r.aukPreisF<1?'günstiges Land':r.reifeF>1?'Flaschenreife':r.festF>1?'Feste':'';
-  const stark=[r.ertragF>1?`Die Reben tragen ${pz(r.ertragF-1)} mehr.`:'',r.aukPreisF<1?`Land ist bei Auktionen ${pz(1-r.aukPreisF)} günstiger.`:'',
-    r.reifeF>1?`Wein gewinnt in der Flasche ${pz(r.reifeF-1)} schneller an Wert.`:'',r.festF>1?`Feste bringen ${pz(r.festF-1)} mehr Ansehen.`:'',
-    r.wettPlus?`Bei Wettbewerben zählt jeder Wein ${r.wettPlus} Punkte mehr.`:'',r.preisF?`Jeder Wein bringt ${pz(r.preisF-1)} mehr Geld.`:'',r.sektPreisF>1?`Sekt bringt ${pz(r.sektPreisF-1)} mehr Geld.`:''].join(' ').trim();
+  // Seit 17.4.1.6 (Maik 01.12.2026): statt der alten Boni nur die Klimagruppe (gebietArt) und bei Mosel und Rheinhessen ihre 10 % (GEBIET_PLUS), dazu der Weg im Herbst.
+  // Platzhalter, Wortlaut 17.8. Bis 17.4.1.5 standen hier Stärke und Problem aus den Boni in REGIONEN.
+  const P=GEBIET_PLUS[id], bonus=P?P[0]:'';
+  const stark=[r.klima==='warm'?'Die Trauben reifen im warmen Klima schneller.':r.klima==='kuehl'?'Im November gibt es keine Graufäule.':'',P?P[1]:'',r.sektPreisF>1?`Sekt bringt ${pz(r.sektPreisF-1)} mehr Geld.`:''].join(' ').trim();
   const schwach=[r.weg==='edel'?'Eiswein gibt es nur in einem harten Winter, den der Winzerbote ankündigt.':r.weg==='frost'?'Trockenbeerenauslese ist schwer: Edelfäulnis gibt es nur in einem goldenen Herbst, den der Winzerbote ankündigt.':'',
-    r.handLohnF>1?`Die Lese von Hand kostet ${pz(r.handLohnF-1)} mehr Lohn.`:'',r.steil?'In der Steillage fahren weder Erntemaschine noch Vollernter, gelesen wird von Hand.':'',r.aukF<1?`Es gibt ${pz(1-r.aukF)} weniger Auktionen.`:'',
-    r.ertragF<1?`Die Reben tragen ${pz(1-r.ertragF)} weniger.`:'',r.sektPreisF<1?`Sekt bringt ${pz(1-r.sektPreisF)} weniger Geld.`:''].join(' ').trim();
+    r.klima==='kuehl'?'Die Trauben reifen im kühlen Klima langsamer.':'',r.ertragF<1?`Die Reben tragen ${pz(1-r.ertragF)} weniger.`:'',r.sektPreisF<1?`Sekt bringt ${pz(1-r.sektPreisF)} weniger Geld.`:''].join(' ').trim();
   const wegT={edel:'Edelfäulnis, wer bis November wartet',frost:'Eiswein, wer bis Dezember wartet',beide:'Edelfäulnis und Eiswein, mit der Tendenz im Winzerboten'}[r.weg];
   const G=gebietText(id,neu), lohnt=G.lohnt, SF=sortenFolge(id,neu);
   const stars=SF.filter(s=>SORTEN[s].sektStar).map(s=>SORTEN[s].name);
@@ -925,9 +923,9 @@ function steckbrief(id,o={}){
   const kv=(a,x)=>`<div class="kv"><span>${a}</span><span>${x}</span></div>`;
   // o.fen (seit 7.4): ohne eigene Karte, für das zugeklappte Fenster "Dein Gebiet" im Weinberg. Kopf und Rumpf kommen einzeln zurück.
   const rumpf=`<div class="schild">🎯 ${G.spiel}${G.erst?` · ⭐ ${G.erst}`:''}</div><div class="sbz">${so}</div>
-    ${kv('💶 Geld',sterne(r.preisF?3:2))}${kv('🎖️ Ansehen',sterne(r.wettPlus?3:2))}${neu?kv('🍾 Regional-Sekt',`vom ${stars[0]}`):kv('🍾 Sekt-Potenzial',sekt)}
+    ${kv('🌡️ Klima',`${sym} ${KLIMA_NAME[r.klima]}`)}${neu?kv('🍾 Regional-Sekt',`vom ${stars[0]}`):kv('🍾 Sekt-Potenzial',sekt)}
     <div class="mut" style="font-size:13px">${neu?`Sekt vom ${stars[0]} bringt ${Math.round((SEKT_STAR-1)*100)} % mehr als Sekt aus den anderen Sorten.`:stars.length?`Sekt-Stars hier: ${stars.join(' und ')}, sie bringen als Sekt ${Math.round((SEKT_STAR-1)*100)} % mehr.`:'Hier wächst keine Sekt-Star-Sorte.'} Sekt gibt es ab ${RAENGE[R_SEKT].name}.</div>
-    <div class="sbz">💪 ${stark}<br>⚠️ ${schwach}</div>
+    ${stark||schwach?`<div class="sbz">${[stark&&'💪 '+stark,schwach&&'⚠️ '+schwach].filter(Boolean).join('<br>')}</div>`:''}
     <div class="sbz">📏 Hürden: Spätlese ${mi.spat}°, Auslese ${mi.aus}°, Beerenauslese ${mi.ba}°</div>
     ${kv('🍂 Herbst der Spitzen-Sorte',wegT)}${kv('🌸 Spätfrost im Frühjahr',`rund jedes ${SPAET_JAHR}. Jahr`)}
     <div class="lohnt">🎯 Lohnt sich hier: ${lohnt}</div>
@@ -1285,7 +1283,7 @@ function vMaschinen(){
 }
 // "Noch alles von Hand": grau mit Schloss bis zur ersten freien Maschine (nicht aufklappbar), danach aufklappbar mit dem Knopf "Maschine kaufen".
 function maschHand(grau){
-  const H=WB_TEXT.masch.hand, r=Math.min(...MASCH_FOLGE.filter(id=>!maschSteil(id)).map(id=>FREI['masch_'+id].r));
+  const H=WB_TEXT.masch.hand, r=Math.min(...MASCH_FOLGE.map(id=>FREI['masch_'+id].r));
   const kopf=(grau?wbGrauKopf(r):`<div class="hinw grau"><i></i><em>${H.hin}</em></div>`)+`<div class="wbunter">${H.unter}</div>`;
   return wbKarte('ein_maschinen',H.titel,H.klein,kopf,grau?'':`<div class="wbklein">${H.text}</div><div class="wbkn">${pk('maschKaufen','⚙️ '+WB_TEXT.masch.kaufen,'')}</div>`,
     {iId:'ein_maschinen',iName:H.titel,kl:'lang',gesperrt:grau});
@@ -1298,7 +1296,6 @@ function wbPanelMaschHand(){const H=WB_TEXT.masch.hand;
 function maschKaufFenster(){
   const M=WB_TEXT.masch, saison=S.monat<=2, Z=[];
   for(const [id,T] of Object.entries(MASCH)){
-    if(R().steil&&T.ernte) continue;
     const lw=T.leute==='lagerarb'?(T.fahrer===1?'Kellermensch':'Kellerleute'):'Fahrer', hat=maschEins(id)&&S.maschinen.some(x=>x.typ===id), bild=`<img src="bilder/maschkarte-${id}.webp" alt="">`;
     if(!maschFrei(id)){Z.push(`<div class="mkz gesperrt">${bild}<div><b>🔒 ${T.name}</b><span>${maschFreiText(id)}</span></div></div>`); continue}
     const was=(T.bonus?`${MASCH_BONUS[id]()}. ${MASCH_WIE[id]}`:`${M.leistung}: ${rbn(T.leist)} Reben. ${M.deckt}: ${T.helfer} Hektar Reben.${T.eins?` Mehr als ${T.f?'eine':'einen'} gibt es nicht.`:''}`)
@@ -1403,7 +1400,7 @@ function bueroEinst(){
 const formFrage=id=>!(S.felder[id]||{}).reben&&formenFuer(id).length>1;
 // Wer liest in diesem Weinberg mit dieser Form. Platzhalter, Wortlaut in Meilenstein 17.
 // Seit 14.5.3 (Entscheidungen 40 und 42): für jede Sorte gleich, der Kordon nur mit dem Vollernter.
-const formLese=(id,fm)=>{const F=FORMEN[fm]; return R().steil?'von Hand, an der Mosel fährt keine Maschine':F.masch===1?'jede Erntemaschine erlaubt':F.masch==='voll'?(vollDa()?'der Vollernter liest':'von Hand, bis der Vollernter kommt'):'nur von Hand'};
+const formLese=(id,fm)=>{const F=FORMEN[fm]; return F.masch===1?'jede Erntemaschine erlaubt':F.masch==='voll'?(vollDa()?'der Vollernter liest':'von Hand, bis der Vollernter kommt'):'nur von Hand'};
 // Steckbrief einer Form für die Wahl und das Umstellen.
 const formSteck=(id,fm)=>{const F=FORMEN[fm]; return `${Math.round(F.menge*100)} % Menge${F.schutz!=null?`, halber Verlust bei Spätfrost und Oktoberregen`:''}, ${F.qual} Punkte Qualität, ${epT(F.ep)} Punkte im Jahr, Rebschnitt ${eur(F.haErz)} je Hektar${F.ha!==F.haErz?` bis zum Rebstock, danach ${eur(F.ha)}`:''}, Lese ${formLese(id,fm)}`};
 // Seit 14.7.4 (Bauplan 14.7, Annahmen 8 bis 16): Inhalt des Einsatzplans, je Weinberg mit Reben Rebschnitt und Düngen (der Chef-Weinberg), Laubschnitt
