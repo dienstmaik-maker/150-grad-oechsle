@@ -153,14 +153,7 @@ function panoTipp(e){
   const el=e.target.closest('.pano'); if(!el||!PANO_TEILE[TAB]) return null;
   const b=el.getBoundingClientRect(), fr=(e.clientX-b.left)/b.width, L=SUBS[TAB].map(s=>s[0]); return L[L.indexOf(SUB)+(fr<1/3?-1:fr>2/3?1:0)]||null;
 }
-// Alte Spielstände: Edelfäulnis unter dem Auslese-Wert gab es nur nach der früheren Regel. Sie fällt weg, damit Kabinett und Spätlese nicht verloren gehen.
-// Seit Version 3.3 darf sie schon ab dem Spätlese-Wert kommen, deshalb läuft das nur einmal bei Spielständen ohne S.edel33.
-function altEdel(){
-  if(S.edel33) return; S.edel33=1;
-  const a=R().min.aus;
-  for(const l of S.lots) if(!l.stufe&&l.edel&&!l.eis&&l.oe<a) l.edel=false;
-  for(const f of Object.values(S.felder)) if(f.edel&&!f.gefroren&&f.oe<a){f.edel=false; f.edelGeprueft=false}
-}
+// altEdel (Edelfäulnis alter Spielstände vor Version 3.3) ist seit 17.4.5 raus, alte Stände laden seit 17.4.1 nicht mehr.
 // Zusatz in den Verkaufsfenstern (seit Teil D): Der Betrag steht dort schon mit dem Zuschlag.
 function rufTxt(){const k=RUF_BONUS?rufStufe():0; return k?`<br>🏅 mit ${rufProz(k)} % Ruf des Hauses`:''}
 let RUF_M=0;
@@ -257,7 +250,7 @@ function handText(f,vor){
   if(!handFeld(f)||!(f.menge>0)||f.gelesen) return '';
   // Seit 14.2.4 auch für Weinberge ohne Maschine (Platzhalter, Wortlaut in Meilenstein 17).
   const n=handBedarf(f), w='Diesen Weinberg'; // seit 17.4.3 nur noch nach der Erziehungsform (handFeld)
-  if(handFehlt(f)) return `${vor}<b>✋ Handlese:</b> <span class="rot">${w} liest man von Hand, dafür brauchst du ${n} Erntehelfer, du hast ${S.helfer}. Liest du so, liest die Maschine, und es gibt höchstens Qualitätswein.</span>`;
+  if(handFehlt(f)) return `${vor}<b>✋ Handlese:</b> <span class="rot">${w} liest man von Hand, dafür brauchst du ${n} Erntehelfer, du hast ${S.helfer}. Liest du so, liest die Maschine, und es gibt höchstens Tafelwein.</span>`;
   return `${vor}<b>✋ Handlese:</b> ${w} liest man von Hand. ${n?`Dafür brauchst du ${n} Erntehelfer, ${S.helfer>=n?`deine ${S.helfer} reichen`:`du hast ${S.helfer}, mehr Trauben bleiben hängen`}`:'Dieses Feld schafft deine Familie allein'}.`;
 }
 // Von 17.4.2 bis 17.4.4.4 stand hier reifeZeile, eine schlichte Zeile mit Öchsle, Säure und reifen Trauben unter der Lese-Hilfe (Annahme 14 im Bauplan 17.4.2),
@@ -652,7 +645,7 @@ function marktBericht(){
 }
 // Öchsle am Stock, ab August, solange noch Trauben hängen.
 function oeBericht(){
-  const kurz=f=>f.gelesen?'gelesen':f.menge<=0?'keine Trauben':`${Math.round(f.oe)}°${f.plus>0?` (+${f.plus})`:''} · ${num(f.menge)}\u00a0l${f.gefroren?' · ❄️':f.edel?' · edelfaul':''}`;
+  const kurz=f=>f.gelesen?'gelesen':f.menge<=0?'keine Trauben':`${Math.round(f.oe)}°${f.plus>0?` (+${f.plus})`:''} · ${num(f.menge)}\u00a0l${f.edel?' · edelfaul':''}`;
   return '<h4>Öchsle am Stock</h4>'+weinberge().filter(id=>S.felder[id].reben).map(id=>`<div class="zz"><b>${dot(id)}${SORTEN[id].name}</b>${kurz(S.felder[id])}</div>`).join('');
 }
 // Die Infoseite als Zeitung "Der Winzerbote". Das Bild der Jahreszeit liegt dahinter, die Zeitung beginnt etwa auf halber Höhe.
@@ -1168,7 +1161,7 @@ function kbFuZeile(){if(!fuBereit()) return ''; const da=FU_AKT&&!FU_WO, q=S.fu.
 // darunter die Lage. Die Monatsknöpfe stehen fest über der Leiste (kbUnten), damit man nicht rollen muss.
 function vKlemm(){
   const A=aufgaben(), K=A.filter(a=>!a.ruhig), H=A.filter(a=>a.ruhig), an=stehtAn()||fuSperre(), auf=FI_AUF.has('ansteht'), fz_=kbFuZeile();
-  const i='Hier steht, was diesen Monat zu tun ist. Ein Tipp führt dich direkt an den Ort. <b>Rot</b> kann nicht warten, <b>Gelb</b> hat Zeit, <b>Grün</b> ist nur ein Hinweis. Die Punkte an den Reitern zeigen dasselbe, Hinweise bekommen keinen Punkt.<br><br>⏩ „Weiter, bis was passiert“ blättert am Stück, höchstens zwölf Monate. Es hält bei Rot, bei Schlagzeilen, die dich selbst betreffen, und wenn der Spielführer einen neuen Tipp für dich hat. Bei Gelb und bei Hinweisen blättert es weiter. Ausnahme ist die Lese: Von September bis November hält es einmal im Monat, solange Trauben hängen, im Dezember nur bei gefrorenen Trauben.<br><br>Unter „Lage“ stehen von August bis November die Öchsle deiner Weinberge und immer der Markt. Geboten und eingereicht wird im Rathaus, der Tipp hier führt dich hin. „Winzerbote lesen“ zeigt die letzte Ausgabe noch einmal. Tipps gibt dir der Spielführer in der Sprechblase.'+(fuSperre()?(S.ein?'<br><br>Mit dem Spielführer gibt es ⏩ ab April, bis dahin zeigt dir der alte Winzer das Pflanzen.':'<br><br>Mit dem Spielführer gibt es ⏩ erst ab dem Januar des zweiten Jahres, im ersten Jahr kommt fast jeden Monat ein Tipp.'):'');
+  const i='Hier steht, was diesen Monat zu tun ist. Ein Tipp führt dich direkt an den Ort. <b>Rot</b> kann nicht warten, <b>Gelb</b> hat Zeit, <b>Grün</b> ist nur ein Hinweis. Die Punkte an den Reitern zeigen dasselbe, Hinweise bekommen keinen Punkt.<br><br>⏩ „Weiter, bis was passiert“ blättert am Stück, höchstens zwölf Monate. Es hält bei Rot, bei Schlagzeilen, die dich selbst betreffen, und wenn der Spielführer einen neuen Tipp für dich hat. Bei Gelb und bei Hinweisen blättert es weiter. Ausnahme ist die Lese: Von September bis Dezember hält es einmal im Monat, solange Trauben hängen.<br><br>Unter „Lage“ stehen von August bis November die Öchsle deiner Weinberge und immer der Markt. Geboten und eingereicht wird im Rathaus, der Tipp hier führt dich hin. „Winzerbote lesen“ zeigt die letzte Ausgabe noch einmal. Tipps gibt dir der Spielführer in der Sprechblase.'+(fuSperre()?(S.ein?'<br><br>Mit dem Spielführer gibt es ⏩ ab April, bis dahin zeigt dir der alte Winzer das Pflanzen.':'<br><br>Mit dem Spielführer gibt es ⏩ erst ab dem Januar des zweiten Jahres, im ersten Jahr kommt fast jeden Monat ein Tipp.'):'');
   // Die i-Taste behält die Kennung 'ansteht', damit Spielführer (e1-05) und Buch sie weiter finden. fi() sucht das nächste .fen.
   return `<section class="fen klemmbrett">
     <div class="kbmon"><div><h2>${MON[S.monat]} ${S.jahr}</h2>${wetterBes()?`<small>${wetterText()}</small>`:''}</div>${kbRangKnopf()}</div>${kbRangBlock()}
@@ -1589,7 +1582,7 @@ function wbMehrListe(id){const f=S.felder[id], L=[], E=EINSATZ_TEXT, b=(x,txt,kl
   return L}
 // Erklärtext einer Sorte (bis 16.0 das i des Fensters im Weinberg).
 function wbFeldI(id){const wm=`Dein ${MGR_BEREICHE.weingut.name}`, mr=aufgabeAktiv('reben');
-  return `${!S.felder[id].reben&&!sorteFrei(id)?sorteSchild(id)+'. ':''}Gepflanzt und gerodet wird nur von Januar bis März, gelesen ab August. Je länger die Trauben hängen, desto mehr Öchsle und desto höher die Weinstufe. Aber Regen, Kälteeinbruch und fehlender Frost können alles kosten. ${S.rollen?'Jede Sorte hat ihre Rolle: Die Menge-Sorte trägt viel, die Sekt-Sorte gibt den besten Sekt, die Spitzen-Sorte die besten Weine.':'Die Sterne zeigen, wie gut die Sorte in dein Gebiet passt.'}${mr?` ${wm} pflanzt von Januar bis März nach, was über den Winter eingegangen ist.`:''}`}
+  return `${!S.felder[id].reben&&!sorteFrei(id)?sorteSchild(id)+'. ':''}Gepflanzt und gerodet wird nur von Januar bis März, gelesen ab August. Je länger die Trauben hängen, desto mehr Öchsle und desto höher die Weinstufe. Aber Regen und Graufäule können viel kosten. ${S.rollen?'Jede Sorte hat ihre Rolle: Die Menge-Sorte trägt viel, die Sekt-Sorte gibt den besten Sekt, die Spitzen-Sorte die besten Weine.':'Die Sterne zeigen, wie gut die Sorte in dein Gebiet passt.'}${mr?` ${wm} pflanzt von Januar bis März nach, was über den Winter eingegangen ist.`:''}`}
 // Seit 16.1.4 (Entscheidung 7, Timos Bild 3): Info-Panel von unten mit Zustand, Kosten und Tipps. Wischen nach unten oder ein Tipp auf den Rand schließt es.
 // Inhalt aus dem, was bis 16.1.2 in der Karte stand, und dem i-Text. iId ist 'feld_<Sorte>' oder 'duengung'. Platzhalter, Wortlaut in Meilenstein 17.
 const wbKv=(k,v,kl)=>`<div class="kv"><span>${k}</span><span${kl?` class="${kl}"`:''}>${v}</span></div>`;
@@ -1611,7 +1604,7 @@ function wbPanel(iId){
       +wbKv('Erziehungsform',`${F.name}, ${Math.round(formMenge(id)*100)} % Menge, ${F.qual} Punkte Qualität, Lese ${formLese(id,formVon(id))}`)
       // Seit 17.3.3.1 (Maik 26.11.2026): "Deckel" und "Edelfäulnis nie bei der Sorte" stehen nicht mehr auf der Karte (wörtlich in _fuehrer entwurf.md, Aus 17.3 für 17.8).
       +wbKv('Klima',klimaText(id))+(f.edel&&!wbReife(id)?wbKv('Edelfäulnis','ja'):'')   // seit 17.4.4.4 steht die Edelfäule im Abschnitt Reife
-      +(f.gefroren?wbKv('Trauben','❄️ gefroren'):'')+(f.teil&&f.menge>0?wbKv('Lese','Ein Teil ist schon gelesen, der Rest hängt noch.'):'')
+      +(f.teil&&f.menge>0?wbKv('Lese','Ein Teil ist schon gelesen, der Rest hängt noch.'):'')
       +wbBodenZustand(id);
     const zs=zuwachsVon(helferSchneidet(id)?'helfer':'chef'), zd=zuwachsVon(helferDuengt(id)?'helfer':'chef',1), wer=helferSchneidet(id)?`${EINSATZ_TEXT.auto}, ${leuteStName('helfer',leuteSt('helfer'))}`:`${EINSATZ_TEXT.chef}, du selbst`;
     k=wbKv('Rebschnitt',`${eur(schnittKosten(id))}, ${eur(schnittHa(id))} je Hektar`)+wbKv('Düngen',`${eur(duengKosten(id))} je Düngung, höchstens ${DUENG_MAX} Mal im Jahr`)
@@ -2082,7 +2075,7 @@ function vStadt(){
     const erst=fl.length&&!fl.some(l=>preis(l))?fl.map(l=>({l,n:lager(l).min-l.flMonate})).sort((a,b)=>a.n-b.n)[0]:null;
     // Wartezeile: nach dem letzten Weiterblättern, aus dem Bericht der Handels-Managerin (VERKAUF_TEXT.wartet, gerechnet in dauerAuftrag).
     const M=(S.manager||{}).handel, wq=verkaufText('wartet','§').split('§'), wm=M&&M.zm===S.jahr*12+S.monat-1&&M.zuletzt?new RegExp('([\\d.]+)'+wq[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).exec(M.zuletzt):null;
-    const gi=`Antippen zeigt alle Angaben, Verkaufen verkauft. Der Preis je Flasche gilt für den besten Absatzweg, Zoll ist abgezogen. Darunter steht, wie viele Flaschen der Großhandel diesen Monat noch zum vollen Preis nimmt. „Markt satt 📉“ heißt: Das Budget ist weg, jede weitere Flasche drückt den Preis. Was zuerst verdirbt, steht oben.${ladenFrei()?' Weine im Regal deiner Weinhandlung fehlen hier.':''} Wein aus dem Fass meldest du im Rathaus an und füllst ihn danach im Keller ab. Tafel- und Qualitätswein sind zwei Monate danach verkaufsreif.${D.text}`;
+    const gi=`Antippen zeigt alle Angaben, Verkaufen verkauft. Der Preis je Flasche gilt für den besten Absatzweg, Zoll ist abgezogen. Darunter steht, wie viele Flaschen der Großhandel diesen Monat noch zum vollen Preis nimmt. „Markt satt 📉“ heißt: Das Budget ist weg, jede weitere Flasche drückt den Preis. Was zuerst verdirbt, steht oben.${ladenFrei()?' Weine im Regal deiner Weinhandlung fehlen hier.':''} Wein aus dem Fass meldest du im Rathaus an und füllst ihn danach im Keller ab. Tafelwein ist zwei Monate danach verkaufsreif.${D.text}`;
     if(!einZu('weine')){
       const reif=fl.filter(l=>wege(l).length);
       ST_PANEL.wg_alle={titel:WB_TEXT.wein.titel,z:wbKv(G.weine,fl.length)+wbKv(G.reifL,num(reif.reduce((a,l)=>a+l.liter,0))),k:wbKv(G.budget,`${eur(mr)} von ${eur(mf)}`),t:gi,buch:'handel',sym:'⚖️'};

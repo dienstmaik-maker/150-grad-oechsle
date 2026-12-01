@@ -37,7 +37,7 @@ const MIN_NORMAL={tafel:0,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
 // Boni je Gebiet, ohne Eintrag gilt 1 oder 0: preisF (Faktor auf jeden Preis), wettPlus (Punkte bei Wettbewerben),
 // seit 6.0 (Schritt 3) ertragF (Faktor auf die Lese-Menge) und sektPreisF (Faktor auf den Sekt-Preis). Steckbrief und Gegner rechnen sie mit (regionF).
 // Seit 13.4.1 (Bauplan 13.4, Maik 21.11.2026): jedes Gebiet hat einen Weg und genau eine Stärke und ein Problem. edelF, edelSpatF, edelAus und frost sind weg.
-// weg ist der eigene Weg im Herbst der Spitzen-Sorte: edel (warm, Edelfäulnis bis November), frost (kühl, Eiswein bis Dezember), beide (Mitte, mit Tendenz).
+// Bis 17.4.1 (seit 17.4.2 raus): weg war der eigene Weg im Herbst der Spitzen-Sorte: edel (warm, Edelfäulnis bis November), frost (kühl, Eiswein bis Dezember), beide (Mitte, mit Tendenz).
 // Neu dazu: aukPreisF (Faktor auf Startgebot und Gebote bei Auktionen), reifeF (Faktor auf den Wertzuwachs in der Flasche), festF (Faktor auf das Ansehen
 // aus Festen), handLohnF (Faktor auf den Lohn der Erntehelfer, die von Hand lesen), aukF (Faktor auf die Chance einer Auktion).
 // Seit 13.5.5 (Bauplan 13.5, Maik 21.11.2026): steil:1 heißt, Erntemaschine und Vollernter fahren dort nicht (Mosel). Düngerstreuer, Laubschneider und Abfüllanlage gehen überall.
@@ -48,10 +48,10 @@ const MIN_NORMAL={tafel:0,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
 const REGIONEN={
   mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],klima:'mittel',text:'Steile Schieferhänge, Riesling-Land, mittleres Klima. Jeder Wein bringt hier 10 % mehr Ansehen.',min:MIN_NORMAL},
   rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],klima:'warm',text:'Berühmtes Riesling-Land mit warmem Klima.',min:MIN_NORMAL},
-  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],klima:'mittel',ertragF:1.1,text:'Silvaner-Land mit mittlerem Klima: Die Reben tragen 10 % mehr, Eiswein selten.',min:MIN_NORMAL},
-  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],klima:'warm',text:'Warmes Klima mit milden Wintern, Eiswein gibt es selten.',min:MIN_NORMAL},
-  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],klima:'kuehl',text:'Kühle Silvaner-Heimat mit kalten Wintern, Eiswein-Land.',min:MIN_NORMAL},
-  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],klima:'kuehl',text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern, Eiswein-Land.',min:MIN_NORMAL}
+  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],klima:'mittel',ertragF:1.1,text:'Silvaner-Land mit mittlerem Klima: Die Reben tragen 10 % mehr.',min:MIN_NORMAL},
+  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],klima:'warm',text:'Warmes Riesling-Land mit milden Wintern.',min:MIN_NORMAL},
+  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],klima:'kuehl',text:'Kühle Silvaner-Heimat mit kalten Wintern.',min:MIN_NORMAL},
+  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],klima:'kuehl',text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern.',min:MIN_NORMAL}
 };
 // Version 7.0 (Schritt I): Texte für den Steckbrief. stufe aus den Messungen von Schritt H (Präsident auf Mittel in der Mitte: Rheinhessen und Pfalz
 // um Jahr 100, Rheingau und Mosel 108 bis 122, Franken und Württemberg 116 bis 117 mit großer Streuung und weniger Geld). Franken und Württemberg
@@ -59,6 +59,7 @@ const REGIONEN={
 // lohnt und strat (zwei bis drei Schritte) stehen im Steckbrief bei "Neues Spiel" und unter "Dein Gebiet".
 // Seit 13.4.1: Die Schilder leicht, mittel, riskant (stufe, stil, GEBIET_STUFE) sind weg. spiel ist der Satz zur Spielweise aus dem Bauauftrag,
 // erst der Hinweis bei der Gebietswahl. Wortlaut seit 13.8, ebenso lohnt und strat.
+// Seit 17.4.5 ohne die Sätze zu Wegen, Edelfäulnis und Eiswein je Gebiet, Platzhalter, Wortlaut 17.8 (alter Wortlaut in _geschichte entwurf.md).
 // Seit 17.4.1.6: spiel, lohnt und strat nennen statt der alten Boni die Klimagruppe, bei Mosel und Rheinhessen ihre 10 % (Platzhalter, Wortlaut 17.8).
 // Plus der mittleren Gebiete als Satz für den Steckbrief (GEBIET_PLUS), die 10 % Ansehen der Mosel rechnet das Spiel erst ab 17.6.4.
 const GEBIET_PLUS={mosel:['10 % mehr Ansehen','Jeder Wein bringt 10 % mehr Ansehen.'],rheinhessen:['10 % mehr Menge','Die Reben tragen 10 % mehr.']};
@@ -67,30 +68,30 @@ const GEBIET_TEXT={
     strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer bringt im Herbst schnelles Geld für den Notfall.','Mittleres Klima: Die Trauben reifen normal, dafür bringt jeder Wein 10 % mehr Ansehen.','Ab Winzer Sekt aus Riesling machen, er ist ein Sekt-Star.']},
   rheingau:{spiel:'Warmes Klima',sekt:3,lohnt:'Riesling darf lange reifen',
     strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Nicht zu viel Land auf einmal kaufen.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Spätburgunder kommt schon als Jungwinzer, mit dem Riesling hast du zwei Sekt-Stars.']},
-  rheinhessen:{spiel:'Mittleres Klima, 10 % mehr Menge',sekt:1,lohnt:'Auf Edelfäulnis und große Mengen setzen',
-    strat:['Silvaner bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Im Herbst ruhig länger hängen lassen: mehr Zucker und öfter Edelfäulnis machen Auslese und Beerenauslese leicht.','Sekt nur nebenbei, hier wächst keine Sekt-Star-Sorte.']},
-  pfalz:{spiel:'Warmes Klima',erst:'Empfohlen für die erste Partie',sekt:2,lohnt:'Auf Edelfäulnis pokern, Riesling als Sekt',
-    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer hilft im Herbst über die Runden.','Warm und sonnig: Edelfäulnis kommt oft, edelsüße Weine gelingen hier am leichtesten.','Eiswein gibt es fast nie, dafür verzeiht die Pfalz viele Wege.']},
-  franken:{spiel:'Kühles Klima, auf Eiswein pokern',sekt:1,lohnt:'Auf Eiswein pokern',
-    strat:['Kalte Winter: Im Dezember friert es hier oft, das ist die Chance auf Eiswein.','Bei Edelfäulnis im Herbst ein Feld hängen lassen und auf Frost im Dezember hoffen. Eiswein bringt hier am meisten.','Für Könner: Franken bringt weniger Geld als die anderen Gebiete, jeder Fehler wiegt schwerer.']},
-  wuerttemberg:{spiel:'Kühles Klima, Rotwein-Land',sekt:2,lohnt:'Auf Rotwein setzen, Eiswein nur gezielt',
-    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Eiswein nur mit Riesling oder Spätburgunder versuchen, den Trollinger lieber rechtzeitig lesen.','Für Könner: Württemberg bringt weniger Geld als die warmen Gebiete, jeder Fehler wiegt schwerer.']}
+  rheinhessen:{spiel:'Mittleres Klima, 10 % mehr Menge',sekt:1,lohnt:'Auf große Mengen setzen',
+    strat:['Silvaner bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Mittleres Klima: Die Reben tragen hier 10 % mehr.','Sekt nur nebenbei, hier wächst keine Sekt-Star-Sorte.']},
+  pfalz:{spiel:'Warmes Klima',erst:'Empfohlen für die erste Partie',sekt:2,lohnt:'Riesling darf lange reifen, auch als Sekt',
+    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer hilft im Herbst über die Runden.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Die Pfalz verzeiht viele Fehler, gut für den Anfang.']},
+  franken:{spiel:'Kühles Klima',sekt:1,lohnt:'Geduld, die Trauben reifen langsam',
+    strat:['Silvaner bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Kühles Klima: Die Trauben reifen langsamer als in den warmen und mittleren Gebieten.','Für Könner: Franken bringt weniger Geld als die anderen Gebiete, jeder Fehler wiegt schwerer.']},
+  wuerttemberg:{spiel:'Kühles Klima, Rotwein-Land',sekt:2,lohnt:'Auf Rotwein setzen',
+    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer als in den warmen und mittleren Gebieten.','Für Könner: Württemberg bringt weniger Geld als die warmen Gebiete, jeder Fehler wiegt schwerer.']}
 };
 // Version 11.4: Sorten nach Rollen je Gebiet (Menge, Sekt, Spitze, in dieser Reihenfolge kommen sie auch) und die zweite Fassung von lohnt und strat.
 // REGIONEN_ROLLEN erbt alles andere vom Gebiet, eine umgestellte Zahl in REGIONEN gilt also für beide.
 const GEBIET_ROLLEN={
-  mosel:{sorten:['me_mueller','se_elbling','sp_riesling'],lohnt:'Auf Ansehen setzen, im Herbst hast du beide Wege',
-    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Mittleres Klima: Die Trauben reifen normal, dafür bringt jeder Wein 10 % mehr Ansehen.','Der Elbling kommt als Weingutsbesitzer für den Sekt, der Riesling als Gutsherr auf den Südhang. Im Herbst hast du später beide Wege, der Winzerbote sagt, welcher besser ist.']},
+  mosel:{sorten:['me_mueller','se_elbling','sp_riesling'],lohnt:'Auf Ansehen setzen',
+    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Mittleres Klima: Die Trauben reifen normal, dafür bringt jeder Wein 10 % mehr Ansehen.','Der Elbling kommt als Weingutsbesitzer für den Sekt, der Riesling als Gutsherr auf den Südhang.']},
   rheingau:{sorten:['me_weissb','se_riesling','sp_spaetb'],lohnt:'Das warme Klima nutzen, die Trauben reifen schnell',
-    strat:['Weißburgunder trägt viel und ist nach 6 Monaten verkaufsreif, der Start ist entspannt.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Riesling kommt als Weingutsbesitzer für den Sekt, der Spätburgunder als Gutsherr auf den Südhang. Im Herbst hast du später beide Wege, der Winzerbote sagt, welcher besser ist.']},
+    strat:['Weißburgunder trägt viel und ist nach 6 Monaten verkaufsreif, der Start ist entspannt.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Riesling kommt als Weingutsbesitzer für den Sekt, der Spätburgunder als Gutsherr auf den Südhang.']},
   rheinhessen:{sorten:['me_silvaner','se_graub','sp_scheu'],lohnt:'Viel ernten, die Reben tragen 10 % mehr',
-    strat:['Silvaner trägt viel und bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Mittleres Klima: Die Reben tragen hier 10 % mehr. Also viel lesen und viel verkaufen.','Der Grauburgunder kommt als Weingutsbesitzer für den Sekt, die Scheurebe als Gutsherr auf den Südhang. Im warmen Herbst wartest du auf Edelfäulnis, Eiswein gibt es nur in einem harten Winter.']},
-  pfalz:{sorten:['me_dornf','se_chard','sp_gewuerz'],lohnt:'Das warme Klima nutzen, auf Edelfäulnis warten',
-    strat:['Dornfelder trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Chardonnay kommt als Weingutsbesitzer für den Sekt, der Gewürztraminer als Gutsherr auf den Südhang. Im warmen Herbst wartest du auf Edelfäulnis, Eiswein gibt es nur in einem harten Winter.']},
-  franken:{sorten:['me_mueller','se_bacchus','sp_silvaner'],lohnt:'Auf Eiswein warten',
-    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer, dafür gibt es im November keine Graufäule.','Der Bacchus kommt als Weingutsbesitzer für den Sekt, der Silvaner als Gutsherr auf den Südhang. Im kalten Herbst wartest du auf Eiswein, Edelfäulnis gibt es nur in einem goldenen Herbst.']},
-  wuerttemberg:{sorten:['me_troll','se_schwarzr','sp_lemb'],lohnt:'Auf Eiswein warten, Rotwein-Land',
-    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer, dafür gibt es im November keine Graufäule.','Der Schwarzriesling kommt als Weingutsbesitzer für den Sekt, der Lemberger als Gutsherr auf den Südhang. Im kalten Herbst wartest du auf Eiswein, Edelfäulnis gibt es nur in einem goldenen Herbst.']}
+    strat:['Silvaner trägt viel und bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Mittleres Klima: Die Reben tragen hier 10 % mehr. Also viel lesen und viel verkaufen.','Der Grauburgunder kommt als Weingutsbesitzer für den Sekt, die Scheurebe als Gutsherr auf den Südhang.']},
+  pfalz:{sorten:['me_dornf','se_chard','sp_gewuerz'],lohnt:'Das warme Klima nutzen, die Trauben reifen schnell',
+    strat:['Dornfelder trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Chardonnay kommt als Weingutsbesitzer für den Sekt, der Gewürztraminer als Gutsherr auf den Südhang.']},
+  franken:{sorten:['me_mueller','se_bacchus','sp_silvaner'],lohnt:'Geduld, die Trauben reifen langsam',
+    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer, dafür gibt es im November keine Graufäule.','Der Bacchus kommt als Weingutsbesitzer für den Sekt, der Silvaner als Gutsherr auf den Südhang.']},
+  wuerttemberg:{sorten:['me_troll','se_schwarzr','sp_lemb'],lohnt:'Rotwein-Land, die Trauben reifen langsam',
+    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer, dafür gibt es im November keine Graufäule.','Der Schwarzriesling kommt als Weingutsbesitzer für den Sekt, der Lemberger als Gutsherr auf den Südhang.']}
 };
 const REGIONEN_ROLLEN={};
 for(const r of Object.keys(REGIONEN)) REGIONEN_ROLLEN[r]=Object.assign(Object.create(REGIONEN[r]),{sorten:GEBIET_ROLLEN[r].sorten});
@@ -333,8 +334,8 @@ const RAENGE=[
   {name:'Weingutsbesitzer',kurz:'Gutsbesitzer',w:'Weingutsbesitzerin',kw:'Gutsbesitzerin',ans:600,ha:18,verm:1500000,rahmen:300000,haAlt:6,deckel:42,neu:['{sorte} für den Sekt','das Weinfest','kühle Höhenlagen bei den Auktionen','deine Handels-Managerin verkauft an Großhandel und Export, dein Weingut-Manager kauft Fassraum und Flaschen'],kauf:['der Sektkeller']},
   {name:'Gutsherr',kurz:'Gutsherr',w:'Gutsherrin',kw:'Gutsherrin',ans:1000,ha:24,verm:3500000,rahmen:300000,haAlt:8,deckel:47,neu:['Rebmeister','das Ausdünnen im August','dein Weingut-Manager stellt die Leute ein'],kauf:['die Schatzkammer mit dem Großen Holzfass im Keller','der große Vollernter']},
   {name:'Weinbaurat',kurz:'Weinbaurat',w:'Weinbaurätin',kw:'Weinbaurätin',ans:1500,ha:24,verm:6000000,rahmen:300000,haAlt:10,deckel:50,neu:['{sorte} für den steilen Südhang mit Südhang bei den Auktionen','das Amt des Weinbotschafters','deine Handels-Managerin verkauft im eigenen Laden'],kauf:['der Ausbau der Abfüllanlage']},
-  {name:'Verbandsvorstand',kurz:'Vorstand',w:'Verbandsvorständin',kw:'Vorständin',ans:4000,ha:28,verm:12000000,rahmen:300000,haAlt:13,deckel:50,neu:{edel:['Auslese und Beerenauslese','das Hoffest','der Bundeswettbewerb'],frost:['Auslese und Eiswein','das Hoffest','der Bundeswettbewerb'],beide:['Auslese sowie Beerenauslese und Eiswein','das Hoffest','der Bundeswettbewerb']},kauf:['der Laubschneider','mit der ersten Auslese der Barrique-Keller']},
-  {name:'Vizepräsident',kurz:'Vizepräsident',w:'Vizepräsidentin',kw:'Vizepräsidentin',ans:6000,ha:28,verm:16000000,rahmen:300000,haAlt:16,deckel:50,neu:{edel:['Trockenbeerenauslese','in besonderen Jahren Eiswein','du kannst Kontrollen anregen'],frost:['in besonderen Jahren Beerenauslese und Trockenbeerenauslese','du kannst Kontrollen anregen'],beide:['Trockenbeerenauslese','du kannst Kontrollen anregen']},kauf:[]},
+  {name:'Verbandsvorstand',kurz:'Vorstand',w:'Verbandsvorständin',kw:'Vorständin',ans:4000,ha:28,verm:12000000,rahmen:300000,haAlt:13,deckel:50,neu:['Auslese sowie Beerenauslese und Eiswein','das Hoffest','der Bundeswettbewerb'],kauf:['der Laubschneider','mit der ersten Auslese der Barrique-Keller']},
+  {name:'Vizepräsident',kurz:'Vizepräsident',w:'Vizepräsidentin',kw:'Vizepräsidentin',ans:6000,ha:28,verm:16000000,rahmen:300000,haAlt:16,deckel:50,neu:['Trockenbeerenauslese','du kannst Kontrollen anregen'],kauf:[]},
   {name:'Präsident des Weinbauverbands',kurz:'Präsident',w:'Präsidentin des Weinbauverbands',kw:'Präsidentin',ans:8500,ha:28,verm:30000000,rahmen:300000,haAlt:20,deckel:50,neu:['der Stuhl im Festsaal','das Amt an der Spitze des Verbands','der Weg zur Weltweinschau','die Presse, einmal im Jahr für einen deiner Weine'],kauf:[]}
 ];
 // Seit 11.5 (Teil B): Fläche neu. Die Hürden (ha, bepflanzt) gehen bis 40 Hektar statt bis 20, haAlt sind die Werte bis 11.4.
@@ -469,7 +470,7 @@ const WELT_GUETER=['Château Belmont, Frankreich','Tenuta Montefiore, Italien','
 // Daraus hochgerechnet steht ki auf Schwer bei 0,81, gemessen am 20.11.2026 (l116_schwer_ki81): Er ist in 26 von 54 Partien vorn (48 %), einmal gleichauf. Im Fenster, keine Korrektur.
 // Der erste Gegner wird seit 11.5 später Präsident als oben steht: auf Schwer im Schnitt in Jahr 133 (mit ki 0,81, in 47 von 54 Partien), auf Mittel um Jahr 158 und nur in jeder neunten Partie.
 // geld: Startgeld der Stufe, ohne Eintrag gilt START_GELD (Einfach hat 20.000 € Polster). biet: Faktor auf die Bietlust der Gegner bei Land, neutral 1, nur Stellschraube.
-// schaed: das Schädlingsjahr gibt es nur auf Stufen mit schaed:1, also nur in der Meisterprüfung (schaedAn). Seit 13.7.2 ohne Befall und Spritzen.
+// schaed (Schädlingsjahr der Meisterprüfung, seit 13.7.2 ohne Wirkung) ist seit 17.4.5 raus.
 // name und text sind nur Anzeige: seit 11.6 Lehrjahre, Gesellenjahre, Meisterprüfung (Maik 20.11.2026 spät). kurz ist das alte Wort, es steht in Grau über dem Namen auf dem Knopf beim neuen Spiel.
 // Die Schlüssel einfach, mittel, schwer bleiben, an ihnen hängen Spielstände und Bestenliste.
 // Seit 13.7.5 (Bauplan 13.7): Erschwernisse der Meisterprüfung, nur auf Stufen mit dem Eintrag, die alten bleiben in jedem Akt. 1. Akt: markt [Schritt, unten, oben]
@@ -482,7 +483,7 @@ const WELT_GUETER=['Château Belmont, Frankreich','Tenuta Montefiore, Italien','
 const DIFF={
   einfach:{name:'Lehrjahre',kurz:'Einfach',text:'Sonne satt und Zeit zum Lernen. Du startest mit einem dicken Polster, und die Nachbarn lassen es gemütlich angehen. Genau richtig für die erste Partie.',ans:.97,ki:.45,feld:-4,biet:1,geld:80000,marktMin:1},   // marktMin seit 15.6.7 (Kurzlauf schwach: 0,6 zwölf, 0,8 eine, 1 keine Pleite vor J40)
   mittel:{name:'Gesellenjahre',kurz:'Mittel',text:'So ist das Winzerleben gedacht. Die Nachbarn sind fleißig, aber mit guter Arbeit bist du vor ihnen an der Spitze.',ans:.9,ki:.6,feld:0,biet:1,land:[.03,.85,1.15]},
-  schwer:{name:'Meisterprüfung',kurz:'Schwer',text:'Trau dich! Die Nachbarn sind schnell, die Konkurrenz ist stark, und wer im Herbst wartet, muss die Zeichen lesen. Wer hier Präsident wird, hat es sich verdient.',ans:.84,ki:.81,feld:3,biet:1,schaed:1,markt:[.09,.75,1.25],land:[.09,.75,1.25],klug:1,marktSatz:1,marke:5,fav:5,form:1}
+  schwer:{name:'Meisterprüfung',kurz:'Schwer',text:'Trau dich! Die Nachbarn sind schnell, die Konkurrenz ist stark, und der Herbst verzeiht wenig. Wer hier Präsident wird, hat es sich verdient.',ans:.84,ki:.81,feld:3,biet:1,markt:[.09,.75,1.25],land:[.09,.75,1.25],klug:1,marktSatz:1,marke:5,fav:5,form:1}
 };
 // Seit 13.7.7 (Entscheidung 11, Maik 22.11.2026): Die Meisterprüfung (MEISTER_STUFE) ist gesperrt, bis auf diesem Gerät einmal in den Gesellenjahren (MEISTER_VON)
 // ein Weingut übergeben wurde. Die Freischaltung liegt beim Gerät unter eigenem Schlüssel wie das Album, nicht im Spielstand, und reist mit der Sicherung.
@@ -929,7 +930,7 @@ const REIHE=['tafel','kab','spat','aus','ba','tba','eis']; // seit 17.4.3 ohne Q
 // Seit 8.0 Handlese: Felder mit Edelfäulnis brauchen je HAND_REBEN Reben einen echten Erntehelfer (Köpfe, Fahrer zählen mit).
 // Seit 11.5 (Teil C1) liest jeder dreimal so viel (HAND_REBEN 3000 statt 1000), und die Familie liest ihre ALLEIN_HA Hektar auch von Hand selbst.
 // Seit 10.3 (B3) zählen gefrorene Trauben ohne Edelfäulnis nicht mehr, Eiswein gibt es ohne sie ohnehin nicht.
-// Fehlen sie und ist eine Maschine im Einsatz, liest die Maschine (masch), daraus wird höchstens Qualitätswein. Ohne Maschine lesen die Helfer, die da sind.
+// Fehlen sie und ist eine Maschine im Einsatz, liest die Maschine (masch), daraus wird höchstens Tafelwein (seit 17.4.3, bis dahin Qualitätswein). Ohne Maschine lesen die Helfer, die da sind.
 const HAND_REBEN=3000;
 /* ================= Weinkompendium (seit 11.1, Wissens-Seiten und Geschichten seit 11.3, Siegel nach Rollen seit 11.4) ================= */
 // Sammelbuch und Nachschlagewerk. Seit 11.4 (Maik 19.11.2026) gibt es Siegel nach Rollen: zehn Einträge und 30 Siegel je Partie.
@@ -999,7 +1000,8 @@ const KOMP_TEXT={
   masch_abfuell:'Spülen, füllen, verkorken, etikettieren, alles an einem Band. Von Hand geht bei jeder Flasche ein Schluck daneben, die Anlage füllt auf den Millimeter genau. Und sie arbeitet sauber, kein Keim kommt mit in die Flasche.',
   hagel:'Ein Sommergewitter reicht. In wenigen Minuten zerfetzt Hagel die Blätter und schlägt die Trauben vom Stock. Meist trifft es nur einen schmalen Streifen, der Nachbar bleibt verschont. Angeschlagene Beeren faulen schnell, was noch hängt, will gut beobachtet werden.',
   spaetfrost:'Im Frühjahr treiben die Reben aus, und die jungen Triebe vertragen keinen Frost. Gefürchtet sind die Eisheiligen Mitte Mai. Eine einzige klare Nacht kann einen großen Teil der Ernte kosten, lange bevor eine Traube da ist. Manche Winzer stellen dann Frostkerzen zwischen die Zeilen.',
-  kaelte:'Wer seine Spitzen-Sorte über Oktober hängen lässt, wagt viel: Klappt der Weg seines Gebiets, gibt es Beerenauslese oder Eiswein. Sonst ist die Ernte des Feldes weg, zum Beispiel durch einen Kälteeinbruch im November oder Tauwetter im Dezember.',
+  // kaelte seit 17.4.5 Platzhalter zum Nachtfrost, Wortlaut 17.8.
+  kaelte:'Im Dezember kann eine Woche Nachtfrost bringen. Wer die Spitzen-Sorte bis dahin hängen lässt und genau in dieser Woche liest, keltert Eiswein. Regen und Graufäule können die Trauben vorher kosten.',
   edel:'Der Pilz Botrytis ist Fluch und Segen. Auf unreifen Trauben ist er schlicht Fäule und verdirbt die Ernte. Auf reifen Beeren macht er bei Morgennebel und Nachmittagssonne die Schale durchlässig, das Wasser verdunstet, Zucker und Aroma bleiben. Ohne ihn gäbe es keine Beerenauslese.',
   skandal:'1985 flog auf, dass Weine mit Glykol gesüßt worden waren, einem Stoff, der sonst in Frostschutzmitteln steckt. Über Nacht kaufte kaum noch jemand Wein, auch nicht von den ehrlichen Winzern. Bis das Vertrauen zurück war, vergingen Jahre. Seitdem sind die Weingesetze deutlich strenger.',
   kontrolle:'Weinkontrolleure haben eine feine Nase und das Recht, jeden Keller zu betreten. Sie kommen ohne Anmeldung, ziehen Proben und lesen das Kellerbuch. Wer sauber arbeitet, hat nach einer Stunde wieder seine Ruhe.',
@@ -1128,7 +1130,8 @@ const RUBRIK={
     '„Das Wetter macht den Jahrgang, der Winzer den Wein.“','„Reich wird man im Keller, nicht am Marktstand.“','„Die Rebe wächst langsam, der gute Ruf noch langsamer.“']}
 };
 // Baut die Ausgabe aus TOP, FUSS und den Zeilen für "Kurz gemeldet".
-// Version 9.0.1: Eiswein in der Zeitung, nur im Dezember (Maik 18.11.2026). Mit eigenem Eiswein (gefrorene Trauben am Stock) kommt immer die Meldung mit dem Bild eiswein,
+// Version 9.0.1: Eiswein in der Zeitung, nur im Dezember (Maik 18.11.2026). Seit 17.4.5 kommt die Meldung zum eigenen Eiswein (eigen, Bild eiswein) im Januar, wenn im
+// Dezember davor Eiswein gelesen wurde (eisEigen), denn ob die Frost-Woche kommt, zeigt erst die Lese. Bis 17.4.4: gefrorene Trauben am Stock, immer mit der Meldung,
 // der Steuer-Tipp steht dann ohne Foto daneben. Sonst würfelt eisGeschichte(): In einem Jahr nach einer Geschichte nie (S.eisZ), sonst mit EIS_Z.
 // Das ergibt rund jedes dritte Jahr. Davon ist mit EIS_PLEITE der geplatzte Poker eines Gegners (Bild frost, rund alle 6 bis 7 Jahre), sonst Eiswein bei einem Gegner,
 // zuerst bei einem, dessen Poker in gegnerMonat aufging (g.eisJ), dann bei einem in einem kühlen Gebiet, sonst ohne Namen aus einem kühlen Gebiet.
@@ -1136,9 +1139,8 @@ const RUBRIK={
 const EIS_Z=.5, EIS_PLEITE=.45;
 const EIS_TEXT={
   // Je Fall drei Fassungen im Wechsel (Maik 18.11.2026: "Alle als Abwechslung").
-  eigen:[['Frost! Eiswein ist möglich','Die Trauben hängen gefroren am Stock. Wer jetzt liest, kann Eiswein keltern.'],
-    ['Klirrende Nacht über deinem Weinberg','Deine Trauben sind am Stock gefroren. Wer jetzt liest, keltert das flüssige Gold des Winters.'],
-    ['Dein Eiswein-Poker geht auf','Die Kälte ist da und deine Trauben hängen gefroren am Stock. Jetzt schnell lesen, bevor es taut.']],
+  // eigen seit 17.4.5 im Januar nach der Lese, Platzhalter, Wortlaut 17.8 (alter Wortlaut in _geschichte entwurf.md, Aus 17.4 für 17.8).
+  eigen:[['Dein Eiswein liegt im Fass','In einer Frostnacht im Dezember hast du gefrorene Trauben gelesen. Jetzt reift dein Eiswein.']],
   gegner:[['Eiswein-Glück für {n}','Bei klirrender Kälte hat {n} {wo} in der Nacht gefrorene Trauben gelesen. Der Eiswein dürfte ein kleines Vermögen bringen.'],
     ['Nachtlese bei {n}','Mit Stirnlampen und klammen Fingern wurden bei {n} {wo} gefrorene Trauben gelesen. Wer den Mut hat, hängen zu lassen, wird belohnt.'],
     ['{n} lacht über die Kälte','Während andere längst gelesen hatten, hingen bei {n} {wo} noch Trauben. Jetzt sind sie gefroren, und aus ihnen wird Eiswein.']],
@@ -1167,7 +1169,7 @@ const NAME_MAX=14;
 // Version 8.0.1 "Dein Stand": Rangleiter mit Kurztexten (Maik 17.11.2026, ohne Manager-Stufen, die stehen im Arbeitsamt).
 // Steht im Fenster "Dein Stand" (Tipp aufs Geld) und im Rang-Fenster unter Aktuelles. Erreichte Ränge mit Haken, der aktuelle mit Pfeil,
 // die kommenden ausgegraut mit Schloss und rechts dem, was sie freischalten.
-const LEITER=['','Geschenkter Hang, Auktionen','Kabinett, Düngerstreuer','Spätlese, Landesprämierung, Erntemaschine','Sekt, Sektkeller, Weinfest','Spitzen-Sorte, Südhang, Vollernter','Bundeswettbewerb, Weinhandlung','Auslese, Wagnis im Herbst, Hoffest','Trockenbeerenauslese, fremder Weg','der Stuhl im Festsaal'];
+const LEITER=['','Geschenkter Hang, Auktionen','Kabinett, Düngerstreuer','Spätlese, Landesprämierung, Erntemaschine','Sekt, Sektkeller, Weinfest','Spitzen-Sorte, Südhang, Vollernter','Bundeswettbewerb, Weinhandlung','Auslese, Beerenauslese, Eiswein, Hoffest','Trockenbeerenauslese, Kontrollen','der Stuhl im Festsaal'];
 const RANGL_I='Vorn steht der höchste Rang, bei gleichem Rang entscheidet das Ansehen. Was die anderen treiben, steht im Winzerboten.';
 const SPRUNG_MAX=12;
 /* ---- Infoseite: erscheint nach jedem Monatswechsel als Vollbild, die Zeitung "Der Winzerbote" vor dem Bild der Jahreszeit. Kopfleiste und Reiter fehlen, "Weiter" blendet aus und führt zu Aktuelles ---- */
@@ -1594,7 +1596,7 @@ const GEGNER_LAGE={menge:'einfach',sekt:'hoehe',spitze:'sued'};
 // Rat des alten Winzers zur Chef-Grenze in den Gesellenjahren. Platzhalter, Wortlaut in Meilenstein 17.
 const HELFER_NUR_BOTE='✂️ Deinen {sorte} haben nur Erntehelfer geschnitten. Sie halten die Punkte, besser wird er so nicht. Neue Reben verdünnen sie, dann fällt er zurück.';   // Satz seit 15.6.5, Platzhalter
 const CHEF_RAT_SATZ='Der alte Winzer rät: Schneide den {sorte} selbst, er braucht dich am meisten.';
-// Seit 14.4.8: Rangmeldung in zwei Teilen (Maik 24.11.2026), RAENGE[i].neu und RAENGE[i].kauf, beim Verbandsvorstand und Vizepräsidenten je Weg des Gebiets.
+// Seit 14.4.8: Rangmeldung in zwei Teilen (Maik 24.11.2026), RAENGE[i].neu und RAENGE[i].kauf, beim Verbandsvorstand und Vizepräsidenten bis 17.4.4 je Weg des Gebiets, seit 17.4.5 nur noch die Fassung beide.
 // Die Überschriften sind Platzhalter, Wortlaut in Meilenstein 17. Ohne Kauf-Stücke fällt der zweite Teil weg.
 const RANG_KOPF={neu:'Neu für dich',kauf:'Das darfst du jetzt kaufen oder einstellen'};
 // Seit 14.6.7 (Prüfregel F1, der Rangtext nennt Ereignisse nicht vorab): Stücke, die ein Ereignis nennen (ev), stehen erst, wenn es da ist.
@@ -1772,7 +1774,7 @@ const WB_TEXT={
       // Seit 17.3.4.3 (Fenster-Plan, Arbeitsamt, Soll für Nr. 1 und 2): Titel ist die Stufe wie im Ort Leute (leuteTitel), darunter wofür. Platzhalter, Wortlaut 17.8.
       einH:'einstellen für den Weinberg', einL:'einstellen für den Keller'}},   // Soll "einstellen, für deine Weinberge" passt bei 375 nicht einzeilig
   hin:{fass:'Trauben müssen ins Fass', leute:'Leute fehlen', leistung:'Ernteleistung reicht nicht', duengen:'Düngen nötig', schneiden:'Reben schneiden',
-    laub:'Sommerschnitt offen', ausd:'Ausdünnen offen', pflanzen:'Pflanzen möglich', eis:'Eiswein möglich', gefroren:'Trauben gefroren', ueber:'Überreif',
+    laub:'Sommerschnitt offen', ausd:'Ausdünnen offen', pflanzen:'Pflanzen möglich', eis:'Eiswein möglich', ueber:'Überreif',
     lesen:'Lesen möglich', fertig:'Alles erledigt', leer:'Nicht angebaut', gelesen:'Gelesen', gesperrt:'Noch gesperrt'},
   helferDuengen:'Deine {wer} düngen beim Weiterblättern, wenn der Boden mager wird.',
   // Seit 16.2.1: auf der Sorten-Karte nur, wenn sie beim nächsten Weiterblättern wirklich düngen (helferDuengBoden), Platzhalter, Wortlaut in Meilenstein 17.

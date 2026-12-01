@@ -390,10 +390,10 @@ function mgrKommen(){
 // Seit 14.7.2 kommt nichts mehr mit Abstand (bis 14.7.1 abBringt und mgrBringt, zum Beispiel "in 3 Jahren die Handels-Managerin"), die Köpfe stehen als Stück in RAENGE.neu.
 // Seit 14.4.8: zwei Teile nach dem Abschnitt Rangtexte, neu ("Neu für dich") und kauf ("Das darfst du jetzt kaufen oder einstellen").
 // Die Leute und seit 14.7.2 auch die Köpfe nennt der Rangtext selbst (leuteBringt, mgrBringt und abBringt nicht mehr).
-// Beim Verbandsvorstand und Vizepräsidenten hing neu am Weg des Gebiets (edel, frost, beide). Seit 17.4.2 gibt es den Weg nicht mehr, es gilt die Fassung beide
+// Beim Verbandsvorstand und Vizepräsidenten hing neu am Weg des Gebiets (edel, frost, beide). Seit 17.4.2 gibt es den Weg nicht mehr, es gilt die Fassung beide, seit 17.4.5 als einzige in RAENGE
 // (Beerenauslese und Eiswein mit dem Verbandsvorstand, Trockenbeerenauslese mit dem Vizepräsidenten, Teil 1 und Abweichung 4 der Meilenstein-Notiz 17.4).
 function rangTeile(i){const n=SORTE_RANG.indexOf(i), id=n>0&&S?sortenFolge()[n]:null, ri=RAENGE[i], nu=ri.neu||[], so=`die ${n===1?'zweite':'dritte'} Rebsorte${id?' '+SORTEN[id].name:''}`;
-  const N=Array.isArray(nu)?nu:nu.beide||[];
+  const N=nu;
   // Seit 14.6.7 (Prüfregel F1): Ein Stück, das ein Ereignis nennt, steht erst, wenn es da ist, sonst das Stück ohne (RANG_EV_STUECK).
   const ev=t=>{const x=S&&S.rangMon?RANG_EV_STUECK.find(x=>x.t===t&&!frei(x.ev)):null; return x?x.ohne:t};
   return {neu:N.map(t=>ev(t).replace('{sorte}',so)),kauf:(ri.kauf||[]).slice()}}
@@ -409,7 +409,6 @@ function bringtSatz(i){return i===R_MAX?'bringt dir den Stuhl im Festsaal':`brin
 function rahmenSatz(i){const r=RAENGE[i];return r.rahmen>RAENGE[i-1].rahmen?` Dein Kreditrahmen steigt auf ${eur(r.rahmen)}.`:''}
 // Der Zuschlag je Gebiet aus 15.1.4 ist seit 15.8.2 wieder raus (Franken hat in Runde 1 ohne ihn keine Pleite in den Lehrjahren).
 const startGeld=s=>(DIFF[s]||{}).geld||START_GELD, bietF=()=>(DIFF[S.schwer]||{}).biet||1;
-// Gibt es in dieser Partie Schädlingsjahre? Nur auf Stufen mit schaed:1 (Meisterprüfung). Daran hängen die Meldungen im Winzerboten und die Seiten im Weinkompendium.
 function genNr(){return S.gen||1}
 // Seit 13.5.6: der Akt der Partie, eine Generation je Akt.
 const aktNr=()=>clamp(genNr(),1,GEGNER_AKT.length);
@@ -597,7 +596,7 @@ function roh(i){try{const o=JSON.parse(localStorage.getItem(KEYS[i])||'null');re
 function lies(i){const o=roh(i);return o&&o.v174?o:null}
 function liesAlt(i){const o=roh(i);return o&&!o.v174?o:null}
 // Übernimmt einen gelesenen Spielstand und bringt alte Stände auf den heutigen Stand.
-function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();altEdel();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; altSchau(); altHang()}   // seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg
+function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; altSchau(); altHang()}   // seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg
 // Seit 8.3: Spielstände ohne Uhr fangen bei 0 an und merken sich, dass sie erst seit 8.3 zählen.
 // Seit 8.5: Kellermeister Stufe 1 keltert statt abzufüllen. Hatte ein alter Spielstand auf Stufe 1 das Abfüllen an, ist jetzt das Keltern an.
 // Version 12.1 (Maik 20.11.2026): Alte Spielstände ab Winzer bekommen den Sektkeller geschenkt (Bestandsschutz), mit einer Zeile im Winzerboten (sektBote).
@@ -1531,7 +1530,7 @@ function wachse(m){
 // Am 1. Januar steht das ganze Wetterjahr fest: Jahrgang, die fünf Monatsstapel August bis Dezember mit je STAPEL_ZUG gezogenen Karten und der Hagel.
 // Alles kommt aus der Startzahl (fest, Themen 15 Jahrgang, 17 Karten ziehen, 18 Hagel), damit Durchklicken und Minispiel gleich rechnen und neu Laden nichts ändert.
 // Der Jahrgang gilt für ganz Deutschland (Annahme 1 im Bauplan 17.4.1), nur die Stapel im November und Dezember hängen an der Klimagruppe des Gebiets.
-// Die Liste der Jahrgänge ab Spieljahr 1 wird einmal je Startzahl gerechnet und zwischengespeichert (wie schaedJahre), weil das Jahrhundertjahr den Abstand
+// Die Liste der Jahrgänge ab Spieljahr 1 wird einmal je Startzahl gerechnet und zwischengespeichert, weil das Jahrhundertjahr den Abstand
 // zum letzten braucht (get_jahrhundert_chance). Spieljahr ist j-START_JAHR+1 (zeitSpieljahr, Annahme 2).
 let jgListe=null;
 function jgArten(j){
@@ -1592,8 +1591,8 @@ function mgrWarnung(){
   const w=W.reduce((a,id)=>a+haengWert(id),0), ges=weinberge().reduce((a,id)=>a+haengWert(id)+(S.felder[id].leseW||0),0);
   return ges>0&&w>mgrWarnAb()*ges?{ids:W,anteil:w/ges}:null;
 }
-// Seit 17.4.2 ohne f.wagnis, f.weg und f.rosin (altes Wagnis), dazu unreif, sa, frostW, faul und oeM der Reife im Weinberg.
-function feldReset(f){Object.assign(f,{oe:0,oeM:0,plus:0,menge:0,unreif:0,reif:0,ueber:0,sa:0,frostW:0,faul:0,edel:false,edelGeprueft:false,gelesen:false,teil:false,gefroren:false,frostF:1,leseW:0,jh:0,lese:null})}
+// Seit 17.4.2 ohne f.wagnis, f.weg und f.rosin (altes Wagnis), dazu unreif, sa, frostW, faul und oeM der Reife im Weinberg. Seit 17.4.5 ohne f.gefroren.
+function feldReset(f){Object.assign(f,{oe:0,oeM:0,plus:0,menge:0,unreif:0,reif:0,ueber:0,sa:0,frostW:0,faul:0,edel:false,edelGeprueft:false,gelesen:false,teil:false,frostF:1,leseW:0,jh:0,lese:null})}
 
 // Seit 13.7.2: Stände bis 13.6 verlieren Befall, Warnung und Spritzen, der Schalter beim Weingut-Manager fällt weg.
 function altSchaed(){const w=(S.manager||{}).weingut; if(w&&w.an) delete w.an.spritzen; for(const x of ['schaed','schaedNext','schaedLetzt','spritzN','schaedAb']) delete S[x]}
@@ -2206,11 +2205,12 @@ function rubrikNeu(nr){
   const [text,von]=fuelle(x).split('|');
   return {h:R0.h,text,von:von||''};
 }
-const eisEigen=()=>S.monat===11&&weinberge().some(id=>S.felder[id].gefroren&&S.felder[id].menge>0);
+// Seit 17.4.5: eigener Eiswein heißt im Januar ein Fass Eiswein aus dem Dezember davor (S.jahr zählt schon das neue Jahr), bis 17.4.4 gefrorene Trauben im Dezember.
+const eisEigen=()=>S.monat===0&&S.lots.some(l=>l.eis&&l.jahrgang===S.jahr-1);
 const eisT=(art,n,wo)=>{const L=EIS_TEXT[art], x=L[rint(0,L.length-1)], f=s=>s.replace(/\{n\}/g,n||'').replace(/\{wo\}/g,wo||''); return [f(x[0]),f(x[1])]};
 // Seit 13.4.7: Eiswein-Geschichten nur aus Gebieten, in denen der Frost in diesem Jahr gekommen ist, seit 17.4.2 ein Nachtfrost im Dezember-Stapel.
 function eisGeschichte(){
-  if(S.monat!==11||eisEigen()||S.eisZ===S.jahr-1||Math.random()>=EIS_Z) return;
+  if(S.monat!==11||S.eisZ===S.jahr-1||Math.random()>=EIS_Z) return;   // seit 17.4.5 ohne eisEigen, der eigene Eiswein kommt erst im Januar
   const G=S.gegner||[], los=L=>L[rint(0,L.length-1)], kuehl=Object.keys(REGIONEN).filter(r=>jgZug(11,r).includes('frost')); // seit 17.4.2 nach dem Dezember-Stapel
   if(Math.random()<EIS_PLEITE&&G.length){
     const A=G.filter(x=>x.eisJ!==S.jahr), Zo=A.filter(x=>x.typ==='zocker');
@@ -2344,7 +2344,7 @@ function monatLauf(){
   // Seit 8.2: Artikel zu den Spenden, die im letzten Monat voll geworden sind.
   if(S.spBote&&S.spBote.length){for(const s of S.spBote) spBote(s); S.spBote=[]}
   if(S.stBote&&S.stBote.length){stBote(S.stBote); S.stBote=[]}
-  if(S.monat===7) schlag(30,'Die Lese beginnt','Ab jetzt kannst du lesen. Wer länger hängen lässt, bekommt mehr Öchsle, riskiert aber Regen, Fäulnis und Frost.','lese',{archiv:1});
+  if(S.monat===7) schlag(30,'Die Lese beginnt','Ab jetzt kannst du lesen. Wer länger hängen lässt, bekommt mehr Öchsle, riskiert aber Regen und Graufäule.','lese',{archiv:1});
   // Schritt G 7.0: Der Kredit für die Erbschaftssteuer (erbRest) zählt nicht gegen den Kreditrahmen.
   // Seit 14.4.5 (Entscheidung 4): Stundung. Bei der dritten Mahnung in Folge gibt es ab der Generation STUNDUNG_AB_GEN einmal je Generation STUNDUNG_MONATE Monate ohne Mahnung
   // statt der Pfändung (S.stundBis, S.stundGen), die Zinsen laufen weiter, danach zählt die Bank von vorn.
