@@ -668,7 +668,7 @@ const PANO_TEILE={gut:{berg:'panorama-weingut-sommer-teil-1',keller:'panorama-ke
   buero:{kacheln:'panorama-weingut-sommer-teil-5',erfolge:'panorama-weingut-sommer-teil-5',wissen:'panorama-weingut-sommer-teil-5',familie:'panorama-weingut-sommer-teil-5',einst:'panorama-weingut-sommer-teil-5'},
   stadt:{amt:'panorama-stadt-teil-1',handel:'panorama-stadt-teil-2',laeden:'panorama-stadt-teil-3',bank:'panorama-stadt-teil-4',arbeit:'panorama-stadt-teil-5'}};
 const PANO_BILD=[1536,1024];
-// Seit 16.3.1 zeigt kein Ort mehr Teil 3 mit der Tafel (Aktuelles entfällt). Die Einträge bleiben, bis die Namenstafel einen neuen Platz hat (offen).
+// Seit 16.3.1 zeigt kein Ort mehr Teil 3 mit der Tafel (Aktuelles entfällt), seit 16.7.5 steht die Namenstafel in der Familie im Büro (unten).
 // PANO_TAFEL: die leere Fläche der Anschlagtafel in Bildpixeln (links, oben, rechts, unten). Darauf steht der Schild-Text, dorthin zoomt das Bild nach der Ankunft.
 // Seit 16.7.5 (Bauplan 16.7, Entscheidung 7.1): Die Tafel steht oben in der Familie im Büro (ntafelZeig), der Eintrag heißt deshalb familie statt aktuell.
 // Kein Panorama-Ort heißt familie, Gleiten und Zoomen greifen also nicht. Das Bild bleibt Teil 3 (PANO_TEILE.gut.aktuell).
@@ -884,7 +884,7 @@ const OE_START=49, OE_PLUS=[14,14,12,15,4];
 // kühl bis Dezember auf Frost (Eiswein mit dem Öchsle der Trauben). WAGNIS.eigen ist die Chance im eigenen Weg. Klappt es nicht, ist die Ernte des Feldes weg.
 // WARTEN_MENGE bleibt von der Menge je Monat über Oktober hinaus (für jedes Feld). Seit 13.7.1 sitzt dort, wo bis 13.6 der neutrale Haken WAGNIS_F stand, die Verschiebung je Jahr (WAG_SPANNE).
 // Seit 13.4.3: In der Mitte (weg beide) sind beide Wege eigene, die Chance hängt an der Tendenz: mit ihr WAGNIS.mitTend, dagegen oder bei unklar WAGNIS.gegenTend.
-// Seit 13.4.4: Ab R7 öffnet ein besonderes Jahr den fremden Weg (warm ein harter Winter für den Eiswein, kühl ein goldener Herbst für die Edelfäulnis)
+// Seit 13.4.4: Ab R8 (FREI.weg_fremd) öffnet ein besonderes Jahr den fremden Weg (warm ein harter Winter für den Eiswein, kühl ein goldener Herbst für die Edelfäulnis)
 // mit WAGNIS.fremd. Ein Jahr ist mit FREMD_JAHR besonders (etwa alle acht Jahre), in der Mitte gibt es keinen fremden Weg.
 // Seit 13.4.5: Ab R8 kann eine gelungene Beerenauslese einen Monat länger hängen, mit WAGNIS.tba wird sie Trockenbeerenauslese (MIN_NORMAL.tba), sonst ist alles weg.
 const WAGNIS={eigen:.7,mitTend:.55,gegenTend:.2,fremd:.5,tba:.5}, WARTEN_MENGE=.9, FREMD_JAHR=1/8;
@@ -905,7 +905,7 @@ const WAG_SATZ=[[5,'Die Alten im Dorf sind zuversichtlich','Auf der Bank vor der
 const FREMD_TEXT={
   frost:['Ein harter Winter kündigt sich an','Die Alten {wo} spüren es in den Knochen: Dieser Winter wird hart, und wer die Spitzen-Sorte bis Dezember hängen lässt, hat diesmal eine Chance auf Eiswein.'],
   edel:['Ein goldener Herbst kündigt sich an','Warme Tage, feuchte Nächte: {wo} rechnen die Alten mit Edelfäulnis, und wer die Spitzen-Sorte bis November hängen lässt, hat diesmal eine Chance auf Beerenauslese.']};
-// Seit 13.4.3: die Tendenz des Herbstes in der Mitte, je zu einem Drittel (Annahme von Claude), gemeldet im Winzerboten vom September ab R6.
+// Seit 13.4.3: die Tendenz des Herbstes in der Mitte, je zu einem Drittel (Annahme von Claude), gemeldet im Winzerboten vom September ab R7 (FREI.weg_eigen, Kommentar nachgezogen in 17.3.6.3).
 // weg ist der Weg, zu dem sie passt. text ist die Meldung ({wo} ist der Ort), Wortlaut seit 13.8.
 const TENDENZEN=[
   {k:'feucht',name:'feuchter, milder Herbst',weg:'edel',text:'Die Wetterkundigen {wo} erwarten einen feuchten, milden Herbst, gut für die Edelfäulnis im November.'},

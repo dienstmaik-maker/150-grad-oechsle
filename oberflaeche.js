@@ -1357,7 +1357,7 @@ function bueroWissen(){
     +vLexikon();
 }
 // Seit 16.7.4 (Bauplan 16.7, Entscheidungen 6 und 8): Einstellungen als Karten in der Reihenfolge Ton, Spielführer, Dein Spiel, Deine Idee, darunter die Fußnote zu den Bildern.
-// "Neues Spiel" bleibt der Knopf neuFrage, den roten Warnknopf baut 16.8. Platzhalter, Wortlaut in Meilenstein 17.
+// "Neues Spiel" bleibt der Knopf neuFrage, seit 16.8 mit dem roten Warnknopf. Platzhalter, Wortlaut in Meilenstein 17.
 function bueroEinst(){
   return bKarte('ton','Ton',tonZeilen(),{sym:'🎵',kopf:`<div class="wbunter">🎵 Musik ${musikText()} · 🔔 Geräusche ${TON.fx?'an':'aus'}</div>`,
       i:'Musik „an“ spielt durchgehend, „kurz“ spielt beim Wechsel zwischen Weingut, Kellerei und Stadt ein paar Sekunden, „aus“ ist still. Feiern, Wettbewerbe und Pfändung laufen auch bei „kurz“ in voller Länge. Mit den Reglern stellst du Musik und Geräusche getrennt leiser oder lauter.'})

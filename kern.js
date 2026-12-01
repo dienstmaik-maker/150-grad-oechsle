@@ -350,7 +350,7 @@ function mgrNaechste(b){return mgrEintrag(b,mgrSt(b)+1)}
 function mgrAufgabe(k){return MANAGER.find(e=>e.aufgaben.includes(k))}
 // aufgabeDa: Der Manager ist auf der Stufe, die die Aufgabe bringt. aufgabeAktiv: dazu ist ihr Schalter an.
 function aufgabeDa(k){const e=mgrAufgabe(k); return !!e&&mgrSt(e.bereich)>=e.stufe}
-// Die Aufgaben einer Stufe für die Anzeige: ohne Schädlinge fehlt das Spritzen (Liste der Stufen, Schalter, Vorstellung des Managers).
+// Die Aufgaben einer Stufe für die Anzeige (Liste der Stufen, Schalter, Vorstellung des Managers). Seit 13.7.2 gibt es kein Spritzen mehr, deshalb alle Aufgaben wie sie sind.
 function mgrAufg(e){return e.aufgaben}
 // Seit 14.7.5 (Bauplan 14.7, Annahmen 14 bis 16): Fassraum, Flaschen und das Einstellen (helfer und lager) haben statt des Aufgaben-Schalters die Chefsache (CS_AUFG).
 function aufgabeAktiv(k){return aufgabeDa(k)&&(CS_AUFG[k]?!chefsache(CS_AUFG[k]):!!(S.manager[mgrAufgabe(k).bereich].an||{})[k])}
