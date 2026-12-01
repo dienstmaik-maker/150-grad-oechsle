@@ -2074,9 +2074,17 @@ const VH_ZIEL={bauer:40,frosch:60,warte:80};
 const VH_LESEN={bauer:46,frosch:73,warte:100};
 // Preise je Rang (Index wie RAENGE, 0 Neuling bis 9 Präsident) und Quelle, in Euro. Gerechnet in 17.5.1.5 aus dem Wert der Vorhersage (Annahme 15):
 // mittlerer Mehrwert je Kauf und Rang mal VH_AUFSCHLAG, auf runde Beträge, mit dem Rang steigend, der Wetterfrosch höchstens VH_FROSCH_ANTEIL der Wetterwarte.
-// Platzhalter bis 17.5.1.5. Gleich in allen drei Spielstufen (Maik 01.12.2026, Frage 3 A). Stellschraube, Feinschliff in 17.7.
-const VH_PREIS={frosch:[500,1000,1500,2000,2500,3000,3500,4000,4500,5000],warte:[1000,2000,3000,4000,5000,6000,7000,8000,9000,10000]};
-const VH_AUFSCHLAG=1.3;        // Stellschraube (Annahme 15): Preis = Mehrwert je Kauf mal Aufschlag, so lohnt blindes Kaufen nicht (Maik 01.12.2026, "Preise als Wagnis")
+// Gemessen in 17.5.1.5 (Pfalz und Mosel, Gesellenjahre, je 120 Jahre, _p1751.js, Auswertung _vhpreis.py, Bericht p1751_1751mess): Ab Weinbaurat (Rang 6, erst dann hat man
+// den Südhang, den man länger hängen lassen kann) machte die Wetterwarte die Lese im Schnitt um 10.640, 39.321, 51.700 und 162.600 € je Kauf wertvoller. Darunter brachte sie
+// dem Test-Spieler nichts, dort steigt der Preis gerade von 1.000 € bei Rang 0 bis zum gemessenen bei Rang 6 (Annahme im Stand 17.5.1.5), der Kauf ist dort ein reiner Verlust.
+// Preis = Mehrwert mal VH_AUFSCHLAG, gerundet. Wetterfrosch halb so teuer, abgerundet (gemessen brachte er nicht weniger, darum gilt der Deckel).
+// Prüfrahmen (Annahme 16) nach Lesewert in gepaarten Jahren: "kauft immer" bekommt 0,69 (Pfalz) und 0,38 (Mosel) seines Preises zurück, "kauft gezielt" das 5-Fache.
+// Beim Geld am Ende laufen einzelne Partien so weit auseinander, dass es nichts entscheidet (Frage an die Lenk-Sitzung im Stand 17.5.1.5).
+// Gleich in allen drei Spielstufen (Maik 01.12.2026, Frage 3 A). Stellschraube, 17.6 ändert die Weinpreise, deshalb neu messen in 17.7 (Aufruf in _p1751.js).
+const VH_PREIS={frosch:[500,1500,2500,3500,4500,6000,7000,25500,33500,105000],warte:[1000,3000,5500,7500,9500,12000,14000,51000,67000,210000]};
+// Stellschraube (Annahme 15): Preis = Mehrwert mal Aufschlag, so lohnt blindes Kaufen nicht (Maik 01.12.2026, "Preise als Wagnis"). Zum Vergleich gerechnet: Mit 0,65
+// wäre "gezielt" auch beim Geld im Plus, aber in der Pfalz lohnte schon blindes Kaufen (1,38-fach), darum 1,3.
+const VH_AUFSCHLAG=1.3;
 const VH_FROSCH_ANTEIL=.5;     // Stellschraube (Annahme 15): Wetterfrosch höchstens halb so teuer wie die Wetterwarte (Maik: "deutlich günstiger")
 // Platzhalter-Texte (Annahme 7 bis 9 und 13, Wortlaut 17.8, Regel 12): Keiner nennt, wie oft eine Vorhersage stimmt (Maiks Entscheidung 3).
 // SIEBEN_TEXT: der Spruch der Bauernregel je angesagtem Jahrgang, das Jahrhundertjahr unverwechselbar. kurz: was auf dem Klemmbrett nach "Siebenschläfer:" steht.
