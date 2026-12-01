@@ -1880,7 +1880,7 @@ const WB_TEXT={
   // Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, keller.html A): Trauben, Fässer und Flaschen als drei Karten im Ablauf, das Lager ist aufgelöst. Platzhalter, Wortlaut in Meilenstein 17.8.
   keller:{keltern:'Trauben', kelternK:'keltern', faesser:'Fässer', faesserK:'Wein und Fassraum', flaschenT:'Flaschen', flaschenK:'voll und leer', sekt:'Sektkeller', abfuellen:'Wein abfüllen',
     trUnter:'{l} l Fassraum frei', mitAnlage:'Mit der Anlage', anlageAus:'Anlage gerade nicht im Einsatz', anlageNicht:'Anlage bei den Maschinen',
-    abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
+    abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', imRathaus:'Im Rathaus anmelden', keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
     hin:{most:'{l} l Most bereit', keineTr:'Keine Trauben im Kelterhaus', fassLeer:'Alle Fässer sind leer', bald:'Ein Fass verdirbt bald', baldN:'{n} Fässer verdirbt bald',
       bereit:'Fass bereit zum Abfüllen', bereitN:'{n} Fässer bereit zum Abfüllen', anmelden:'Wartet auf die Anmeldung', reift:'Reift im Fass',
       sektKauf:'Noch kein Sektkeller', sektTr:'Sekt-Trauben warten', sektFertig:'Sekt fertig zum Abfüllen', sektReift:'Reift noch', sektLeer:'Kein Sekt auf der Hefe',
@@ -1902,7 +1902,15 @@ const WB_TEXT={
     betreut:'Betreut bis', moeglich:'Möglich noch', zuletzt:'Zuletzt gebaut', naechste:'Nächste Stufe: {name}',
     hin:{leute:'Mehr Kellerleute nötig', fass:'Noch {l} l möglich', fl:'Noch {n} Flaschen möglich', fertig:'Fertig ausgebaut', zu:'Stufe {st} noch gesperrt', kann:'Stufe {st} möglich'}},
   // Seit 16.5.5 (Bild 07): Deine Weine oben im Lager. Platzhalter, Wortlaut in Meilenstein 17.
-  wein:{titel:'Deine Weine', band:'{n} Weine, geschätzter Wert {w}', leer:'Noch keine Einträge. Hier stehen später alle deine Weine im Fass und in der Flasche.',
+  // Seit 17.3.5.4 (Bauplan 17.3.5, Entscheidung 2): Kellerbuch, Ordnung und Flaschenreife. Platzhalter, Wortlaut in Meilenstein 17.8.
+  wein:{titel:'Deine Weine', titelKb:'Kellerbuch', kleinKb:'alle deine Weine', band:'{n} Weine, geschätzter Wert {w}',
+    nVerk:'{n} zum Verkaufen', anmFass:'Wein im Fass anmelden', ordV:'📌 Verkaufen', ordB:'Behalten', ordR:'⏳ Reifen', ordAria:'Ordnung weiterschalten: Behalten, Verkaufen, Reifen',
+    zumAnm:'Zum Anmelden ›', zumGh:'Zum Großhandel ›', soOrd:'So ordnest du', reifeT:'Flaschenreife',
+    ordText:'📌 Verkaufen steht oben, auch im Großhandel. Behalten bleibt in der Mitte. ⏳ Reifen rutscht nach unten, bis der Wein nur noch ein Jahr hält. Was bald verdirbt, steht immer rot ganz oben. Die Ordnung ändert keinen Preis.',
+    reifeText:'Je länger ein Wein in der Flasche lagert, desto mehr ist er wert. Grau: noch nicht verkaufsfertig. Grün: Jedes Jahr kommt Bonus dazu, wie viel, hängt an der Sorte und am Kellerausbau. Rot: Im letzten Jahr, bevor er verdirbt, solltest du ihn verkaufen.',
+    iMgr:'Deine Handels-Managerin und die Daueraufträge verkaufen vorerst nach ihrer Reserve, auch Weine auf Behalten.',
+    fassAn:'Im Fass, angemeldet, {h}', fassNicht:'Im Fass, noch nicht angemeldet, {h}', reiftIn:'Verkaufsfertig in {n} {mon}, dann +{r} % je Jahr',
+    reifeB:'Flaschenreife +{b} %, je Jahr +{r} %, {h}', baldT:'Hält nur noch {n} {mon}, jetzt verkaufen', leer:'Noch keine Einträge. Hier stehen später alle deine Weine im Fass und in der Flasche.',
     bald:'Ein Wein verdirbt bald', baldN:'{n} Weine verderben bald', fassL:'dazu {l} l im Fass', imFass:'Im Fass', sekt:'Sekt', wein:'Wein', nichtAn:'nicht angemeldet',
     reif:'reif in {n} {mon}', fass:'im Fass', weine:'Weine', flaschen:'Flaschen', imFassL:'Im Fass', wert:'Geschätzter Wert',
     i:'Alle deine Weine im Fass und in der Flasche, je Sorte eine Karte. Was zuerst verdirbt, steht oben. Rot heißt, bald ist es zu spät. Ein Tipp auf einen Wein zeigt alle Angaben und die Knöpfe. Die drei kleinen Siegel zeigen, wie weit der Eintrag auf dem Siegelbrett ist, für den dieser Wein zählt. Wein im Fass, gepanschter Wein und Stufen aus einer anderen Sorte zählen nicht.'}};

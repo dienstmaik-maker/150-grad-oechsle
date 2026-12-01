@@ -1719,7 +1719,7 @@ function kFass(){
   const Z=fa.map(l=>{const rest=8-l.fassMonate; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
       `${l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen.</span>`:''}`,
-      l.stufe?`<button class="klein" data-a="abfFenster" data-id="${l.id}">Abfüllen</button>`:`<button class="klein" data-a="anmelden" data-id="${l.id}">Anmelden</button>`)});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster
+      l.stufe?`<button class="klein" data-a="abfFenster" data-id="${l.id}">Abfüllen</button>`:`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.keller.imRathaus}</button>`)});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus
   const raum=`<div class="wbtrenn">❦</div><h4 class="kanl">${K.fassraumT}</h4>`+kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
     +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`
     +`<div class="wbklein">${kf<500?'Für mehr Fassraum brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kf)} l.`}</div>`
@@ -2192,15 +2192,39 @@ function wkZeile(l,o){
   const pr=p?eur2(p):fl?wbT(T.reif,{n:L.min-l.flMonate,mon:L.min-l.flMonate===1?'Monat':'Monaten'}):T.fass;
   return `<button class="bzeile wkz" data-a="${o.akt||'buchDetail'}" data-id="${l.id}"><div class="bz1"><b>${was} <small class="mut">${klein}</small>${l.pansch?' 🤫':''}${l.regal?' 🏪':''}${l.med&&l.med.length?' 🏅':''}</b><span>${pr}${fl?wkSiegel(l.stufe):''}</span></div>
       <div class="bz2">${num(l.liter)} ${fl?'Flaschen':'l im Fass'} · Qualität ${l.qp}${l.sekt&&hefeLang(l)?` · ${l.hefe} Monate Hefelager`:''}${jhWein(l)?' · Jahrhundertwein':''}</div>
-      <div class="bz3 ${kid?'dws ':''}${H.r<=2?'rot':''}">${kid?`<span>${H.t}</span>${kompSiegel(kompSt(kid),'klein')}`:H.t}</div></button>${o.kn?o.kn(l):''}`}
+      ${wkReife(l).bar}<div class="bz3 ${kid?'dws ':''}${wkReife(l).rot?'rot':''}">${kid?`<span>${wkReife(l).t}</span>${kompSiegel(kompSt(kid),'klein')}`:wkReife(l).t}</div></button>${o.kn?o.kn(l):''}`}
 function weinKarten(ls,o={}){
   const T=WB_TEXT.wein, pre=o.pre||'wl';
+  ls=ls.slice().sort(wkSort);   // seit 17.3.5.4 nach der Ordnung (wkSort), in Kellerbuch und Großhandel gleich
   return wkGruppen(ls).map(([id,L])=>{const so=SORTEN[id], ro=rolleVon(id), F=L.filter(l=>l.status==='flasche'), fa=L.filter(l=>l.status==='fass');
     const fl=F.reduce((a,l)=>a+l.liter,0), li=fa.reduce((a,l)=>a+l.liter,0), bald=L.filter(l=>haltText(l).r<=2).length;
     const best=F.map(l=>wkSg(l.stufe)).filter(Boolean).sort((a,b)=>STUFEN[b].rang-STUFEN[a].rang)[0];
-    const kopf=o.kopf?o.kopf(id,L):(bald?kHin('rot',bald===1?T.bald:wbT(T.baldN,{n:bald})):'')
+    const nv=L.filter(l=>wkLage(l)==='v').length, nf=L.filter(l=>l.status==='fass'&&!l.stufe).length;
+    const kopf=o.kopf?o.kopf(id,L):(bald?kHin('rot',bald===1?T.bald:wbT(T.baldN,{n:bald})):nv?kHin('gelb',wbT(T.nVerk,{n:nv})):nf?kHin('gelb',T.anmFass):'')
       +`<div class="wkzu"><div><b class="zahl">${num(fl)}</b> Flaschen${li?`<div class="wbunter">${wbT(T.fassL,{l:num(li)})}</div>`:''}</div>${best?wkSiegel(best,'wksgz'):''}</div>`;
     return wbKarte(pre+'_'+id,esc(so.name),ro?ro.name:'',kopf,`<div class="fzl wkl">${L.map(l=>o.zeile?o.zeile(l):wkZeile(l,o)).join('')}</div>`,{bild:wkBild(id,L),bildArt:'webp',iId:pre+'_'+id,iName:so.name,kl:'wkarte'})}).join('')}
+// Seit 17.3.5.4 (Bauplan 17.3.5, Entscheidung 2, Annahmen 1 und 2, kellerbuch.html): die Ordnung der Weine. l.ord merkt sich je Wein "v" (Verkaufen) oder "r" (Reifen),
+// ohne Eintrag gilt Behalten, alte Spielstände laden ohne Umrechnung. Nur Anzeige: kein Preis, kein Verkauf und kein Manager liest l.ord (Entscheidung 7, Regel ab 17.6).
+// wkLage: Was bald verdirbt (dieselbe Grenze wie die rote Zeile), steht oben, dann Verkaufen, Behalten, Wein im Fass, Reifen, noch nicht verkaufsfertig. "Reifen" rückt zu
+// Verkaufen, sobald der Wein nur noch zwölf Monate hält. Bei gleicher Lage wie bisher BSORT_F.dringend.
+const WK_RANG={bald:0,v:1,b:2,fass:3,r:4,reift:5};
+function wkLage(l){const r=haltText(l).r; if(r<=2) return 'bald'; if(l.status!=='flasche') return 'fass'; if(l.flMonate<lager(l).min) return 'reift'; const o=l.ord||'b'; return o==='r'&&r<=12?'v':o}
+const wkSort=(a,b)=>WK_RANG[wkLage(a)]-WK_RANG[wkLage(b)]||BSORT_F.dringend(a,b);
+// Lagerbalken der Flaschenreife (Maik 26.11.2026, "je länger der Wein lagert, desto mehr Bonus"): grau bis verkaufsfertig, grün, solange der Wert steigt, rot im letzten Jahr,
+// der Strich steht bei heute. Werte aus lager(l) und reifeFaktor(l), wie das Spiel rechnet. Unbegrenzt haltbare Weine haben kein rotes Stück.
+function wkReife(l){const T=WB_TEXT.wein, H=haltText(l), fl=l.status==='flasche';
+  if(!fl) return {bar:'',rot:H.r<=2,t:wbT(l.stufe?T.fassAn:T.fassNicht,{h:H.t})};
+  const L=lager(l), unb=L.max===Infinity, mx=unb?Math.max(L.min*2,l.flMonate+12,24):L.max, pz=n=>Math.max(0,Math.min(100,n/mx*100));
+  const a=pz(L.min), b=unb?100:Math.max(a,pz(L.max-12)), x=pz(l.flMonate), r=Math.round(L.rate*100), bo=Math.round((reifeFaktor(l)-1)*100);
+  const bar=`<div class="wkreife" aria-hidden="true" style="background:linear-gradient(90deg,var(--f-reife-grau) 0 ${a}%,var(--f-balken) ${a}% ${b}%,var(--f-rot) ${b}% 100%)"><i style="left:${x}%"></i></div>`;
+  const n=L.min-l.flMonate, t=H.r<=2?wbT(T.baldT,{n:H.r,mon:H.r===1?'Monat':'Monate'}):n>0?wbT(T.reiftIn,{n,mon:n===1?'Monat':'Monaten',r}):wbT(T.reifeB,{b:bo,r,h:H.t});
+  return {bar,rot:H.r<=2,t}}
+// Knopf je Wein im Kellerbuch: Ordnung weiterschalten (Behalten, Verkaufen, Reifen) oder beim Wein im Fass "Zum Anmelden ›" ins Rathaus. Noch nicht verkaufsfertige Weine ohne Knopf.
+function kbKnopf(l){const T=WB_TEXT.wein;
+  if(l.status!=='flasche') return l.stufe?'':`<div class="wgkn"><button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${T.zumAnm}</button></div>`;
+  if(wkLage(l)==='reift') return '';
+  const o=l.ord||'b';
+  return `<div class="wgkn"><button class="klein sec ordn${o==='v'?' mv':''}" data-a="ordnung" data-id="${l.id}" aria-label="${T.ordAria}">${o==='v'?T.ordV:o==='r'?T.ordR:T.ordB}</button></div>`}
 // Seit 16.6.4: Kopf und Zeile der Weinkarten im Großhandel (weinKarten mit o.kopf und o.zeile). Zu: verkaufsreife Flaschen und bester Preis der Sorte, Rot, wenn ein Wein
 // bald verdirbt (dieselbe Grenze wie im Lager). Zeile wie bis 16.6.3 die Liste im Großhandel, ein Tipp öffnet buchDetail, Verkaufen darunter (nicht bei "reif in …").
 function ghKopf(id,L){
@@ -2211,19 +2235,28 @@ function ghKopf(id,L){
 function ghZeile(l){
   const T=WB_TEXT.wein, W=wege(l), L=lager(l), H=haltText(l), was=l.sekt?T.sekt:l.stufe?STUFEN[l.stufe].name:T.wein;
   const z=(r,mehr)=>`<button class="bzeile wkz" data-a="buchDetail" data-id="${l.id}"><div class="bz1"><b>${was} <small class="mut">${l.jahrgang}</small>${l.med&&l.med.length?' 🏅':''}</b><span>${r}</span></div>
-      <div class="bz2">${num(l.liter)} Flaschen · Qualität ${l.qp}</div>${mehr||''}<div class="bz3 ${H.r<=2?'rot':''}">${H.t}</div></button>`;
+      <div class="bz2">${num(l.liter)} Flaschen · Qualität ${l.qp}</div>${mehr||''}${wkReife(l).bar}<div class="bz3 ${H.r<=2?'rot':''}">${wkReife(l).t}</div></button>`;   // seit 17.3.5.5 wie im Kellerbuch
   if(!W.length){const n=L.min-l.flMonate; return z(`reif in ${n} ${n===1?'Monat':'Monaten'}`)}
   // Seit 7.9 (Weg A): wie viele Flaschen der Großhandel diesen Monat noch zum vollen Preis nimmt, gerechnet mit dem Rest des Budgets.
   const w=W[0], fw=federHandel(l), voll=fw?l.liter:Math.min(l.liter,Math.floor(marktRest()/w.p)), satt=!fw&&voll<1;
   const zv=fw?'':`<div class="bz2">${satt?`alle zusammen im Schnitt ${eur2(w.p*marktF(l.liter*w.p))} je Flasche`:voll>=l.liter?'alle zum vollen Preis':`noch ${voll===1?'1 Flasche':num(voll)+' Flaschen'} zum vollen Preis`}</div>`;
   return z(satt?'Markt satt 📉':(w.name==='Inland'?'':w.flag+' ')+eur2(w.p),zv)+`<div class="wgkn"><button class="klein" data-a="verkaufen" data-id="${l.id}">${WB_TEXT.stadt.gh.verkaufen}</button></div>`}
 // Kopf über den Karten: Titel, Zahl der Weine und der geschätzte Wert, das i öffnet das Info-Panel mit dem alten i-Text.
-function vLagerWeine(){
+// Seit 17.3.5.4 (Entscheidung 2, kellerbuch.html): das Kellerbuch unten in der Kellerei (bis dahin "Deine Weine" im Lager, vLagerWeine), Kennung wl_alle wie bisher.
+// Zugeklappt der wichtigste Hinweis mit Zahl und Wert, aufgeklappt die Übersicht, wie man ordnet, die Flaschenreife am Lagerbalken und die Wege zu Großhandel und Rathaus.
+function vKellerbuch(){
   const T=WB_TEXT.wein;
   if(einZu('weine')) return '';
-  const ls=weinLager(), wert=ls.reduce((a,l)=>a+lotWert(l),0);
-  // Seit 17.3.2.1 im Grundmuster (Kennung wl_alle), mit dem Bild des Kellerbuchs (Fenster-Plan, Kellerei Nr. 10).
-  return wbKarte('wl_alle',T.titel,'',`<div class="wbunter">${ls.length?wbT(T.band,{n:ls.length,w:eur(Math.round(wert/100)*100)}):T.leer}</div>`,'',{bild:'kellerbuch',iId:'wl_alle',iName:T.titel,kl:'wkband'})+weinKarten(ls)}
+  const ls=weinLager(), wert=ls.reduce((a,l)=>a+lotWert(l),0), F=ls.filter(l=>l.status==='flasche'), fa=ls.filter(l=>l.status==='fass');
+  const bald=ls.filter(l=>wkLage(l)==='bald').length, nv=ls.filter(l=>wkLage(l)==='v').length;
+  const hw=bald?['rot',bald===1?T.bald:wbT(T.baldN,{n:bald})]:nv?['gelb',wbT(T.nVerk,{n:nv})]:null;
+  const kopf=(hw?kHin(...hw):'')+`<div class="wbunter">${ls.length?wbT(T.band,{n:ls.length,w:eur(Math.round(wert/100)*100)}):T.leer}</div>`;
+  const bsp=F.find(l=>wkLage(l)!=='reift')||F[0];
+  const auf=ls.length?wbKv(T.weine,ls.length)+wbKv(T.flaschen,num(F.reduce((a,l)=>a+l.liter,0)))+wbKv(T.imFassL,`${num(fa.reduce((a,l)=>a+l.liter,0))} l`)+wbKv(T.wert,eur(Math.round(wert/100)*100))
+    +`<h4 class="kanl">${T.soOrd}</h4><div class="wbklein">${T.ordText}</div>`
+    +`<h4 class="kanl">${T.reifeT}</h4>${bsp?wkReife(bsp).bar:''}<div class="wbklein">${T.reifeText}</div>`
+    +kKn(`<button class="sec" data-a="zumGh">${T.zumGh}</button>`,fa.some(l=>!l.stufe)&&`<button class="sec" data-a="zumAnmelden">${T.zumAnm}</button>`):'';
+  return wbKarte('wl_alle',T.titelKb,T.kleinKb,kopf,auf,{bild:'kellerbuch',iId:'wl_alle',iName:T.titelKb,kl:'wkband'})+weinKarten(ls,{kn:kbKnopf})}
 // Info-Panel: wl_alle für alle Weine, sonst je Sorte mit Flaschen, Fass, Wert und dem Satz der Rolle.
 function wbPanelWein(id){
   const T=WB_TEXT.wein, alle=id==='alle', ls=weinLager().filter(l=>alle||l.sorte===id), so=SORTEN[id], ro=!alle&&rolleVon(id);
@@ -2231,7 +2264,7 @@ function wbPanelWein(id){
   const F=ls.filter(l=>l.status==='flasche'), fa=ls.filter(l=>l.status==='fass'), wert=ls.reduce((a,l)=>a+lotWert(l),0);
   const z=wbKv(T.weine,ls.length)+wbKv(T.flaschen,num(F.reduce((a,l)=>a+l.liter,0)))+wbKv(T.imFassL,`${num(fa.reduce((a,l)=>a+l.liter,0))} l`)+wbKv(T.wert,eur(Math.round(wert/100)*100))
     +(ro?wbKv(WB_TEXT.fakt.rolle,`${ro.name}, ${ro.satz}`):'');
-  return wbPanelRahmen(alle?T.titel:so.name,wbAbschnitt('🍷',WB_TEXT.zustand,z)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${T.i}</p>${mib('buch')}`));
+  return wbPanelRahmen(alle?T.titelKb:so.name,wbAbschnitt('🍷',WB_TEXT.zustand,z)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${T.i}${alle?'<br><br>'+T.ordText+' '+T.iMgr:''}</p>${mib('buch')}`));   // seit 17.3.5.4 mit der Ordnung
 }
 // Winzerbote: Erst steht das Bild allein da, dann rollt sich die Zeitung wie eine Schriftrolle vom oberen Rand ab, bis ihr Kopf oben steht.
 // Oben hängt immer die Rolle. Ganz hochgeschoben verschwindet die Zeitung darin und gibt das Bild frei, Tippen auf die Rolle rollt sie wieder ab.
@@ -2323,7 +2356,7 @@ Object.assign(FU_WANN,{
 // Seit 16.6.2: auch das i einer Karte mit derselben Kennung (die Stadt hat Karten statt Fenster, Kennungen wie bisher).
 const fiSel=id=>`[data-a="fi"][data-id="${id}"],[data-a="bInfo"][data-id="${id}"]`;
 // Seit 16.5.5: die Weinkarte im Lager, in der ein Wein steht, ohne Wein die oberste (sie hat den Wein, der zuerst verdirbt).
-const fuWeinKarte=l=>{l=l||weinLager()[0]; return l?'wl_'+l.sorte:null};
+const fuWeinKarte=l=>{l=l||weinLager().sort(wkSort)[0]; return l?'wl_'+l.sorte:null};   // seit 17.3.5.4 die oberste Karte nach der Ordnung
 // Seit 17.3.1 (Bauplan 17.3.1, Wege): Ziele auf die neuen Orte, Keller und Lager auf gut/keller, Betrieb auf Leute, Maschinen, Klemmbrett (Gebiet) oder Rathaus (Fest),
 // Büro-Ziele auf den Reiter buero mit dem Bereich als Ort, die sechs Sprünge zur Köpfe-Karte im Arbeitsamt (mgr_amt) auf den Ort Leute.
 const FU_ZEIG={
@@ -2342,7 +2375,7 @@ const FU_ZEIG={
   'e1-12':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-13':{tab:'gut',sub:'keller',karte:'k_keltern',sel:['[data-a="keltern"]','#wb_k_keltern']},   // seit 16.5.2 mit aufgeklappter Karte
   'e1-14':{tab:'stadt',sub:'amt',karte:'anmelden',sel:['[data-a="anmelden"]',fiSel('anmelden')]},
-  'e1-15':{tab:'gut',sub:'keller',karte:'k_faesser',sel:['[data-a="abfFenster"]','[data-a="anmelden"]','#wb_k_faesser']},   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster
+  'e1-15':{tab:'gut',sub:'keller',karte:'k_faesser',sel:['[data-a="abfFenster"]','[data-a="zumAnmelden"]','#wb_k_faesser']},   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster
   'e1-16':{tab:'stadt',sub:'handel',karte:()=>{const l=S.lots.filter(l=>l.status==='flasche'&&!l.regal&&wege(l).length).sort(BSORT_F.dringend)[0]; return l?'wg_'+l.sorte:''},sel:['[data-a="verkaufen"]']},
   'e1-17':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-18':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
@@ -2860,6 +2893,12 @@ const AKT={
   spBogen(){openSheet(`<h3>🪵 Der Holzbogen</h3>${spBogenHtml()}<div class="btns"><button class="sec" data-a="close">Schließen</button></div>`)},
   // Seit 17.3.1: Keller und Lager sind ein Ort (Kellerei), "Zum Lager" rollt zum Teil, der bis 16.9 das Lager war.
   abfFenster(){if(einZu('abfuellen')) return; openSheet(abfFenster()); ABF_AUF=true},   // seit 17.3.5.2 aus der Karte Fässer, ein Fenster für von Hand und mit der Anlage
+  // Seit 17.3.5.4: Ordnung je Wein weiterschalten (Behalten, Verkaufen, Reifen), nur Anzeige (Annahme 1). Behalten löscht den Eintrag wieder.
+  ordnung(d){const l=lot(d.id); if(!l||l.status!=='flasche') return; const n={b:'v',v:'r',r:'b'}[l.ord||'b']; if(n==='b') delete l.ord; else l.ord=n; save(); const y=window.scrollY; render(); window.scrollTo(0,y)},
+  // Seit 17.3.5.4: Angemeldet wird nur im Rathaus (Fenster-Plan, Prüfung), Kellerei und Kellerbuch springen zur Karte "Wein anmelden" und lassen den Wein leuchten.
+  zumAnmelden(d){closeSheet(); geh('stadt','amt'); render(); FI_AUF.clear(); FI_AUF.add('wb:anmelden'); render(); const el=$('#wb_anmelden'); if(el) el.scrollIntoView({block:'start'});
+    setTimeout(()=>fuLeuchte({sel:[d&&d.id?`[data-a="anmelden"][data-id="${d.id}"]`:'[data-a="anmelden"]']}),120)},
+  zumGh(){closeSheet(); geh('stadt','handel'); render(); window.scrollTo(0,0)},   // seit 17.3.5.4 aus dem Kellerbuch
   zuBuch(){const el=document.getElementById('wb_wl_alle'); if(el) el.scrollIntoView({block:'start',behavior:'smooth'})},   // seit 17.3.5.1 aus der Karte Flaschen (bis dahin zuLager)
   sub(d){SUB=TAB==='stadt'&&d.id===SUB?'platz':TAB==='buero'&&d.id===SUB?'kacheln':d.id; render();window.scrollTo(0,0)},   // seit 16.6.1: zweiter Tipp auf die aktive Zunge der Stadt führt auf den Platz, seit 17.3.1 im Büro auf die großen Kacheln
   // Seit 11.2: Bereich im Büro wählen und die ganze Rangliste als Fenster von unten.
