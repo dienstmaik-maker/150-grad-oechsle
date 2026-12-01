@@ -3458,6 +3458,8 @@ const AKT={
     // Seit 17.5.5 (Bauplan 17.5.5 Annahme 4, Maiks Entscheidung 4): Eine Zeile, deren Liter nicht in den freien Fassraum passen, ist grau mit "Es fehlen … l Fassraum",
     // darunter ein leiser Sprung "Zum Fassraum" (zumFassraum), die aufgedeckten Wochen bleiben. Kauft der Weingut-Manager den Fassraum, sagt die Zeile das und bleibt frei.
     // Ist die vorausgewählte Zeile grau, ist die nächste freie vorausgewählt, sonst keine.
+    // Seit 17.6.3.3 (Bauplan 17.6.3 Annahme 7): Jede Zeile nennt den Erlös der Lese (leseWert, Preis aus Teil 2, ein Liter je Flasche wie beim Abfüllen), auch gesperrte,
+    // in allen Spielstufen. Vorausgewählt ist die Zeile mit mehr Erlös, in der Meisterprüfung keine, "Lesen" bleibt dort grau, bis eine Zeile gewählt ist (wahlKnopf).
     const FZ=z=>leseFass(z.liter), zu=z=>{const F=FZ(z); return !!F&&!F.mgr}, vz0=Z.zeilen[Z.vor], vz=zu(vz0)?Z.zeilen.find(z=>!zu(z))||vz0:vz0, KM=MGR_BEREICHE.weingut.name;
     const fzT=F=>F?wbT(F.mgr?TAKT_TEXT.mgr:F.grund==='geld'?TAKT_TEXT.mgrGeld:F.grund==='leute'?TAKT_TEXT.mgrLeute:TAKT_TEXT.fehlt,{l:num(F.mgr?F.n:F.fehlt),mgr:KM}):'';
     const an=M||zu(vz)?null:vz.stil, vw=kellerMacht('sekt'), H=[[SEKT_REIFE,`${SEKT_REIFE} Monate auf der Hefe`],[HEFE_LANG,`${HEFE_LANG} Monate auf der Hefe, +${HEFE_LANG_P} % Preis und Jury-Punkte`]].filter(([x])=>!vw||x===sektVorwahl());
@@ -3466,7 +3468,7 @@ const AKT={
     if(Z.roh!==Z.zeilen[0].stil&&Z.roh!=='tafel') h+=`<p class="lzeile">Für ${stilName(Z.roh)} reicht dein Rang noch nicht, das geht ab dem Rang ${rangN(stufeFreiAb(Z.roh))}.</p>`;
     h+=`<p class="mut" style="margin:8px 0">Welcher Wein soll es werden?</p>`;
     const zeile=(z,hf,ht)=>{const sg=z.stil==='tafel'?'qba':z.stil==='sekt'?null:z.stil, istAn=an===z.stil&&(!hf||hf===H[0][0]), F=FZ(z), g=zu(z);
-      return `<button class="wahl stil${istAn?' an':''}" data-a="wahlSetz" data-ziel="leseJa" data-id="${id}" data-stil="${z.stil}"${hf?` data-h="${hf}"`:''} ${z.liter<=0||g?'disabled':''}>${sg?`<img src="bilder/siegel-${sg}.webp" alt="">`:'<span class="sgl">🍾</span>'}<div><span class="sn">${stilName(z.stil)}</span><span class="sw">${LESE_TRAUBEN[z.la]}${ht?', '+ht:''}</span><span class="sl">${num(z.liter)} ${z.stil==='sekt'?'Flaschen':'l'} ${sterneH(z.sterne)}${M?` ${z.rt} %`:''}<span class="se"> · Wert rund ${eur(z.wert)}</span></span>${F?`<span class="sl lfass${g?' rot':''}">${fzT(F)}</span>`:''}</div></button>`};
+      return `<button class="wahl stil${istAn?' an':''}" data-a="wahlSetz" data-ziel="leseJa" data-id="${id}" data-stil="${z.stil}"${hf?` data-h="${hf}"`:''} ${z.liter<=0||g?'disabled':''}>${sg?`<img src="bilder/siegel-${sg}.webp" alt="">`:'<span class="sgl">🍾</span>'}<div><span class="sn">${stilName(z.stil)}</span><span class="sw">${LESE_TRAUBEN[z.la]}${ht?', '+ht:''}</span><span class="sl">${num(z.liter)} ${z.stil==='sekt'?'Flaschen':'l'} ${sterneH(z.sterne)}${M?` ${z.rt} %`:''}<span class="se"> · Erlös rund ${eur(z.wert)}</span></span>${F?`<span class="sl lfass${g?' rot':''}">${fzT(F)}</span>`:''}</div></button>`};
     h+=Z.zeilen.map(z=>z.stil==='sekt'?H.map(([x,ht])=>zeile(z,x,ht)).join(''):zeile(z)).join('');
     if(Z.zeilen.some(zu)) h+=`<div class="btns lleise"><button class="leise" data-a="zumFassraum">${TAKT_TEXT.sprung}</button></div>`;
     if(!M) h+=`<div class="tipp"><i>💬</i><span>${leseRat(Z)}</span></div>`;
