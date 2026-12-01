@@ -2120,3 +2120,22 @@ const LESE_SPIEL={warten:'Noch eine Woche warten',jetzt:'Jetzt lesen',zurueck:'Z
   faeule:'Die Graufäule hat alle Trauben genommen, die noch am Stock hingen. Dieses Jahr gibt es hier nichts mehr zu lesen.',
   stand:'Gelesen wird der Stand der aufgedeckten Wochen. Eine aufgedeckte Woche gilt für alle Weinberge.',
   klemm:'Lesewoche {w} von 4:',wetterVor:'Herbst, die Wochen entscheiden',progHerbst:'Im Herbst zählen die Wochenkarten',rueck:'Im {mon}: '};
+// --- Anzeige je Spielstufe im Minispiel (seit 17.5.3, Bauplan 17.5.3, Konzept Teil 1 Abschnitt 7, Maiks Wahl vom 30.11.2026) ---
+// Platzhalter-Texte, Wortlaut 17.8 (Regel 12). rest: Überschrift des Rest-Stapels, nach Maiks Entscheidung 5 vom 01.12.2026 (Frage 4 A) der übliche Stapel
+// des Monats ohne Jahrgang, deshalb "Üblich im …". hoechste: keine höhere Stufe, die der Rang erlaubt (Annahme 3). geist: Erklärung des Geisterbalkens (Annahme 4).
+// oe, oeM, saeure, menge, mengeM, anteileM, weg: Zeilen im Fenster (Annahme 1). wirk: Wirkung einer Karte in der Meisterprüfung (Annahme 5).
+const LESE_ANZ={rest:'Üblich im {mon}:',hoechste:'höchste Stufe erreicht',geist:'Schraffiert: wohin es nächste Woche gehen kann',
+  oe:'Öchsle',oeM:'{oe}°, {noch}',saeure:'Säure',saeureW:'{sa} g/l, Ziel {a} bis {b}',menge:'Menge',mengeM:'rund {l} {e} {st}',
+  anteileM:'{u} % unreif, {r} % reif, {ue} % überreif',weg:', {w} % verloren',legende:['unreif','reif','überreif','verloren'],
+  wirk:{oe:'{n}° Öchsle',r:'{n} % reif',ue:'{n} % überreif',w:'{n} % Menge',nichts:'keine Wirkung'}};
+// Tipp-Sätze des alten Winzers (seit 17.5.3, Bauplan 17.5.3 Annahme 6, offen aus 17.2.5): nur Lehr- und Gesellenjahre, die erste passende Regel gewinnt.
+// Regel 1 Graufäule: kein Tipp (das Fenster sagt es selbst). Regel 2 Frost-Woche mit Eiswein zur Wahl. Regel 3 Reife-Treffer ab gut (vier Sterne, Teil 1 Abschnitt 7)
+// und im Rest-Stapel eine Graufäule oder mindestens so viele Regen wie Sonne und Goldener Herbst zusammen. Regel 4 Geisterbalken reicht über die nächste Schwelle,
+// keine Graufäule im Rest-Stapel. Regel 5 Reife-Treffer unter offen (Teil 1 Abschnitt 5, "Lesefenster offen ab 60 %"). Regel 6 sonst.
+// gut und offen sind Stellschrauben (Annahme 6), die Sätze Platzhalter, Wortlaut 17.8, gesammelt in _fuehrer entwurf.md unter "Aus 17.5 für 17.8".
+const TIPP={gut:80,offen:60,
+  satz:{frost:'<b>Nachtfrost!</b> Nur in dieser Woche wird daraus Eiswein. Lies jetzt, sonst holt vielleicht die Graufäule alles.',
+    riskant:'Du hast {ein} {wein}. Ab jetzt wird es riskant, lieber jetzt lesen?',ein:{Der:'einen tollen',Die:'eine tolle'},
+    lohnt:'Mit etwas Sonne wird daraus noch {next}. Eine Woche warten lohnt sich meistens.',
+    sonne:'Die Trauben brauchen noch etwas Sonne.',
+    gut:'Ein guter Zeitpunkt. Lesen oder noch eine Woche, beides geht.'}};

@@ -1503,9 +1503,9 @@ function wochenBis(n,L=[]){
   const Z=jgVon().stapel[m].zug, gf=gebietF(), kf=klimaF();
   while((S.woche||0)<Math.min(n,Z.length)){
     const w=S.woche=(S.woche||0)+1, k=Z[w-1], H=feldHaengt();
-    for(const id of H){const f=S.felder[id]; if(f.sa==null||f.unreif==null) hangStart(id); if(w===1) f.oeM=f.oe; wendeWoche(id,k,m,w,gf,kf);
+    for(const id of H){const f=S.felder[id]; if(f.sa==null||f.unreif==null) hangStart(id); if(w===1){f.oeM=f.oe; f.wk=[]} const v=wirkStand(f); wendeWoche(id,k,m,w,gf,kf);
       if(m===8&&w===1&&S.segenJ===S.jahr&&f.menge>0) f.oe=Math.min(DECKEL17[hangVon(id)],f.oe+SP_SEGEN);
-      f.plus=Math.round(f.oe-f.oeM)}
+      f.plus=Math.round(f.oe-f.oeM); (f.wk=f.wk||[])[w-1]=wirkDiff(v,wirkStand(f))}
     if(k==='faeule'&&H.length){const N=H.map(id=>SORTEN[id].name).join(', ');
       L.push(`Graufäule in der ${w}. Woche: Die hängenden Trauben sind verloren (${N}).`);
       schlag(70,'Graufäule im Weinberg',`In der ${w}. Woche im ${MON[m]} hat die Graufäule zugeschlagen. Was noch am Stock hing, ist verloren: ${N}.`,'mehltau',{du:1})} // Platzhalter, Wortlaut 17.8, Bild bis Timos eigenes
@@ -1793,6 +1793,38 @@ function leseWoche(){const m=S.monat, w=S.woche||0; if(m<7||m>11||w>=4) return n
   const t=TOP.length, L=wochenBis(w+1), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t)); return jgVon().stapel[m].zug[w]||null}
 // Die aufgedeckten Karten des laufenden Lesemonats (0 bis 4, Reihenfolge der Wochen), für Fenster, Klemmbrett und Kopfzeile. Außerhalb des Herbsts leer.
 const leseKarten=()=>{const m=S.monat; return m>=7&&m<=11?jgVon().stapel[m].zug.slice(0,S.woche||0):[]};
+/* ---- Anzeige je Spielstufe im Minispiel (seit 17.5.3, Bauplan 17.5.3 Annahmen 2 bis 5). Nur Anzeige, rechnet nichts am Spielstand. ---- */
+// Rest-Stapel (Annahme 2, Maiks Entscheidung 5 vom 01.12.2026, Frage 4 A): der übliche Stapel des Monats m (im Code 7 August bis 11 Dezember, im Konzept 8 bis 12)
+// und der Klimagruppe ohne Jahrgangs-Tausch (jgStapel mit 'normal'), weniger die w aufgedeckten Karten, nie unter 0. Der echte Stapel würde den geheimen
+// Jahrgang schon im August verraten. Sortiert nach KARTEN, nie nach Woche, damit die Reihenfolge der gezogenen Karten geheim bleibt.
+// Nach der vierten Woche null: In diesem Monat kommt keine Karte mehr (Annahme von Claude 17.5.3.1, wie beim Geisterbalken).
+function restStapel(m=S.monat,w=S.woche||0){if(m<7||m>11||w>=STAPEL_ZUG) return null;
+  const N={}; for(const k of jgStapel(m,'normal',R().klima)) N[k]=(N[k]||0)+1;
+  for(const k of jgVon().stapel[m].zug.slice(0,w)) if(N[k]>0) N[k]--;
+  return Object.fromEntries(Object.keys(KARTEN).filter(k=>N[k]>0).map(k=>[k,N[k]]))}
+const restText=N=>Object.entries(N).map(([k,n])=>`${n} ${KARTEN[k][1]}`).join(', ');
+// Öchsle-Schwelle (Annahme 3): der nächste Weinstil der Leiter dieser Sorte (LESE_STIL), den Rolle und Rang erlauben (stilDarf) und der Deckel des Hangs
+// (oeGrenze) zulässt, wie die Weinbergkarte (wbNoch). {n,st}: es fehlen n Grad bis st. {top:1}: keine höhere Stufe. Die Sekt-Sorte hat nur ihr Fenster:
+// darunter bis Sekt, darüber {kein: obere Grenze}, darin {top:1}. Bis 17.5.2 nannte leseNoch (oberflaeche.js) die nächste Schwelle ohne Rang und Deckel.
+function leseSchwelle(id,oe){const rl=rolleK(id), M=R().min, SK=LESE_STIL.sekt;
+  if(rl==='sekt') return oe<SK.von?{n:SK.von-oe,st:'sekt'}:oe>SK.bis?{kein:SK.bis}:{top:1};
+  const st=(LESE_STIL[rl]||LESE_STIL.menge).find(s=>M[s]>oe&&M[s]<=oeGrenze(id)&&stilDarf(id,s));
+  return st?{n:M[st]-oe,st}:{top:1}}
+// Geisterbalken (Annahme 4): kleinster und größter Öchsle-Wert nach der nächsten Woche über alle Kartenarten im Rest-Stapel außer der Graufäule (sie ändert
+// keine Öchsle, sie nimmt alles, dafür hat der Tipp seine Regel). Gerechnet mit der Wochen-Funktion (wendeWoche) auf einer Kopie des Weinbergs, mit dem
+// Erntedank-Segen wie in wochenBis, gerundet und gedeckelt wie die Anzeige (feldQ). S.felder[id] ist nur für die Rechnung geliehen, danach wieder das Original.
+// Null nach der vierten Woche, außerhalb von August bis Dezember, ohne Trauben oder wenn nur Graufäule im Rest-Stapel liegt.
+function leseGeist(id){const N=restStapel(), f=S.felder[id]; if(!N||!f||!(f.menge>0)||f.gelesen) return null;
+  const m=S.monat, w=(S.woche||0)+1, gf=gebietF(), kf=klimaF(), W=[];
+  for(const k of Object.keys(N)){if(k==='faeule') continue; const c=JSON.parse(JSON.stringify(f));
+    try{S.felder[id]=c; if(c.sa==null||c.unreif==null) hangStart(id); wendeWoche(id,k,m,w,gf,kf);
+      if(m===8&&w===1&&S.segenJ===S.jahr&&c.menge>0) c.oe=Math.min(DECKEL17[hangVon(id)],c.oe+SP_SEGEN);
+      W.push(Math.min(oeGrenze(id),Math.round(c.oe)))} finally{S.felder[id]=f}}
+  return W.length?[Math.min(...W),Math.max(...W)]:null}
+// Wirkung je Karte (Annahme 5): wochenBis merkt sich je Weinberg und Woche in f.wk, was sich geändert hat, nur für die Anzeige in der Meisterprüfung:
+// [Öchsle, Prozentpunkte reif, Prozentpunkte überreif, Prozentpunkte verloren], auf eine Stelle gerundet. f.wk beginnt in Woche 1 leer, alte Stände ohne f.wk zeigen nichts.
+const wirkStand=f=>[f.oe||0,f.reif||0,f.ueber||0,100-(f.unreif||0)-(f.reif||0)-(f.ueber||0)];
+const wirkDiff=(a,b)=>b.map((x,i)=>Math.round((x-a[i])*10)/10);
 // Ab wann ein Wein frühestens verkauft werden darf, wenn er jetzt gelesen wird.
 // Gekeltert wird im Lesemonat, nach einem Monat im Fass darf er angemeldet und abgefüllt werden, ab Kabinett und beim Eiswein erst im Januar.
 // Danach muss er die Mindestzeit aus lagerBasis in der Flasche liegen. n zählt die Monate ab jetzt.

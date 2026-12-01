@@ -273,28 +273,63 @@ function leseHilfe(f){
 const LESE_TRAUBEN={reif:'nur reife Trauben',ueber:'nur überreife Trauben',alles:'alle Trauben'};
 const sterneH=n=>`<span class="sterne" aria-label="${n} von 5 Sternen">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`;
 const num1=x=>(Math.round(x*10)/10).toLocaleString('de-DE');
-function leseNoch(id,oe){const rl=rolleK(id), M=R().min, S_=LESE_STIL.sekt;
-  if(rl==='sekt') return oe<S_.von?`noch ${S_.von-oe}° bis Sekt`:oe>S_.bis?`über ${S_.bis}° wird es kein Sekt mehr`:'';
-  const st=(LESE_STIL[rl]||LESE_STIL.menge).find(s=>M[s]>oe); return st?`noch ${M[st]-oe}° bis ${STUFEN[st].name}`:''}
+// Seit 17.5.3 aus leseSchwelle (kern.js, Bauplan 17.5.3 Annahme 3): nur Stufen, die Rang, Rolle und Deckel erlauben, wie im Minispiel, damit Info-Panel,
+// Minispiel und Weinstil-Wahl dasselbe sagen (Annahme von Claude 17.5.3.3). Ohne höhere Stufe leer. Bis 17.5.2 die nächste Schwelle der Leiter ohne Rang.
+function schwelleText(id,oe){const s=leseSchwelle(id,oe);
+  return s.n!=null?wbT(WB_TEXT.unter,{n:wbT(WB_TEXT.grad,{n:s.n}),next:stilName(s.st)}):s.kein!=null?wbT(WB_TEXT.keinSekt,{n:s.kein}):LESE_ANZ.hoechste}
+function leseNoch(id,oe){return leseSchwelle(id,oe).top?'':schwelleText(id,oe)}
 // Seit 17.5.2 (Bauplan 17.5.2 Annahme 7, Maiks Entscheidung 5): die vier Wochen des Monats als Karten im Holzrahmen nebeneinander, aufgedeckte mit ihrem Wetterbild
 // (WOCHE_BILD) und Namen, die neueste mit rotem Rahmen, verdeckte mit Rückseite (WOCHE_RUECK, bis dahin Traube im leeren Rahmen). Bis 17.5.1 eine Liste (leseWochen).
-function leseKartenH(){const m=S.monat, Z=m>=7&&m<=11?jgVon().stapel[m].zug:[], w=S.woche||0;
-  return `<div class="wkr">${[0,1,2,3].map(i=>{const k=i<w?Z[i]:null, t=LESE_SPIEL.woche.replace('{w}',i+1);
+// Seit 17.5.3 (Annahme 5): In der Meisterprüfung steht unter den Karten je aufgedeckte Woche ihre Wirkung auf diesen Weinberg (f.wk aus wochenBis).
+function leseKartenH(id){const m=S.monat, Z=m>=7&&m<=11?jgVon().stapel[m].zug:[], w=S.woche||0, f=S.felder[id], tw=i=>LESE_SPIEL.woche.replace('{w}',i+1);
+  const wk=S.schwer==='schwer'&&f&&f.wk&&w?Z.slice(0,w).map((k,i)=>f.wk[i]?`<b>${tw(i)}:</b> ${wirkText(f.wk[i])}`:'').filter(Boolean):[];
+  return `<div class="wkr">${[0,1,2,3].map(i=>{const k=i<w?Z[i]:null, t=tw(i);
     return k?`<div class="wkk${i===w-1?' neu':''}"><small>${t}</small><span class="wkb"><img src="bilder/${WOCHE_BILD[k]}.jpg" alt=""></span><b>${KARTEN[k][1]}</b></div>`
-      :`<div class="wkk zu"><small>${t}</small><span class="wkb">${WOCHE_RUECK?`<img src="bilder/${WOCHE_RUECK}" alt="">`:`<i>${WOCHE_RUECK_SYM}</i>`}</span><b>${LESE_SPIEL.verdeckt}</b></div>`}).join('')}</div>`}
+      :`<div class="wkk zu"><small>${t}</small><span class="wkb">${WOCHE_RUECK?`<img src="bilder/${WOCHE_RUECK}" alt="">`:`<i>${WOCHE_RUECK_SYM}</i>`}</span><b>${LESE_SPIEL.verdeckt}</b></div>`}).join('')}</div>`
+    +(wk.length?`<p class="lwirk">${wk.join('<br>')}</p>`:'')}
+// Wirkung einer Woche [Öchsle, reif, überreif, verloren] als Text, ganze Zahlen mit Vorzeichen, verlorene Prozent als Minus bei der Menge.
+function wirkText(d){const W=LESE_ANZ.wirk, v=x=>(x>0?'+':'−')+Math.abs(x), P=[], r=d.map(Math.round);
+  if(r[0]) P.push(wbT(W.oe,{n:v(r[0])})); if(r[1]) P.push(wbT(W.r,{n:v(r[1])})); if(r[2]) P.push(wbT(W.ue,{n:v(r[2])})); if(r[3]) P.push(wbT(W.w,{n:v(-r[3])}));
+  return P.join(', ')||W.nichts}
+// Tipp-Satz des alten Winzers (seit 17.5.3, Bauplan 17.5.3 Annahme 6, TIPP in zahlen.js): die erste passende Regel, nur in Lehr- und Gesellenjahren.
+// Regel 1 (Graufäule) braucht keinen Code, ohne Trauben zeigt das Fenster nur den Satz zur Graufäule. Die Regeln nutzen nur, was die Gesellen ohnehin sehen:
+// Rest-Stapel (restStapel), Schwelle (leseSchwelle), Geisterbalken (leseGeist) und den Reife-Treffer der oben genannten Zeile. Null ohne Tipp.
+function leseTipp(id,Z=leseZeilen(id)){if(!Z||S.schwer==='schwer') return null;
+  const T=TIPP.satz, vz=Z.zeilen[Z.vor], N=restStapel(), n=k=>N&&N[k]||0;
+  if(Z.frost&&Z.zeilen.some(z=>z.stil==='eis')) return T.frost;
+  if(vz.rt>=TIPP.gut&&N&&(n('faeule')>0||n('regen')>=n('sonne')+n('gold'))) return wbT(T.riskant,{ein:T.ein[STIL_ART[vz.stil]||'Der'],wein:stilName(vz.stil)});
+  const s=leseSchwelle(id,Z.oe), g=leseGeist(id);
+  if(g&&s.n!=null&&!n('faeule')&&g[1]>=Z.oe+s.n) return wbT(T.lohnt,{next:stilName(s.st)});
+  if(vz.rt<TIPP.offen) return T.sonne;
+  return T.gut}
 // Das Minispiel "Noch warten?" (seit 17.5.2, Annahmen 1, 4, 5 und 8): oben die Karten, darunter Weinname mit Sternen und Mengenbalken des Weinbergs,
 // dann "Noch eine Woche warten" leise und "Jetzt lesen" groß. Nach der vierten Woche heißt der leise Knopf "Bis nächsten Monat hängen lassen" (im Dezember
 // "Hängen lassen, im Januar verfault alles") und schließt das Fenster. Nach Graufäule nur Karte, Satz und "Schließen". In allen Spielstufen gleich bis 17.5.3.
+// Seit 17.5.3 je Spielstufe (Bauplan 17.5.3 Annahme 1, Konzept Teil 1 Abschnitt 7, Maiks Wahl vom 30.11.2026, Entwurf lese.html):
+//   Lehrjahre: Karten, Weinname mit Sternen, Mengenbalken mit Legende ohne Zahlen, Tipp-Satz des alten Winzers.
+//   Gesellenjahre: dazu "Öchsle noch X° bis …" mit Öchsle-Balken, Schwellen-Strichen und schraffiertem Geisterbalken, und den Rest-Stapel ("Üblich im …").
+//   Meisterprüfung: Karten mit Wirkung, Reife-Treffer in Prozent, Öchsle mit Zahl und Schwelle, Liter, Menge und Säure in Zahlen, Rest-Stapel, kein Tipp, kein Geisterbalken.
+// Keine Ampeln in keiner Stufe. Öchsle-Balken auf der Skala der Rolle (REIFE_ZONE), Striche an den Schwellen, die Rang, Rolle und Deckel erlauben.
 // Ist das Lese-Fenster schon offen (Warten, Jetzt lesen, Zurück), wird nur der Inhalt getauscht, damit es nicht jedes Mal neu von unten hochfährt.
 function lesefenZeig(h){const d=$('#sheet.an>div'); if(!d||!d.querySelector('.lesefen')) return frageSheet(h);
   d.innerHTML=(d.querySelector('.igriff')?'<i class="igriff"></i>':'')+h; const B=d.querySelectorAll('.btns'), u=B[B.length-1]; if(u&&!u.nextElementSibling) u.classList.add('unten')}
 function leseSpielSheet(id){const f=S.felder[id], so=SORTEN[id]; if(!f||!so) return; const T=LESE_SPIEL, Z=leseZeilen(id), w=S.woche||0, herbst=S.monat>=7&&S.monat<=11, frageSheet=lesefenZeig;
-  let h=`<div class="lesefen lspiel"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}</p>${herbst?leseKartenH():''}`;
+  let h=`<div class="lesefen lspiel${S.schwer==='einfach'?'':' lvoll'}"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}</p>${herbst?leseKartenH(id):''}`;
   if(!Z) return frageSheet(h+`<p class="rot">${f.faul?T.faeule:'Hier hängen keine Trauben mehr. Dieses Jahr gibt es hier nichts mehr zu lesen.'}</p><div class="btns unten"><button class="sec" data-a="close">${T.schliessen}</button></div></div>`);
-  const vz=Z.zeilen[Z.vor], A=wbAnteile(f);
-  h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`
+  const vz=Z.zeilen[Z.vor], A=wbAnteile(f), X=LESE_ANZ, L=S.schwer==='einfach', M=S.schwer==='schwer', rl=rolleK(id);
+  h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${M?`<span class="tr">${vz.rt} %</span>`:''}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`;
+  if(!L){const sk=(REIFE_ZONE[rl]||REIFE_ZONE.menge).skala, pz=x=>Math.max(0,Math.min(100,(x-sk[0])/(sk[1]-sk[0])*100)), noch=schwelleText(id,Z.oe), g=M?null:leseGeist(id), Mn=R().min;
+    const sw=rl==='sekt'?[LESE_STIL.sekt.von,LESE_STIL.sekt.bis]:(LESE_STIL[rl]||LESE_STIL.menge).filter(s=>Mn[s]<=oeGrenze(id)&&stilDarf(id,s)).map(s=>Mn[s]);
+    h+=`<p class="lzl">${X.oe} <em>${M?wbT(X.oeM,{oe:Z.oe,noch}):noch}</em></p><div class="wbbar oebar" role="img" aria-label="${esc(X.oe)}">`
+      +(g?`<s style="left:${pz(g[0])}%;width:${Math.max(1.5,pz(g[1])-pz(g[0]))}%"></s>`:'')+`<i style="width:${pz(Z.oe)}%"></i>${sw.filter(o=>o>sk[0]&&o<sk[1]).map(o=>`<u style="left:${pz(o)}%"></u>`).join('')}</div>`
+      +(g?`<p class="lgeist">${X.geist}</p>`:'')}
+  h+=`<p class="lzl">${X.menge}${M?` <em>${wbT(X.mengeM,{l:num(vz.liter),e:vz.stil==='sekt'?'Flaschen':'l',st:stilName(vz.stil)})}</em>`:''}</p>`
     +`<div class="wbbar menge" role="img" aria-label="${esc(WB_TEXT.menge)}"><i class="u" style="width:${A.u}%"></i><i class="r" style="width:${A.r}%"></i><i class="ue" style="width:${A.ue}%"></i></div>`
-    +`<p class="lzeile">${wbT(WB_TEXT.anteile,A)+(A.w?wbT(WB_TEXT.weg,A):'')}</p><p class="mut lstand">${T.stand}</p>`;
+    +(M?`<p class="legende">${wbT(X.anteileM,A)+(A.w?wbT(X.weg,A):'')}</p>`:`<p class="legende">${['u','r','ue','weg'].filter(k=>k!=='weg'||A.w).map((k,i)=>`<b class="${k}"></b>${X.legende[i]}`).join('')}</p>`);
+  if(M){const zo=REIFE_ZONE[STIL_ZONE[vz.stil]]||REIFE_ZONE.menge; h+=`<p class="lzl">${X.saeure} <em>${wbT(X.saeureW,{sa:num1(Z.sa),a:num1(zo.sa[0]),b:num1(zo.sa[1])})}</em></p>`}
+  if(!L&&herbst){const N=restStapel(); if(N) h+=`<div class="lrest"><i>🃏</i><span><b>${wbT(X.rest,{mon:MON[S.monat]})}</b> ${restText(N)}</span></div>`}
+  if(!M){const t=leseTipp(id,Z); if(t) h+=`<div class="tipp"><i>💬</i><span>${t}</span></div>`}
+  if(L) h+=`<p class="mut lstand">${T.stand}</p>`;   // seit 17.5.3 nur in den Lehrjahren, sonst passt das Fenster nicht ohne Rollen (Annahme von Claude 17.5.3.3)
   const leise=!herbst?'':w<4?`<button class="leise" data-a="leseWarten" data-id="${id}">${T.warten}</button>`:`<button class="leise" data-a="close">${S.monat===11?T.haengenDez:T.haengen}</button>`;
   return frageSheet(h+`${leise?`<div class="btns lleise">${leise}</div>`:''}<div class="btns unten">${w<4||!herbst?`<button class="sec" data-a="close">${T.spaeter}</button>`:''}<button data-a="leseJetzt" data-id="${id}">${T.jetzt}</button></div></div>`)}
 const STIL_ART={tafel:'Der',sekt:'Der',kab:'Der',spat:'Die',aus:'Die',ba:'Die',tba:'Die',eis:'Der'};

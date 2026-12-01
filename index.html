@@ -1140,6 +1140,23 @@ main>.holzfuss{margin:0 4px 12px;font:italic 15px/1.4 var(--schrift);color:var(-
 .lspiel .wbbar.menge{margin:6px 0 2px}
 .lspiel .lstand{margin:6px 0 0;font-size:14px}
 #sheet .btns.lleise{justify-content:center;margin-top:4px}
+/* Seit 17.5.3: Anzeige je Spielstufe im Minispiel (Entwurf lese.html, Bauplan 17.5.3 Annahme 1): Öchsle-Zeile mit Balken, Schwellen-Strichen und schraffiertem
+   Geisterbalken (Gesellenjahre), Legende oder Prozent des Mengenbalkens, Säure (Meisterprüfung), Rest-Stapel und Wirkung je Karte (Meisterprüfung). */
+.lspiel .lzl{margin:7px 0 3px;font:600 15px/1.2 var(--schrift);color:#2b2118}
+.lspiel .lzl em{font-weight:400;color:#4E3D2A}
+.lspiel .wbbar.oebar{display:block;position:relative;overflow:visible;margin:0 0 4px}
+.oebar>i{position:relative;z-index:1}
+.oebar>u{position:absolute;top:-4px;bottom:-4px;z-index:2;width:2px;margin-left:-1px;background:#4a1526;text-decoration:none}
+.oebar>s{position:absolute;top:-3px;bottom:-3px;z-index:0;border:1.5px dashed #7b1e3a;border-radius:5px;background:repeating-linear-gradient(135deg,rgba(123,30,58,.22) 0 4px,rgba(123,30,58,.06) 4px 8px);text-decoration:none}
+.lgeist{font:italic 14px/1.3 var(--schrift);color:#4E3D2A}
+.legende{margin:3px 0 0;font:13px/1.3 var(--schrift);color:#4E3D2A}
+.legende b{display:inline-block;width:10px;height:10px;margin:0 3px 0 6px;border-radius:3px;vertical-align:-1px}.legende b:first-child{margin-left:0}
+.legende b.u{background:var(--f-menge-unreif)}.legende b.r{background:var(--f-balken2)}.legende b.ue{background:var(--f-menge-ueber)}.legende b.weg{background:rgba(90,60,30,.16);border:1px solid rgba(90,60,30,.5)}
+.lrest{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;padding:6px 8px;border:1px solid #cdb68a;border-radius:8px;background:rgba(255,255,255,.35);font:15px/1.3 var(--schrift)}
+.lrest>i{flex:none;font-style:normal;font-size:19px;line-height:1.1}
+.lwirk{margin:-4px 0 8px;font:13px/1.35 var(--schrift);color:#4E3D2A}
+.lwirk b{color:#2b2118}
+.lvoll .wkb{height:50px}.lvoll .wkk b{min-height:0}.lvoll .wkr{margin-bottom:8px}
 </style>
 </head>
 <body>
