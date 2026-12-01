@@ -1050,8 +1050,17 @@ function leuteHand(){
 // Leer heißt: keine Zunge (zungen). In den Lehrjahren bis zu den ersten Leuten, in Gesellenjahren und Meisterprüfung steht vorher die graue Karte (Annahme 1).
 function leuteHtml(){
   if(!leuteDa()) return sicht('leute',false)==='grau'?leuteHand():'';
-  return KOPF_FOLGE.map(leuteKopfKarte).join('')+LEUTE_K.filter(k=>einFrei(k)).map(leuteGruppe).join('');
+  return KOPF_FOLGE.map(leuteKopfKarte).join('')+LEUTE_K.filter(k=>einFrei(k)).map(leuteGruppe).join('')+gaestehausKarte();
 }
+// Seit 17.5.4.3 (Bauplan 17.5.4 Annahme 3, Maiks Entscheidung 4, Fenster-Plan 17 Neue Fenster Nr. 8): Karte Gästehaus ganz unten im Ort Leute, Bild nah-gaestezimmer.
+// Vor dem Weinbaurat grau mit Schloss "Ab dem Rang Weinbaurat" (aufklappbar wie die Köpfe, Stilfibel "Gesperrt", Ausnahme Leute), sichtbar in allen Spielstufen (SICHT).
+// Frei wie der Sektkeller: grauer Hinweis "Noch kein Gästehaus", Preis darunter, aufgeklappt der Knopf Bauen, die Rückfrage trägt das Siegel. Gebaut: grün, drei Trupps.
+function gaestehausKarte(){const K=TRUPP_TEXT.karte, fr=frei('gaestehaus'), sv=sicht('gaestehaus',fr), ab=freiAb('gaestehaus'), o={iId:'gaestehaus',iName:K.titel};
+  if(sv==='aus') return '';
+  if(sv==='grau') return wbKarte('gaestehaus',K.titel,K.klein,wbGrauKopf(ab)+`<div class="wbunter">${K.zu}</div>`,`<div class="wbklein">${wbT(K.wird,{rang:rangN(ab)})}</div>`,{...o,gesperrt:1,aufbar:1});
+  if(S.gaestehaus) return wbKarte('gaestehaus',K.titel,K.klein,kHin('gruen',K.gebaut)+`<div class="wbunter">${TRUPP_TEXT.klemm} ${wbT(TRUPP_TEXT.klemmZ,{f:truppFrei(),n:truppMax()})}</div>`,`<div class="wbklein">${K.zu}</div>`,o);
+  return wbKarte('gaestehaus',K.titel,K.klein,kHin('grau',K.offen)+`<div class="wbunter">${wbT(K.preis,{preis:eur(GAESTEHAUS_PREIS)})}</div>`,
+    `<div class="wbklein">${wbT(K.auf,{preis:eur(GAESTEHAUS_PREIS)})}</div>`+kKn(pk('gaestehaus',K.bauen,eur(GAESTEHAUS_PREIS),{klein:K.einmal,arm:S.geld<GAESTEHAUS_PREIS})),o)}
 // Info-Panels im Ort Leute (seit 17.3.4.1 je Fenster, bis 17.3.3 eines für die Karte "Deine Leute"): Zustand, Kosten mit allen Löhnen, als Tipp die Regeln.
 function wbPanelLeute(iId){
   const T=WB_TEXT.leute, fe=leuteFehlen(), alle=wbKv(T.alle,eur(kosten().loehne))+wbKv(T.davonKoepfe,eur(mgrLohn()));
@@ -1584,7 +1593,7 @@ function wbMengeReihe(id,z){const W=wbReife(id); if(!W) return ''; const A=wbAnt
 // mit dem Satz zum Gästehaus und einem leisen Sprung zum Ort Leute (Stilfibel: mit Bild oder mehr als einer Zeile kein Schild). Platzhalter, Wortlaut 17.8.
 function truppUnterwegs(){const T=TRUPP_TEXT, w=wbT(T.wieder,{mon:MON[(S.monat+1)%12]});
   if(S.gaestehaus||!frei('gaestehaus')) return meldung(T.unterwegs,w);
-  openSheet(`${sbild('nah-gaestezimmer')}<h3>${esc(T.unterwegs)}</h3><p>${esc(w)} ${esc(T.gast)}</p><div class="btns lleise"><button class="leise" data-a="tab" data-id="gut" data-sub="leute">${esc(T.gastSprung)}</button></div><div class="btns"><button class="sec" data-a="close">Okay</button></div>`)}
+  openSheet(`${sbild('nah-gaestezimmer')}<h3>${esc(T.unterwegs)}</h3><p>${esc(w)} ${esc(T.gast)}</p><div class="btns lleise"><button class="leise" data-a="zumGaestehaus">${esc(T.gastSprung)}</button></div><div class="btns"><button class="sec" data-a="close">Okay</button></div>`)}
 function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
   const pt=n=>wbT(WB_TEXT.punkte,{n:epT(n)}), st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt), bs=wbBoden(id), B=wbStufe(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt), Q=qualTeile(id);
   const z=(sym,k,wert,bar,knopf,zweit)=>`<div class="wbreihe5"><img src="bilder/${sym}.webp" alt=""><div><div class="wbkv"><b>${k}</b><span>${wert}</span></div>${bar}${zweit?`<div class="wbzweit">${zweit}</div>`:''}</div><div class="wbrk">${knopf||''}</div></div>`;
@@ -1658,7 +1667,10 @@ function wbFeldI(id){const wm=`Dein ${MGR_BEREICHE.weingut.name}`, mr=aufgabeAkt
 const wbKv=(k,v,kl)=>`<div class="kv"><span>${k}</span><span${kl?` class="${kl}"`:''}>${v}</span></div>`;
 function wbAbschnitt(sym,titel,inhalt){return inhalt?`<section class="iab"><div class="isym">${sym}</div><div><h4>${titel}</h4>${inhalt}</div></section>`:''}
 function wbPanel(iId){
-  if(/^(leute|leute_\w+|kopf_\w+)$/.test(iId)) return wbPanelLeute(iId);   // seit 16.4.4, seit 17.3.4.1 je Fenster im Ort Leute
+  if(/^(leute|leute_\w+|kopf_\w+)$/.test(iId)) return wbPanelLeute(iId);
+  if(iId==='gaestehaus'){const K=TRUPP_TEXT.karte; return wbPanelRahmen(K.titel,wbAbschnitt('🧺',WB_TEXT.zustand,wbKv(TRUPP_TEXT.klemm,wbT(TRUPP_TEXT.klemmZ,{f:truppFrei(),n:truppMax()}))
+    +wbKv(K.titel,S.gaestehaus?K.gebaut:frei('gaestehaus')?K.offen:wbT(WB_TEXT.gesperrt,{rang:rangN(freiAb('gaestehaus'))})))+(S.gaestehaus?'':wbAbschnitt('💶',WB_TEXT.kosten,wbKv(K.titel,eur(GAESTEHAUS_PREIS))))
+    +wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${K.iText}</p>`))}   // seit 17.5.4.3   // seit 16.4.4, seit 17.3.4.1 je Fenster im Ort Leute
   if(/^masch_/.test(iId)) return wbPanelMasch(iId.slice(6));   // seit 16.4.6
   if(iId==='ein_maschinen') return wbPanelMaschHand();   // seit 17.3.4.2
   if(/^k_/.test(iId)) return wbPanelKeller(iId.slice(2));   // seit 16.5.2
@@ -3534,6 +3546,13 @@ const AKT={
     if(S.flaschen<n) return meldung('Zu wenige Flaschen',`Abgefüllt wird immer das ganze Fass. Du brauchst ${num(n)} Flaschen${n>l.liter?' (mit der Abfüllanlage)':''} und hast ${num(S.flaschen)}. Es fehlen ${num(n-S.flaschen)}.`);
     fuelleAb(l);fx('korken');save();render();
   },
+  // Seit 17.5.4.3 (Annahme 3): Gästehaus bauen wie den Sektkeller, Rückfrage mit Siegel, gebaut über gaestehausBauen (kern.js). Platzhalter, Wortlaut 17.8.
+  gaestehaus(){const K=TRUPP_TEXT.karte, P=eur(GAESTEHAUS_PREIS); if(S.gaestehaus||!frei('gaestehaus')) return;
+    if(S.geld<GAESTEHAUS_PREIS) return meldung('Zu wenig Geld',wbT(K.geld,{preis:P}),'nah-gaestezimmer');
+    frageSheet(`${sbild('nah-gaestezimmer')}<h3>${esc(K.frage)}</h3><p>${esc(wbT(K.frageText,{preis:P}))}</p><p class="mut">${esc(K.frageKlein)}</p><div class="btns"><button class="sec" data-a="close">${esc(K.nein)}</button><button class="vb" data-a="gaestehausJa">${esc(K.bauen)}</button></div>`)},
+  // Sprung aus dem Hinweis "Lesetrupps unterwegs" (truppUnterwegs): Fenster zu, Ort Leute, Karte Gästehaus aufgeklappt und sichtbar.
+  zumGaestehaus(){closeSheet(); geh('gut','leute'); render(); FI_AUF.clear(); FI_AUF.add('wb:gaestehaus'); render(); const k=$('#wb_gaestehaus'); if(k) k.scrollIntoView({block:'center'})},   // wie zumAnmelden
+  gaestehausJa(){if(!gaestehausBauen()) return; fx('stempel'); closeSheet(); save(); render(); meldung(TRUPP_TEXT.karte.fertig,TRUPP_TEXT.karte.fertigText,'nah-gaestezimmer')},
   sektKeller(){
     if(!sektRang()||S.sektkeller) return;
     if(S.geld<SEKTKELLER_PREIS) return meldung('Zu wenig Geld',`Der Sektkeller kostet ${eur(SEKTKELLER_PREIS)}.`,'fassgang');

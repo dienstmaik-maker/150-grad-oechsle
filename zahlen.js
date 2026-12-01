@@ -2154,10 +2154,10 @@ FREI.gaestehaus={r:6};
 // karte: die Karte im Ort Leute (Annahme 3). In keinem Text steht ein Wort von Tagelöhnern (Maiks Entscheidung 4).
 const TRUPP_TEXT={knopf:'{f} von {n} Trupps frei', klemm:'Lesetrupps:', klemmZ:'{f} von {n} frei', unterwegs:'Lesetrupps unterwegs', wieder:'Im {mon} sind wieder alle frei.',
   gast:'Ein Gästehaus für Saisonkräfte bringt dir jeden Monat einen dritten Lesetrupp. Bauen kannst du es bei deinen Leuten.', gastSprung:'Zum Gästehaus',
-  karte:{titel:'Gästehaus', klein:'Für Saisonkräfte', bauen:'Gästehaus bauen', gebaut:'Gebaut, drei Lesetrupps', offen:'Bauen möglich', einmal:'einmal',
+  karte:{titel:'Gästehaus', klein:'Für Saisonkräfte', bauen:'Bauen', gebaut:'Drei Lesetrupps', offen:'Noch kein Gästehaus', preis:'Einmal {preis}', einmal:'einmal',
     zu:'Saisonkräfte wohnen hier während der Lese, so hast du jeden Monat einen dritten Lesetrupp.',
     wird:'Ab dem Rang {rang} kannst du hier ein Gästehaus für Saisonkräfte bauen. Dann hast du jeden Monat drei statt zwei Lesetrupps.',
-    auf:'Einmal {preis}, danach jeden Monat drei Lesetrupps statt zwei, ohne laufende Kosten. Jeder Trupp liest einen Weinberg im Monat.',
+    auf:'Danach hast du jeden Monat drei Lesetrupps statt zwei, ohne laufende Kosten. Jeder Trupp liest einen Weinberg im Monat.',
     frage:'Gästehaus bauen?', frageText:'Ein Haus mit Zimmern für Saisonkräfte, einmal {preis}.', frageKlein:'Danach hast du jeden Monat drei Lesetrupps statt zwei.',
     nein:'Lieber nicht', fertig:'Das Gästehaus ist fertig', fertigText:'Ab jetzt hast du jeden Monat drei Lesetrupps.',
     bote:'{name} baut ein Gästehaus', boteText:'Neben dem Weingut stehen jetzt Zimmer für Saisonkräfte. In der Lese ist damit ein dritter Lesetrupp unterwegs.',
