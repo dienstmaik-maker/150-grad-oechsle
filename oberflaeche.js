@@ -314,7 +314,7 @@ function kompZeile(id){
 // der Sekt). Je Feld drei Zustände, nur Anzeige (kompSt, kompNaechst unverändert): geholt = Wachs- oder Gold-Siegel wie bisher, als Nächstes dran (.dran) = der Eintrag, den
 // "Als Nächstes" nennt, mit hellem Ring, noch nicht dran = leere Prägung blass. In der Kür je Sorte eine Zeile "Als Nächstes", denn Spitze und Sekt laufen getrennt.
 // Namen in den Feldern 13 Pixel auf dunklem Schild (Stilfibel, Problem 3), Album-Zeile dunkel auf Papyrus (Problem 2).
-const SB_BILD=['qba','kab','spat','aus','ba','tba','eis'], SB_SYM={feder:'🍇',tafel:'🍷',sekt:'🍾'}, SB_KURZ={feder:'Feder&shy;weißer',tafel:'Tafel&shy;wein',qba:'Qualitäts&shy;wein',spat:'Spät&shy;lese',ba:'Beeren&shy;auslese',tba:'Trocken&shy;beeren&shy;auslese',eis:'Eis&shy;wein'};
+const SB_BILD=['qba','kab','spat','aus','ba','tba','eis'], SB_SYM={feder:'🍇',tafel:'🍷',sekt:'🍾'}, SB_KURZ={feder:'Feder&shy;weißer',tafel:'Tafel&shy;wein',qba:'Voll&shy;treffer',spat:'Spät&shy;lese',ba:'Beeren&shy;auslese',tba:'Trocken&shy;beeren&shy;auslese',eis:'Eis&shy;wein'};
 const sbName=id=>id==='sekt'?(S.rollen?'Regional-Sekt':'Sekt'):KOMP[id].name;
 function sbFeld(id,dran){
   const st=kompSt(id), k=id.replace(/^stufe_/,'');

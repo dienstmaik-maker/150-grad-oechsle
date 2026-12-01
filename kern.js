@@ -1805,10 +1805,12 @@ function kompSorte(id){const D=KOMP[id]; return S&&D&&D.rl?kompRollen()[D.rl]:nu
 function kompTitel(id){
   const D=KOMP[id], so=kompSorte(id);
   if(id==='sekt') return S&&S.rollen&&so?`Regional-Sekt ${sorteVom(so)}`:'Sekt';
+  if(id==='stufe_qba') return D.name;   // seit 17.4.5 Volltreffer, gilt für jede Sorte
   return so?`${D.name} ${sorteVom(so)}`:D.name;
 }
 const kompWissen=(id,kap,titel,text)=>{KOMP[id]={kap,titel,wissen:1,text}};
-for(const st of Object.keys(STUFEN)) KOMP['stufe_'+st]={id:'stufe_'+st,kap:'stufe',name:STUFEN[st].name,stufe:st,rl:KOMP_STUFE_ROLLE[st],w:KOMP_W.rolle[st],immer:1,
+for(const st of Object.keys(STUFEN)) KOMP['stufe_'+st]={id:'stufe_'+st,kap:'stufe',name:st==='qba'?SIEGEL_VOLL.name:STUFEN[st].name,   // seit 17.4.5 qba das Siegel Volltreffer
+  stufe:st,rl:KOMP_STUFE_ROLLE[st],w:KOMP_W.rolle[st],immer:1,
   text:()=>kompStufeText(st),get titel(){return kompTitel(this.id)}};
 KOMP.sekt={id:'sekt',kap:'sorte',name:'Sekt',stufe:'sekt',rl:'sekt',w:KOMP_W.rolle.sekt,text:()=>kompSektText(),get titel(){return kompTitel(this.id)}};
 // Die Rebsorten: Wissens-Seiten mit Geschichte und der Zeile "Im Spiel". Die Kennungen aus 11.1 bleiben.
@@ -1869,6 +1871,7 @@ kompWissen('zeichen','stufe','Zeichen im Jahr',()=>{ // seit 17.4.2 ohne die Zei
 // Was eine Stufe braucht, mit den Hürden des eigenen Gebiets (früher die Zeilen im Weinlexikon).
 function kompStufeText(st){
   const m=R().min;
+  if(st==='qba') return `Verkaufte Flaschen von Weinen mit ${SIEGEL_VOLL.sterne} Sternen beim Reife-Treffer, jede Sorte, ohne Sekt.`;   // seit 17.4.5 Volltreffer, Platzhalter
   if(st==='feder') return `Ab ${m.tafel}° Öchsle, jede Leseart. Nur im Monat nach der Lese anmelden und abfüllen, gleich verkaufbar, hält 3 Monate. Der Weinhändler nimmt ihn in jeder Menge zum vollen Preis, schnelles Geld für den Notfall. Reich wird damit keiner.`;
   // Seit 14.5.4 ein Eiswein, ein Preis (bis 14.5.3 drei Wertstufen nach den Öchsle), seit 14.5.5 mit dem Anspruch an die Qualität. Platzhalter, Wortlaut in Meilenstein 17.
   if(st==='eis') return `Ab ${m.eis}° Öchsle und ${ANSPRUCH.eis} Punkten Qualität, nur aus überreifen Trauben, gelesen in einer Woche mit Nachtfrost im Dezember. Nur im Januar anmelden. Ab ${m.eis}° bringt jeder Grad mehr Preis.`; // seit 17.4.3, Platzhalter
@@ -1979,6 +1982,7 @@ function kompVerkauf(l,n){
   sorteVerkMerk(l,so);
   if(l.sekt){if(!S.rollen||l.sorte===so.sekt) komp('sekt',{f:n}); return}
   const rl=KOMP_STUFE_ROLLE[l.stufe]; if(rl&&stamm(l.sorte)===so[rl]) komp('stufe_'+l.stufe,{f:n});
+  if(sterneVon(l.rt||0)>=SIEGEL_VOLL.sterne) komp('stufe_qba',{f:n});   // seit 17.4.5 Siegel Volltreffer (Maik 01.12.2026, Antwort A)
 }
 // Wettbewerb. w ist der Wein oder die Einreichung (sorte, stufe, sekt), platz 0 bis 2. Es zählt nur die Goldmedaille, also Platz 1 (Maik 19.11.2026),
 // und nur bei Auslese bis Eiswein der Spitzen-Sorte und beim Sekt. Eine Goldmedaille bringt nie Bronze, sie wird gemerkt, bis Silber da ist.
