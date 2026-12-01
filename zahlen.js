@@ -1824,7 +1824,9 @@ const WB_TEXT={
     bank:{plus:'Konto im Plus', minus:'Konto im Minus', mahnung:'{n}. Mahnung', stand:'auf dem Konto', spielraum:'Spielraum', frei:'{x} frei von {r}', ueber:'{x} über dem Rahmen',
       deinKredit:'Dein Kredit', rest:'Restschuld {x}', moeglich:'Möglich bis {x}'},
     amt:{loehne:'Ihre Löhne', angestellt:'angestellt', reicht:'Ernteleistung reicht', leistung:'Ernteleistung', genug:'Genug Kellerleute', gebraucht:'Gebraucht',
-      koepfe:'Köpfe', imDienst:'{n} von {m} im Dienst', hoechste:'Höchste Stufe erreicht'}},
+      koepfe:'Köpfe', imDienst:'{n} von {m} im Dienst', hoechste:'Höchste Stufe erreicht',
+      // Seit 17.3.4.3 (Fenster-Plan, Arbeitsamt, Soll für Nr. 1 und 2): Titel ist die Stufe wie im Ort Leute (leuteTitel), darunter wofür. Platzhalter, Wortlaut 17.8.
+      einH:'einstellen für den Weinberg', einL:'einstellen für den Keller'}},   // Soll "einstellen, für deine Weinberge" passt bei 375 nicht einzeilig
   hin:{fass:'Trauben müssen ins Fass', leute:'Leute fehlen', leistung:'Ernteleistung reicht nicht', duengen:'Düngen nötig', schneiden:'Reben schneiden',
     laub:'Sommerschnitt offen', ausd:'Ausdünnen offen', pflanzen:'Pflanzen möglich', eis:'Eiswein möglich', gefroren:'Trauben gefroren', ueber:'Überreif',
     lesen:'Lesen möglich', fertig:'Alles erledigt', leer:'Nicht angebaut', gelesen:'Gelesen', gesperrt:'Noch gesperrt'},
