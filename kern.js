@@ -2041,7 +2041,10 @@ const kompBocks=id=>id!=='sekt'&&S.region==='franken'&&/silvaner/.test(kompSorte
 // S.lexK merkt die Seiten, die der Spieler kennt. Beim ersten Mal gilt alles, was es dann gibt, als bekannt. Neu sind also nur später dazugekommene Seiten (zum Beispiel die Schädlinge).
 const lexSeiten=kap=>kompSeiten(kap).filter(id=>KOMP[id]&&KOMP[id].wissen);
 const lexAlle=()=>KOMP_KAP.flatMap(k=>lexSeiten(k[0]));
-function lexInit(){if(S&&!S.lexK){S.lexK={}; for(const id of lexAlle()) S.lexK[id]=1}}
+// Seit 17.3.5.6 zeigt das Lexikon das Kapitel "Keller und Technik" nicht mehr, seine Seiten bleiben intern (Bauplan 17.3.5, Annahme 7). Beim ersten Mal gelten sie trotzdem
+// als bekannt wie bisher (lexIntern), damit S.lexK gleich bleibt (Regel 1 der Meilenstein-Notiz 17.3, Messung _g146.js). "Neu" zählt nur, was das Lexikon zeigt (lexAlle).
+const lexIntern=()=>[...lexAlle(),...lexSeiten('technik')];
+function lexInit(){if(S&&!S.lexK){S.lexK={}; for(const id of lexIntern()) S.lexK[id]=1}}
 const lexNeu=id=>!!(S&&S.lexK&&!S.lexK[id]);
 const lexNeuZahl=()=>S&&S.lexK?lexAlle().filter(lexNeu).length:0;
 // Seit 12.2: Schädlinge, Sektkeller und Maschinen zeigen oben Timos Bild, im Stil der Meldung (masch_laub wird masch-laub).
