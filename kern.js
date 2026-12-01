@@ -1868,11 +1868,12 @@ kompWissen('zeichen','stufe','Zeichen im Jahr',()=>{ // seit 17.4.2 ohne die Zei
 });
 // Was eine Stufe braucht, mit den Hürden des eigenen Gebiets (früher die Zeilen im Weinlexikon).
 function kompStufeText(st){
-  const m=R().min, d=STUFEN[st];
+  const m=R().min;
   if(st==='feder') return `Ab ${m.tafel}° Öchsle, jede Leseart. Nur im Monat nach der Lese anmelden und abfüllen, gleich verkaufbar, hält 3 Monate. Der Weinhändler nimmt ihn in jeder Menge zum vollen Preis, schnelles Geld für den Notfall. Reich wird damit keiner.`;
   // Seit 14.5.4 ein Eiswein, ein Preis (bis 14.5.3 drei Wertstufen nach den Öchsle), seit 14.5.5 mit dem Anspruch an die Qualität. Platzhalter, Wortlaut in Meilenstein 17.
   if(st==='eis') return `Ab ${m.eis}° Öchsle und ${ANSPRUCH.eis} Punkten Qualität, nur aus überreifen Trauben, gelesen in einer Woche mit Nachtfrost im Dezember. Nur im Januar anmelden. Ab ${m.eis}° bringt jeder Grad mehr Preis.`; // seit 17.4.3, Platzhalter
-  return `Ab ${mindest(st)}° Öchsle${ANSPRUCH[st]?` und ${ANSPRUCH[st]} Punkten Qualität`:''}, ${d.lese?LESE[d.lese]:'jede Leseart'}${d.edel===true?', mit Edelfäulnis':d.edel===false?', ohne Edelfäulnis':''}.`;
+  // Seit 17.4.5: welche Trauben der Wein nimmt, aus STIL_TRAUBEN (bis 17.4.4 Leseart und Edelfäulnis aus STUFEN). Platzhalter, Wortlaut 17.8.
+  return `Ab ${mindest(st)}° Öchsle${ANSPRUCH[st]?` und ${ANSPRUCH[st]} Punkten Qualität`:''}, ${STIL_TRAUBEN[st]?LESE[STIL_TRAUBEN[st]]:'jede Leseart'}.`;
 }
 // Die zehn Einträge mit Siegeln je Kapitel: der Sekt bei den Sorten, die neun Stufen bei den Stufen. Nur sie zählen.
 function kompIds(kap){

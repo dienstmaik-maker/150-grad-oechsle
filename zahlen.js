@@ -105,15 +105,16 @@ const STERN_PREIS_3=1, STERN_PREIS_2=1, STERN_PREIS_1=1;
 // Seit 14.5.1 (Annahme 24 im Bauplan 14.5): jury ist der Wert der Weinstufe bei der Jury (bis 14.4 als qp in den Qualitätspunkten), noch ungenutzt bis 14.5.7.
 // Seit 14.5.4 (Entscheidungen 31 und 49): preis ist der Listenpreis bei 50 Punkten Qualität, die alten Preise mal 1,3 (bis 14.5.3: 3, 2,5, 4,5, 7, 10,5, 17, 38, 75, 60).
 // Der Eiswein hat einen Preis, seine drei Wertstufen nach den Öchsle (EIS_WERT, Faktor 1, 1,3, 1,7) sind weg.
+// Seit 17.4.5 ohne lese und edel je Stufe (Leseart und Edelfäulnis bis 17.4.2), welche Trauben ein Wein nimmt, steht in STIL_TRAUBEN (Abschnitt Konzept 17).
 const STUFEN={
   feder:{name:'Federweißer',rang:0,preis:3.9,jury:2,geb:0,ans:3},
   tafel:{name:'Tafelwein',rang:1,preis:3.25,jury:3,geb:0,ans:3},
   qba:{name:'Qualitätswein',rang:2,preis:5.85,jury:6,geb:0,ans:5},
-  kab:{name:'Kabinett',rang:3,preis:9.1,jury:10,geb:60,ans:6,lese:'reif',edel:false},
-  spat:{name:'Spätlese',rang:4,preis:13.65,jury:14,geb:90,ans:8,lese:'reif',edel:false},
-  aus:{name:'Auslese',rang:5,preis:22.1,jury:18,geb:130,ans:14,lese:'reif'},
-  ba:{name:'Beerenauslese',rang:6,preis:52,jury:24,geb:200,ans:22,lese:'ueber',edel:true},
-  tba:{name:'Trockenbeerenauslese',rang:7,preis:110.5,jury:30,geb:300,ans:34,lese:'ueber',edel:true},
+  kab:{name:'Kabinett',rang:3,preis:9.1,jury:10,geb:60,ans:6},
+  spat:{name:'Spätlese',rang:4,preis:13.65,jury:14,geb:90,ans:8},
+  aus:{name:'Auslese',rang:5,preis:22.1,jury:18,geb:130,ans:14},
+  ba:{name:'Beerenauslese',rang:6,preis:52,jury:24,geb:200,ans:22},
+  tba:{name:'Trockenbeerenauslese',rang:7,preis:110.5,jury:30,geb:300,ans:34},
   eis:{name:'Eiswein',rang:8,preis:91,jury:28,geb:300,ans:28}
 };
 // Seit 13.3.2 (Bauplan 13.3, Maik 21.11.2026): zwei Schlösser je Wein. Der Rang gibt ihn frei (FREI, Schlüssel wein_ und die Stufe), der Deckel muss reichen.
@@ -202,15 +203,15 @@ const BODEN_START=80, DUENG_MAX=3;
 // ihre Schwelle in BODEN_SCHWELLE erreicht. Je Stufe BODEN_ST_OE Grad mehr Deckel (ab 13.2.3) und BODEN_ST_MENGE mehr Menge.
 // Startwerte, Stellschrauben für 14.2.
 // Seit 14.2.5: BODEN_SCHWELLE in Bodenpunkten je Lage (bis 14.2.4 gute Bodenjahre 0, 10, 37, 85), höchstens BODEN_MAX Punkte (Annahme von Claude, wie EP_MAX).
-const BODEN_STUFEN=['Rohboden','Fruchtboden','Gutsboden','Terroir'], BODEN_SCHWELLE=[0,10,40,90], BODEN_MAX=100, BODEN_GUT=90, BODEN_ST_OE=0, BODEN_ST_MENGE=.05;
-// Seit 14.2.6 (Entscheidungen 24 und 28): Der Boden hebt den Deckel nicht mehr (BODEN_ST_OE 0, bis 14.2.5: 4). Seit 14.5.2 gibt der Boden seine Qualität gleitend (QUAL_BODEN).
+const BODEN_STUFEN=['Rohboden','Fruchtboden','Gutsboden','Terroir'], BODEN_SCHWELLE=[0,10,40,90], BODEN_MAX=100, BODEN_GUT=90, BODEN_ST_MENGE=.05;
+// Seit 14.2.6 (Entscheidungen 24 und 28): Der Boden hebt den Deckel nicht mehr (BODEN_ST_OE 0, bis 14.2.5: 4, seit 17.4.5 ganz raus). Seit 14.5.2 gibt der Boden seine Qualität gleitend (QUAL_BODEN).
 // Seit 13.2.2 (Bauplan 13.2): Rebpflege je Sorte (f.pflSt, Zähler f.pflZ), das Rebalter mit Jungreben ist weg. Am Jahresende zählt eine Sorte mit Reben,
 // die bis Ende April geschnitten wurde (f.schnitt), PFLEGE_GUT, sonst geht der Zähler um PFLEGE_PATZER zurück, höchstens bis 0. Die Stufe ist die höchste
 // Schwelle in PFLEGE_SCHWELLE, die der Zähler erreicht, sie fällt also erst, wenn er darunter rutscht. Neue Reben übernehmen die Stufe ihrer Sorte.
 // Menge: Der Setzling trägt SETZ_MENGE nach seinem Zählerstand (0 bis 4), ab Rebstock gilt PFLEGE_MENGE je Rolle für Rebstock, Premier Cru, Grand Cru.
 // Preisbonus PFLEGE_PREIS je Stufe (bis 14.5.3 nur bei der Spitzen-Sorte), je Stufe PFLEGE_ST_OE Grad mehr Deckel (ab 13.2.3).
-const PFLEGE_STUFEN=['Jungrebe','Rebstock','Premier Cru','Grand Cru'], PFLEGE_SCHWELLE=[0,5,12,20], PFLEGE_GUT=1, PFLEGE_PATZER=2, PFLEGE_ST_OE=0;
-// Seit 14.2.6 (Entscheidung 24, Annahme 14): Die Pflege hebt den Deckel nicht mehr (PFLEGE_ST_OE 0, bis 14.2.5: 4), PFLEGE_PREIS steht auf 0 (bis 14.2.5: 0, 0, 5, 15 Prozent).
+const PFLEGE_STUFEN=['Jungrebe','Rebstock','Premier Cru','Grand Cru'], PFLEGE_SCHWELLE=[0,5,12,20], PFLEGE_GUT=1, PFLEGE_PATZER=2;
+// Seit 14.2.6 (Entscheidung 24, Annahme 14): Die Pflege hebt den Deckel nicht mehr (PFLEGE_ST_OE 0, bis 14.2.5: 4, seit 17.4.5 ganz raus), PFLEGE_PREIS steht auf 0 (bis 14.2.5: 0, 0, 5, 15 Prozent).
 const SETZ_MENGE=[.4,.48,.55,.63,.7], PFLEGE_MENGE={menge:[1,1,1],sekt:[1,1,1],spitze:[1,.9,.8]};
 // Seit 14.5.4 (Entscheidung 44, Annahme 14): Grand Cru 15 Prozent mehr Preis für alle Sorten, als Sprung nach der Pflegestufe bei der Lese (l.pfl).
 const PFLEGE_PREIS=[0,0,0,.15];
@@ -1913,19 +1914,27 @@ const FENSTER_BILD={
 /* ================= Konzept 17 (seit 17.4.1, Bauplan 17.4.1 Jahrgang, Stapel und Hagel, 01.12.2026) ================= */
 // Alle neuen Zahlen aus Konzept 17 an einer Stelle, nach Thema gebündelt (Regel 6 der Meilenstein-Notiz 17.4). Herkunft je Zeile im Kommentar.
 // Monate: Das Konzept zählt August als 8 bis Dezember als 12, im Code ist S.monat 0 bis 11, August also 7 (Regel 7). Wo unten Monate stehen, ist das gesagt.
+// Stellschraube heißt: ein Wert zum Drehen beim Abstimmen in 17.9, bis 17.6 wird nicht gedreht (Regel 4). Zwei Zahlen aus Konzept 17 stehen außerhalb, weil ältere
+// Teile sie lesen: die Schwellen der Weinstufen in MIN_NORMAL (Teil 3 Abschnitt 3, seit 17.4.3) und die Obergrenze aller Öchsle OE_MAX 175 (seit 14.5.4, gleich DECKEL17.sued).
+// Ersetzt durch diesen Abschnitt (seit 17.4.5 hier gesammelt, die alten Werte sind raus):
+//   JH_ERST und JH_STREU bis 17.4.1.3, ersetzt durch JH_PHASEN und JH_PAUSE. Das Hagel-Ereignis bis 17.4.1.4, ersetzt durch HAGEL.
+//   OE_START und OE_PLUS bis 17.4.1, ersetzt durch HANG_START und HANG_SCHRITT. REGEN_OKT_MENGE bis 17.4.1, ersetzt durch KARTE_WIRKUNG.regen.verlust.
+//   DECKEL_BASIS, KLIMA_LAGE, KLIMA_SORTE und KLIMA_GEBIET bis 17.4.1, ersetzt durch DECKEL17, KLIMA_GRUPPE und KLIMA_JAHR.
+//   EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE, JH_CHANCE, CHANCE_ZEIGE und RAT_WARTEN (altes Wagnis) bis 17.4.1, ersetzt durch KARTE_WIRKUNG, SUED_NOV_DEZ und EDEL_AB.
+//   LITER_UEBER und LITER_MISCH bis 17.4.2, umbenannt in SCHRUMPF und MISCH_UEBER. EIS_OE_SCHWELLE 110 und der Qualitätswein bis 17.4.2, ersetzt durch MIN_NORMAL.
+//   STUFEN[..].lese und .edel bis 17.4.4, ersetzt durch STIL_TRAUBEN. JAHRGANG_ARTEN (17.4.1, nie gelesen) ist seit 17.4.5 raus.
 // --- Jahrgang (Teil 3 Abschnitt 1, init_jahr) ---
-// Wurf 1 bis 100 je Jahr (fest, Thema 15): bis 40 normal, bis 60 warm, bis 80 kühl, darüber nass (JAHRGANG, Art und obere Grenze). Ein Jahrhundertjahr nimmt sich vorher
+// Wurf 1 bis 100 je Jahr (fest, Thema 15): bis 40 normal, bis 60 warm, bis 80 kühl, darüber nass (JAHRGANG, Art und obere Grenze, Stellschraube). Ein Jahrhundertjahr nimmt sich vorher
 // die untersten Würfe bis zu seiner Chance (roll <= jh_chance), deshalb liegt normal bei 40 Prozent abzüglich der Jahrhundertjahre.
 const JAHRGANG=[['normal',40],['warm',60],['kuehl',80],['nass',100]];
-const JAHRGANG_ARTEN=['normal','warm','kuehl','nass','jh'];
-// Jahrhundertjahr (Teil 3, get_jahrhundert_chance, Teil 1 Abschnitt 6 Phasen-Chance): Chance in Prozent bis einschließlich Spieljahr bis.
+// Jahrhundertjahr (Teil 3, get_jahrhundert_chance, Teil 1 Abschnitt 6 Phasen-Chance): Chance in Prozent bis einschließlich Spieljahr bis (Stellschraube).
 // Spieljahr ist S.jahr-START_JAHR+1 (zeitSpieljahr, Annahme 2 im Bauplan 17.4.1). JH_PAUSE: so viele Jahre nach einem Jahrhundertjahr gibt es keins
 // ((jahr - letztes) <= 2 heißt Chance 0, also mindestens 2 normale Jahre dazwischen).
 const JH_PHASEN=[{bis:25,p:0},{bis:60,p:4},{bis:95,p:10},{bis:Infinity,p:18}], JH_PAUSE=2;
 // --- Wetterkarten (Teil 1 Abschnitt 6, Kalibrierte Stapel-Mischungen) ---
 // Kurznamen der Karten: sonne Sonne, gold Goldener Herbst, kuehl Kühle Nächte, regen Regen, faeule Graufäule, frost Nachtfrost.
 const KARTEN={sonne:['☀️','Sonne'],gold:['🍂','Goldener Herbst'],kuehl:['🌙','Kühle Nächte'],regen:['🌧️','Regen'],faeule:['🍄','Graufäule'],frost:['❄️','Nachtfrost']};
-// Grundstapel je Monat mit 10 Karten, davon STAPEL_ZUG gezogen. Schlüssel sind Monate im Code (7 August bis 11 Dezember).
+// Grundstapel je Monat mit 10 Karten (Stellschraube), davon STAPEL_ZUG gezogen (Teil 1 Abschnitt 6). Schlüssel sind Monate im Code (7 August bis 11 Dezember).
 // August bis Oktober gleich in allen Gebieten, November und Dezember je Klimagruppe (Reihenfolge Grundstapel, Region, Jahrgang).
 const STAPEL_ZUG=4;
 const STAPEL={
@@ -1949,7 +1958,7 @@ const JAHRGANG_TAUSCH={
   jh:[{aus:'faeule',n:10,ein:[]},{aus:'sonne',n:2,ein:['gold','gold']},{aus:'regen',n:1,ein:['frost'],mon:[11]}]};
 // --- Klima (Teil 1 Abschnitt 6, Maik 01.12.2026, Frage 2 im Bauplan 17.4.1) ---
 // Klimagruppe je Gebiet steht in REGIONEN[..].klima (Pfalz und Rheingau warm, Mosel und Rheinhessen mittel, Franken und Württemberg kühl).
-// KLIMA_GRUPPE: Regionsfaktor auf den Wochenschritt, Klimafaktor je Spieljahr (KLIMA_JAHR) wirkt nur auf die Öchsle. Beide verdrahtet 17.4.2.
+// KLIMA_GRUPPE: Regionsfaktor auf den Wochenschritt, Klimafaktor je Spieljahr (KLIMA_JAHR) wirkt nur auf die Öchsle. Beide verdrahtet 17.4.2, beide Stellschraube.
 const KLIMA_GRUPPE={kuehl:.85,mittel:1,warm:1.15};
 // Stützwerte [Spieljahr, Faktor] aus Teil 1, dazwischen gerade Linie, nach Jahr 120 bleibt 1,05 (Annahme 3 im Bauplan 17.4.1).
 const KLIMA_JAHR=[[1,.6],[20,.65],[40,.75],[60,.85],[80,.93],[100,1],[120,1.05]];
@@ -1994,7 +2003,7 @@ const DECKEL17={kuehl:90,normal:105,sued:175};
 // Untergrenzen aus wende_woche_an (Teil 3 Abschnitt 2): Öchsle nie unter 40, Säure nie unter 4,0 g/l.
 const OE_BODEN=40, SA_BODEN=4;
 // Wirkung je Wetterkarte (Teil 3 Abschnitt 2, wende_woche_an): reife auf die Verschiebung der Trauben, oe auf den Öchsle-Anstieg, sa auf den Säure-Abbau, bonus Grad je Woche.
-// regen.verlust: Anteil reifer Trauben, den eine Regenwoche kostet, in Prozent je Monat im Code (7 August bis 11 Dezember); überreife verlieren doppelt.
+// regen.verlust (Stellschraube): Anteil reifer Trauben, den eine Regenwoche kostet, in Prozent je Monat im Code (7 August bis 11 Dezember); überreife verlieren doppelt.
 // Der Kordon halbiert den Verlust über FORMEN.kordon.schutz (0,5, Maiks Entscheidung, Konzept Teil 2 und 3). Graufäule nimmt alle hängenden Trauben (keine Faktoren).
 const KARTE_WIRKUNG={
   sonne:{reife:1,oe:1,sa:1,bonus:0},
@@ -2018,7 +2027,7 @@ const LESE_STIL={sekt:{von:60,bis:72},menge:['kab','spat'],spitze:['kab','spat',
 // reif nur reife Trauben, ueber nur überreife mal SCHRUMPF, alles reif plus überreif mal MISCH_UEBER.
 const STIL_TRAUBEN={sekt:'reif',tafel:'alles',kab:'reif',spat:'reif',aus:'reif',ba:'ueber',tba:'ueber',eis:'ueber'};
 // Liter (Teil 1 Abschnitt 4, Teil 3 Abschnitt 3): SCHRUMPF für die eingetrockneten oder gefrorenen überreifen Trauben (Beerenauslese, Trockenbeerenauslese, Eiswein),
-// MISCH_UEBER für die überreifen im Tafelwein aus allen Trauben. Bis 17.4.2 hießen sie LITER_UEBER und LITER_MISCH.
+// MISCH_UEBER für die überreifen im Tafelwein aus allen Trauben. Bis 17.4.2 hießen sie LITER_UEBER und LITER_MISCH. Beide Stellschraube.
 const SCHRUMPF=.35, MISCH_UEBER=.7;
 // Deckel beim Anmelden (Annahme 7 im Bauplan 17.4.3) und beim Deckeln am Rang: Höhe je Weinstil. Ein Fass kann höchstens als sein Weinstil angemeldet werden,
 // darunter jede Stufe mit kleinerer Höhe. Der Eiswein steht neben der Beerenauslese, gedeckelt wird er wie bisher zur Auslese (HERAB_REIHE).
