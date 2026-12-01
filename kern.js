@@ -533,7 +533,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a), rint=(a,b)=>Math.floor(rnd(a,b+1)), clam
 // Seit 11.6 "Schummeln verboten" (Maik 20.11.2026): festes Wetter je Partie. S.zf ist die Startzahl der Partie, fest() macht daraus mit Thema, Nummer, Jahr und Monat
 // immer dieselbe Zahl zwischen 0 und 1 (Rechnung wie zufallH in _h.js). Neu laden ändert Wetter, Kälteeinbruch, Vorhersage und Weinberg also nicht.
 // Themen: 1 Wetter, 2 Kälteeinbruch (ruht seit 13.4.2), 3 Vorhersage, 4 Edelfäulnis (ruht seit 13.4.2), 5 Öchsle-Streuung, 6 Ertrag, 7 Reben-Sterben, 8 Temperatur,
-// 9 Schädlinge (Plan), 10 Schädlinge (Schaden), 11 Herbst-Wagnis (seit 13.4.2), 12 Jahrhundertjahre, 13 Verschiebung beim Wagnis (seit 13.7.1). nr trennt Sorten und Würfe im selben Monat.
+// 9 Schädlinge (Plan), 10 Schädlinge (Schaden), 11 Herbst-Wagnis (seit 13.4.2), 12 Jahrhundertjahre, 13 Verschiebung beim Wagnis (seit 13.7.1),
+// 15 Jahrgang, 17 Wetterkarten ziehen, 18 Hagel (seit 17.4.1, jahrgang). nr trennt Sorten und Würfe im selben Monat.
 // Die Startzahl entsteht über Math.random, damit Messläufe mit festem Zufall wiederholbar bleiben. Ohne Startzahl würfelt fest() wie früher.
 const zfNeu=()=>Math.floor(Math.random()*4294967296)|0;
 function fest(thema,nr,jahr=S.jahr,monat=S.monat){
@@ -597,7 +598,7 @@ function roh(i){try{const o=JSON.parse(localStorage.getItem(KEYS[i])||'null');re
 function lies(i){const o=roh(i);return o&&o.v147?o:null}
 function liesAlt(i){const o=roh(i);return o&&!o.v147?o:null}
 // Übernimmt einen gelesenen Spielstand und bringt alte Stände auf den heutigen Stand.
-function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();altEdel();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); altJh(); altSchau(); altHang()}
+function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();altEdel();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); altJh();jgSetzen(); altSchau(); altHang()}
 // Seit 8.3: Spielstände ohne Uhr fangen bei 0 an und merken sich, dass sie erst seit 8.3 zählen.
 // Seit 8.5: Kellermeister Stufe 1 keltert statt abzufüllen. Hatte ein alter Spielstand auf Stufe 1 das Abfüllen an, ist jetzt das Keltern an.
 // Version 12.1 (Maik 20.11.2026): Alte Spielstände ab Winzer bekommen den Sektkeller geschenkt (Bestandsschutz), mit einer Zeile im Winzerboten (sektBote).
@@ -1487,6 +1488,53 @@ function herbstJahr(j=S.jahr){return {uEdel:fest(11,0,j,0),uFrost:fest(11,1,j,0)
 const herbstFremd=(j=S.jahr)=>herbstJahr(j).uFremd<FREMD_JAHR;
 // Seit 13.6.1: Im Jahrhundertjahr meldet die Mitte die passende Tendenz klar (JH_ART), sonst gilt der Wurf.
 const herbstTend=(j=S.jahr)=>{const a=REGIONEN[S.region].weg==='beide'&&jhArt(j); return a?TENDENZEN.find(t=>t.k===JH_ART[a].tend):TENDENZEN[Math.min(TENDENZEN.length-1,Math.floor(herbstJahr(j).uTend*TENDENZEN.length))]};
+/* ================= Jahrgang, Wetterkarten und Hagel (seit 17.4.1, Konzept 17 Teil 3 Abschnitt 1, init_jahr) ================= */
+// Am 1. Januar steht das ganze Wetterjahr fest: Jahrgang, die fünf Monatsstapel August bis Dezember mit je STAPEL_ZUG gezogenen Karten und der Hagel.
+// Alles kommt aus der Startzahl (fest, Themen 15 Jahrgang, 17 Karten ziehen, 18 Hagel), damit Durchklicken und Minispiel gleich rechnen und neu Laden nichts ändert.
+// Der Jahrgang gilt für ganz Deutschland (Annahme 1 im Bauplan 17.4.1), nur die Stapel im November und Dezember hängen an der Klimagruppe des Gebiets.
+// Die Liste der Jahrgänge ab Spieljahr 1 wird einmal je Startzahl gerechnet und zwischengespeichert (wie schaedJahre), weil das Jahrhundertjahr den Abstand
+// zum letzten braucht (get_jahrhundert_chance). Spieljahr ist j-START_JAHR+1 (zeitSpieljahr, Annahme 2).
+let jgListe=null;
+function jgArten(j){
+  if(!jgListe||jgListe.zf!==S.zf) jgListe={zf:S.zf,A:{},bis:START_JAHR-1,letzt:-99};
+  const L=jgListe;
+  while(L.bis<j){
+    const jj=++L.bis, sj=jj-START_JAHR+1, roll=festI(1,100,fest(15,0,jj,0));
+    const ch=sj-L.letzt<=JH_PAUSE?0:JH_PHASEN.find(x=>sj<=x.bis).p;
+    let a; if(roll<=ch){a='jh'; L.letzt=sj} else a=roll<=JAHRGANG.normal?'normal':roll<=JAHRGANG.warm?'warm':roll<=JAHRGANG.kuehl?'kuehl':'nass';
+    L.A[jj]=a;
+  }
+  return L.A;
+}
+const jgArt=(j=S.jahr)=>j<START_JAHR?'normal':jgArten(j)[j];
+// Stapel des Monats m (im Code 7 August bis 11 Dezember) für Jahrgang art und Klimagruppe kl: Grundstapel, Region, Jahrgang (Teil 1 Abschnitt 6).
+// Liegt weniger von einer Karte im Stapel als getauscht werden soll, wird getauscht, was da ist, in der Reihenfolge der Ersatzkarten (Annahme 6).
+// Die Karten liegen danach in der Reihenfolge von KARTEN, damit der Stapel nicht von der Tausch-Reihenfolge abhängt.
+function jgStapel(m,art,kl){
+  const G=STAPEL[m], B=G.sonne!=null?G:G[kl], D=[], K=Object.keys(KARTEN);
+  for(const k of K) for(let i=0;i<(B[k]||0);i++) D.push(k);
+  for(const t of JAHRGANG_TAUSCH[art]||[]){
+    if(t.mon&&!t.mon.includes(m)) continue;
+    for(let i=0;i<t.n;i++){const x=D.indexOf(t.aus); if(x<0) break; D.splice(x,1); if(t.ein[i]) D.push(t.ein[i])}
+  }
+  return D.sort((a,b)=>K.indexOf(a)-K.indexOf(b));
+}
+// STAPEL_ZUG Karten ohne Zurücklegen fest ziehen (Thema 17, nr ist der Zug), ihre Reihenfolge sind die Wochen 1 bis 4. Der Rest bleibt für 17.5 (Annahme 7).
+function jgZiehe(j,m,D){const R=D.slice(), Z=[]; for(let k=0;k<STAPEL_ZUG&&R.length;k++) Z.push(R.splice(festI(0,R.length-1,fest(17,k,j,m)),1)[0]); return {zug:Z,rest:R}}
+// Hagel des Jahres (Thema 18): mit HAGEL.chance Prozent, Monat im Konzept 6 bis 9, gespeichert als Monat im Code (5 Juni bis 8 September), Stärke als Anteil.
+function jgHagel(j){
+  if(festI(1,100,fest(18,0,j,0))>HAGEL.chance) return null;
+  return {mon:festI(HAGEL.mon[0],HAGEL.mon[1],fest(18,1,j,0))-1,staerke:festI(HAGEL.staerke[0],HAGEL.staerke[1],fest(18,2,j,0))/100};
+}
+// Das ganze Wetterjahr j im Gebiet r, eine reine Funktion. stapel[m] mit m als Monat im Code (7 bis 11): zug (4 Wochenkarten) und rest.
+function jahrgang(j=S.jahr,r=S.region){
+  const art=jgArt(j), kl=REGIONEN[r].klima, st={};
+  for(let m=7;m<=11;m++) st[m]=jgZiehe(j,m,jgStapel(m,art,kl));
+  return {j,r,art,klima:kl,stapel:st,hagel:jgHagel(j)};
+}
+// Der gespeicherte Jahrgang (S.jg), wenn er zu Jahr und Gebiet passt, sonst frisch gerechnet. jgSetzen legt ihn am 1. Januar, beim Start und beim Laden.
+const jgVon=(j=S.jahr)=>S.jg&&S.jg.j===j&&S.jg.r===S.region?S.jg:jahrgang(j);
+function jgSetzen(){if(!S.jg||S.jg.j!==S.jahr||S.jg.r!==S.region) S.jg=jahrgang()}
 /* ================= Jahrhundertjahre (seit 13.6.1) ================= */
 // Seit 14.2.5 (Entscheidungen 21, 25, 29): Die Jahrhundertjahre hängen nicht mehr am Terroir. Sie liegen um START_JAHR+JH_ERST, dann alle JH_ABSTAND Jahre,
 // jedes bis zu JH_STREU Jahre früher oder später, je Partie fest gewürfelt (fest, Thema 12). S.jhAb merkt das erste, gesetzt beim Start der Partie.
@@ -2074,7 +2122,7 @@ function neuesSpiel(){
   S.bericht=zeitung([],[],[]);
   // Version 7.7: Der Spielstart ist selbst eine Feier: Bühne mit der Geschichte, Kaufvertrag, dann die erste Ausgabe vom Winzerboten.
   elternMerk(); S.feier={start:1,von:0,zu:0}; FSTUFE=0;
-  S.jhAb=jhJahre()[0]; S.jhV=1; S.bodenFl={einfach:0,hoehe:0,sued:0}; S.bodenStL={}; bodenVerduennen(); // seit 14.2.5
+  jgSetzen(); S.jhAb=jhJahre()[0]; S.jhV=1; S.bodenFl={einfach:0,hoehe:0,sued:0}; S.bodenStL={}; bodenVerduennen(); // seit 14.2.5
   START=null; TAB='feier'; save(); render();
 }
 
@@ -2283,7 +2331,7 @@ function monatLauf(){
     if(gew>0){steuer=Math.round((gew-abz)*STEUER); jb+=` Die positive Bilanz bringt +${ruhm(4)} Ansehen.${abz?` Deine Spenden senken den Gewinn um ${eur(abz)}.`:''} Steuer auf den Gewinn: ${eur(steuer)}.`}
     if(spJ&&!abz) jb+=` Gespendet hast du ${eur(spJ)}, ohne Gewinn senkt das keine Steuer.`;
     schlag(50,`Jahresbilanz ${S.jahr}: ${gew>=0?'Gewinn':'Verlust'} von ${eur(Math.abs(gew))}`,jb,'amt',{archiv:1});
-    S.monat=0; S.jahr++; S.jahrEin=0; S.jahrAus=0; S.spJahr=0; S.duengungen=0; zahle(steuer);
+    S.monat=0; S.jahr++; S.jahrEin=0; S.jahrAus=0; S.spJahr=0; S.duengungen=0; zahle(steuer); jgSetzen(); // seit 17.4.1: das Wetterjahr am 1. Januar
     // Reben-Abnutzung: je Sorte ein gewürfelter Anteil aus der Spanne des Bodenschnitts, Frost kommt obendrauf. S.verlust merkt die Zahlen für Aktuelles.
     // Seit 14.7.4 (Annahme 10): Bodenschnitt, gutes Bodenjahr und Zuwachs beim Düngen je Weinberg (BS, G). schnitt ist für den Winzerboten der Schnitt
     // über alle bepflanzten Weinberge nach ihren Reben. Ohne Monatsstände (gerade erst bepflanzt) zählt der Stand von heute.
