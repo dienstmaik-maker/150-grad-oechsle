@@ -1834,7 +1834,7 @@ for(let k=1;k<=KELLER_PREISE.length;k++) kompWissen('keller'+k,'technik',KELLER_
 // Seit 12.1: der Sektkeller mit der Flaschengärung als kleine Geschichte (KOMP_TEXT.sektkeller).
 kompWissen('sektkeller','technik','Sektkeller',()=>`Kostet einmal ${eur(SEKTKELLER_PREIS)} und geht ab dem Rang ${RAENGE[R_SEKT].name}. Ohne ihn gibt es keinen Sekt. Sektflasche, Korken und Agraffe kosten ${eur2(SEKT_KOSTEN)} je Flasche, mit der ${SEKT_ANLAGE_NAME} (${eur(SEKT_ANLAGE_PREIS)}, zu haben ${freiText('sekt_anlage')}) die Hälfte. Bei der Lese der ${ROLLEN.sekt.name} wählst du ${SEKT_REIFE} oder ${HEFE_LANG} Monate auf der Hefe, lang bringt ${HEFE_LANG_P} % mehr Preis und ${HEFE_LANG_P} Punkte bei der Jury.${S.sektkeller?` Dein Sektkeller steht${S.sektAnlage?', mit Anlage':''}.`:''}`);
 // Seit 14.5.3 (Annahme 11): die Erziehungsform mit Wahl fürs Leben und Maschinen-Regel, in der Meisterprüfung steht sie nur hier. Platzhalter, Wortlaut in Meilenstein 17.
-kompWissen('form','technik','Erziehungsform',()=>`${Object.values(FORMEN).map(F=>`${F.name}: ${Math.round(F.menge*100)} % Menge, ${F.qual} Punkte Qualität, Rebschnitt ${eur(F.ha)} je Hektar`).join('. ')}. Der Kordon verliert bei Spätfrost und Regen im Oktober nur die Hälfte. ${FORM_MASCH_SATZ} ${FORM_WAHL_SATZ}`);
+kompWissen('form','technik','Erziehungsform',()=>`${Object.values(FORMEN).map(F=>`${F.name}: ${Math.round(F.menge*100)} % Menge, ${F.qual} Punkte Qualität, Rebschnitt ${eur(F.ha)} je Hektar`).join('. ')}. ${KOMP17_TEXT.kordon} ${FORM_MASCH_SATZ} ${FORM_WAHL_SATZ}`);   // seit 17.4.4.5 Regen in jeder Herbstwoche statt im Oktober
 kompWissen('reife','technik','Flaschenreife',()=>'In der Flasche gewinnt ein Wein mit jedem Jahr an Wert, höchstens bis zum Vierfachen. Wie schnell das geht und wie lange er hält, hängt an der Rebsorte und am Kellerausbau.');
 kompWissen('zuckern','technik','Zuckern und Wässern',()=>`Zucker hebt die Öchsle im Most, aber nie über den Deckel des Weinbergs, aus dem die Trauben kommen. Wasser streckt die Menge. Beides geht um höchstens ${ZUCKER_MAX} %. Bis ${ZUCKER_ERLAUBT} % ist das beim Tafelwein erlaubt. Alles andere ist Panscherei und ein Fall für den Weinprüfer.`);
 for(const id of Object.keys(MASCH)) kompWissen('masch_'+id,'technik',MASCH[id].name,
@@ -1848,10 +1848,19 @@ kompWissen('helferweg','gefahr','Erntehelfer über alle Berge',()=>`Trifft nur, 
 kompWissen('regeln','stufe','Reifezeit und Regeln',()=>{
   const so=R().sorten, reife=f=>so.map(id=>`${SORTEN[id].name} ${f(SORTEN[id].minL)} Monate`).join(', ');
   return `<b>⏳ Reifezeit in der Flasche bis zum Verkauf</b><br>Tafelwein: 2 Monate.<br>Kabinett bis Trockenbeerenauslese: ${reife(x=>Math.max(1,x-(S.keller||0)))}.<br>Eiswein: ${reife(x=>Math.max(1,Math.round(x*1.5)-(S.keller||0)))}.${S.keller?`<br>Dein ausgebauter Keller kürzt das schon um ${S.keller} ${S.keller===1?'Monat':'Monate'}.`:''}`
-    +`<br><br><b>📜 Gut zu wissen</b><br>Jeder Wein liegt mindestens einen Monat im Fass, höchstens sieben.<br>Ab Kabinett und beim Eiswein darfst du erst im Januar nach der Lese anmelden.<br>Überreife Trauben bringen 5° mehr Öchsle.<br>${edelRegel()}.${S.rollen?'':' Am häufigsten trifft sie die Sorte, die am besten ins Gebiet passt.'} Dann gibt es von dem Feld kein Kabinett und keine Spätlese mehr.<br>Kälteeinbruch im November: im Schnitt jedes vierte Jahr, die Vorhersage warnt meist davor.<br>${frostText()}, nur dann gibt es Eiswein.<br>Bei der Lese zeigt jede Leseart, ab wann der Wein verkaufsfertig ist.`;
+    // Seit 17.4.4.5 (Annahme 7): ohne die Sätze zu Überreife, Edelfäulnis als Wagnis, Kälteeinbruch und Lesearten (wörtlich in _geschichte entwurf.md, Aus 17.4 für 17.8).
+    // frostText gab es seit 17.4.3 nicht mehr, die Seite brach beim Öffnen ab. Platzhalter, Wortlaut in Meilenstein 17.8.
+    +`<br><br><b>📜 Gut zu wissen</b><br>Jeder Wein liegt mindestens einen Monat im Fass, höchstens sieben.<br>Ab Kabinett und beim Eiswein darfst du erst im Januar nach der Lese anmelden.<br>${edelRegel()}, aus ihren überreifen Trauben werden Beerenauslese und Trockenbeerenauslese.<br>${KOMP17_TEXT.faeule}<br>${KOMP17_TEXT.frost}<br>${KOMP17_TEXT.lese}`;
 });
 // Die Edelfäulnis ist keine Gefahr, sie ist ein Gütezeichen (Maik 19.11.2026). Ihre Seite steht deshalb bei den Stufen.
 kompWissen('edel','stufe','Edelfäulnis',()=>`${edelRegel()}. Aus ihren überreifen Trauben werden Beerenauslese und Trockenbeerenauslese.`); // Platzhalter bis 17.8
+// Seit 17.4.4.5 (Bauplan 17.4.4, Annahme 7, Maiks Entscheidung 5): Säure und Reife-Treffer bei den Stufen, Jahrgang und Wochenkarten beim Gebiet neben der Klimagruppe.
+// Der Jahrgang erklärt nur, dass es Jahrgänge gibt, nie den laufenden. Platzhalter aus KOMP17_TEXT, Wortlaut in Meilenstein 17.8.
+const KOMP17_STIL={sekt:'Sekt',menge:'Mengenwein',spitze:'Spitzenwein'};
+kompWissen('saeure','stufe','Säure',()=>wbT(KOMP17_TEXT.saeure,{zonen:Object.keys(REIFE_ZONE).map(k=>`${KOMP17_STIL[k]} ${num1(REIFE_ZONE[k].sa[0])} bis ${num1(REIFE_ZONE[k].sa[1])} g/l`).join(', ')}));
+kompWissen('treffer','stufe','Reife-Treffer',()=>wbT(KOMP17_TEXT.treffer,{je:STERN_JE,gewichte:Object.keys(REIFE_ZONE).map(k=>`${KOMP17_STIL[k]} Öchsle ${Math.round(REIFE_ZONE[k].g[0]*100)} %, Säure ${Math.round(REIFE_ZONE[k].g[1]*100)} %`).join('; ')+'.'}));
+kompWissen('wochenkarten','gebiet','Wochenkarten',()=>wbT(KOMP17_TEXT.wochen,{karten:Object.values(KARTEN).map(k=>`${k[0]} ${k[1]}`).join(', ')}));
+kompWissen('jahrgang','gebiet','Jahrgang',()=>KOMP17_TEXT.jahrgang);
 // Seit 13.7.4 (Bauplan 13.7, Entscheidung 3): Was die Zeichen fürs Warten im Herbst bedeuten, damit niemand raten muss. Die Zahlen kommen aus den Konstanten,
 // der Abschnitt zur Spielstufe sagt, welche Zeichen in dieser Partie zählen. Wortlaut seit 13.8.
 kompWissen('zeichen','stufe','Zeichen im Jahr',()=>{ // seit 17.4.2 ohne die Zeichen fürs Warten (altes Wagnis), Platzhalter bis 17.8
@@ -1875,8 +1884,8 @@ function kompIds(kap){
 // Alles, was ein Kapitel zeigt: erst die Einträge mit Siegeln, dann die Wissens-Seiten. Bei den Gebieten steht das eigene oben.
 function kompSeiten(kap){
   if(kap==='sorte') return [...kompIds(kap),...sortenFolge().map(id=>'sorte_'+id)];
-  if(kap==='stufe') return [...kompIds(kap),'edel','zeichen','regeln'];
-  if(kap==='gebiet') return ['gebiet_'+S.region,'klimagruppe','spitze','klima','lagen',...Object.keys(REGIONEN).filter(r=>r!==S.region).map(r=>'gebiet_'+r)];
+  if(kap==='stufe') return [...kompIds(kap),'saeure','treffer','edel','zeichen','regeln'];   // seit 17.4.4.5 mit Säure und Reife-Treffer
+  if(kap==='gebiet') return ['gebiet_'+S.region,'klimagruppe','jahrgang','wochenkarten','spitze','klima','lagen',...Object.keys(REGIONEN).filter(r=>r!==S.region).map(r=>'gebiet_'+r)];   // seit 17.4.4.5 mit Jahrgang und Wochenkarten
   if(kap==='technik') return [...KELLER_PREISE.map((p,i)=>'keller'+(i+1)),'sektkeller','reife','zuckern',...Object.keys(MASCH).map(id=>'masch_'+id)];
   if(kap==='gefahr') return ['hagel','spaetfrost','skandal','kontrolle','maschine','helferweg'];
   return kompIds(kap);

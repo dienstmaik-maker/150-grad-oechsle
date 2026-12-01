@@ -2027,3 +2027,14 @@ const STIL_ZONE={sekt:'sekt',tafel:'menge',kab:'menge',spat:'menge',aus:'spitze'
 const SA_BREITE=3, STERN_JE=20;
 // Skala der Säure für den Balken im Info-Panel (Teil 1 Abschnitt 5, "Skala 4–16 g/l"), seit 17.4.4.4.
 const SA_SKALA=[4,16];
+// Wissens-Seiten und Sätze im Weinlexikon zu Konzept 17 (seit 17.4.4.5, Bauplan 17.4.4 Annahme 7). Platzhalter, Wortlaut in Meilenstein 17.8.
+// jahrgang sagt nur, dass es Jahrgänge gibt, nie den laufenden (Maiks Entscheidung 5 vom 01.12.2026, Hinweise erst ab dem Siebenschläfer in 17.5).
+const KOMP17_TEXT={
+  saeure:'Neben den Öchsle zählt die Säure der Trauben, in Gramm je Liter. Am 1. August ist sie hoch, mit jeder Woche baut sie sich ab, kühle Nächte bremsen das. Jeder Weinstil hat seine Zielzone: {zonen}. Öchsle und Säure stehen im Info-Panel jedes Weinbergs, ein Tipp auf die Reife genügt.',
+  treffer:'Der Reife-Treffer sagt in Prozent, wie gut Öchsle und Säure die Zielzone des Weinstils treffen. In der Zone gibt es volle Punkte, daneben immer weniger. So zählen sie: {gewichte} Für je {je} % gibt es einen Stern, die Sterne stehen auf der Weinbergkarte und beim Lesen.',
+  wochen:'Von August bis Dezember bringt jede Woche eine Wetterkarte: {karten}. Sie entscheidet, wie viele Öchsle dazukommen, wie schnell die Säure fällt und wie viele Trauben reif oder überreif werden. Regen kostet reife Trauben, die Graufäule nimmt alles, was noch hängt, Nachtfrost im Dezember macht Eiswein möglich. Welche Karten im Stapel liegen, hängt an Monat, Klimagruppe und Jahrgang. Aufgedeckt wird, wenn du liest oder der Monat zu Ende geht.',
+  jahrgang:'Jedes Jahr ist ein eigener Jahrgang: meist ein normaler, mal ein warmer, kühler oder nasser, ganz selten ein Jahrhundertjahrgang. Er mischt die Wetterkarten des Herbstes. Welcher Jahrgang gerade läuft, sagt dir niemand, du merkst es erst am Wetter.',
+  faeule:'Im Dezember, in warmen und mittleren Gebieten schon im November, kann die Graufäule kommen. Sie nimmt alle Trauben, die noch hängen.',
+  frost:'Nachtfrost gibt es nur im Dezember. Fällt er in die Woche, in der du liest, werden die überreifen Trauben der Spitzen-Sorte zu Eiswein.',
+  lese:'Beim Lesen wählst du den Wein, welche Trauben er nimmt, folgt aus dem Weinstil.',
+  kordon:'Der Kordon verliert bei Spätfrost und bei Regen im Herbst nur die Hälfte.'};

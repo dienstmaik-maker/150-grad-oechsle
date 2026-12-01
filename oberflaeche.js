@@ -1462,6 +1462,9 @@ function wbNoch(id,oe,zo){const rl=rolleK(id), M=R().min, SK=LESE_STIL.sekt, g=n
 // Siegel des Weinstils wie im Lese-Fenster, Tafelwein und Sekt mit dem Siegel des Grundweins (Entwurf weinberg.html).
 const wbSiegel=st=>'siegel-'+(st==='tafel'||st==='sekt'?'qba':st);
 const wbPlus=f=>f.plus>0?` <span class="plus">+${f.plus}°</span>`:'';
+// Seit 17.4.4.5: Hinweis "Überreif", sobald mindestens ein ganzes Prozent überreif ist (wie im Mengenbalken) und der Weinstil der Karte die überreifen
+// Trauben nicht ganz nimmt (alles außer Beerenauslese, Trockenbeerenauslese und Eiswein). Bis 17.4.4 schon bei einem Bruchteil eines Prozents.
+const wbUeber=id=>{const W=wbReife(id); return !!W&&Math.round(S.felder[id].ueber||0)>=1&&STIL_TRAUBEN[W.z.stil]!=='ueber'};
 // Seit 16.1.7 (Maik 25.11.2026): "Düngen nötig" ab einem Jahresschnitt des Bodens unter der ersten Stufe von VERLUST (darunter steigt das Rebensterben), rot unter DUENG_ROT, statt der eigenen 80 %. Dünger-Balken rot wie der rote Hinweis.
 const wbDuengNoetig=id=>bodenSchnitt(id)<VERLUST[0][0], wbDuengRot=id=>bodenSchnitt(id)<DUENG_ROT;
 const wbBalken=(p,kl)=>`<div class="wbbar${kl?' '+kl:''}"><i style="width:${Math.round(p)}%"></i></div>`;
@@ -1670,7 +1673,7 @@ function vBerg(){
     const hw=fass?['rot',H.fass]:lf?['rot',H.leute]:knapp?['rot',H.leistung]
       :dueng&&chefD&&wbDuengNoetig(id)?[wbDuengRot(id)?'rot':'gelb',H.duengen]:schnitt&&!helferSchneidet(id)?['gelb',H.schneiden]
       :laubHandOffen(id)&&!autoLaub(id)?['gelb',H.laub]:ausdOffen(id)&&!autoAusd(id)?['gelb',H.ausd]:pflanz&&platz&&!f.reben?['gelb',H.pflanzen]
-      :kannLesen&&f.ueber>0?['gelb',H.ueber]:kannLesen?['gelb',H.lesen]
+      :kannLesen&&wbUeber(id)?['gelb',H.ueber]:kannLesen?['gelb',H.lesen]
       :!f.reben?['grau',H.leer]:f.gelesen?['grau',H.gelesen]:['gruen',H.fertig];
     // Graue Info-Zeilen (Entscheidungen 13, 14, 21): Macht jemand anderes die Arbeit, steht statt des Knopfs die Zeile. Platzhalter, Wortlaut in Meilenstein 17.
     const I=[], mg=x=>I.push(wbInfo(x,'mgr')), le=x=>I.push(wbInfo(x,'leute')), so_=(x,kl)=>I.push(wbInfo(x,'',kl)), wer=leuteStName('helfer',leuteSt('helfer'));
