@@ -871,6 +871,10 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
    was weg ist, bleibt der helle Grund des Balkens. Daneben steht immer das Wort. */
 :root{--f-menge-unreif:var(--f-grau-info);--f-menge-ueber:var(--f-orange)}
 .wbbar.menge{display:flex}.wbbar.menge>i{border-radius:0}
+/* Seit 17.4.4.4: Reife-Reihe als Tippfläche fürs Info-Panel, dort Öchsle und Säure je als Balken mit Skala darunter (Werte am Rand, 13 kursiv). */
+.wbrtipp{cursor:pointer}
+.rpb{padding:4px 0 6px;border-bottom:1px solid rgba(120,80,40,.15)}.rpb .wbbar{display:block;margin:6px 0 2px}
+.rpsk{display:flex;justify-content:space-between;font:italic 13px/1.2 var(--schrift);color:var(--mut)}
 .wbbar.menge>i.u{background:var(--f-menge-unreif)}.wbbar.menge>i.r{background:linear-gradient(var(--f-balken),var(--f-balken2))}.wbbar.menge>i.ue{background:var(--f-menge-ueber)}
 .wbform{font-weight:400;font-style:italic}
 .wbkn>button.pk{min-width:0}

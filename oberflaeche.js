@@ -260,10 +260,8 @@ function handText(f,vor){
   if(handFehlt(f)) return `${vor}<b>✋ Handlese:</b> <span class="rot">${w} liest man von Hand, dafür brauchst du ${n} Erntehelfer, du hast ${S.helfer}. Liest du so, liest die Maschine, und es gibt höchstens Qualitätswein.</span>`;
   return `${vor}<b>✋ Handlese:</b> ${w} liest man von Hand. ${n?`Dafür brauchst du ${n} Erntehelfer, ${S.helfer>=n?`deine ${S.helfer} reichen`:`du hast ${S.helfer}, mehr Trauben bleiben hängen`}`:'Dieses Feld schafft deine Familie allein'}.`;
 }
-// Seit 17.4.2 (Annahme 14 im Bauplan 17.4.2): Unter der Lese-Hilfe eine schlichte Zeile mit Öchsle, Säure und reifen Trauben, bis die Balken kommen (17.4.4).
-// Platzhalter, Wortlaut 17.8. Bis 17.4.2.3 stand hier das alte Wagnis (wagnisHinweis, wagnisKnoepfe).
-function reifeZeile(id){const f=S.felder[id]; if(!(f.menge>0)||f.gelesen||f.sa==null) return '';
-  return `<br><b>🍇 Reife:</b> ${Math.round(f.oe)}° Öchsle, ${(Math.round(f.sa*10)/10).toLocaleString('de-DE')} g/l Säure, ${Math.round(f.reif)} % reif, ${Math.round(f.ueber)} % überreif${f.edel?', Edelfäule':''}`}
+// Von 17.4.2 bis 17.4.4.4 stand hier reifeZeile, eine schlichte Zeile mit Öchsle, Säure und reifen Trauben unter der Lese-Hilfe (Annahme 14 im Bauplan 17.4.2),
+// bis die Balken kamen. Seitdem steht die Reife als eigener Abschnitt mit zwei Balken im Info-Panel des Weinbergs (wbReifePanel).
 // Seit 16.1.7 (Maik 25.11.2026): die beste Weinstufe, die jetzt gelesen werden kann. Seit 17.4.3 der Weinstil aus leseZeilen (am Rang gedeckelt), Lese-Hilfe
 // und Siegel am Öchsle-Balken rechnen damit. Bis 17.4.2 über die drei Lesearten (Weitergabe 2 aus 17.4.2).
 function besteJetzt(f){const z=leseZeilen(feldId(f)); return {best:z?z.zeilen[0].stil:null}}
@@ -1500,7 +1498,17 @@ const wbZoneBalken=(x,sk,zo)=>`<div class="wbbar zone"><s style="left:${wbProz(z
 function wbReifeReihe(id,z,lesen){const f=S.felder[id], W=wbReife(id);
   if(!W) return z('aufg-traube',WB_TEXT.oe,wbZustand(id)||WB_TEXT.leer,wbBalken(0),lesen,S.monat<6&&!f.gelesen?WB_TEXT.abAug:'');
   const L=S.schwer==='einfach', zw=L?wbT(WB_TEXT.reifeL,{s:sterneH(W.z.sterne),noch:W.noch}):wbT(WB_TEXT.reife,{s:sterneH(W.z.sterne),rt:W.z.rt,sa:num1(W.sa),noch:W.noch});
-  return z(wbSiegel(W.z.stil),WB_TEXT.oe,`${W.oe}° ${stilName(W.z.stil)}`,wbZoneBalken(W.oe,W.zo.skala,W.zo.oe),lesen,zw)}
+  // Seit 17.4.4.4 (Annahme 5): Ein Tipp auf Name, Balken oder Unterzeile öffnet das Info-Panel des Weinbergs mit Öchsle und Säure einzeln, der Knopf Lesen bleibt für sich.
+  return z(wbSiegel(W.z.stil),WB_TEXT.oe,`${W.oe}° ${stilName(W.z.stil)}`,wbZoneBalken(W.oe,W.zo.skala,W.zo.oe),lesen,zw)
+    .replace('<div><div class="wbkv">',`<div class="wbrtipp" data-a="bInfo" data-id="feld_${id}" role="button" aria-label="${esc(WB_TEXT.reifeTipp)}"><div class="wbkv">`)}
+// Seit 17.4.4.4 (Maiks Entscheidung 3, Annahme 5, Konzept Teil 1 Abschnitt 5): Abschnitt "Reife" oben im Info-Panel, Öchsle und Säure je als Balken mit Skala
+// und gestrichelter Zielzone des Weinstils, dazu Reife-Treffer mit Sternen und am Südhang ab Oktober die Edelfäule. In allen Spielstufen gleich.
+function wbReifePanel(id){const W=wbReife(id); if(!W) return ''; const f=S.felder[id], P=WB_TEXT.rp, zo=W.zo, sa=SA_SKALA;
+  const b=(name,wert,x,sk,zone,ein)=>`<div class="rpb"><div class="wbkv"><b>${name}</b><span>${wert}</span></div>${wbZoneBalken(x,sk,zone)}<div class="rpsk"><span>${num1(sk[0])}${ein}</span><span>${num1(sk[1])}${ein}</span></div></div>`;
+  return b(WB_TEXT.oe,wbT(P.oe,{n:W.oe,zone:wbZone(zo)}),W.oe,zo.skala,zo.oe,'°')
+    +b(P.sa,wbT(P.saW,{n:num1(W.sa),a:num1(zo.sa[0]),b:num1(zo.sa[1])}),W.sa,sa,zo.sa,' g/l')
+    +wbKv(P.treffer,wbT(P.trefferW,{rt:W.z.rt,s:sterneH(W.z.sterne),st:stilName(W.z.stil),g:Math.round(zo.g[0]*100),gs:Math.round(zo.g[1]*100)}))
+    +(f.edel?wbKv(P.edel,P.edelW):'')}
 // Seit 17.4.4.3 (Maiks Entscheidung 3, Annahme 6, Entwurf weinberg.html): die Reihe "Menge" unter der Reife, ohne Knopf. Der Balken zeigt alle Trauben vom 1. August:
 // unreif grau, reif grün, überreif in Bernstein von rechts, was Regen oder Hagel genommen haben, bleibt als helle Lücke ("weg" wie in lese.html).
 // Daneben die Liter der vorausgewählten Zeile der Lese, gerundet, weil die restlichen Wochen des Monats sie noch ändern.
@@ -1598,7 +1606,7 @@ function wbPanel(iId){
       +wbKv('Qualität',`${Q.q} von 100 Punkten: Pflege ${Math.round(Q.pflege)}, Boden ${Math.round(Q.boden)}, Form ${Q.form}, Laubschnitt ${Q.laub}${ausdFrei()?`, Ausdünnen ${Q.ausd}`:''}`)
       +wbKv('Erziehungsform',`${F.name}, ${Math.round(formMenge(id)*100)} % Menge, ${F.qual} Punkte Qualität, Lese ${formLese(id,formVon(id))}`)
       // Seit 17.3.3.1 (Maik 26.11.2026): "Deckel" und "Edelfäulnis nie bei der Sorte" stehen nicht mehr auf der Karte (wörtlich in _fuehrer entwurf.md, Aus 17.3 für 17.8).
-      +wbKv('Klima',klimaText(id))+(f.edel?wbKv('Edelfäulnis','ja'):'')
+      +wbKv('Klima',klimaText(id))+(f.edel&&!wbReife(id)?wbKv('Edelfäulnis','ja'):'')   // seit 17.4.4.4 steht die Edelfäule im Abschnitt Reife
       +(f.gefroren?wbKv('Trauben','❄️ gefroren'):'')+(f.teil&&f.menge>0?wbKv('Lese','Ein Teil ist schon gelesen, der Rest hängt noch.'):'')
       +wbBodenZustand(id);
     const zs=zuwachsVon(helferSchneidet(id)?'helfer':'chef'), zd=zuwachsVon(helferDuengt(id)?'helfer':'chef',1), wer=helferSchneidet(id)?`${EINSATZ_TEXT.auto}, ${leuteStName('helfer',leuteSt('helfer'))}`:`${EINSATZ_TEXT.chef}, du selbst`;
@@ -1607,11 +1615,12 @@ function wbPanel(iId){
       +wbKv(EINSATZ_TEXT.schnitt,`${wer}, +${epT(epJahrSoll(id))} Punkte im guten Jahr, ${Math.round(zd*100)}\u00a0% Zuwachs beim Düngen`)}
   else z=P.nicht;
   k+=wbKv('Preis je Rebe',eur2(rebenPreis(id)/STOCK_F))+wbKv('Ertrag je Rebe',`rund ${String(Math.round(so.ertrag*(R().ertragF||1)/STOCK_F*10)/10).replace('.',',')} l`);
-  const lese=m>=7&&f.reben&&f.menge>0&&!f.gelesen?`<div class="hilfe">${leseHilfe(f)}${reifeZeile(id)}</div>`:'';
+  const lese=m>=7&&f.reben&&f.menge>0&&!f.gelesen?`<div class="hilfe">${leseHilfe(f)}</div>`:'';
   if(f.reben&&bonusMasch('duenger')) k+=wbKv('Düngerstreuer',`${STREU_PLUS} statt ${DUENG_PLUS} Punkte Boden, ${Math.round(STREU_RABATT*100)} % billiger`);
   // Seit 17.3.5.6 (Kapitel "Keller und Technik" wird ⓘ): die Erziehungsformen im Vergleich (KOMP.form) stehen hier, wo man die Form wählt.
   const tipp=`<p style="margin:0 0 6px">${wbFeldI(id)}</p>${f.reben?`<p style="margin:0 0 6px">${KOMP.form.text()}</p>`:''}${lese}<p style="margin:0 0 6px">${wbBodenTipp()}</p>${mib(m>=7?'lese':'berg')}`;
-  return wbPanelRahmen(`${S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz)+', ':''}${so.name}`,wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.zustand,z)
+  return wbPanelRahmen(`${S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz)+', ':''}${so.name}`,wbAbschnitt(`<img src="bilder/${wbSiegel((wbReife(id)||{z:{stil:'tafel'}}).z.stil)}.webp" alt="">`,P.rp.titel,wbReifePanel(id))
+    +wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.zustand,z)
     +(f.reben?wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.formen,wbFormVergleich(id)):'')+wbAbschnitt('🪙',P.kosten,k)+wbAbschnitt('💡',P.tipps,tipp));
 }
 // Seit 17.3.3.1 (Annahme 2): Was die Karte "Boden und Düngung" je Weinberg zeigte, steht im Info-Panel der Weinbergkarte, mit denselben Werten.

@@ -1734,7 +1734,9 @@ const WB_TEXT={
   // Seit 17.4.4 (Bauplan 17.4.4, Annahmen 1 bis 4 und 6): Reife- und Mengenbalken der Weinbergkarte. Platzhalter, Wortlaut in Meilenstein 17.8.
   geleseIm:'Gelesen im {m}: {l} {e} {st}', faul:'Die Graufäule hat alle Trauben genommen, die noch hingen', zone:'Zielzone {a} bis {b}°', zoneAb:'Zielzone ab {a}°',
   keinSekt:'über {n}° wird es kein Sekt mehr', reifeL:'Reife {s}, {noch}', reife:'Reife {s} {rt} %, Säure {sa} g/l, {noch}',
-  menge:'Menge', mengeL:'rund {l} {e}', anteile:'{u} % unreif, {r} % reif, {ue} % überreif', weg:', {w} % weg',
+  menge:'Menge', mengeL:'rund {l} {e}', anteile:'{u} % unreif, {r} % reif, {ue} % überreif', weg:', {w} % weg', reifeTipp:'Öchsle und Säure ansehen',
+  rp:{titel:'Reife', oe:'{n}°, {zone}', sa:'Säure', saW:'{n} g/l, Zielzone {a} bis {b} g/l', treffer:'Reife-Treffer', trefferW:'{rt} % {s} für {st}, Öchsle zählen {g} %, Säure {gs} %',
+    edel:'Edelfäule', edelW:'Am Südhang seit Oktober. Sie macht Beerenauslese und Trockenbeerenauslese möglich.'},
   gesperrt:'Ab dem Rang {rang}',
   fakt:{reben:'Reben', menge:'Menge am Stock', erwartet:'Erwartete Menge', form:'Erziehungsform', lage:'Lage', eignung:'Eignung', rolle:'Rolle', plan:'Einsatzplan', preis:'Preis je Rebe', ertrag:'Ertrag je Rebe'},
   lage:'{lage}, Platz für {n} Reben', slLage:'{name}, {ha} Hektar, Platz für {n} Reben',
@@ -2023,3 +2025,5 @@ const REIFE_ZONE={
   spitze:{skala:[75,175],oe:[105,175],sa:[8,11],g:[.6,.4]}};
 const STIL_ZONE={sekt:'sekt',tafel:'menge',kab:'menge',spat:'menge',aus:'spitze',ba:'spitze',tba:'spitze',eis:'spitze'};
 const SA_BREITE=3, STERN_JE=20;
+// Skala der Säure für den Balken im Info-Panel (Teil 1 Abschnitt 5, "Skala 4–16 g/l"), seit 17.4.4.4.
+const SA_SKALA=[4,16];
