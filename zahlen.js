@@ -1734,8 +1734,9 @@ const WB_TEXT={
   // Seit 17.4.4 (Bauplan 17.4.4, Annahmen 1 bis 4 und 6): Reife- und Mengenbalken der Weinbergkarte. Platzhalter, Wortlaut in Meilenstein 17.8.
   geleseIm:'Gelesen im {m}: {l} {e} {st}', faul:'Die Graufäule hat alle Trauben genommen, die noch hingen', zone:'Zielzone {a} bis {b}°', zoneAb:'Zielzone ab {a}°',
   keinSekt:'über {n}° wird es kein Sekt mehr', reifeL:'Reife {s}, {noch}', reife:'Reife {s} {rt} %, Säure {sa} g/l, {noch}',
+  menge:'Menge', mengeL:'rund {l} {e}', anteile:'{u} % unreif, {r} % reif, {ue} % überreif', weg:', {w} % weg',
   gesperrt:'Ab dem Rang {rang}',
-  fakt:{reben:'Reben', menge:'Menge am Stock', form:'Erziehungsform', lage:'Lage', eignung:'Eignung', rolle:'Rolle', plan:'Einsatzplan', preis:'Preis je Rebe', ertrag:'Ertrag je Rebe'},
+  fakt:{reben:'Reben', menge:'Menge am Stock', erwartet:'Erwartete Menge', form:'Erziehungsform', lage:'Lage', eignung:'Eignung', rolle:'Rolle', plan:'Einsatzplan', preis:'Preis je Rebe', ertrag:'Ertrag je Rebe'},
   lage:'{lage}, Platz für {n} Reben', slLage:'{name}, {ha} Hektar, Platz für {n} Reben',
   // Seit 16.6.2 (Bauplan 16.6, Entscheidungen 4 bis 9): Karten der fünf Gebäude in der Stadt. Platzhalter, Wortlaut in Meilenstein 17.
   stadt:{anmelden:'Wein anmelden', wettb:'Wettbewerbe', auktionen:'Auktionen', makler:'Makler', anreg:'Kontrolle anregen', spenden:'Spenden', stiftung:'Stiftung fürs Dorf',

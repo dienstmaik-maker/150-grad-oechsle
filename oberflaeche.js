@@ -1501,11 +1501,20 @@ function wbReifeReihe(id,z,lesen){const f=S.felder[id], W=wbReife(id);
   if(!W) return z('aufg-traube',WB_TEXT.oe,wbZustand(id)||WB_TEXT.leer,wbBalken(0),lesen,S.monat<6&&!f.gelesen?WB_TEXT.abAug:'');
   const L=S.schwer==='einfach', zw=L?wbT(WB_TEXT.reifeL,{s:sterneH(W.z.sterne),noch:W.noch}):wbT(WB_TEXT.reife,{s:sterneH(W.z.sterne),rt:W.z.rt,sa:num1(W.sa),noch:W.noch});
   return z(wbSiegel(W.z.stil),WB_TEXT.oe,`${W.oe}° ${stilName(W.z.stil)}`,wbZoneBalken(W.oe,W.zo.skala,W.zo.oe),lesen,zw)}
+// Seit 17.4.4.3 (Maiks Entscheidung 3, Annahme 6, Entwurf weinberg.html): die Reihe "Menge" unter der Reife, ohne Knopf. Der Balken zeigt alle Trauben vom 1. August:
+// unreif grau, reif grün, überreif in Bernstein von rechts, was Regen oder Hagel genommen haben, bleibt als helle Lücke ("weg" wie in lese.html).
+// Daneben die Liter der vorausgewählten Zeile der Lese, gerundet, weil die restlichen Wochen des Monats sie noch ändern.
+const wbRund=x=>Math.round(x/(x>=1000?100:10))*(x>=1000?100:10);
+const wbMengeText=W=>wbT(WB_TEXT.mengeL,{l:num(wbRund(W.z.liter)),e:W.z.stil==='sekt'?'Flaschen':'l'});
+function wbAnteile(f){const u=Math.round(f.unreif||0), r=Math.round(f.reif||0), ue=Math.round(f.ueber||0); return {u,r,ue,w:Math.max(0,100-u-r-ue)}}
+function wbMengeReihe(id,z){const W=wbReife(id); if(!W) return ''; const A=wbAnteile(S.felder[id]);
+  const bar=`<div class="wbbar menge" role="img" aria-label="${esc(WB_TEXT.menge)}"><i class="u" style="width:${A.u}%"></i><i class="r" style="width:${A.r}%"></i><i class="ue" style="width:${A.ue}%"></i></div>`;
+  return z('aufg-traube',WB_TEXT.menge,wbMengeText(W),bar,'',wbT(WB_TEXT.anteile,A)+(A.w?wbT(WB_TEXT.weg,A):''))}
 function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
   const pt=n=>wbT(WB_TEXT.punkte,{n:epT(n)}), st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt), bs=wbBoden(id), B=wbStufe(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt), Q=qualTeile(id);
   const z=(sym,k,wert,bar,knopf,zweit)=>`<div class="wbreihe5"><img src="bilder/${sym}.webp" alt=""><div><div class="wbkv"><b>${k}</b><span>${wert}</span></div>${bar}${zweit?`<div class="wbzweit">${zweit}</div>`:''}</div><div class="wbrk">${knopf||''}</div></div>`;
   const T=WB_TEXT.boden, auto=WB_TEXT.auto;
-  const oe=wbReifeReihe(id,z,kn.lesen);
+  const oe=wbReifeReihe(id,z,kn.lesen)+wbMengeReihe(id,z);
   const pfl=z('sym-rebstufe',WB_TEXT.pflege,PFLEGE_STUFEN[st],wbBalken(R_.p),kn.schneiden||(helferSchneidet(id)?wbAuto(auto.schneiden):''),
     wbStufeRest(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt)+(f.schnitt===S.jahr?`, ${WB_TEXT.geschnitten}`:''));
   const due=z('sym-duenger',WB_TEXT.dueng,`${f.boden} %`,wbBalken(f.boden,wbDuengKl(id)),kn.duengen||(helferDuengt(id)?wbAuto(auto.duengen):''),
@@ -1515,7 +1524,8 @@ function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
   return oe+pfl+due+bod+qu}
 function wbFakten(id){const f=S.felder[id], so=SORTEN[id], m=S.monat, F=WB_TEXT.fakt, L=[], add=(k,v,breit)=>L.push(`<div${breit?' class="breit"':''}><dt>${k}</dt><dd>${v}</dd></div>`);
   if(f.reben) add(F.reben,rbn(f.reben));
-  if(f.reben&&m>=6&&f.menge>0&&!f.gelesen) add(F.menge,`${num(f.menge)} l`);
+  // Seit 17.4.4.3 (Entwurf): ab August die erwartete Menge wie in der Reihe "Menge", davor die Menge am Stock wie bisher.
+  {const W=wbReife(id); if(W) add(F.erwartet,wbMengeText(W)); else if(f.reben&&m>=6&&f.menge>0&&!f.gelesen) add(F.menge,`${num(f.menge)} l`)}
   // Seit 17.3.3.1 (Maik 26.11.2026 "die Erziehungsform mit ihrer Wirkung"): Form mit Menge und Qualitätspunkten, dieselben Werte wie das Info-Panel.
   if(f.reben){const Fm=FORMEN[formVon(id)]; add(F.form,`${Fm.name} <span class="wbform">(${Math.round(formMenge(id)*100)} % Menge, ${Fm.qual} Punkte Qualität)</span>`,1)}
   add(rolleVon(id)?F.rolle:F.eignung,rolleVon(id)?rolleVon(id).name:eigText(eignung(id)));

@@ -867,6 +867,11 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .wbbar.zone>s{position:absolute;top:-4px;bottom:-4px;border:1.5px dashed var(--f-hinw-gruen);border-radius:4px;background:rgba(92,154,53,.16);text-decoration:none}
 .wbbar.zone>i{position:relative;border-radius:5px 0 0 5px}
 .wbk .wbunter .sterne,.wbreihe5 .wbzweit .sterne{font-size:14px;letter-spacing:0}
+/* Seit 17.4.4.3: Mengenbalken (Konzept Teil 1 Abschnitt 4) auf den nächsten Fibel-Farben: unreif Grau der Info-Zeile, reif der grüne Balken, überreif Orange (Bernstein),
+   was weg ist, bleibt der helle Grund des Balkens. Daneben steht immer das Wort. */
+:root{--f-menge-unreif:var(--f-grau-info);--f-menge-ueber:var(--f-orange)}
+.wbbar.menge{display:flex}.wbbar.menge>i{border-radius:0}
+.wbbar.menge>i.u{background:var(--f-menge-unreif)}.wbbar.menge>i.r{background:linear-gradient(var(--f-balken),var(--f-balken2))}.wbbar.menge>i.ue{background:var(--f-menge-ueber)}
 .wbform{font-weight:400;font-style:italic}
 .wbkn>button.pk{min-width:0}
 /* Seit 16.5.3: Name der Abfüllanlage in der Karte "Wein abfüllen" im Keller. */
