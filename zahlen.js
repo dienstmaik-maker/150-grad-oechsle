@@ -2066,24 +2066,26 @@ const KOMP17_TEXT={
 const SIEBEN_MONAT=6;
 // Zeichen des Jahres (Maik 01.12.2026, "Laune des Wetters"): in ZEICHEN_TREU Prozent der Jahre der echte Jahrgang, sonst ein anderer nach der echten Häufigkeit (vhFremd).
 const ZEICHEN_TREU=80;
-// Treffer gegen den echten Jahrgang in Prozent, über alle Phasen (Maik 01.12.2026: 4, 6 und 8 von 10, "Das sind runde Zahlen"). Nur Ziel der Rechnung, das Spiel nennt sie nie.
-const VH_ZIEL={bauer:40,frosch:60,warte:80};
+// Treffer gegen den echten Jahrgang in Prozent, über alle Phasen. Nur Ziel der Rechnung, das Spiel nennt sie nie. Maik 01.12.2026, "Einzeln schwächer, zusammen stark"
+// (Antwort "Ja, A", ersetzt 4, 6 und 8 von 10): Bauernregel etwa 4, Wetterfrosch etwa 5, Wetterwarte etwa 6 bis 7 von 10, sagen Frosch und Warte dasselbe, stimmt es
+// in etwa 8 von 10 Jahren, nie mehr als etwa 82 Prozent ("100 Prozent Sicherheit gibt es beim Wetter nicht").
+const VH_ZIEL={bauer:40,frosch:50,warte:65};
 // Lese-Quoten in Prozent: so oft liest die Quelle die Zeichen richtig, sonst nennt sie einen anderen Jahrgang als die Zeichen (vhFremd). Ausgerechnet in 17.5.1.2
 // mit _vh1751.js aus VH_ZIEL und ZEICHEN_TREU (Annahme 3): Treffer = Treue*Lesen + (1-Treue)*(1-Lesen)*q, q ist die Chance, dass ein Fremdwurf zufällig den echten trifft.
-// Die Wetterwarte erreicht 80 nur mit 100 (Annahme 3: dann gilt 100). Stellschraube, Feinschliff in 17.7.
-const VH_LESEN={bauer:46,frosch:73,warte:100};
-// Preise je Rang (Index wie RAENGE, 0 Neuling bis 9 Präsident) und Quelle, in Euro. Gerechnet in 17.5.1.5 aus dem Wert der Vorhersage (Annahme 15):
-// mittlerer Mehrwert je Kauf und Rang mal VH_AUFSCHLAG, auf runde Beträge, mit dem Rang steigend, der Wetterfrosch höchstens VH_FROSCH_ANTEIL der Wetterwarte.
-// Gemessen in 17.5.1.5 (Pfalz und Mosel, Gesellenjahre, je 120 Jahre, _p1751.js, Auswertung _vhpreis.py, Bericht p1751_1751mess): Ab Weinbaurat (Rang 6, erst dann hat man
-// den Südhang, den man länger hängen lassen kann) machte die Wetterwarte die Lese im Schnitt um 10.640, 39.321, 51.700 und 162.600 € je Kauf wertvoller. Darunter brachte sie
-// dem Test-Spieler nichts, dort steigt der Preis gerade von 1.000 € bei Rang 0 bis zum gemessenen bei Rang 6 (Annahme im Stand 17.5.1.5), der Kauf ist dort ein reiner Verlust.
-// Preis = Mehrwert mal VH_AUFSCHLAG, gerundet. Wetterfrosch halb so teuer, abgerundet (gemessen brachte er nicht weniger, darum gilt der Deckel).
-// Prüfrahmen (Annahme 16) nach Lesewert in gepaarten Jahren: "kauft immer" bekommt 0,69 (Pfalz) und 0,38 (Mosel) seines Preises zurück, "kauft gezielt" das 5-Fache.
-// Beim Geld am Ende laufen einzelne Partien so weit auseinander, dass es nichts entscheidet (Frage an die Lenk-Sitzung im Stand 17.5.1.5).
-// Gleich in allen drei Spielstufen (Maik 01.12.2026, Frage 3 A). Stellschraube, 17.6 ändert die Weinpreise, deshalb neu messen in 17.7 (Aufruf in _p1751.js).
-const VH_PREIS={frosch:[500,1500,2500,3500,4500,6000,7000,25500,33500,105000],warte:[1000,3000,5500,7500,9500,12000,14000,51000,67000,210000]};
-// Stellschraube (Annahme 15): Preis = Mehrwert mal Aufschlag, so lohnt blindes Kaufen nicht (Maik 01.12.2026, "Preise als Wagnis"). Zum Vergleich gerechnet: Mit 0,65
-// wäre "gezielt" auch beim Geld im Plus, aber in der Pfalz lohnte schon blindes Kaufen (1,38-fach), darum 1,3.
+// Umgestellt nach Maiks Entscheidung 8: Lesen = (Ziel - (1-Treue)*q) / (Treue - (1-Treue)*q) mit q etwa 0,308 (gemessen in vh1751_a), geprüft mit _vh1751.js
+// (Bericht vh1751_b). Weil keine Quelle die Zeichen immer richtig liest, heißt "Frosch und Warte gleich" fast immer "beide lasen richtig", und das stimmt so oft
+// wie die Zeichen (ZEICHEN_TREU). Stellschraube, Feinschliff in 17.7.
+const VH_LESEN={bauer:46,frosch:59,warte:80};
+// Preise je Rang (Index wie RAENGE, 0 Neuling bis 9 Präsident) und Quelle, in Euro. Gerechnet aus dem Wert der Vorhersage (Annahme 15): mittlerer Mehrwert je Kauf
+// und Rang mal VH_AUFSCHLAG, auf runde Beträge, mit dem Rang steigend, der Wetterfrosch höchstens VH_FROSCH_ANTEIL der Wetterwarte.
+// Neu gemessen in 17.5.1.7 nach Maiks Entscheidung 8 (alle 6 Gebiete, Gesellenjahre, je 120 Jahre, _p1751.js, _vhpreis.py, Bericht p1751_1757alle): Erst ab
+// Oberweinbaurat (Rang 7) bringt die Wetterwarte dem Test-Spieler etwas, 84.194, 135.285 und 175.083 € je Kauf (Rang 7 bis 9), fast alles beim Jahrhundertjahr.
+// Darunter steigt der Preis um den Faktor knapp 2 je Rang von 1.000 € bis Rang 7 (Annahme im Stand 17.5.1.7), der Kauf ist dort ein reiner Verlust.
+// Prüfrahmen (Annahme 16) nach Lesewert in gepaarten Jahren: "kauft immer" (Wetterwarte) bekommt 0,49 (Pfalz) seines Preises zurück, klar im Minus. "gezielt"
+// (beide kaufen bei Bauernregel warm oder Jahrhundertjahr, nur bei Übereinstimmung glauben) bekommt 0,40 bis 0,64 zurück (4 Gebiete), so viel wie blindes Kaufen: Weichenstellung an Maik
+// im Stand 17.5.1.7. Gleich in allen drei Spielstufen (Maik 01.12.2026, Frage 3 A). Stellschraube, 17.6 ändert die Weinpreise, neu messen in 17.7.
+const VH_PREIS={frosch:[500,1000,1500,3500,7000,14000,28000,55000,87500,115000],warte:[1000,2000,3800,7500,14500,28500,56000,110000,175000,230000]};
+// Stellschraube (Annahme 15): Preis = Mehrwert mal Aufschlag, so lohnt blindes Kaufen nicht (Maik 01.12.2026, "Preise als Wagnis").
 const VH_AUFSCHLAG=1.3;
 const VH_FROSCH_ANTEIL=.5;     // Stellschraube (Annahme 15): Wetterfrosch höchstens halb so teuer wie die Wetterwarte (Maik: "deutlich günstiger")
 // Platzhalter-Texte (Annahme 7 bis 9 und 13, Wortlaut 17.8, Regel 12): Keiner nennt, wie oft eine Vorhersage stimmt (Maiks Entscheidung 3).
