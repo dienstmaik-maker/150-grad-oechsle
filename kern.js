@@ -83,8 +83,7 @@ function stufeNach(id,n){const f=S.felder[id]; return Math.min(f.pflSt||0,stufeZ
 function rueckfallSatz(id){const ab=rueckfallAb(id); return ab==null?'':`Ab ${rbn(ab)} neuen Reben fällt dein ${SORTEN[id].name} beim Jahreswechsel auf ${PFLEGE_STUFEN[stufeNach(id,ab)]} zurück`}
 function rebenDazu(id,n){const f=S.felder[id]; if(f) n=Math.min(n,platzFuer(id)); if(!(n>0)||!f) return; const a=f.reben||0; f.ep=epRund((f.ep||0)*a/(a+n)); f.reben=a+n; bodenVerduennen();
   if(!a&&helferKann(1)){f.schneider='helfer'; chefNorm()}}
-// Seit 14.5.4 (Annahme 14): Grand Cru für alle Sorten, nach der Pflegestufe bei der Lese (bis 14.5.3 nur die Spitzen-Sorte, dort 0).
-const pflegePreis=st=>PFLEGE_PREIS[st||0]||0;
+// Von 14.5.4 bis 17.6.3.2 gab Grand Cru einen Aufschlag im Preis (pflegePreis, PFLEGE_PREIS), seitdem steckt er nur in den Qualitätspunkten.
 // Seit 13.2.3: Deckel fürs Öchsle eines Weinbergs aus Rolle, Boden-Stufe und Pflegestufe.
 function deckel(id){return DECKEL17[hangVon(id)]} // seit 17.4.2 fest je Hang (Teil 1), bis dahin Rolle plus Boden- und Pflegestufe (DECKEL_BASIS)
 // Obergrenze im Monatsmodell: der Deckel, mit Edelfäulnis bei der Spitzen-Sorte OE_MAX (seit 14.5.4 175°, bis 14.5.3 150°).
@@ -845,7 +844,7 @@ const lageNurSatz=id=>LAGE_SATZ.nur.replace('{lage}',LAGE_SATZ.auf[lageVon(id)])
 // Stehen mehr Spitzen-Reben, bleiben sie stehen, nachgepflanzt wird nur auf freiem Südhang. Kam die Spitzenlage schon unter den Hammer, kommt sie nicht noch einmal.
 // Seit 17.6.2.1 (Annahme 4, Regel 9): Das Wagnis beim Weinprüfer und die Presse gibt es nicht mehr. Stände bis 17.6.1 verlieren still S.presseJ,
 // ein durchgefallener Wein (l.durch) gilt als normal angemeldet mit seiner Stufe nach dem Urteil.
-function altPresse(){delete S.presseJ; for(const l of S.lots||[]) delete l.durch}
+function altPresse(){delete S.presseJ; for(const l of S.lots||[]){delete l.durch; delete l.oeT}}   // seit 17.6.3.2 auch die Öchsle vor dem Zuckern (l.oeT), der Öchsle-Zuschlag ist weg
 function altHang(){if(S.hang) return; const sued=Math.min(SUED_MAX-(S.spitze||S.spitzeVers?0:SPITZE_HA),S.ha,Math.max(S.spitze?SPITZE_HA:0,Math.ceil(handReben()/HA_REBEN)));
   S.hang={einfach:Math.round((S.ha-sued)*10)/10,hoehe:0,sued}; S.suedMax=sued; if(S.spitze||S.spitzeVers) S.spitzeAuk=S.spitzeVers||S.jahr}
 const verlustSpanne=b=>VERLUST.find(v=>b>=v[0]);
@@ -1437,7 +1436,8 @@ function schulden(){return (S.kredit?S.kredit.rest:0)+Math.max(0,-S.geld)}
 function sektKosten(){return Math.round(SEKT_KOSTEN*(S.sektAnlage?SEKT_ANLAGE_F:1)*100)/100}
 const hefeLang=l=>(l.hefe||SEKT_REIFE)>SEKT_REIFE;
 // Schritt 3: dazu sektPreisF des Gebiets aus REGIONEN (ohne Eintrag 1). Der Name ist nicht sektF, weil es diese Funktion schon gibt.
-function sektF(l){return l.sekt?SEKT_F*(SORTEN[l.sorte].sektStar?SEKT_STAR:1)*(R().sektPreisF||1):1}
+// Seit 17.6.3.2 ohne SEKT_F (1,6 mal Grundwein), der Sekt hat seinen Flaschenpreis in PREIS17.flasche.sekt (flaschenPreis).
+function sektF(l){return l.sekt?(SORTEN[l.sorte].sektStar?SEKT_STAR:1)*(R().sektPreisF||1):1}
 function regionF(id){const r=REGIONEN[id]; return (r.ertragF||1)*(1+GEGNER_SEKT*((r.sektPreisF||1)-1))*STERN_PREIS_3}
 // Seit 13.3.3: Sekt-Ansehen einmal im Jahr, in dem mindestens ein Sekt angemeldet wird. Der Sekt gilt mit der Lese als angemeldet.
 function sektAnsText(){return S.sektJahr===S.jahr?`Die ${ansQ(SEKT_ANS,'Weine')} Ansehen für Sekt hast du dieses Jahr schon.`:`Der erste Sekt des Jahres bringt ${ansQ(SEKT_ANS,'Weine')} Ansehen.`}
@@ -1767,7 +1767,8 @@ function maschAbnutzung(reben,M){
 // Version 4.4: ungefährer Listenwert einer Lese als Flaschenwein der Stufe st, ohne Reife und Marktlage.
 // Seit 14.5.2 mit der Qualität des Weinbergs, seit 14.5.4 über weinWert (Öchsle der Leseart, Pflegestufe des Weinbergs).
 // Seit 17.4.3 je Weinstil st (auch 'sekt', dann Grundwein SEKT_GRUND mal Sekt-Faktor), ohne Leseart, mit den Öchsle des Weinbergs und dem Jahrhundertwein.
-function leseWert(id,st,liter){const f=S.felder[id], sk=st==='sekt', w={qp:qualWb(id),oe:feldQ(f).oe,sorte:id,pfl:f.pflSt||0,sekt:sk,...(jhStil(st)?{jh:1}:{})};
+// Seit 17.6.3.2 mit dem Reife-Treffer rt der Zeile (ohne rt 100) und dem Anschnitt-Faktor, den die Lese ans Fass gäbe (anWirk), ohne Öchsle und Pflegestufe.
+function leseWert(id,st,liter,rt){const f=S.felder[id], sk=st==='sekt', A=anWirk(f), w={qp:qualWb(id),rt,sorte:id,sekt:sk,...(A.q!==1?{anQ:A.q}:{}),...(jhStil(st)?{jh:1}:{})};
   return Math.round(liter*weinWert(sk?SEKT_GRUND:st,w)*sektF(w)/100)*100}
 // Seit 17.4.2 (Annahme 13 im Bauplan 17.4.2, Teil 3 Abschnitt 3): reif und überreif sind Anteile aller Trauben vom 1. August. Nur reife Trauben die reifen,
 // nur überreife die überreifen mal SCHRUMPF (edelsüß, eingetrocknet), alle Trauben reif plus überreif mal MISCH_UEBER. Seit 17.4.3 folgt la aus dem Weinstil (STIL_TRAUBEN).
@@ -1798,11 +1799,11 @@ const sterneVon=rt=>Math.floor(rt/STERN_JE);
 // Jahrhundertwein (Annahme 11): eine Trockenbeerenauslese oder ein Eiswein aus einem Jahrhundertjahr.
 const jhStil=st=>(st==='tba'||st==='eis')&&jgArt()==='jh';
 // Die Zeilen zur Wahl für den Weinberg id (Annahme 3): der Weinstil, gedeckelt am Rang, und der Tafelwein aus allen Trauben, ist der Weinstil schon Tafelwein,
-// nur eine Zeile. Je Zeile Weinstil, ungedeckelter Weinstil (roh), Leseart, Liter, Reife-Treffer, Sterne und Wert (heutiger leseWert, Preise bis 17.6 wie bisher).
+// nur eine Zeile. Je Zeile Weinstil, ungedeckelter Weinstil (roh), Leseart, Liter, Reife-Treffer, Sterne und Wert (leseWert, seit 17.6.3.2 mit dem Preis aus Teil 2).
 // vor ist die Zeile mit mehr Geld (bei Gleichstand der Weinstil), oe und sa die gerundeten Werte des Weinbergs.
 function leseZeilen(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) return null;
   const oe=feldQ(f).oe, sa=Math.round((f.sa||0)*10)/10, roh=stilRoh(id,oe,frostWoche(f)), st=stilDeckel(id,roh,oe);
-  const zeile=s=>{const la=STIL_TRAUBEN[s], liter=feldLiter(f,la), rt=reifeTreffer(s,oe,sa); return {stil:s,la,liter,rt,sterne:sterneVon(rt),wert:liter>0?leseWert(id,s,liter):0}};
+  const zeile=s=>{const la=STIL_TRAUBEN[s], liter=feldLiter(f,la), rt=reifeTreffer(s,oe,sa); return {stil:s,la,liter,rt,sterne:sterneVon(rt),wert:liter>0?leseWert(id,s,liter,rt):0}};
   const Z=[zeile(st)]; if(st!=='tafel') Z.push(zeile('tafel'));
   const vor=Z.reduce((a,z,i)=>z.wert>Z[a].wert?i:a,0);
   return {id,oe,sa,roh,zeilen:Z,vor,frost:frostWoche(f)}}
@@ -1874,25 +1875,19 @@ function lagerBasis(l){
 }
 // Ein Weinskandal drückt alle Preise, eine Mode im Ausland hebt eine Sorte. S.lage={typ,f,rest,sorte}.
 function lageF(l){const g=S.lage; return !g?1:g.typ==='mode'?(stamm(l.sorte)===g.sorte?g.f:1):g.f}
-// Seit 14.5.4 (Entscheidungen 24, 38, 44 und 49, Annahmen 12 bis 14 und 35 bis 37 im Bauplan 14.5): Wert je Flasche ohne Flaschenreife, Markt und Sekt-Faktor.
-// Listenpreis der Weinstufe (STUFEN.preis) mal Grundpreis der Sorte (SORTE_PREIS, auch für die Spitzenlage) mal Qualitätsfaktor (QUAL_PREIS_AB plus QUAL_PREIS_JE
-// je Punkt, 50 Punkte sind der Listenpreis) mal Grand Cru (pflegePreis nach l.pfl) mal Öchsle-Zuschlag (oePreisF), dazu wie bisher die Sterne (bis 14.5.4 auch anspruchF).
-// w braucht qp, oe, sorte, pfl und sekt, also einen Posten oder die Werte eines Weinbergs (leseWert).
-const qualPreisF=qp=>QUAL_PREIS_AB+QUAL_PREIS_JE*(qp||0);
+// Wert je Flasche ohne Flaschenreife, Markt und Sekt-Faktor. Seit 17.6.3.2 nach Teil 2 Abschnitt 4 (Maiks Entscheidungen 1 bis 3 vom 27.11.2026, Bauplan 17.6.3
+// Annahmen 2 bis 5): Flaschenpreis des Weinstils (PREIS17.flasche, der Sekt seinen eigenen) mal Reife-Faktor aus dem Reife-Treffer (w.rt, ohne 100) mal
+// Qualitätsfaktor aus den Punkten (w.qp) mal Anschnitt (w.anQ, ohne 1), höchstens PREIS17.qual.max. Dazu wie bisher Sorte, Sterne, Medaillen- und Sekt-Punkte
+// und der Jahrhundertwein. Weg seit 17.6.3.2: Listenpreis STUFEN.preis, qualPreisF (0,5 plus 0,01 je Punkt), Grand Cru (pflegePreis) und der Öchsle-Zuschlag
+// über der Schwelle (oePreisF, oeUeber, oeSchwelle, oeTraube), der Durchfall-Abschlag ist seit 17.6.2.1 weg.
+// w braucht qp, rt, sorte und sekt, dazu anQ, medP, sektP und jh, wenn es sie gibt, also einen Posten oder die Werte einer Lese (leseWert).
 const sortePreisF=id=>SORTE_PREIS[rolleK(id)]||1;
-// Schwelle der Weinstufe für den Öchsle-Zuschlag: die Tabelle R().min, seit 17.4.3 auch beim Eiswein (bis dahin EIS_OE_SCHWELLE, Annahme 37). Federweißer und Sekt haben keine (Annahme der Bau-Sitzung).
-const oeSchwelle=st=>st==='feder'||!st?null:R().min[st];
-// Grad über der Schwelle, ohne Deckel (die Jury nahm ihn von 14.5.7 bis 17.6.2.3 mit OE_JURY_MAX), beim Sekt 0.
-// Seit dem Nachtrag zu 14.7.1 (Maik 25.11.2026, "Zucker hebt den Preis nicht"): Es zählen nur die Öchsle der Trauben vor dem Zuckern (oeTraube),
-// im Preis (oePreisF), bis 17.6.2.3 auch bei der Jury (juryTeile). Grund (Maik): Reife kommt aus dem Wetter, Zuckern darf sich nicht lohnen.
-// oeTraube zählt nie mehr als die Öchsle von heute, so drückt Wasser den Zuschlag weiter, Zucker hebt ihn nie. Ohne Zucker (auch die Werte eines Weinbergs) ist es w.oe wie bisher.
-const oeTraube=w=>w.oeT!=null?Math.min(w.oe||0,w.oeT):(w.oe||0);
-const oeUeber=(st,w)=>{const s=w.sekt?null:oeSchwelle(st); return s==null?0:Math.max(0,Math.round(oeTraube(w))-s)};
-const oePreisF=(st,w)=>1+Math.min(OE_PREIS_MAX,OE_PREIS_JE*oeUeber(st,w));
-// Von 14.5.6 bis 17.6.2.1: durchgefallen beim Weinprüfer (w.durch) DURCH_PREIS (0,25) weniger, das Durchfallen gibt es nicht mehr.
+const flaschenPreis=(st,w)=>PREIS17.flasche[w&&w.sekt?'sekt':st];
+const reifePreisF=w=>PREIS17.reifeAb+(1-PREIS17.reifeAb)*(w.rt==null?100:w.rt)/100;
+const qualPreisF=w=>Math.min(PREIS17.qual.max,(PREIS17.qual.ab+PREIS17.qual.je*(w.qp||0))*(w.anQ||1));
 // Seit 14.5.7: Punkte eigen am Wein (Medaillen w.medP, Sekt w.sektP) mit PUNKT_PREIS je Punkt, der Jahrhundertwein JH_PREIS mehr (Maik 25.11.2026, Frage 3).
 const jhPreisF=(st,w)=>w.jh&&!w.sekt&&(st==='tba'||st==='eis')?1+JH_PREIS:1;
-function weinWert(st,w){return STUFEN[st].preis*sortePreisF(w.sorte)*qualPreisF(w.qp)*(1+pflegePreis(w.pfl))*oePreisF(st,w)*sternF(w.sorte)
+function weinWert(st,w){return flaschenPreis(st,w)*reifePreisF(w)*qualPreisF(w)*sortePreisF(w.sorte)*sternF(w.sorte)
   *(1+((w.medP||0)+(w.sektP||0))*PUNKT_PREIS)*jhPreisF(st,w)}
 // Seit 14.7.6 (Annahme 24): preisBei rechnet mit dem Tagespreis m, preis mit S.markt wie bisher, listenPreis ohne Tagespreis (m=1).
 function preisBei(l,m){
@@ -2669,8 +2664,8 @@ const hinterOffen=()=>frei('hintertuer');
 // Seit 13.7.8 (Entscheidung 12, Maik 22.11.2026): Zucker hebt das Öchsle höchstens bis zum Deckel des Weinbergs, aus dem die Trauben kommen (deckel der Sorte, wie er gerade steht).
 // ZUCKER_MAX bleibt die zweite Grenze. zuckerOe rechnet das Öchsle nach n Prozent Zucker, zuckerBis gibt die meisten Prozent, die noch gehen (0 heißt gesperrt).
 const zuckerOe=(l,n)=>Math.min(OE_MAX,Math.round(l.oe*(1+n/100)));
-// Seit dem Nachtrag zu 14.7.1: Beim ersten Zuckern merkt sich der Posten die Öchsle davor (l.oeT, gezählt über oeTraube beim Öchsle-Zuschlag).
-function zuckerDazu(l,n){if(l.oeT==null) l.oeT=l.oe; l.oe=zuckerOe(l,n); l.zucker=(l.zucker||0)+n}
+// Vom Nachtrag zu 14.7.1 bis 17.6.3.2 merkte sich der Posten beim ersten Zuckern die Öchsle davor (l.oeT) für den Öchsle-Zuschlag, den es nicht mehr gibt.
+function zuckerDazu(l,n){l.oe=zuckerOe(l,n); l.zucker=(l.zucker||0)+n}
 function zuckerBis(l){const D=deckel(l.sorte); let n=0; while(n<ZUCKER_MAX-(l.zucker||0)&&zuckerOe(l,n+1)<=D) n++; return n}
 const maniText=l=>[l.zucker?`gezuckert (+${l.zucker}\u00a0%)`:'',l.wasser?`gewässert (+${l.wasser}\u00a0%)`:''].filter(Boolean).join(' und ');
 // Seit 14.5.2 (Entscheidungen 18, 21, 35 und 45, Annahmen 1 bis 5): Qualität je Weinberg von 0 bis 100 aus vier Bausteinen, für alle Weinberge einzeln.
@@ -2687,7 +2682,7 @@ function qualTeile(id,v){const f=Object.assign({},S.felder[id]||{},v||{}), pfleg
 const qualWb=id=>qualTeile(id).q;
 // Schmiergeld für den Beamten: ein Anteil vom Wert des Weins, mindestens SCHMIER_MIN.
 const schmierVon=w=>Math.max(SCHMIER_MIN,Math.round(w*SCHMIER_ANTEIL/100)*100);
-function schmier(l,st){return schmierVon(l.liter*STUFEN[st].preis*qualPreisF(l.qp))} // seit 14.5.2 mit der Qualität des Weins (l.qp), seit 14.5.4 mit dem Qualitätsfaktor
+function schmier(l,st){return schmierVon(l.liter*PREIS17.flasche[st]*qualPreisF(l))} // seit 14.5.2 mit der Qualität des Weins (l.qp), seit 14.5.4 mit dem Qualitätsfaktor, seit 17.6.3.2 mit Flaschenpreis und Qualitätsfaktor aus Teil 2
 /* ---- Version 10.0: Amtszeit und Wahl (Spielende, Paket 1) ---- */
 // S.amt gibt es ab dem Monat, in dem der Spieler Präsident wird: seit (Monat des Amtsantritts als monatNr), stimm (Stimmung im Verband, Kommazahl 0 bis 100),
 // marke (so viel braucht es am Wahltag), wahl (Monat der nächsten Wahl), im (1 im Amt, 0 abgewählt), zeit (laufende Amtszeit), siege (gewonnene Wahlen),
