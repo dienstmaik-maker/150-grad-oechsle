@@ -845,10 +845,10 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .wbreihe .wbkv{margin-bottom:3px}
 .wbfakt>.breit{grid-column:1/-1}
 .wbmehr{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
-/* Seit 17.3.3.1 (Weinbergkarte A, weinberg.html und entwurf.css Teil 3 .bfreihe): Dünger-Balken unten im Bild, zugeklappt eine Zeile Öchsle,
+/* Seit 17.3.3.1 (Weinbergkarte A, weinberg.html und entwurf.css Teil 3 .bfreihe): zugeklappt eine Zeile Öchsle und der Dünger-Balken (bis 17.3.8.5 unten im Bild),
    aufgeklappt fünf gleich lange Balken mit dem Knopf rechts daneben (Spalte 112), darunter klein der Rest. Farben aus der Stilfibel. */
-.wbduenger{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:5px;padding:12px 6px 6px;background:linear-gradient(rgba(30,15,5,0),rgba(30,15,5,.82) 45%);font:600 13px/1 var(--schrift);color:var(--f-hell);text-align:left;pointer-events:none}
-.wbduenger .wbbar{min-width:0;height:9px}.wbduenger b{flex:none;font-weight:700}
+/* Seit 17.3.8.5 (Maik 01.12.2026): der Dünger-Balken steht neben dem Bild unter der Öchsle-Zeile, nicht mehr unten im Bild. */
+.wbdue{gap:6px}.wbdue>b,.wbdue>.zahl{font-size:14px}.wbdue>.wbbar{min-width:0;height:10px}
 .wbzz{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbreihe5{display:grid;grid-template-columns:40px minmax(0,1fr) 112px;column-gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(120,80,40,.22)}
 .wbreihe5>img{width:40px;height:40px}

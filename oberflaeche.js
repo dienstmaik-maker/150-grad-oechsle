@@ -1474,9 +1474,10 @@ function wbZustand(id){const f=S.felder[id], m=S.monat;
 function wbZuZeile(id){const f=S.felder[id];
   if(!wbOeAn(id)) return `<div class="wbunter wbzz">${wbZustand(id)}</div>`;
   const O=wbOe(id); return `<div class="wbunter wbzz"><b class="zahl">${f.oe}°</b>${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?` · ${O.t}`:''}</div>`}
-// Dünger-Balken unten im Bild (Weinbergkarte A): immer zu sehen, rot wie der rote Hinweis, gelb, sobald "Düngen nötig" gilt (dieselben Grenzen wie der Hinweis).
+// Dünger-Balken (Weinbergkarte A): zugeklappt immer zu sehen, rot wie der rote Hinweis, gelb, sobald "Düngen nötig" gilt (dieselben Grenzen wie der Hinweis).
+// Seit 17.3.8.5 (Maik 01.12.2026, "Der gehört natürlich daneben, nicht ins Bild rein"): rechts neben dem Bild unter der Öchsle-Zeile statt unten im Bild.
 const wbDuengKl=id=>wbDuengRot(id)?'rot':wbDuengNoetig(id)?'gelb':'';
-const wbImBild=id=>{const f=S.felder[id]; return f.reben?`<span class="wbduenger"><b>${WB_TEXT.dueng}</b>${wbBalken(f.boden,wbDuengKl(id))}<b>${f.boden} %</b></span>`:''};
+const wbDuengZeile=id=>{const f=S.felder[id]; return f.reben?`<div class="wbal wbdue"><b>${WB_TEXT.dueng}</b>${wbBalken(f.boden,wbDuengKl(id))}<b class="zahl">${f.boden} %</b></div>`:''};
 // Graue Info-Zeile (Entscheidungen 13, 14 und 21): Leute draußen mit 🧑‍🌾, der Weingut-Manager mit Timos Mitarbeiter-Symbol, sonst das Zeichen am Satzanfang.
 function wbInfo(t,wer,kl){if(!t) return ''; const s=String(t), m=/^([^\p{L}\d<(„"]+)\s+/u.exec(s), rest=m?s.slice(m[0].length):s;
   // Seit 16.2.6: Leute draußen mit Timos Erntehelferin (Bild 41) statt 🧑‍🌾.
@@ -1520,12 +1521,12 @@ function wbFakten(id){const f=S.felder[id], so=SORTEN[id], m=S.monat, F=WB_TEXT.
 // links das Bild über die ganze Höhe mit ⤢ (ein Tipp öffnet das Vollbild, AKT.vollbild), rechts Titel und Unterzeile je einzeilig, Hinweis und ein Hauptwert,
 // unten die Lasche. Bild, Text und Lasche haben eigene Tippflächen: Text und Lasche klappen auf, das Bild nicht. o.unter (bis 17.3.1 immer sichtbar unter dem Kopf)
 // steht seitdem oben im aufgeklappten Teil, damit die Höhe fest bleibt (Annahme im Stand). o.aufbar: gesperrt, aber aufklappbar (Leute, Stilfibel "Gesperrt").
-// o.imBild liegt unten im Bild (zum Beispiel ein Balken). Ohne Inhalt zum Aufklappen gibt es keine Lasche. Kennungen (id, iId) bleiben wie bisher.
+// Ohne Inhalt zum Aufklappen gibt es keine Lasche. Kennungen (id, iId) bleiben wie bisher.
 function wbKarte(id,titel,klein,kopf,auf,o={}){
   const iId=o.iId||'feld_'+id, zu=(!o.gesperrt||o.aufbar)&&!!(auf||o.unter), offen=zu&&wbAuf(id), b=wbKBild(id,o);
   const tip=zu?` data-a="${o.textA||'karte'}" data-id="${o.textId??id}" role="button" aria-expanded="${offen}"`:'';   // o.textA und o.textId seit 17.3.7.1: eigener Befehl für den Text (Gebietswahl)
-  const bild=b?`<button class="wbbild" data-a="vollbild" data-bild="${b}" data-titel="${esc(o.bildTitel||titel)}" aria-label="Bild von ${esc(titel)} groß ansehen" style="background-image:url(${b})">${o.imBild||''}<i class="wblupe" aria-hidden="true">⤢</i></button>`
-    :`<div class="wbbild leer">${o.imBild||''}</div>`;
+  const bild=b?`<button class="wbbild" data-a="vollbild" data-bild="${b}" data-titel="${esc(o.bildTitel||titel)}" aria-label="Bild von ${esc(titel)} groß ansehen" style="background-image:url(${b})"><i class="wblupe" aria-hidden="true">⤢</i></button>`
+    :`<div class="wbbild leer"></div>`;   // o.imBild (Balken unten im Bild) gab es von 17.3.3.1 bis 17.3.8.5
   return `<section class="card fen wbk${o.kl?' '+o.kl:''}${o.gesperrt?' gesperrt':''}${offen?' auf':''}" id="wb_${id}"><i class="pin"></i>
     <div class="wbkopf">${bild}<div class="wbtext"${tip}><h3>${titel}<small>${klein||''}</small></h3>${kopf}</div>
       ${o.ohneI?'':`<button class="fi" data-a="bInfo" data-id="${iId}" aria-label="Erklärung zu ${esc(o.iName||'')}"><i>i</i></button>`}</div>
@@ -1677,7 +1678,7 @@ function vBerg(){
     const kl=[kannLesen&&wagnisChance(id)!=null&&chanceZeige(wagnisChance(id))&&`🎲 Warten: Chance ${chanceZeige(wagnisChance(id))}${chanceRat(wagnisChance(id))?`, der alte Winzer würde ${chanceRat(wagnisChance(id))}`:''}`,
       ausdOffen(id)&&!autoAusd(id)&&AUSD_LINKS.replace('{kosten}',eur(ausdKosten(id))).replace('{m}',`${Math.round(AUSD_MENGE*100)} %`).replace('{qp}',AUSD_QP)].filter(Boolean);
     const auf=I.join('')+wbReihen(id,kn)+wbFakten(id)+kl.map(x=>`<div class="wbklein">${x}</div>`).join('')+(K.length?`<div class="wbkn">${K.join('')}</div>`:'');
-    h+=wbKarte(id,titel,klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`+wbZuZeile(id),auf,{iName:so.name,imBild:wbImBild(id),bildTitel:`${S.rollen?titel+', ':''}${so.name}`});
+    h+=wbKarte(id,titel,klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`+wbZuZeile(id)+wbDuengZeile(id),auf,{iName:so.name,bildTitel:`${S.rollen?titel+', ':''}${so.name}`});
   }
   h+=zu; zu='';
   // Seit 16.1.5 (Entscheidungen 2 und 10): Die Fenster Einsatzplan, Düngung und Übersicht sind weg. Der Einsatzplan steht unter "Mehr" auf der Sorten-Karte
