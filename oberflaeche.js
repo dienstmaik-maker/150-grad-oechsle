@@ -1444,13 +1444,13 @@ function wbStufe(st,z,SW,N,fmt){if(st>=N.length-1) return {p:100,t:wbT(WB_TEXT.t
 // Öchsle: erreichte Weinstufe nach den Öchsle, nächste Stufe, die diese Sorte erreichen kann (Beeren- und Trockenbeerenauslese nur mit Edelfäulnis wie in der Lese-Hilfe),
 // das Siegel der erreichten Stufe ab Qualitätswein (Entscheidung 15), Eiswein in Platin, wenn er möglich ist.
 // Seit 16.1.7 (Maik 25.11.2026): Das Siegel zeigt die Stufe aus besteJetzt, also dieselbe Rechnung wie Lese-Hilfe und Anmeldung, nicht nur die Öchsle. Der Text "noch X° bis …" bleibt die Öchsle-Angabe.
-const WB_OE=['tafel','qba','kab','spat','aus','ba','tba'];
+const WB_OE=['tafel','kab','spat','aus','ba','tba']; // seit 17.4.3 ohne Qualitätswein
 // Seit 17.4.2.7: Die Wochen rechnen die Öchsle mit Kommastellen (wendeWoche), gezeigt und verglichen wird gerundet wie beim Lesen (feldQ).
 function wbOe(id){const f=S.felder[id], M=R().min, oe=Math.round(f.oe), darf=s=>(s!=='ba'&&s!=='tba'||f.edel)&&rolleDarf(id,s);
   let st=null; for(const s of WB_OE) if(oe>=M[s]&&darf(s)) st=s;
   const next=WB_OE.find(s=>darf(s)&&M[s]>oe&&M[s]<=oeGrenze(id)), g=n=>wbT(WB_TEXT.grad,{n});
   const t=next?(st?wbT(WB_TEXT.bis,{st:STUFEN[st].name,n:g(M[next]-oe),next:STUFEN[next].name}):wbT(WB_TEXT.unter,{n:g(M[next]-oe),next:STUFEN[next].name})):st?wbT(WB_TEXT.top,{st:STUFEN[st].name}):'';
-  const b=besteJetzt(f).best, sg=b&&(b==='eis'||STUFEN[b].rang>=STUFEN.qba.rang)?b:null;
+  const b=besteJetzt(f).best, sg=b&&(b==='eis'||STUFEN[b].rang>=STUFEN.kab.rang)?b:null;
   return {t,sg,p:Math.min(100,oe/1.5)}}
 // Seit 16.1.7 (Maik 25.11.2026): "Düngen nötig" ab einem Jahresschnitt des Bodens unter der ersten Stufe von VERLUST (darunter steigt das Rebensterben), rot unter DUENG_ROT, statt der eigenen 80 %. Dünger-Balken rot wie der rote Hinweis.
 const wbDuengNoetig=id=>bodenSchnitt(id)<VERLUST[0][0], wbDuengRot=id=>bodenSchnitt(id)<DUENG_ROT;
@@ -2165,7 +2165,7 @@ function vStadt(){
       klein:A.einH,unter:kKn(lohnKnoepfe('helfer')),kl:'leutek',sym:`<img src="bilder/${LEUTE_BILD.helfer}" alt="">`,bild:lb('helfer'),bildArt:la('helfer'),
       z:wbKv('Angestellt',S.helfer)+wbKv('Gebraucht',helferBedarf(),fe.helfer?'rot':'')+wbKv(A.leistung,`${rbn(lei)} von ${rbn(bed)} Reben`,lei<bed?'rot':''),
       k:wbKv('Lohnkosten im Monat',eur(lohnSumme('helfer')))+wbKv('Vermittlung',eur(VERMITTLUNG)),
-      i:`${helferRegel()}. Eine Erntemaschine im Einsatz deckt ${MASCH_HELFER} Hektar ab, ein Vollernter ${VOLL_HELFER}. Das gilt nur mit Fahrern: Die Erntemaschine braucht ${MASCH.klein.fahrer}, der Vollernter ${MASCH.gross.fahrer}, gefahren wird von deinen Erntehelfern. Düngerstreuer und Laubschneider brauchen je ${MASCH.duenger.fahrer}, sie bekommen ihre Fahrer erst nach den Erntemaschinen. Trauben mit Edelfäulnis liest man von Hand, dafür brauchst du je ${rbn(HAND_REBEN)} Reben des Felds einen Erntehelfer${ALLEIN_HA?`, die ersten ${rbn(alleinReben())} liest deine Familie`:''}, sonst liest die Maschine und es gibt höchstens Qualitätswein. Pflanzen kannst du nur so viel, wie deine Leute schaffen. Bei der Lese leistet eine abgenutzte Maschine weniger. ${amtI}${aufgabeAktiv('helfer')?` Dein ${WM} stellt zum Angebot des Monats ein, entlassen musst du selbst. Nur die Helfer für die Handlese schickt er nach der Lese wieder heim.`:''}`});
+      i:`${helferRegel()}. Eine Erntemaschine im Einsatz deckt ${MASCH_HELFER} Hektar ab, ein Vollernter ${VOLL_HELFER}. Das gilt nur mit Fahrern: Die Erntemaschine braucht ${MASCH.klein.fahrer}, der Vollernter ${MASCH.gross.fahrer}, gefahren wird von deinen Erntehelfern. Düngerstreuer und Laubschneider brauchen je ${MASCH.duenger.fahrer}, sie bekommen ihre Fahrer erst nach den Erntemaschinen. Trauben mit Edelfäulnis liest man von Hand, dafür brauchst du je ${rbn(HAND_REBEN)} Reben des Felds einen Erntehelfer${ALLEIN_HA?`, die ersten ${rbn(alleinReben())} liest deine Familie`:''}, sonst liest die Maschine und es gibt höchstens Tafelwein. Pflanzen kannst du nur so viel, wie deine Leute schaffen. Bei der Lese leistet eine abgenutzte Maschine weniger. ${amtI}${aufgabeAktiv('helfer')?` Dein ${WM} stellt zum Angebot des Monats ein, entlassen musst du selbst. Nur die Helfer für die Handlese schickt er nach der Lese wieder heim.`:''}`});
     // Drinnen
     const lbd=lagerBedarf();
     h+=sKarte('lagerarb',nm('lagerarb'),kHin(...(fe.lagerarb?['rot',fehlt('lagerarb')]:['gruen',A.genug]))+kz_('lagerarb')+kBal(A.gebraucht,lbd?Math.min(100,S.lagerarb/lbd*100):100,fe.lagerarb?'rot':'',`${S.lagerarb} von ${lbd}`),
@@ -2198,7 +2198,7 @@ function kompLotZeile(l){const id=kompLotId(l); return id?`<div class="kv"><span
 // Gleiche Jahrgänge und Stufen bleiben eigene Zeilen, weil buchDetail, Verkauf und Spielführer je Wein arbeiten (Design entschieden). Platzhalter, Wortlaut in Meilenstein 17.
 const WK_BILD={menge:'weinkarte-menge',sekt:'weinkarte-sekt',spitze:'weinkarte-spitze'};
 const wkBild=(id,ls)=>WK_BILD[(SORTEN[id]||{}).rolle]||(ls.some(l=>l.sekt)?WK_BILD.sekt:SORTEN[id].farbe==='rot'?WK_BILD.spitze:WK_BILD.menge);
-const wkSg=st=>st&&STUFEN[st]&&(st==='eis'||STUFEN[st].rang>=STUFEN.qba.rang)?st:null;
+const wkSg=st=>st&&STUFEN[st]&&(st==='eis'||STUFEN[st].rang>=STUFEN.kab.rang)?st:null; // seit 17.4.3 ab Kabinett, gleich wie vorher ab Qualitätswein
 const wkSiegel=(st,kl)=>wkSg(st)?`<img class="${kl||'wksg'}" src="bilder/siegel-${st}.webp" alt="${STUFEN[st].name}">`:'';
 const weinLager=()=>S.lots.filter(l=>l.status!=='trauben').slice().sort(BSORT_F.dringend);
 const wkGruppen=ls=>{const G=new Map(); for(const l of ls){if(!G.has(l.sorte)) G.set(l.sorte,[]); G.get(l.sorte).push(l)} return [...G]};

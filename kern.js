@@ -99,8 +99,9 @@ const feldId=f=>weinberge().find(id=>S.felder[id]===f);
 // Seit 13.3.2: Freischaltung nach Rang (FREI) und welche Stufen eine Sorte nach ihrer Rolle machen darf (WEIN_ROLLE).
 const freiAb=k=>(FREI[k]||{r:0}).r;
 // Seit 14.6.2: Rang eines Weins, auch für Beerenauslese, Eiswein und Trockenbeerenauslese über ihren Weg (STUFE_WEG). stufeFreiAb ist der früheste Rang.
-const stufeFrei=st=>FREI['wein_'+st]?frei('wein_'+st):(STUFE_WEG[st]||[]).some(k=>frei(k));
-const stufeFreiAb=st=>FREI['wein_'+st]?freiAb('wein_'+st):Math.min(...(STUFE_WEG[st]||[]).map(freiAb));
+// Seit 17.4.3 jede Weinstufe über ihren Schlüssel wein_ (Annahme 9), bis dahin Beerenauslese, Eiswein und Trockenbeerenauslese über ihren Weg (STUFE_WEG).
+const stufeFrei=st=>frei('wein_'+st);
+const stufeFreiAb=st=>freiAb('wein_'+st);
 // Seit 13.3.4 mit Abstand (ab Jahre nach dem Aufstieg in den Rang r, genau auf den Monat) und Ende (bis).
 // Seit 14.4.2 (Grundsatz der drei Sorten): am Rang (r), verdient (tat, S.taten) oder als Ereignis (ev mit r und ab). Pflegestufe (pfl) und Fläche (ha) sind weg.
 // Ein Eintrag mit Tat und Ereignis (der Export) ist frei, sobald eins davon gilt. Einen Abstand ohne ev haben nur noch die Manager (Annahme 28).
@@ -131,7 +132,8 @@ function freiBote(Z){const B=S.freiBote=S.freiBote||{}; for(const k of Object.ke
 // Seit 14.4.2: Taten, die nicht an einem Handgriff hängen. Sekt zählt, sobald die erste Flasche fertig im Sektkeller liegt (Annahme 19), jeden Monat vor dem Winzerboten geprüft.
 // Seit 14.4.2: Die eigene Weinhandlung ist ein Ereignis (FREI.laden). Eigener Name, weil es in manchen Funktionen eine Variable frei gibt.
 const ladenFrei=()=>frei('laden');
-function tatenMonat(){if(!tatDa('sekt')&&S.lots.some(l=>l.sekt&&(l.status==='flasche'||l.status==='hefe'&&sektFertig(l)))) tatMerk('sekt')}
+function tatenMonat(){if(tatDa('qba')&&!tatDa('wein1')) S.taten.wein1=S.taten.qba; // Stände aus 17.4.1 und 17.4.2: die alte Tat der Kellerhelfer
+  if(!tatDa('sekt')&&S.lots.some(l=>l.sekt&&(l.status==='flasche'||l.status==='hefe'&&sektFertig(l)))) tatMerk('sekt')}
 // Seit 13.5.1: Stufen der Erntehelfer und Lagerarbeiter (S.leuteSt). Die höchste freie Stufe zählt, sie bringt die fehlenden mit und fällt nie zurück.
 // Mit Stufe 1 kommt der erste Mensch der Gruppe, wenn noch keiner da ist: eingestellt ohne Vermittlung, Lohn wie das Angebot des Monats.
 const LEUTE_K=['helfer','lagerarb'];
@@ -188,7 +190,7 @@ function ausduennen(id){const f=S.felder[id]; zahle(ausdKosten(id)); f.ausd=S.ja
 // (weg_eigen, weg_tba), der Eiswein nicht, er hängt am Frost. Seit 14.7.4 (Annahmen 13 und 18) ist die Nachfrage die Stellung Chefsache im Einsatzplan:
 // gefragt wird nur bei Weinbergen, deren Laubschnitt oder Ausdünnen nicht auf Automatik läuft (autoLaub, autoAusd). Dieselbe Rechnung (sommerLohnt) nimmt die Automatik.
 // Einmal "ohne" gewählt, fragt das Spiel in diesem Monat nicht mehr (S.sommerGefragt). Meisterprüfung ohne Nachfrage (SOMMER_FRAGE).
-const stufeRangDarf=st=>FREI['wein_'+st]?frei('wein_'+st):st==='ba'?frei('weg_eigen'):st==='tba'?frei('weg_tba'):false;
+const stufeRangDarf=st=>!!FREI['wein_'+st]&&frei('wein_'+st); // seit 17.4.3 ohne Wege
 const naechsteStufe=(id,q)=>REIHE.find(st=>st!=='eis'&&rolleDarf(id,st)&&stufeRangDarf(st)&&ANSPRUCH[st]>q)||null;
 // Bringt die Arbeit (art 'laub' oder 'ausd') diesem Weinberg die nächste Weinstufe, die der Rang erlaubt? Dann {vor, q, st}, sonst null.
 function sommerLohnt(id,art){const vor=qualWb(id), q=qualTeile(id,{[art]:S.jahr}).q, st=naechsteStufe(id,vor); return st&&q>=ANSPRUCH[st]?{vor,q,st}:null}
@@ -1647,7 +1649,7 @@ const urteilNr=(l,st)=>Math.max(0,weinberge().indexOf(l.sorte))*20+REIHE.indexOf
 const urteil=(l,st,p)=>fest(URTEIL_THEMA,urteilNr(l,st),l.jahrgang,0)<p;
 // Herabstufen (Annahme 17): die höchste Stufe unter der angemeldeten, die Öchsle und Qualität sicher hergeben, Leseart, Edelfäulnis und gefrorene Trauben außen vor.
 // Bei höchstens 9 fehlenden Punkten genau eine Stufe tiefer, Beerenauslese und Eiswein werden Auslese, die Trockenbeerenauslese wird Beerenauslese.
-const HERAB_REIHE=['tafel','qba','kab','spat','aus','ba','tba'];
+const HERAB_REIHE=['tafel','kab','spat','aus','ba','tba']; // seit 17.4.3 ohne Qualitätswein
 function herabStufe(l,st){const top=st==='eis'?HERAB_REIHE.indexOf('aus')+1:HERAB_REIHE.indexOf(st);
   for(let i=top-1;i>=0;i--){const s=HERAB_REIHE[i]; if(rolleDarf(l.sorte,s)&&(l.oe||0)>=mindest(s)&&!anspruchFehlt(s,l.qp)) return s} return 'tafel'}
 // Ansehen bei der Anmeldung (Entscheidung 25): Grundwert der Weinstufe plus ansZuschlag, mit Presse PRESSE_ERFOLG mal der Grundwert (Annahme 19).
@@ -1843,7 +1845,7 @@ kompWissen('maschine','gefahr','Maschinenschaden',()=>`Ein Schaden kostet eine M
 kompWissen('helferweg','gefahr','Erntehelfer über alle Berge',()=>`Trifft nur, wer einem Erntehelfer höchstens ${eur(lohnF(LOHN_BILLIG))} im Monat zahlt. Dann verschwindet der billigste Helfer über Nacht und nimmt 5 bis 10 % aus der Kasse mit, mindestens ${eur(2000)} und höchstens ${eur(30000)}.`);
 kompWissen('regeln','stufe','Reifezeit und Regeln',()=>{
   const so=R().sorten, reife=f=>so.map(id=>`${SORTEN[id].name} ${f(SORTEN[id].minL)} Monate`).join(', ');
-  return `<b>⏳ Reifezeit in der Flasche bis zum Verkauf</b><br>Tafel- und Qualitätswein: 2 Monate.<br>Kabinett bis Trockenbeerenauslese: ${reife(x=>Math.max(1,x-(S.keller||0)))}.<br>Eiswein: ${reife(x=>Math.max(1,Math.round(x*1.5)-(S.keller||0)))}.${S.keller?`<br>Dein ausgebauter Keller kürzt das schon um ${S.keller} ${S.keller===1?'Monat':'Monate'}.`:''}`
+  return `<b>⏳ Reifezeit in der Flasche bis zum Verkauf</b><br>Tafelwein: 2 Monate.<br>Kabinett bis Trockenbeerenauslese: ${reife(x=>Math.max(1,x-(S.keller||0)))}.<br>Eiswein: ${reife(x=>Math.max(1,Math.round(x*1.5)-(S.keller||0)))}.${S.keller?`<br>Dein ausgebauter Keller kürzt das schon um ${S.keller} ${S.keller===1?'Monat':'Monate'}.`:''}`
     +`<br><br><b>📜 Gut zu wissen</b><br>Jeder Wein liegt mindestens einen Monat im Fass, höchstens sieben.<br>Ab Kabinett und beim Eiswein darfst du erst im Januar nach der Lese anmelden.<br>Überreife Trauben bringen 5° mehr Öchsle.<br>${edelRegel()}.${S.rollen?'':' Am häufigsten trifft sie die Sorte, die am besten ins Gebiet passt.'} Dann gibt es von dem Feld kein Kabinett und keine Spätlese mehr.<br>Kälteeinbruch im November: im Schnitt jedes vierte Jahr, die Vorhersage warnt meist davor.<br>${frostText()}, nur dann gibt es Eiswein.<br>Bei der Lese zeigt jede Leseart, ab wann der Wein verkaufsfertig ist.`;
 });
 // Die Edelfäulnis ist keine Gefahr, sie ist ein Gütezeichen (Maik 19.11.2026). Ihre Seite steht deshalb bei den Stufen.
@@ -2649,7 +2651,7 @@ function aufgaben(){
   const of=maschOhneFahrer().filter(x=>mTyp(x).leute==='helfer').length;
   if(maschOhneFahrer().some(x=>mTyp(x).leute==='lagerarb')) A.push({t:'🍾 Die Abfüllanlage steht still, es fehlt ein Kellermensch',tab:'stadt',sub:'arbeit'});
   if(of&&!fehlText()) A.push({t:`🚜 ${of===1?'Eine Maschine steht':of+' Maschinen stehen'} still, es ${fahrerFehlen()===1?'fehlt ein Fahrer':'fehlen '+fahrerFehlen()+' Fahrer'}`,tab:'stadt',sub:'arbeit'});
-  for(const id of weinberge()){const f=S.felder[id]; if(f.menge>0&&!f.gelesen&&handFehlt(f)) A.push({t:`✋ ${SORTEN[id].name}: für die Handlese fehlen ${handBedarf(f)-S.helfer} Erntehelfer, sonst nur Qualitätswein`,tab:'stadt',sub:'arbeit'})}}
+  for(const id of weinberge()){const f=S.felder[id]; if(f.menge>0&&!f.gelesen&&handFehlt(f)) A.push({t:`✋ ${SORTEN[id].name}: für die Handlese fehlen ${handBedarf(f)-S.helfer} Erntehelfer, sonst nur Tafelwein`,tab:'stadt',sub:'arbeit'})}}
   for(const l of S.lots) if(l.status==='trauben') A.push(kellerMacht('keltern')&&l.liter<=S.fassraum-fassBelegt()+(aufgabeAktiv('fass')?Infinity:0)?{t:`${SORTEN[l.sorte].name}-Trauben: deine Kellerleute keltern beim Weiterblättern`,tab:'gut',sub:'keller',ruhig:1}:kellerTeil().has(l.id)?{t:`${SORTEN[l.sorte].name}-Trauben: der Fassraum reicht nicht, deine Kellerleute keltern beim Weiterblättern nur, was passt`,rot:1,tab:'gut',sub:'keller'}:{t:`${SORTEN[l.sorte].name}-Trauben müssen diesen Monat gekeltert werden`,rot:1,tab:'gut',sub:'keller'});
   // Seit 13.5.8: Sekt von Hand, bis Lagerarbeiter Stufe 3.
   for(const l of S.lots) if(l.status==='sektTr') A.push(kellerMacht('sekt')?{t:`${SORTEN[l.sorte].name}-Sekt: deine Kellerleute legen ihn beim Weiterblättern in den Sektkeller`,tab:'gut',sub:'keller',ruhig:1}:{t:`${SORTEN[l.sorte].name}-Sekt muss diesen Monat in den Sektkeller`,rot:1,tab:'gut',sub:'keller'});
@@ -3129,7 +3131,7 @@ function kellerFrei(k){if(S.kellerW==null) altKellerW(); if(k>=KELLER_WEIN.lengt
 // Bei jeder Anmeldung: Gibt der Wein eine neue Stufe frei, kommt der Satz für die Meldung zurück, sonst ''.
 const kellerFreiN=()=>KELLER_WEIN.filter((w,k)=>kellerFrei(k)).length;
 // Seit 14.4.2: Die erste Anmeldung als Qualitätswein oder höher ist die Tat qba (Kellerhelfer keltern), Annahme der Bau-Sitzung.
-function kellerWein(l,st){if(!l||l.sekt||!STUFEN[st]) return ''; if(STUFEN[st].rang>=STUFEN.qba.rang) tatMerk('qba'); const K=S.keller||0, vor=kellerFreiN(); S.kellerW=Math.max(S.kellerW,STUFEN[st].rang); const nach=kellerFreiN();
+function kellerWein(l,st){if(!l||l.sekt||!STUFEN[st]) return ''; if(STUFEN[st].rang>=STUFEN.tafel.rang&&S.rang>=1) tatMerk('wein1'); /* seit 17.4.3 (Frage 3, Antwort A) der erste Wein ab Tafelwein als Jungwinzer, bis dahin der erste Qualitätswein */ const K=S.keller||0, vor=kellerFreiN(); S.kellerW=Math.max(S.kellerW,STUFEN[st].rang); const nach=kellerFreiN();
   if(nach<=vor||nach<=K) return '';
   return nach>K+1?` Damit kannst du deinen Keller bis Stufe ${nach} (${KELLER_NAMEN[nach-1]}) ausbauen.`:` Damit kannst du deinen Keller ausbauen, Stufe ${K+1} (${KELLER_NAMEN[K]}).`}
 function kellerRangText(){return ` Stufe 1 (${KELLER_NAMEN[0]}) gibt es mit ${kellerMit(0)}, Stufe 2 (${KELLER_NAMEN[1]}) mit ${kellerMit(1)}, Stufe 3 (${KELLER_NAMEN[2]}) mit ${kellerMit(2)}.`}

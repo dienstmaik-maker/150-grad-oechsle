@@ -32,8 +32,8 @@ const ROLLEN_NEU=1;
 // weder auf das Öchsle im Juni noch auf die Temperatur. warm bleibt nur als Schild (gebietArt: Warm, Mitte, Kühl). Das Wetter von Jahr zu Jahr bleibt.
 // Seit 17.4.3 (Annahme 10 im Bauplan 17.4.3): die Schwellen aus Konzept 17 Teil 3 Abschnitt 3 (Kabinett 73, Spätlese 85, Auslese 105, Beerenauslese 125,
 // Trockenbeerenauslese 150, Eiswein 125), der Tafelwein ohne Schwelle, EIS_OE_SCHWELLE (110) geht darin auf. Bis 17.4.2: tafel 50, kab 75, aus 95, Eiswein ab tafel.
-// qba (60) bleibt nur bis 17.4.3.4, dann ist der Qualitätswein raus.
-const MIN_NORMAL={tafel:0,qba:60,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
+// Der Qualitätswein (qba, 60) ist seit 17.4.3.4 raus.
+const MIN_NORMAL={tafel:0,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
 // Boni je Gebiet, ohne Eintrag gilt 1 oder 0: preisF (Faktor auf jeden Preis), wettPlus (Punkte bei Wettbewerben),
 // seit 6.0 (Schritt 3) ertragF (Faktor auf die Lese-Menge) und sektPreisF (Faktor auf den Sekt-Preis). Steckbrief und Gegner rechnen sie mit (regionF).
 // Seit 13.4.1 (Bauplan 13.4, Maik 21.11.2026): jedes Gebiet hat einen Weg und genau eine Stärke und ein Problem. edelF, edelSpatF, edelAus und frost sind weg.
@@ -119,7 +119,8 @@ const STUFEN={
 // Der Deckel wirkt schon übers Öchsle (oeGrenze). Wer mehr Öchsle hat, als sein Rang erlaubt, meldet die höchste erlaubte Stufe an. Die Auslese geht seitdem mit und ohne Edelfäulnis.
 // WEIN_ROLLE: welche Stufen eine Rolle überhaupt machen darf. Die Menge-Sorte hat nie Edelfäulnis und keine Auslese, Auslese und höher gibt es nur von der Spitzen-Sorte.
 // Die Sekt-Sorte macht keinen Stillwein, nur Sekt (seit 13.3.3, sektSorte). Sorten ohne Rolle (Messläufe mit ROLLEN_NEU=0) dürfen alles.
-const WEIN_ROLLE={menge:['feder','tafel','qba','kab','spat'],sekt:[],spitze:['feder','tafel','qba','kab','spat','aus','ba','tba','eis']};
+// Seit 17.4.3 (Annahmen 8 und 12 im Bauplan 17.4.3): ohne Qualitätswein, die Sekt-Sorte macht Sekt oder bei der Lese Tafelwein aus allen Trauben.
+const WEIN_ROLLE={menge:['feder','tafel','kab','spat'],sekt:['tafel'],spitze:['feder','tafel','kab','spat','aus','ba','tba','eis']};
 // Seit 14.4.1 (Bauplan 14.4 Zeitleiste): Ereignisse. Die Weinhandlung kommt LADEN_AB bis LADEN_BIS Jahre nach dem Gutsherrn, je Partie gewürfelt. Der Export kommt ohne Medaille
 // EXPORT_SPAET Jahre nach dem Winzermeister. Die erste Auktion kommt frühestens AUK_ERST_AB und spätestens AUK_ERST_JAHRE Jahre nach dem Jungwinzer. Startwerte.
 const LADEN_AB=3, LADEN_BIS=7, EXPORT_SPAET=5, AUK_ERST_AB=2;
@@ -136,12 +137,15 @@ const LADEN_AB=3, LADEN_BIS=7, EXPORT_SPAET=5, AUK_ERST_AB=2;
 // Beerenauslese und Eiswein kommen nur über den Weg des Gebiets im Herbst (weg_eigen), die Trockenbeerenauslese nur über das Wagnis (weg_tba), dazu der fremde Weg (weg_fremd).
 // Feder-, Tafel- und Qualitätswein gelten für jede Rolle, die sie machen darf. laub_hand ist der Sommerschnitt von Hand, masch_laub nur noch die Maschine.
 // hintertuer (gebaut in 14.4.6) und presse (gebaut in 14.5) sind schon angelegt. ausduennen seit dem Nachtrag zu 14.5.2 am Gutsherrn (Annahme 32).
-const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_qba:{r:1},wein_kab:{r:2},wein_spat:{r:3},wein_aus:{r:7},weg_eigen:{r:7},weg_fremd:{r:8},weg_tba:{r:8},
+// Seit 17.4.3 (Annahme 9 im Bauplan 17.4.3): Die Wege des Gebiets sind Weinstufen am Rang, an denselben Rängen wie bisher: Beerenauslese und Eiswein mit dem
+// Verbandsvorstand (bis dahin eigener Weg, Rang 7), Trockenbeerenauslese mit dem Vizepräsidenten (bis dahin Wagnis, Rang 8). Der fremde Weg (Rang 8) fällt weg,
+// der Qualitätswein (Rang 1) auch. Die Kellerhelfer kommen mit dem ersten angemeldeten Wein als Jungwinzer (Tat wein1, Frage 3, Antwort A).
+const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_kab:{r:2},wein_spat:{r:3},wein_aus:{r:7},wein_ba:{r:7},wein_eis:{r:7},wein_tba:{r:8},
   makler:{r:1},auktion:{r:1},spende:{r:2},auktion_oft:{r:2},land:{r:3},laub_hand:{r:3},
   sorte_sekt:{r:4},sektkeller:{r:4},weinfest:{r:4},hintertuer:{r:4},ausduennen:{r:5},sorte_spitze:{r:6},botschafter:{r:6},bund:{r:7},hoffest:{r:7},kontrolle:{r:8},presse:{r:9},
   // Stufen der Leute: Erntehelfer am Rang, Lagerarbeiter Stufe 2 am Rang (Annahme 26), Stufe 1 und 3 verdient. Eine höhere Stufe bringt die fehlenden mit,
   // Leute fallen nie zurück (S.leuteSt). Namen und Arbeiten bleiben bis zur Etappe für Köpfe und Helfer, wie sie sind.
-  helfer1:{r:1},helfer2:{r:3},helfer3:{r:5},lagerarb1:{tat:'qba'},lagerarb2:{r:2},lagerarb3:{tat:'sekt'},
+  helfer1:{r:1},helfer2:{r:3},helfer3:{r:5},lagerarb1:{tat:'wein1'},lagerarb2:{r:2},lagerarb3:{tat:'sekt'},
   // Seit 14.7.2 (Bauplan 14.7, Annahmen 1 bis 3): zwei Köpfe, jede Stufe kommt genau mit ihrem Rang, ohne Abstand. Der Kellermeister ist kein Kopf mehr.
   // Die Rangmeldung nennt sie (RAENGE.neu). bote ist Platzhalter (Wortlaut in Meilenstein 17), der Winzerbote meldet Einträge ohne ab, tat und ev nicht (boteArt).
   mgr_handel1:{r:2,name:'die Handels-Managerin',bote:'🤝 Ab heute arbeitet eine Handels-Managerin für dich. Sie beliefert die Weinhandlungen, auch mit dem Federweißen.'},
@@ -160,12 +164,12 @@ const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_qba:{r:1},wein_kab:{r:2},wein
     boteEv:'🚢 Ein Händler aus dem Ausland klopft an und will deinen Wein. Der Export ist offen, er zahlt mehr, vor allem für die guten Stufen.'},
   laden:{r:5,ab:[LADEN_AB,LADEN_BIS],ev:1,name:'die eigene Weinhandlung',bote:'🏪 Ein Laden in der Stadt wird frei, und du bekommst den Schlüssel. Ab jetzt hast du eine eigene Weinhandlung, das Regal füllst du im Weinhandel.'},
   spitzenlage:{r:6,ab:10,ev:1,name:'die Spitzenlage unter dem Hammer'}};
-// Seit 14.6.2 (Prüfregel A2, Maik 25.11.2026): Weine ohne eigenen Eintrag in FREI hängen am Rang ihres Wegs, so wie es oben steht: Beerenauslese und Eiswein
+// Bis 17.4.2 (seit 14.6.2, Prüfregel A2, Maik 25.11.2026): Weine ohne eigenen Eintrag in FREI hingen am Rang ihres Wegs, so wie es oben steht: Beerenauslese und Eiswein
 // am eigenen Weg des Gebiets oder am fremden Weg, die Trockenbeerenauslese an weg_tba. Bis 14.6.1 fragte die Anmeldung nach wein_ba, wein_eis und wein_tba,
 // die es nicht gibt, und bekam "frei". Ein Schlüssel ohne Eintrag ist seit 14.6.2 gesperrt (frei in kern.js).
-const STUFE_WEG={ba:['weg_eigen','weg_fremd'],eis:['weg_eigen','weg_fremd'],tba:['weg_tba']};
+// STUFE_WEG ist seit 17.4.3 weg, jede Weinstufe hat ihren Schlüssel wein_ in FREI.
 // Wann etwas Verdientes oder ein Ereignis kommt, für freiText (Platzhalter, Wortlaut in Meilenstein 17).
-const TAT_TEXT={qba:'mit deinem ersten Qualitätswein',medaille:'mit deiner ersten Medaille bei der Landesprämierung',sekt:'mit deinem ersten eigenen Sekt'};
+const TAT_TEXT={wein1:'mit deinem ersten angemeldeten Wein als Jungwinzer',medaille:'mit deiner ersten Medaille bei der Landesprämierung',sekt:'mit deinem ersten eigenen Sekt'};
 const EV_TEXT={export:'mit deiner ersten Medaille bei der Landesprämierung, sonst irgendwann ab dem Rang {rang}',laden:'irgendwann ab dem Rang {rang}, wenn in der Stadt ein Laden frei wird',spitzenlage:'irgendwann ab dem Rang {rang}'};
 // Seit 13.5.1: Stufen der Erntehelfer und Lagerarbeiter, was sie je Stufe können, die Zeile im Winzerboten je Stufe und die kleine Geschichte des ersten Menschen der Gruppe.
 // Sie steigen von selbst auf, ohne Kauf und ohne höheren Lohn. Wortlaut seit 13.8.
@@ -180,7 +184,7 @@ const HELFER_DUENG=80;
 // Seit 14.7.4 (Annahme 22): Draußen bringt jede Stufe eine neue Arbeit, Winzergesellen den Laubschnitt, Rebmeister das Ausdünnen. Platzhalter, Wortlaut in Meilenstein 17.
 const LEUTE_ST={helfer:{name:'Erntehelfer',stufen:['Erntehelfer','Winzergesellen','Rebmeister'],kann:['lesen, düngen und schneiden, beim Schnitt halten sie nur den Stand','dazu der Laubschnitt, beim Schnitt halber Zuwachs','dazu das Ausdünnen und das Nachpflanzen, beim Schnitt fast wie du']},lagerarb:{name:'Kellerleute',stufen:['Kellerhelfer','Kellergesellen','Kellermeister'],kann:['keltern und die Maschinen warten','abfüllen und Etiketten kleben','den Sekt machen']}};
 const LEUTE_BOTE={helfer:['🧑‍🌾 Deine Erntehelfer schneiden und düngen ab jetzt jeden Weinberg auf Automatik, nur deinen Chef-Weinberg machst du selbst. Sie halten aber nur den Stand.','✂️ Aus deinen Erntehelfern sind Winzergesellen geworden: halber Zuwachs beim Schnitt, dazu der Laubschnitt auf Automatik.','🌱 Deine Rebmeister schneiden fast wie du, dünnen auf Automatik aus und pflanzen nach. Die Reben dafür kauft der Weingut-Manager.'],  // Platzhalter, Wortlaut in Meilenstein 17
-  lagerarb:['🛢️ Dein erster Qualitätswein ist angemeldet. Ab jetzt keltern deine Kellerhelfer und warten nach der Lese die Maschinen.','🍾 Aus deinen Kellerhelfern sind Kellergesellen geworden: Sie füllen ab jetzt ab und kleben die Etiketten.','🥂 Dein erster Sekt ist fertig. Ab jetzt macht dein Kellermeister den Sekt, Verfahren und Hefezeit wählst du.']};
+  lagerarb:['🛢️ Dein erster Wein ist angemeldet. Ab jetzt keltern deine Kellerhelfer und warten nach der Lese die Maschinen.','🍾 Aus deinen Kellerhelfern sind Kellergesellen geworden: Sie füllen ab jetzt ab und kleben die Etiketten.','🥂 Dein erster Sekt ist fertig. Ab jetzt macht dein Kellermeister den Sekt, Verfahren und Hefezeit wählst du.']};
 const LEUTE_ERST={helfer:'🧑‍🌾 Der alte Winzer bringt eine junge Frau aus dem Dorf mit, die jeden Hang hier seit der Kindheit kennt. „Die weiß, wo der Dünger hingehört“, sagt er. Das ist deine erste Erntehelferin.',
   lagerarb:'🛢️ Der alte Winzer kommt mit einem großen, stillen Mann durchs Hoftor. „Der kann anpacken. Und er redet wenig.“ Das ist dein erster Kellerhelfer.'};
 const LESE={reif:'nur reife Trauben',ueber:'nur überreife Trauben',alles:'reife und überreife'};
@@ -323,7 +327,7 @@ const WO={mosel:'an der Mosel',rheingau:'im Rheingau',rheinhessen:'in Rheinhesse
 // (Wunschfläche des nächsten Ziels mal 1,25). ans und verm sind hier die heutigen Werte, die Hürde rechnet RANG_HUERDE unten daraus.
 const RAENGE=[
   {name:'Neuling',kurz:'Neuling',ans:0,ha:0,verm:0,rahmen:20000,haAlt:0,deckel:5},
-  {name:'Jungwinzer',kurz:'Jungwinzer',w:'Jungwinzerin',kw:'Jungwinzerin',ans:30,ha:3,verm:100000,rahmen:40000,haAlt:3,deckel:9,neu:['ein geschenkter Hang vom alten Winzer','Qualitätswein','Erntehelfer'],kauf:['Land beim Makler im Rathaus']},
+  {name:'Jungwinzer',kurz:'Jungwinzer',w:'Jungwinzerin',kw:'Jungwinzerin',ans:30,ha:3,verm:100000,rahmen:40000,haAlt:3,deckel:9,neu:['ein geschenkter Hang vom alten Winzer','Erntehelfer'],kauf:['Land beim Makler im Rathaus']},
   {name:'Winzer',kurz:'Winzer',w:'Winzerin',kw:'Winzerin',ans:120,ha:7,verm:250000,rahmen:80000,haAlt:4,deckel:17,neu:['Kabinett','Spenden fürs Dorf','dein Kellergeselle füllt ab und klebt die Etiketten','die Handels-Managerin verkauft an die Weinhandlungen'],kauf:['der Düngerstreuer']},
   {name:'Winzermeister',kurz:'Winzermeister',w:'Winzermeisterin',kw:'Winzermeisterin',ans:210,ansW:300,ha:14,verm:600000,rahmen:160000,haAlt:5,deckel:32,neu:['Spätlese','die Landesprämierung','Winzergesellen mit dem Laubschnitt von Hand','der Weingut-Manager schreibt den Einsatzplan fürs Düngen und Schneiden'],kauf:['die Erntemaschine','die Abfüllanlage','mit der ersten Spätlese der Edelstahltank im Keller']},
   {name:'Weingutsbesitzer',kurz:'Gutsbesitzer',w:'Weingutsbesitzerin',kw:'Gutsbesitzerin',ans:600,ha:18,verm:1500000,rahmen:300000,haAlt:6,deckel:42,neu:['{sorte} für den Sekt','das Weinfest','kühle Höhenlagen bei den Auktionen','deine Handels-Managerin verkauft an Großhandel und Export, dein Weingut-Manager kauft Fassraum und Flaschen'],kauf:['der Sektkeller']},
@@ -487,7 +491,7 @@ const MEISTER_KEY='oechsle-meister', MEISTER_STUFE='schwer', MEISTER_VON='mittel
 // Seit 14.5.7 (Entscheidung 36): ws, die Punkte der Gegner bei Wettbewerben, je 40 höher (WETT_FELD_PLUS, bis 14.5.6: 18 bis 30, 26 bis 42, 14 bis 40).
 // Die Zahlen stehen ausgeschrieben, weil WETT_FELD_PLUS erst weiter unten steht.
 const GEGNER_TYP={
-  vorsicht:{name:'Hannelore Brück',art:'die Vorsichtige',eink:[9000,12000],ans:[16,24],biet:.4,med:.2,ws:[58,70],weine:['einen Kabinett','eine Spätlese','einen Qualitätswein']},
+  vorsicht:{name:'Hannelore Brück',art:'die Vorsichtige',eink:[9000,12000],ans:[16,24],biet:.4,med:.2,ws:[58,70],weine:['einen Kabinett','eine Spätlese','einen Tafelwein']},
   qualitaet:{name:'Konrad Steinfeld',art:'der Qualitätsfanatiker',eink:[8000,13000],ans:[20,30],biet:.45,med:.45,ws:[66,82],weine:['eine Auslese','eine Beerenauslese','eine Spätlese','eine Trockenbeerenauslese']},
   zocker:{name:'Ricky Maurer',art:'der Zocker',eink:[-1000,21000],ans:[8,24],biet:.5,med:.25,ws:[54,80],weine:['einen Tafelwein','eine Auslese','einen Kabinett','eine Beerenauslese']}
 };
@@ -921,7 +925,7 @@ const JH_TEXT=['Ein Jahrhundertjahrgang ist da','Die Alten {wo} sind sich einig 
 // Seit 13.4.8 (Maik 21.11.2026): Ein misslungenes Wagnis kostet immer das ganze Feld, auch mit der Spende an die Feuerwehr. Ihre Frostfeuer
 // halbieren stattdessen den Frost-Anteil beim Reben-Sterben zum Jahreswechsel (SP_FROSTFEUER). Satz dazu, Wortlaut seit 13.8.
 const FROST_FEUER='Die Frostfeuer der Feuerwehr haben die Hälfte davon abgewendet';
-const REIHE=['tafel','qba','kab','spat','aus','ba','tba','eis'];
+const REIHE=['tafel','kab','spat','aus','ba','tba','eis']; // seit 17.4.3 ohne Qualitätswein (Annahme 8)
 // Seit 8.0 Handlese: Felder mit Edelfäulnis brauchen je HAND_REBEN Reben einen echten Erntehelfer (Köpfe, Fahrer zählen mit).
 // Seit 11.5 (Teil C1) liest jeder dreimal so viel (HAND_REBEN 3000 statt 1000), und die Familie liest ihre ALLEIN_HA Hektar auch von Hand selbst.
 // Seit 10.3 (B3) zählen gefrorene Trauben ohne Edelfäulnis nicht mehr, Eiswein gibt es ohne sie ohnehin nicht.
@@ -1161,7 +1165,7 @@ const NAME_MAX=14;
 // Version 8.0.1 "Dein Stand": Rangleiter mit Kurztexten (Maik 17.11.2026, ohne Manager-Stufen, die stehen im Arbeitsamt).
 // Steht im Fenster "Dein Stand" (Tipp aufs Geld) und im Rang-Fenster unter Aktuelles. Erreichte Ränge mit Haken, der aktuelle mit Pfeil,
 // die kommenden ausgegraut mit Schloss und rechts dem, was sie freischalten.
-const LEITER=['','Geschenkter Hang, Qualitätswein, Auktionen','Kabinett, Düngerstreuer','Spätlese, Landesprämierung, Erntemaschine','Sekt, Sektkeller, Weinfest','Spitzen-Sorte, Südhang, Vollernter','Bundeswettbewerb, Weinhandlung','Auslese, Wagnis im Herbst, Hoffest','Trockenbeerenauslese, fremder Weg','der Stuhl im Festsaal'];
+const LEITER=['','Geschenkter Hang, Auktionen','Kabinett, Düngerstreuer','Spätlese, Landesprämierung, Erntemaschine','Sekt, Sektkeller, Weinfest','Spitzen-Sorte, Südhang, Vollernter','Bundeswettbewerb, Weinhandlung','Auslese, Wagnis im Herbst, Hoffest','Trockenbeerenauslese, fremder Weg','der Stuhl im Festsaal'];
 const RANGL_I='Vorn steht der höchste Rang, bei gleichem Rang entscheidet das Ansehen. Was die anderen treiben, steht im Winzerboten.';
 const SPRUNG_MAX=12;
 /* ---- Infoseite: erscheint nach jedem Monatswechsel als Vollbild, die Zeitung "Der Winzerbote" vor dem Bild der Jahreszeit. Kopfleiste und Reiter fehlen, "Weiter" blendet aus und führt zu Aktuelles ---- */
@@ -1186,7 +1190,7 @@ const SZENE_VIDEO=[];
 // Kapitel der Geschichte je Szene (von Maik abgenommen am 17.11.2026). 0 ist die Geschichte vom Anfang (GESCHICHTE).
 const KAPITEL=[null,
   ['Der neue Jahrgang liegt im Fass, und auf der Bank vor der Scheune stehen zwei Gläser.','Eins für dich, eins für den alten Winzer von nebenan, der seit dem ersten Tag über den Zaun schaut.','Er probiert, schweigt lange und sagt dann nur: „Hab ich doch gleich gesagt, aus dir wird was.“'],
-  ['Im Gewölbekeller wird das erste Fass Qualitätswein angestochen, und die ersten Erntehelfer stoßen mit an.','Die Ratte sitzt oben auf dem Fass, als hätte sie es selbst gefüllt, und bekommt heute ihren Namen: Frau Öchsle.','Ab jetzt gibt es jeden Abend ein Stück Käse, dafür bewacht sie das Korkenlager.'],
+  ['Im Gewölbekeller wird das erste Fass Wein angestochen, und die ersten Erntehelfer stoßen mit an.','Die Ratte sitzt oben auf dem Fass, als hätte sie es selbst gefüllt, und bekommt heute ihren Namen: Frau Öchsle.','Ab jetzt gibt es jeden Abend ein Stück Käse, dafür bewacht sie das Korkenlager.'],
   ['Eine Urkunde mit Goldrand, und ab jetzt darfst du bei der Landesprämierung antreten.','Am Stammtisch nimmt keiner mehr Wetten gegen dich an.','Der Bürgermeister kommt persönlich vorbei und trinkt das letzte Glas vom ersten Kabinett aus.'],
   ['Das halbe Dorf feiert in deinem Hof, die Blaskapelle spielt schief, aber laut.','Um Mitternacht knallt der erste Sektkorken, und Frau Öchsle flüchtet empört hinters Rüttelpult.','Der Sekt ist noch vom Bürgermeister, der nächste kommt aus deinem eigenen Keller.'],
   ['Aus dem kleinen Hof ist ein Gut geworden, mit Freitreppe, Wappen und einem Vollernter, so groß wie die alte Scheune.','Jetzt fehlt nur noch ein Stück steiler Südhang, denn nur dort wächst die Spitzen-Sorte.','Abends bringst du Frau Öchsle trotzdem selbst ihren Käse.'],
@@ -1335,7 +1339,7 @@ const FU_EIGEN={
   'r6-2':()=>frei('sorte_spitze'), 'r6-3':()=>frei('masch_laub')&&fuKauf(monatNr()), 'r7-1':()=>frei('bund'), 'r8-1':()=>frei('laden'), 'r9-3':()=>frei('kontrolle'),
   'r10-1':()=>frei('spitzenlage'),
   // Monats-Blasen der ersten zwei Jahre mit Themen, die erst später kommen: Anmelden ab dem Kabinett (im Januar), Edelfäulnis mit offenem Weg (im Oktober).
-  'z2-01':()=>S.monat===0&&stufeFrei('kab'), 'z2-07':()=>S.monat===9&&frei('weg_eigen')&&feldHaengt().some(id=>hangVon(id)==='sued')} /* seit 17.4.2 Edelfäule am Südhang ab Oktober */;
+  'z2-01':()=>S.monat===0&&stufeFrei('kab'), 'z2-07':()=>S.monat===9&&stufeFrei('ba')&&feldHaengt().some(id=>hangVon(id)==='sued')} /* seit 17.4.2 Edelfäule am Südhang ab Oktober */;
 Object.assign(FU_WANN,FU_EIGEN);
 // Warnungen (Paket B): jede nur beim ersten Mal, danach reichen die Punkte. Gesperrte Manager lässt fuSprecher den alten Winzer vertreten.
 // w1: ein Fass, das ab Januar Kabinett wird, und du stehst im Rathaus. w2: Auktion läuft, und nach dem nächsten Gebot reicht das Geld nicht für die Reben.
@@ -1369,7 +1373,7 @@ const FU_PLAN=['e1-0a','e1-01','e1-02','e1-03','e1-04','e1-05','e1-06','e1-13','
 // Schalter "nur Neuheiten und Warnungen": Einstieg, Erstes Mal und Kniffe bleiben aus.
 // Seit 10.3 (C33): Amtsantritt, Weltweinschau, Spielende und der Abschied des alten Winzers kommen auch in der mittleren Stellung.
 const FU_IMMER=['a1','p1','p2','g2-1'];
-const FU_HUERDE={'Qualitätswein':'qba','Kabinett':'kab','Spätlese':'spat','Auslese':'aus','Beerenauslese':'ba'};
+const FU_HUERDE={'Kabinett':'kab','Spätlese':'spat','Auslese':'aus','Beerenauslese':'ba'};
 // Erledigt, sobald der Spieler getan hat, was in der Blase steht. Dann verschwindet auch der Kopf. Blasen ohne Eintrag gehen nur mit "Verstanden".
 const FU_ERL={
   'e1-0a':()=>TAB==='buero',   // seit 17.3.1 eigener Reiter
