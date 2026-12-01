@@ -525,40 +525,52 @@ function pleiteGen(){
 }
 
 function neuLies(){const a=$('#nm'), b=$('#nmI'); if(a) NEU.name=a.value; if(b) NEU.ich=b.value}
+// Seit 17.3.7.1 (Bauplan 17.3.7, Annahme 5, Fenster-Plan "Info-Fenster"): Die Fenster vor der Partie sind Bedienfenster im Grundmuster (sKarte, Bild aus FENSTER_BILD),
+// ohne Sichtbarkeit je Spielstufe. Namen sind beim Start aufgeklappt (AKT.slotNeu), Anrede und Spielstufe zeigen die Wahl wie im Fenster von unten (Rahmen in Weinrot und ✓).
+// Je Gebiet eine Karte mit dem Bild gebiet-<Gebiet> links (Vollbild per Tipp), ein Tipp auf den Text wählt das Gebiet und klappt seinen Steckbrief auf (o.textA 'region'),
+// das gewählte hat den Rahmen in Weinrot. Kennungen (neu_namen, g_<Gebiet>, neu_mit, neu_schwer) und Befehle (region, neuOpt, start) wie bisher. Platzhalter, Wortlaut in Meilenstein 17.8.
 function vStart(){
   const namen=`<label class="feld">Dein Name<input type="text" id="nmI" maxlength="30" placeholder="Vorname Nachname" autocomplete="off" value="${esc(NEU.ich||'')}"></label>
     <label class="feld">Name des Weinguts<input type="text" id="nm" maxlength="${NAME_MAX}" placeholder="Rebenreich" autocomplete="off" value="${esc(NEU.name)}"></label>
     <div class="feld">Anrede</div><div class="zwei">${[['m','Herr'],['w','Frau']].map(([k,x])=>`<button class="wahl neuwahl ${NEU.anrede===k?'an':''}" data-a="neuOpt" data-k="anrede" data-v="${k}"><b>${x}</b></button>`).join('')}</div>`;
   const gebiete=Object.entries(REGIONEN).map(([id,r])=>{
     // Seit 13.4.1: statt der Schilder leicht, mittel, riskant der Satz zur Spielweise und bei der Pfalz der Hinweis für die erste Partie.
-    const G=GEBIET_TEXT[id], an=NEU.region===id, sb=steckbrief(id,{fen:1,neu:!!ROLLEN_NEU});
-    return fenster('g_'+id,r.name,`<button class="wahl gwahl" data-a="region" data-id="${id}" aria-pressed="${an}"><img class="gs" src="bilder/gebiet-${id}.webp" alt=""><span><b>🎯 ${G.spiel}</b>${G.erst?`<small>⭐ ${G.erst}</small>`:''}${gebietKlima(r)==='kuehl'?'<small>❄️ Kühles Gebiet, spielt sich schwerer</small>':''}<small>${an?'✓ Gewählt':'Tippen zum Wählen'}</small></span></button>`,
-      {kl:an?'gan':'',buch:'',i:`<div class="sb"><b>${sb.name}</b> <span class="mut">${sb.art}</span>${sb.rumpf}</div>`})}).join('');
+    const G=GEBIET_TEXT[id], an=NEU.region===id, sb=steckbrief(id,{fen:1,neu:!!ROLLEN_NEU}), kuehl=gebietKlima(r)==='kuehl';
+    const hin=an?kHin('gruen','Gewählt'):kuehl?kHin('','Spielt sich schwerer'):G.erst?kHin('grau','Für die erste Partie'):kHin('grau','Tippen zum Wählen');
+    return sKarte('g_'+id,r.name,hin+`<div class="wbunter">🎯 ${G.spiel}</div>`,(kuehl?'<div class="wbklein">❄️ Kühles Gebiet, spielt sich schwerer</div>':'')+`<div class="sb">${sb.rumpf}</div>`,
+      {klein:sb.art,kl:an?'gan':'',textA:'region',textId:id,buch:'',sym:'🗺️',i:'Das Gebiet bestimmt deine Rebsorten, das Wetter und was sich besonders lohnt. Ein Tipp auf den Namen wählt das Gebiet und zeigt seinen Steckbrief. Gewechselt wird später nicht mehr.'})}).join('');
+  const Dn=DIFF[NEU.schwer]||DIFF.mittel;
   return `<div id="top"><div><b>150 Grad Öchsle</b><small>Neues Spiel auf Spielstand ${SLOT+1}</small></div></div><main>
-  ${[0,1,2].some(i=>roh(i))?'<div class="btns" style="margin:0 0 12px"><button class="sec klein" data-a="menue">◀ Zu den Spielständen</button></div>':''}
-  ${liesAlt(SLOT)?`<div class="card mut">📜 ${ALT_SATZ}</div>`:''}
-  ${fenster('neu_namen','Namen',namen,{buch:'',i:'Dein Name steht auf dem Kaufvertrag, auf jeder Urkunde, in der Bestenliste, in der Chronik und im Winzerboten. Der Name des Weinguts steht am Hof, in der Rangliste und in den Schlagzeilen. Die Anrede bestimmt, ob du Winzer oder Winzerin, Inhaber oder Inhaberin bist. Übernimmt später dein Kind, ersetzt sein Name deinen.'})}
+  ${[0,1,2].some(i=>roh(i))?'<div class="btns" style="margin:0 0 18px"><button class="sec klein" data-a="menue">◀ Zu den Spielständen</button></div>':''}
+  ${liesAlt(SLOT)?sKarte('neu_alt','Alter Spielstand',kHin('grau','Läuft hier nicht weiter'),`<div class="wbklein">${ALT_SATZ}</div>`,{klein:esc(liesAlt(SLOT).name||''),buch:'',sym:'📜',i:ALT_SATZ}):''}
+  ${sKarte('neu_namen','Deine Namen',`<div class="wbunter">${NEU.anrede==='w'?'Frau':'Herr'} ${esc(NEU.ich||'ohne Namen')}</div><div class="wbunter">🏡 ${esc(NEU.name||'Rebenreich')}</div>`,namen,{klein:'Für Vertrag und Urkunden',buch:'',sym:'✍️',i:'Dein Name steht auf dem Kaufvertrag, auf jeder Urkunde, in der Bestenliste, in der Chronik und im Winzerboten. Der Name des Weinguts steht am Hof, in der Rangliste und in den Schlagzeilen. Die Anrede bestimmt, ob du Winzer oder Winzerin, Inhaber oder Inhaberin bist. Übernimmt später dein Kind, ersetzt sein Name deinen.'})}
   ${gebiete}
-  ${fenster('neu_mit','Mitspieler',`<div class="kv"><span>🍇 Computer-Winzer</span><span>3</span></div><div class="fleer">🔒 Online mit Freunden, kommt später</div>`,{buch:'',i:'Du spielst gegen drei Computer-Winzer: die Vorsichtige, den Qualitätsfanatiker und den Zocker. Sie spielen nach denselben Regeln wie du und wollen auch Präsident werden. Später kannst du hier Freunde einladen.'})}
+  ${sKarte('neu_mit','Mitspieler',`<div class="wbunter">🍇 3 Computer-Winzer</div>`,`<div class="wbklein">Die Vorsichtige, der Qualitätsfanatiker und der Zocker.</div><div class="wbklein">🔒 Online mit Freunden, kommt später</div>`,{klein:'Wer mit dir spielt',buch:'',sym:'🍇',i:'Du spielst gegen drei Computer-Winzer: die Vorsichtige, den Qualitätsfanatiker und den Zocker. Sie spielen nach denselben Regeln wie du und wollen auch Präsident werden. Später kannst du hier Freunde einladen.'})}
   ${''/* Seit 13.7.7: Die Meisterprüfung bleibt ausgegraut, bis auf diesem Gerät einmal in den Gesellenjahren übergeben wurde. */}
-  ${fenster('neu_schwer','Schwierigkeit',`<div class="zwei stufu">${Object.entries(DIFF).map(([id,d])=>{const zu=id===MEISTER_STUFE&&!meisterFrei();
-    return `<button class="wahl neuwahl stufk ${NEU.schwer===id&&!zu?'an':''}" data-a="neuOpt" data-k="schwer" data-v="${id}"${zu?' disabled':''}><small>${d.kurz}</small><b>${d.name}</b>${zu?`<em class="sperr">🔒 ${MEISTER_SPERRE}</em>`:''}</button>`}).join('')}</div>`,{buch:'',
+  ${sKarte('neu_schwer','Schwierigkeit',kHin('gruen',Dn.name)+`<div class="wbunter">${Dn.kurz}</div>`,`<div class="zwei stufu">${Object.entries(DIFF).map(([id,d])=>{const zu=id===MEISTER_STUFE&&!meisterFrei();
+    return `<button class="wahl neuwahl stufk ${NEU.schwer===id&&!zu?'an':''}" data-a="neuOpt" data-k="schwer" data-v="${id}"${zu?' disabled':''}><small>${d.kurz}</small><b>${d.name}</b>${zu?`<em class="sperr">🔒 ${MEISTER_SPERRE}</em>`:''}</button>`}).join('')}</div><div class="wbklein">${Dn.text}</div>`,{klein:'Deine Spielstufe',buch:'',sym:'🎚️',
     i:Object.values(DIFF).map(d=>`<b>${d.name}:</b> ${d.text}`).join('<br>')+(meisterFrei()?'':`<br><br>Die ${DIFF[MEISTER_STUFE].name} wartet, bis du einmal in den ${DIFF[MEISTER_VON].name}n ein Weingut an die nächste Generation übergeben hast. Das merkt sich dein Gerät über alle Partien, und es reist mit „Als Datei sichern“ mit.`)+`<br><br>Bis zum Präsidenten dauert es rund 100 bis 120 Spieljahre, danach kommen noch die Jahre im Amt. Alle ${GEN_JAHRE} Jahre übernimmt die nächste Generation, Präsident wird meist erst dein Enkel. Gespeichert wird nach jedem Monat, du kannst also jederzeit aufhören.`})}
   ${''/* Seit 12.6.8 (Maik 21.11.2026): keine Frage "Mit Spielführer?" mehr, jede neue Partie startet mit Spielführer, ausschalten geht im Büro. */}
   <div class="btns"><button data-a="start">Spiel starten</button></div></main>`;
 }
 // Liste der drei Speicherplätze: weiterspielen, neu anfangen, als Datei sichern, aus Datei laden, löschen.
+// Seit 17.3.7.1 (Bauplan 17.3.7, Annahme 5): je Platz eine Karte im Grundmuster (Kennung slot_<Platz>), links das Weingut des Spielstands in seiner Stufe und Jahreszeit,
+// ein leerer Platz zeigt den Torbogen, ein Stand vor 13 die Erbschaft. Zugeklappt Name, Gebiet und Stand, aufgeklappt die Knöpfe wie bisher (Befehle unverändert).
+// Darunter Bestenliste und Ton als Karten wie im Büro, die Fußnoten in heller Schrift auf dem Holz. Platzhalter, Wortlaut in Meilenstein 17.8.
 function vSlots(){
+  const titelVon=o=>o.amt&&o.amt.ehren?(o.anrede==='w'?'Ehrenpräsidentin':'Ehrenpräsident'):o.amt&&!o.amt.im?(o.anrede==='w'?'Altpräsidentin':'Altpräsident'):(RAENGE[o.rang]||RAENGE[0]).kurz;
+  const slot=i=>{const o=lies(i), alt=liesAlt(i), id='slot_'+i, T=`Spielstand ${i+1}`, si={buch:'',sym:'💾',i:'Gespeichert wird von selbst nach jedem Monat. Mit „Als Datei sichern“ bekommst du eine Datei, die du aufheben oder auf ein anderes Gerät mitnehmen kannst.'};
+    if(alt) return sKarte(id,esc(alt.name||T),kHin('grau','Läuft hier nicht weiter'),`<div class="wbklein">${ALT_SATZ}</div>`+kKn(pk('slotNeu','Neues Spiel','',{id:i}),pk('slotWegFrage','Löschen','',{id:i,wag:1})),{...si,klein:T,bild:'erbschaft'});
+    if(!o) return sKarte(id,T,'<div class="wbunter">Neues Spiel oder aus Datei laden</div>',kKn(pk('slotNeu','Neues Spiel','',{id:i}),pk('slotDatei','Aus Datei laden','',{id:i,sec:1})),{...si,klein:'Leerer Platz',bild:'titel'});
+    const st=Math.min(10,(+o.rang||0)+1), jz=JZ[+o.monat]||'sommer';
+    return sKarte(id,esc(o.name),(o.ende?kHin('grau',ENDE_NAME[o.ende.art]||'beendet'):'')+`<div class="wbunter">${esc(MON[o.monat]||'')} ${esc(o.jahr)} · ${REGIONEN[o.region].name}</div><div class="wbunter">${titelVon(o)}${o.ende?'':' · '+eur(+o.geld||0)}</div>`,
+      kKn(pk('slotLaden',o.ende?'Chronik ansehen':'Weiterspielen','',{id:i}))+kKn(pk('slotSichern','Als Datei sichern','',{id:i,sec:1}),pk('slotWegFrage','Löschen','',{id:i,wag:1})),{...si,klein:T,bild:wgBild(st,jz)})};
   return `<div id="top"><div><b>150 Grad Öchsle</b><small>Spielstände</small></div></div><main>
-  ${[0,1,2].map(i=>{const o=lies(i), alt=liesAlt(i);return `<div class="card"><h3>Spielstand ${i+1}</h3>${alt?`<b>${esc(alt.name)}</b><div class="mut">${ALT_SATZ}</div>
-    <div class="btns"><button data-a="slotNeu" data-id="${i}">Neues Spiel</button><button class="wag klein" data-a="slotWegFrage" data-id="${i}">Löschen</button></div>`:o?`<b>${esc(o.name)}</b>
-    <div class="mut">${esc(MON[o.monat]||'')} ${esc(o.jahr)} · ${REGIONEN[o.region].name} · ${o.amt&&o.amt.ehren?(o.anrede==='w'?'Ehrenpräsidentin':'Ehrenpräsident'):o.amt&&!o.amt.im?(o.anrede==='w'?'Altpräsidentin':'Altpräsident'):(RAENGE[o.rang]||RAENGE[0]).kurz} · ${o.ende?(ENDE_NAME[o.ende.art]||'beendet'):eur(+o.geld||0)}</div>
-    <div class="btns"><button data-a="slotLaden" data-id="${i}">${o.ende?'Chronik ansehen':'Weiterspielen'}</button></div>
-    <div class="btns"><button class="klein" data-a="slotSichern" data-id="${i}">Als Datei sichern</button><button class="wag klein" data-a="slotWegFrage" data-id="${i}">Löschen</button></div>`
-    :`<div class="mut">Leer</div><div class="btns"><button data-a="slotNeu" data-id="${i}">Neues Spiel</button><button data-a="slotDatei" data-id="${i}">Aus Datei laden</button></div>`}</div>`}).join('')}
-  ${bestenHtml()}
-  <div class="mut" style="margin:0 0 12px">Gespeichert wird von selbst nach jedem Monat. Mit „Als Datei sichern“ bekommst du eine Datei, die du aufheben oder auf ein anderes Gerät mitnehmen kannst.</div>
-  ${tonKnoepfe()}<div class="mut" style="margin:0 0 12px">Bilder, Musik und Geräusche sind mit KI erstellt (Musik mit Treblo, Geräusche mit ElevenLabs, elevenlabs.io).</div></main>`;
+  ${[0,1,2].map(slot).join('')}
+  ${(L=>sKarte('besten','Bestenliste',`<div class="wbunter">${L.length?`${L.length} ${L.length===1?'Partie':'Partien'}, vorn ${esc(L[0].name)}`:'Noch leer'}</div>`,L.length?L.map(bestenZeile).join(''):`<div class="wbklein">Noch leer. ${BESTEN_I}</div>`,{buch:'',sym:'🏆',i:BESTEN_I}))(bestenZeilen())}
+  ${sKarte('ton','Ton',`<div class="wbunter">🎵 Musik ${musikText()} · 🔔 Geräusche ${TON.fx?'an':'aus'}</div>`,tonZeilen(),{buch:'',sym:'🎵',i:'Musik „an“ spielt durchgehend, „kurz“ spielt beim Wechsel zwischen den Orten ein paar Sekunden, „aus“ ist still. Mit den Reglern stellst du Musik und Geräusche getrennt leiser oder lauter.'})}
+  <p class="holzfuss">Gespeichert wird von selbst nach jedem Monat. Mit „Als Datei sichern“ bekommst du eine Datei, die du aufheben oder auf ein anderes Gerät mitnehmen kannst.</p>
+  <p class="holzfuss">Bilder, Musik und Geräusche sind mit KI erstellt (Musik mit Treblo, Geräusche mit ElevenLabs, elevenlabs.io).</p></main>`;
 }
 // Seit 17.3.6.1 (Entscheidung 6): nur die Liste, sie steht aufklappbar im Rang-Block (kbRangBlock), bis dahin mit Überschrift in "Dein Stand".
 function rangLeiter(){const r=S.rang;
@@ -1500,7 +1512,7 @@ function wbFakten(id){const f=S.felder[id], so=SORTEN[id], m=S.monat, F=WB_TEXT.
 // o.imBild liegt unten im Bild (zum Beispiel ein Balken). Ohne Inhalt zum Aufklappen gibt es keine Lasche. Kennungen (id, iId) bleiben wie bisher.
 function wbKarte(id,titel,klein,kopf,auf,o={}){
   const iId=o.iId||'feld_'+id, zu=(!o.gesperrt||o.aufbar)&&!!(auf||o.unter), offen=zu&&wbAuf(id), b=wbKBild(id,o);
-  const tip=zu?` data-a="karte" data-id="${id}" role="button" aria-expanded="${offen}"`:'';
+  const tip=zu?` data-a="${o.textA||'karte'}" data-id="${o.textId??id}" role="button" aria-expanded="${offen}"`:'';   // o.textA und o.textId seit 17.3.7.1: eigener Befehl für den Text (Gebietswahl)
   const bild=b?`<button class="wbbild" data-a="vollbild" data-bild="${b}" data-titel="${esc(o.bildTitel||titel)}" aria-label="Bild von ${esc(titel)} groß ansehen" style="background-image:url(${b})">${o.imBild||''}<i class="wblupe" aria-hidden="true">⤢</i></button>`
     :`<div class="wbbild leer">${o.imBild||''}</div>`;
   return `<section class="card fen wbk${o.kl?' '+o.kl:''}${o.gesperrt?' gesperrt':''}${offen?' auf':''}" id="wb_${id}"><i class="pin"></i>
@@ -1892,7 +1904,7 @@ const stadtBrett=()=>TAB==='stadt';   // seit 16.6.6 die ganze Stadt
 function sKarte(id,titel,kopf,auf,o={}){
   if(einZu(id)) return '';
   ST_PANEL[id]={titel:o.iName||titel,z:o.z||'',k:o.k||'',t:o.i||'',buch:o.buch===undefined?BUCH_ORT[SUB]:o.buch,sym:o.sym||ST_SYM[SUB]||'🏛️'};
-  return wbKarte(id,titel,o.klein||'',kopf,auf,{bild:o.bild,bildArt:o.bildArt,iId:id,iName:o.iName||titel,unter:o.unter,gesperrt:o.gesperrt,kl:'skarte'+(o.kl?' '+o.kl:'')});
+  return wbKarte(id,titel,o.klein||'',kopf,auf,{bild:o.bild,bildArt:o.bildArt,iId:id,iName:o.iName||titel,unter:o.unter,gesperrt:o.gesperrt,textA:o.textA,textId:o.textId,kl:'skarte'+(o.kl?' '+o.kl:'')});
 }
 function wbPanelStadt(id){const P=ST_PANEL[id];
   return P?wbPanelRahmen(P.titel,wbAbschnitt(P.sym,WB_TEXT.zustand,P.z)+wbAbschnitt('🪙',WB_TEXT.kosten,P.k)+wbAbschnitt('💡',WB_TEXT.tipps,`<div style="margin:0 0 6px">${P.t}</div>${P.buch?mib(P.buch):''}`)):''}
@@ -2736,7 +2748,8 @@ const AKT={
   fi(d,e){const f=e.target.closest('.fen'), b=f.querySelector('.fi'), x=f.querySelector('.finfo'), auf=x.hidden; x.hidden=!auf; b.classList.toggle('an',auf); b.setAttribute('aria-expanded',auf); if(auf) FI_AUF.add(d.id); else FI_AUF.delete(d.id)},
   // Zugeklappter Teil eines Fensters (Steckbrief im Weinberg): auf und zu ohne neues Zeichnen, offen bleibt er bis zum Ortswechsel.
   klapp(d,e){const b=e.target.closest('button'), x=b.closest('.fen').querySelector('.fklapp'), auf=x.hidden; x.hidden=!auf; b.textContent=auf?d.auf:d.zu; if(auf) FI_AUF.add(d.id+'+'); else FI_AUF.delete(d.id+'+')},
-  region(d){neuLies();NEU.region=d.id;const y=window.scrollY;render();window.scrollTo(0,y)},
+  // Seit 17.3.7.1: Ein Tipp auf ein Gebiet wählt es und klappt seine Karte auf (zu bleibt sie nur, wenn sie schon gewählt und offen war).
+  region(d){neuLies();NEU.region=d.id;const y=window.scrollY;if(!FI_AUF.has('wb:g_'+d.id)) return AKT.karte({id:'g_'+d.id});render();window.scrollTo(0,y)},
   neuOpt(d){if(d.k==='schwer'&&d.v===MEISTER_STUFE&&!meisterFrei()) return; neuLies();NEU[d.k]=d.v;const y=window.scrollY;render();window.scrollTo(0,y)},
   // Seit 7.9: Namen im Büro nachtragen (alte Spielstände oder leer gelassen).
   bAnrede(d,e){for(const b of e.target.closest('.zwei').children) b.classList.toggle('an',b.dataset.v===d.v)},
@@ -2934,7 +2947,7 @@ const AKT={
   /* ---- Spielstände ---- */
   menue(){if(S)save();closeSheet();S=null;START=null;render();window.scrollTo(0,0)},
   slotLaden(d){const o=lies(+d.id);if(!o)return;SLOT=+d.id;nimm(o);geh('gut');save();render();window.scrollTo(0,0)},
-  slotNeu(d){SLOT=+d.id;START='neu';NEU=neuStart();render();window.scrollTo(0,0)},
+  slotNeu(d){SLOT=+d.id;START='neu';NEU=neuStart();for(const x of [...FI_AUF]) if(x.startsWith('wb:')) FI_AUF.delete(x);FI_AUF.add('wb:neu_namen');render();window.scrollTo(0,0)},   // seit 17.3.7.1 mit offenen Namen
   slotWegFrage(d){
     const o=lies(+d.id); if(!o) return;
     frageSheet(`<h3>Spielstand ${+d.id+1} löschen?</h3><p>${esc(o.name)}, ${esc(MON[o.monat]||'')} ${esc(o.jahr)}. Das lässt sich nicht rückgängig machen. Sichere ihn vorher als Datei, wenn du ihn behalten willst.</p><div class="btns"><button class="sec" data-a="close">Abbrechen</button><button class="warn" data-a="slotWeg" data-id="${+d.id}">Ja, löschen</button></div>`);
@@ -2955,7 +2968,8 @@ const AKT={
     document.querySelectorAll('#sheet [data-a="wahlSetz"]').forEach(x=>x.classList.toggle('an',x===b)); ok.dataset.wahl=JSON.stringify(Object.assign({},b.dataset)); if(b.dataset.knopf) ok.textContent=b.dataset.knopf; ok.disabled=false},
   wahlOk(){const ok=$('#wahlok'); if(!ok||!ok.dataset.wahl) return; const d=JSON.parse(ok.dataset.wahl), f=AKT[d.ziel]; delete d.a; delete d.ziel; delete d.knopf; if(f) f(d)},
   // Seit 16.1: Sorten-Karte auf- und zuklappen, offen ist immer nur eine, die offene noch einmal antippen klappt sie zu (Entscheidung 3).
-  karte(d){const k='wb:'+d.id, auf=FI_AUF.has(k); for(const x of [...FI_AUF]) if(x.startsWith('wb:')) FI_AUF.delete(x); if(!auf) FI_AUF.add(k);
+  karte(d){if(!S) neuLies();   // seit 17.3.7.1: vor der Partie die Namen sichern, bevor die Karte sie neu zeichnet
+    const k='wb:'+d.id, auf=FI_AUF.has(k); for(const x of [...FI_AUF]) if(x.startsWith('wb:')) FI_AUF.delete(x); if(!auf) FI_AUF.add(k);
     render(); const el=$('#wb_'+d.id); if(el&&!auf){const r=el.getBoundingClientRect(), top=($('#top')||{}).offsetHeight||0; if(r.top<top+8||r.top>innerHeight*.45) window.scrollBy(0,r.top-top-14)}},
   bInfo(d){openSheet(wbPanel(d.id))},
   // Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 4): Tipp aufs Bild einer Karte zeigt es groß über allem, ein Tipp oder Wischen schließt (vollbildZu).

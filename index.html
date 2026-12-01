@@ -1057,6 +1057,18 @@ button.pk>small{font-size:13px}
 .vollbild p{margin:0;font:italic 600 16px/1.3 var(--schrift);color:var(--f-hell);text-align:center}
 .vollbild .vzu{position:absolute;top:calc(6px + env(safe-area-inset-top));right:6px;width:44px;height:44px;color:var(--f-hell);font:700 26px/44px var(--schrift);text-align:center;text-shadow:0 1px 2px #000}
 @media (prefers-reduced-motion:reduce){.vollbild{transition:none}}
+/* Seit 17.3.7.1 (Bauplan 17.3.7, Annahme 5): vor der Partie. Die Wahl von Anrede und Spielstufe sieht aus wie die gewählte Zeile im Fenster von unten (Rahmen 3 in Weinrot und ✓)
+   statt des roten Warnknopfs, das gewählte Gebiet hat den Rahmen um die ganze Karte. Die Fußnoten unter den Speicherplätzen liegen hell auf dem Holz. */
+.wbk button.wahl.neuwahl{position:relative;font-family:var(--schrift)}
+.wbk button.wahl.neuwahl.an{background:none;color:var(--ink);text-shadow:none;filter:none;border:0 solid transparent;border-image:url(bilder/karte-neu.webp) 56 fill/20px stretch;border-radius:6px;box-shadow:0 0 0 3px var(--f-wein);padding-right:36px}
+.wbk button.wahl.neuwahl.an::after{content:'✓';position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 22px/1 var(--schrift);color:var(--f-wein)}
+.wbk .stufk small,.wbk .stufk.an small{color:var(--f-leise)}.wbk .stufk.an b{color:var(--ink)}.wbk .stufk .sperr{font-size:13px}
+.wbk.gan{box-shadow:0 0 0 3px var(--f-wein),0 3px 8px rgba(20,10,4,.45);border-radius:16px}
+.wbk .sb{margin:4px 0 0}.wbk .sb,.wbk .feld,.wbk .feld input{font-family:var(--schrift)}.wbk .feld input{font-size:16px}
+/* Titel (Stilfibel "Für Neues mindestens 13", Tippflächen 44): Rollen und Technik 13 statt 10,5 und 11, etwas weniger durchsichtig, der Knopf "Version" mit 44 hoher Tippfläche. */
+#titel .nenn .rz{font-size:13px;opacity:.85}#titel .nenn .nz{font-size:19px}#titel .tech{font-size:13px;opacity:.85}#titel .tver i{font-size:13px}
+#titel .tver{display:inline-block;padding:14px 0;margin:-14px 0}
+main>.holzfuss{margin:0 4px 12px;font:italic 15px/1.4 var(--schrift);color:var(--f-hell);text-shadow:0 1px 2px #000}
 </style>
 </head>
 <body>

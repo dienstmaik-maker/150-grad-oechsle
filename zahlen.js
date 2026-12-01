@@ -1961,4 +1961,7 @@ const FENSTER_BILD={
   rangliste:'*hof', ehrungen:'ehrung-saal.jpg', ruf:'ehrung-hof.jpg', botschafter:'weinbotschafter.jpg', urkunden:'urkunde.webp', brett:'siegelbrett-rahmen.webp',
   anleitung:'buero-wissen.webp',   // Platzhalter, bestellt bei Timo: anleitung, Mail 1
   lexikon:'buero-wissen.webp', namen:'buero-familie.webp', meingut:'*hof', chronik:'erbschaft.jpg', besten:'buero-erfolge.webp',
-  ton:'buero-einst.webp', fuehrer:'fuehrer-winzer.jpg', spiel:'titel.jpg', idee:'einladung.jpg'};
+  ton:'buero-einst.webp', fuehrer:'fuehrer-winzer.jpg', spiel:'titel.jpg', idee:'einladung.jpg',
+  // Vor der Partie (seit 17.3.7.1): Namen, Gebiete, Mitspieler, Schwierigkeit und ein alter Stand. Die Speicherplätze nehmen ihr Weingut (vSlots, o.bild).
+  neu_namen:'buero-familie.webp', neu_mit:'gegnerpraesident.jpg', neu_schwer:'aufstieg.jpg', neu_alt:'erbschaft.jpg',
+  g_mosel:'gebiet-mosel.webp', g_rheingau:'gebiet-rheingau.webp', g_rheinhessen:'gebiet-rheinhessen.webp', g_pfalz:'gebiet-pfalz.webp', g_franken:'gebiet-franken.webp', g_wuerttemberg:'gebiet-wuerttemberg.webp'};
