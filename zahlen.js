@@ -2105,3 +2105,18 @@ const SIEBEN_UI={bote:'☀️ Siebenschläfer: Die Bauernregel sagt „{spruch}�
   bild:'herbst',herbst:'Das haben sie im Sommer gesagt:'};
 // Weinlexikon, Kapitel Gebiet neben "Jahrgang" (Annahme 13), ohne Quoten.
 const SIEBEN_WISSEN='Am Siebenschläfer, dem 27. Juni, sagt eine alte Bauernregel den Jahrgang voraus, sie steht im Winzerboten vom Juli. Im Juli kannst du zusätzlich den Wetterfrosch und die Wetterwarte fragen, das kostet Geld. Alle drei können sich irren, auch wenn sie dasselbe sagen. Was sie gesagt haben, steht bis Dezember auf dem Klemmbrett unter „Lage“.';
+// --- Minispiel "Noch warten?" (seit 17.5.2, Bauplan 17.5.2, Teil 1 Abschnitte 2 und 7, Teil 3 Abschnitt 2) ---
+// Wetterbild je Wochenkarte im Holzrahmen (Maiks Entscheidung 5, Annahme 7). Nach Inhalt geordnet (17.5.2.1, Bilder angesehen): Sonne supersommer,
+// Goldener Herbst herbst, Regen hagel (Gewitter mit Pfützen), Graufäule mehltau (befallene Trauben). Abweichend vom Vorschlag im Bauplan nimmt der
+// Nachtfrost frost (gefrorene Trauben am Stock, das Bild zum Eiswein) und Kühle Nächte spaetfrost (Feuerkörbe gegen die kalte Nacht), bis Timo eigene malt.
+const WOCHE_BILD={sonne:'supersommer',gold:'herbst',kuehl:'spaetfrost',regen:'hagel',faeule:'mehltau',frost:'frost'};
+// Verdeckte Wochen: leerer Holzrahmen mit Traube, bis Timos woche-rueckseite da ist (bestellt bei Timo, Mail 3, Bildliste 17). Danach hier den Namen eintragen.
+const WOCHE_RUECK=null, WOCHE_RUECK_SYM='🍇';
+// Platzhalter-Texte (Annahmen 1, 4, 5, 9, 12, 13, Wortlaut 17.8, Regel 12). haengen und haengenDez: der leise Knopf nach der vierten Woche (Annahme 4).
+// klemm: die Zeile auf dem Klemmbrett (Annahme 9). wetterVor und progHerbst: was Kopfzeile, Wetter-Fenster und Winzerbote im Herbst statt des Kartenwetters
+// sagen (Annahme 13). rueck: Vorsatz für die Rückblicke der Gegner im Winzerboten des Folgemonats (Annahme 12).
+const LESE_SPIEL={warten:'Noch eine Woche warten',jetzt:'Jetzt lesen',zurueck:'Zurück',spaeter:'Später',schliessen:'Schließen',verdeckt:'verdeckt',woche:'Woche {w}',
+  haengen:'Bis nächsten Monat hängen lassen',haengenDez:'Hängen lassen, im Januar verfault alles',
+  faeule:'Die Graufäule hat alle Trauben genommen, die noch am Stock hingen. Dieses Jahr gibt es hier nichts mehr zu lesen.',
+  stand:'Gelesen wird der Stand der aufgedeckten Wochen. Eine aufgedeckte Woche gilt für alle Weinberge.',
+  klemm:'Lesewoche {w} von 4: {karte}',wetterVor:'Herbst, die Wochen entscheiden',progHerbst:'Im Herbst zählen die Wochenkarten',rueck:'Im {mon}: '};
