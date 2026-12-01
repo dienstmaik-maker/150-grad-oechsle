@@ -954,57 +954,80 @@ function buchZeig(){
 // auf dem Klemmbrett, Fassraum und leere Flaschen stehen in der Kellerei (Vorrat), die Löhne in der Karte "Deine Leute", Kosten im Monat und Kredit in der Bank,
 // die Maschinen im Ort Maschinen. Ihre Texte stehen wörtlich in _fuehrer entwurf.md unter "Aus 17.3 für 17.8".
 const wbHa=x=>String(x).replace('.',',');
-// Seit 17.3.1 (Bauplan 17.3.1, Annahme 3): Leute und Maschinen sind eigene Orte im Reiter Betrieb und zeigen vorerst die Karten "Deine Leute" und die Maschinen
-// wie bis 16.9 im Ort Betrieb. Ihr neues Aussehen baut 17.3.4. Ohne Köpfe und Leute hat der Ort Leute keinen Inhalt und keine Zunge (Annahme 5).
+// Seit 17.3.1 (Bauplan 17.3.1, Annahme 3): Leute und Maschinen sind eigene Orte im Reiter Betrieb.
+// Seit 17.3.4.1 (Bauplan 17.3.4, leute-maschinen.html Variante A mit Korrektur 17.2.9, Maik 26.11. und 01.12.2026): Solange niemand da ist, steht nur die Karte
+// "Du machst alles selbst" (Kennung leute, grau und aufklappbar, in den Lehrjahren gar nicht, SICHT.leute). Danach je ein Fenster für die Handels-Managerin und den
+// Weingut-Manager (kopf_handel, kopf_weingut) und je eine Karte für die Leute im Weinberg und im Keller (leute_helfer, leute_lagerarb), die nach ihrer Stufe heißt.
+// Eingestellt wird weiter nur im Arbeitsamt, die Karten zeigen und springen hin. Bis 17.3.3 war das eine Karte "Deine Leute" mit Zeilen (leuteKopf, leuteLeiter).
 function vLeute(){return leuteHtml()}
-// Seit 7.5: Erntehelfer und Lagerarbeiter im Betrieb, je eine Zeile mit Anzahl, Aufgabe und Lohn. Eingestellt und entlassen wird im Arbeitsamt.
-// Seit 16.4.4 (Maiks Entscheidung 2, Annahmen 5 und 6): Karte "Deine Leute" im Kartenbaustein. Immer zu sehen: oben die zwei Köpfe mit Porträt (Tipp öffnet ihr Fenster,
-// data-a="mgr" wie bisher), noch nicht da ausgegraut mit Schloss und Freischalt-Text, darunter die zwei Leitern mit Bild, Anzahl, Stufenname, Lohn und der Warnung.
-// Draußen dazu, für wie viele Reben die Leute reichen, und die Ernteleistung (bis 16.4.3 in der Boden-Karte). Aufgeklappt die Texte des alten Fensters je Leiter,
-// die Zeilen zum Weingut-Manager und der Weg ins Arbeitsamt. Platzhalter, Wortlaut in Meilenstein 17.
 const LEUTE_BILD={helfer:'leute-erntehelferin.jpg',lagerarb:'manager-keller.jpg'};
-function leuteKopf(b){
-  const M=MGR_BEREICHE[b], T=WB_TEXT.leute, st=mgrSt(b), E=MANAGER.filter(e=>e.bereich===b), G=mgrG(b);
-  if(einZu('p_'+b)) return '';
-  if(!st&&!frei(mgrK(E[0]))) return `<div class="lzeile gesperrt"><img src="bilder/${M.bild}" alt=""><div><b>🔒 ${M.name}</b><span>${freiText(mgrK(E[0]))}</span></div></div>`;
-  return `<div class="lzeile" role="button" tabindex="0" data-a="mgr" data-id="${b}" id="lk_${b}"><img src="bilder/${M.bild}" alt=""><div><b>${st?G.Dein+' '+M.name:M.name}</b>
-    <span>${st?`${wbT(T.stufe,{st,n:E.length})} · ${wbT(T.lohn,{lohn:eur(mgrEintrag(b,st).lohn)})}`:T.kommt}</span></div><i class="pf">›</i></div>`;
+// Titel einer Gruppe nach ihrer Stufe (WB_TEXT.leute.stufeTitel, seit 17.3.4.1 auch drinnen einzeln), ohne Stufe der ersten. Im Ort Leute und im Arbeitsamt gleich.
+// Seit 16.9.6 (Bauplan 16.9, Entscheidung 14) draußen weiblich. Nur Anzeige, Platzhalter, Wortlaut in Meilenstein 17.8.
+function leuteTitel(k){const st=leuteSt(k), W=WB_TEXT.leute.stufeTitel[k]; return W?W[Math.max(1,st)-1]||W[0]:st?leuteStName(k,st):LEUTE_ST[k].name}
+// Reihenfolge der Köpfe: zuerst die Handels-Managerin, dann der Weingut-Manager (Maik 01.12.2026, wie sie freigeschaltet werden).
+const KOPF_FOLGE=['handel','weingut'];
+// Die ersten Leute sind da: eine Gruppe ist frei (ruhiger Einstieg) oder ein Kopf ist im Dienst.
+const leuteDa=()=>einFrei('leute')||KOPF_FOLGE.some(b=>mgrSt(b)>0);
+const leuteZumAmt=()=>`<div class="wbkn">${pk('arbeitsamt',WB_TEXT.leute.zumAmt,'',{sec:1})}</div>`;
+// Fenster eines Kopfs: im Dienst grüner Hinweis, Stufe und Lohn, aufgeklappt was er übernimmt und "Einstellungen ›" (mgrFenster von unten, data-a="mgr" wie bisher).
+// Noch nicht da: grau mit Schloss und "Ab dem Rang …", aufklappbar mit dem, was er später übernimmt (Stilfibel "Gesperrt", Ausnahme Leute).
+function leuteKopfKarte(b){
+  const M=MGR_BEREICHE[b], T=WB_TEXT.leute, K=T.kopf, st=mgrSt(b), E=MANAGER.filter(e=>e.bereich===b), G=mgrG(b), kommt=!st&&frei(mgrK(E[0]));
+  const was=L=>wortListe(L.flatMap(e=>mgrAufg(e).map(k=>MGR_AUFGABEN[k].kurz))), spaeter=E.filter(e=>e.stufe>st);
+  const kopf=st?`<div class="hinw gruen"><i></i><em>${K.dienst}</em></div><div class="wbunter">${wbT(T.stufe,{st,n:E.length})} · ${wbT(T.lohn,{lohn:eur(mgrEintrag(b,st).lohn)})}</div>`
+    :kommt?`<div class="hinw grau"><i></i><em>${K.kommt}</em></div><div class="wbunter">${K.vonSelbst}</div>`
+    :wbGrauKopf(E[0].rang)+`<div class="wbunter">${K.vonSelbst}</div>`;
+  const I=b==='weingut'?[aufgabeAktiv('helfer')&&`${M.sym} ${G.Dein} ${M.name} stellt fehlende Erntehelfer beim Weiterblättern ein.`,aufgabeAktiv('lager')&&`${M.sym} ${G.Dein} ${M.name} stellt fehlende Kellerleute beim Weiterblättern ein.`]:[];
+  const auf=st?I.filter(Boolean).map(x=>wbInfo(x,'mgr')).join('')+`<div class="wbklein">${wbT(K.tut,{was:was(E.filter(e=>e.stufe<=st))})}${spaeter.length?wbT(K.spaeter,{was:was(spaeter)}):''}${K.ab}</div>`
+      +`<div class="wbkn">${pk('mgr',K.einst,'',{id:b,sec:1})}</div>`
+    :`<div class="wbklein">${wbT(K.wird,{rang:rangN(E[0].rang),was:was(E)})}</div>`;
+  return wbKarte('kopf_'+b,M.name,K.klein[b],kopf,auf,{iId:'kopf_'+b,iName:M.name,bildTitel:st?`${G.Dein} ${M.name}`:M.name,kl:'kopf',gesperrt:!st&&!kommt,aufbar:1});
 }
-// Seit 16.9.6 (Bauplan 16.9, Entscheidung 14): Titel einer Leiter, draußen mit dem weiblichen Stufennamen (WB_TEXT.leute.weiblich), ohne Stufe der ersten.
-// Gilt im Arbeitsamt (Karten Draußen und Drinnen) und in "Deine Leute" gleich. Nur Anzeige, Platzhalter, Wortlaut in Meilenstein 17.
-function leuteTitel(k){const st=leuteSt(k), W=WB_TEXT.leute.weiblich[k]; return W?W[Math.max(1,st)-1]||W[0]:st?leuteStName(k,st):LEUTE_ST[k].name}
-function leuteLeiter(k){
-  const T=WB_TEXT.leute, fe=leuteFehlen()[k], name=leuteTitel(k), knapp=k==='helfer'&&leseFaktor()<1;
-  const unter=[S[k]?`${wbT(T.anzahl,{n:S[k]})} · ${wbT(T.lohn,{lohn:eur(lohnSumme(k))})}`:T.keiner];
-  if(k==='helfer') unter.push(`<span class="${fe?'rot':''}">${wbT(T.reichen,{n:rbn(helferReben())})}</span>`,`<span class="${knapp?'rot':''}">${wbT(T.leistung,{n:rbn(leistung())})}</span>`);
-  return `<div class="lzeile leiter"><img src="bilder/${LEUTE_BILD[k]}" alt=""><div><b>${name}</b><span>${unter.join(' · ')}</span>
-    ${fe?`<span class="rot">${fe===1?T.fehlt1:wbT(T.fehltN,{n:fe})}, ${T.sperre}.</span>`:''}</div></div>`;
+// Karte einer Gruppe: Titel nach der Stufe, Hinweis rot, wenn jemand fehlt oder die Ernteleistung nicht reicht, grün erst, wenn wirklich Leute an Bord sind (Maik 26.11.2026).
+// Darunter Anzahl und Lohn, aufgeklappt was sie schaffen, die rote Zeile zu Fehlenden, was sie können, und der Weg ins Arbeitsamt.
+function leuteGruppe(k){
+  const T=WB_TEXT.leute, st=leuteSt(k), n=S[k], fe=leuteFehlen()[k], h=k==='helfer', ms=h?maschHelfer():0, WM=`${MGR_BEREICHE.weingut.sym} Dein ${MGR_BEREICHE.weingut.name}`;
+  const knapp=h&&leseFaktor()<1&&feldHaengt().length&&S.monat>=7;
+  const hw=fe?['rot',fe===1?T.fehlt1:wbT(T.fehltN,{n:fe})]:knapp?['rot',T.hin.leistung]:n?['gruen',T.hin.fertig]:['grau',T.keiner];
+  const kopf=`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div><div class="wbunter">${n?wbT(T.anzahl,{n})+' · '+wbT(T.lohn,{lohn:eur(lohnSumme(k))}):h?wbT(T.hand.familie,{ha:wbHa(ALLEIN_HA)}):wbT(T.hand.selbst,{l:num(ALLEIN_FASS),fl:num(ALLEIN_FL)})}</div>`;
+  const L=[], add=(t,v,kl)=>L.push(`<div><dt>${t}</dt><dd${kl?` class="${kl}"`:''}>${v}</dd></div>`);
+  if(h){add(T.reichen.replace(' {n} Reben',''),`${rbn(helferReben())} Reben`,fe?'rot':''); add(T.leistung.replace(' {n} Reben',''),`${rbn(leistung())} Reben`,leseFaktor()<1?'rot':'');
+    if(ms) add(T.maschDeckt,haWort(ms))}
+  else{add('Fassraum betreut bis',`${num(fassKap())} l`); add('Leere Flaschen betreut bis',num(flKap()))}
+  const I=[h?aufgabeAktiv('helfer')&&`${WM} stellt fehlende Erntehelfer beim Weiterblättern ein.`:aufgabeAktiv('lager')&&`${WM} stellt fehlende Kellerleute beim Weiterblättern ein.`,csChef('leute')].filter(Boolean).map(x=>wbInfo(x,'mgr')).join('');
+  const text=h?`Fest angestellt, pflegen die Reben und lesen die Trauben. Einer je ${haWort(REBEN_JE_HELFER/HA_REBEN)} Reben${ALLEIN_HA?`, die ersten ${ALLEIN_HA} Hektar schafft deine Familie`:''}${ms?`, deine Erntemaschinen im Einsatz decken ${haWort(ms)} ab`:''}. ${S.rang>=R_STREU?'Sie fahren auch die Maschinen und lesen':'Sie lesen auch'} Edelfäulnis und Eiswein von Hand.`
+    :`Betreuen Fassraum und leere Flaschen. Einer je ${num(FASS_JE_LAGERARB)} l Fassraum und ${num(flJeLager())} Flaschen${bonusMasch('abfuell')?', mit der Abfüllanlage':''}${ALLEIN_FASS||ALLEIN_FL?`, ${num(ALLEIN_FASS)} l und ${num(ALLEIN_FL)} Flaschen betreust du selbst`:''}.${maschFrei('abfuell')||S.maschinen.some(x=>x.typ==='abfuell')?' Einer bedient auch die Abfüllanlage.':''}`;
+  const auf=I+`<dl class="wbfakt">${L.join('')}</dl>`+(fe?`<div class="wbklein rot">${hw[1]}, ${T.sperre}.</div>`:'')+`<div class="wbklein">${text}</div><div class="wbklein">${leuteStufeText(k)}</div>`+leuteZumAmt();
+  return wbKarte('leute_'+k,leuteTitel(k),`${T.gruppe[k]}${st?', '+wbT(T.stufe,{st,n:LEUTE_ST[k].stufen.length}):''}`,kopf,auf,{iId:'leute_'+k,iName:leuteTitel(k)});
 }
+// "Du machst alles selbst" (Maik 26.11.2026): grau mit Schloss, die Köpfe und die Gruppen erst beim Aufklappen, je mit ihrer Bedingung.
+function leuteHand(){
+  const T=WB_TEXT.leute, H=T.hand, gr=(bild,titel,txt)=>`<div class="lzeile gesperrt"><img src="bilder/${bild}" alt=""><div><b>🔒 ${titel}</b><span>${txt}</span></div></div>`;
+  const auf=`<div class="wbklein">${H.text}</div>`+KOPF_FOLGE.map(b=>gr(MGR_BEREICHE[b].bild,MGR_BEREICHE[b].name,freiText(mgrK(MANAGER.find(e=>e.bereich===b))))).join('')
+    +gr(LEUTE_BILD.helfer,leuteTitel('helfer'),wbT(H.helferAb,{ha:wbHa(ALLEIN_HA)}))+gr(LEUTE_BILD.lagerarb,leuteTitel('lagerarb'),wbT(H.lagerAb,{l:num(ALLEIN_FASS),fl:num(ALLEIN_FL)}))+leuteZumAmt();
+  return wbKarte('leute',H.titel,H.klein,`<div class="hinw grau wbgrau"><i></i><img src="bilder/sym-schloss.webp" alt="Gesperrt"><em>${H.hin}</em></div><div class="wbunter">${wbT(H.familie,{ha:wbHa(ALLEIN_HA)})}</div>`,auf,
+    {iId:'leute',iName:H.titel,kl:'lang',gesperrt:1,aufbar:1});
+}
+// Leer heißt: keine Zunge (zungen). In den Lehrjahren bis zu den ersten Leuten, in Gesellenjahren und Meisterprüfung steht vorher die graue Karte (Annahme 1).
 function leuteHtml(){
-  const T=WB_TEXT.leute, fe=leuteFehlen(), ms=maschHelfer(), lz=einFrei('leute');
-  const koepfe=Object.keys(MGR_BEREICHE).sort((a,b)=>a==='weingut'?-1:b==='weingut'?1:0).map(leuteKopf).join('');
-  if(!lz&&!koepfe) return '';
-  const knapp=leseFaktor()<1&&feldHaengt().length&&S.monat>=7;
-  const hw=fe.helfer||fe.lagerarb?['rot',T.hin.fehlen]:knapp?['rot',T.hin.leistung]:['gruen',T.hin.fertig];
-  const unter=koepfe+(lz?leuteLeiter('helfer')+leuteLeiter('lagerarb'):'');
-  const det=(k,name,aufg)=>`<div class="wbreihe"><div class="wbkv"><b>${name}</b><span>${wbT(T.stufe,{st:leuteSt(k),n:3})}</span></div><div class="wbunter">${aufg}</div><div class="wbklein">${leuteStufeText(k)}</div></div>`;
-  const WM=`${MGR_BEREICHE.weingut.sym} Dein ${MGR_BEREICHE.weingut.name}`;
-  const I=[aufgabeAktiv('helfer')&&`${WM} stellt fehlende Erntehelfer beim Weiterblättern ein.`,aufgabeAktiv('lager')&&`${WM} stellt fehlende Kellerleute beim Weiterblättern ein.`,csChef('leute')].filter(Boolean).map(x=>wbInfo(x,'mgr')).join('');
-  // Seit 17.3.3.4 (Annahme 8): die Löhne im Monat aus der Karte "Dein Betrieb", derselbe Wert (kosten().loehne).
-  const auf=lz?I+`<div class="wbzl"><span class="em">👥</span><span>${WB_TEXT.betrieb.loehne}</span><b class="zahl">${eur(kosten().loehne)}</b></div>`+det('helfer',T.draussen+': '+LEUTE_ST.helfer.name,`Fest angestellt, pflegen die Reben und lesen die Trauben. Einer je ${haWort(REBEN_JE_HELFER/HA_REBEN)} Reben${ALLEIN_HA?`, die ersten ${ALLEIN_HA} Hektar schafft deine Familie`:''}${ms?`, deine Erntemaschinen im Einsatz decken ${haWort(ms)} ab`:''}. ${S.rang>=R_STREU?'Sie fahren auch die Maschinen und lesen':'Sie lesen auch'} Edelfäulnis und Eiswein von Hand.`)
-    +det('lagerarb',T.drinnen+': '+LEUTE_ST.lagerarb.name,`Betreuen Fassraum und leere Flaschen. Einer je ${num(FASS_JE_LAGERARB)} l Fassraum und ${num(flJeLager())} Flaschen${bonusMasch('abfuell')?', mit der Abfüllanlage':''}${ALLEIN_FASS||ALLEIN_FL?`, ${num(ALLEIN_FASS)} l und ${num(ALLEIN_FL)} Flaschen betreust du selbst`:''}.${maschFrei('abfuell')||S.maschinen.some(x=>x.typ==='abfuell')?' Einer bedient auch die Abfüllanlage.':''}`)
-    +`<div class="wbkn">${pk('arbeitsamt','Zum Arbeitsamt','',{sec:1})}</div>`:'';
-  return wbKarte('leute',T.titel,T.klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`,auf,{iId:'leute',iName:T.titel,unter,gesperrt:!lz,aufbar:!!koepfe});   // seit 17.3.2.1 gesperrt aufklappbar, damit die Köpfe zu sehen bleiben (Stilfibel "Gesperrt")
+  if(!leuteDa()) return sicht('leute',false)==='grau'?leuteHand():'';
+  return KOPF_FOLGE.map(leuteKopfKarte).join('')+LEUTE_K.filter(k=>einFrei(k)).map(leuteGruppe).join('');
 }
-// Info-Panel der Karte "Deine Leute": Zustand, Löhne und als Tipp der i-Text des alten Fensters.
-function wbPanelLeute(){
-  const T=WB_TEXT.leute, fe=leuteFehlen();
-  const z=wbKv(LEUTE_ST.helfer.name,`${S.helfer}, ${wbT(T.reichen,{n:rbn(helferReben())})}`,fe.helfer?'rot':'')+wbKv(T.leistung.replace(' {n} Reben',''),`${rbn(leistung())} Reben`,leseFaktor()<1?'rot':'')
-    +wbKv(LEUTE_ST.lagerarb.name,String(S.lagerarb),fe.lagerarb?'rot':'');
-  const k=wbKv(T.loehne,eur(lohnSumme('helfer')+lohnSumme('lagerarb')))+wbKv(T.mgrLohn,eur(mgrLohn()));
-  const tipp=`<p style="margin:0 0 6px">${helferRegel()}. ${lagerRegel()}. Deine Leute brauchst du das ganze Jahr: Fehlt jemand, geht es nicht in den nächsten Monat. Einstellen und entlassen kannst du im Arbeitsamt. Dort schwankt der Lohn jeden Monat zwischen ${eur(lohnF(LOHN_MIN))} und ${eur(lohnF(LOHN_MAX))}, wer eingestellt ist, behält seinen Lohn.</p>`
-    +`<p style="margin:0 0 6px">Deine zwei Köpfe, ${MGR_BEREICHE.weingut.name} und ${MGR_BEREICHE.handel.name}, kommen mit deinem Rang von selbst. Ein Tipp auf ihre Zeile öffnet ihr Fenster mit allen Schaltern.</p>${mib('arbeit')} ${mib('manager')}`;
-  return wbPanelRahmen(T.titel,wbAbschnitt('<img src="bilder/sym-mitarbeiter.webp" alt="">',WB_TEXT.zustand,einFrei('leute')?z:'')+wbAbschnitt('💶',WB_TEXT.kosten,k)+wbAbschnitt('💡',WB_TEXT.tipps,tipp));
+// Info-Panels im Ort Leute (seit 17.3.4.1 je Fenster, bis 17.3.3 eines für die Karte "Deine Leute"): Zustand, Kosten mit allen Löhnen, als Tipp die Regeln.
+function wbPanelLeute(iId){
+  const T=WB_TEXT.leute, fe=leuteFehlen(), alle=wbKv(T.alle,eur(kosten().loehne))+wbKv(T.davonKoepfe,eur(mgrLohn()));
+  const amt=`Deine Leute brauchst du das ganze Jahr: Fehlt jemand, geht es nicht in den nächsten Monat. Einstellen und entlassen kannst du im Arbeitsamt. Dort schwankt der Lohn jeden Monat zwischen ${eur(lohnF(LOHN_MIN))} und ${eur(lohnF(LOHN_MAX))}, wer eingestellt ist, behält seinen Lohn.`;
+  const p=t=>`<p style="margin:0 0 6px">${t}</p>`;
+  if(/^kopf_/.test(iId)){const b=iId.slice(5), M=MGR_BEREICHE[b], st=mgrSt(b), E=MANAGER.filter(e=>e.bereich===b), G=mgrG(b);
+    const z=wbKv(T.stufeL,st?wbT(T.stufe,{st,n:E.length}):freiText(mgrK(E[0])))+`<div class="fstand" style="margin:6px 0 0">${E.map(e=>mgrStufenText(e,st)).join('<br>')}</div>`;
+    return wbPanelRahmen(M.name,wbAbschnitt('<img src="bilder/sym-mitarbeiter.webp" alt="">',WB_TEXT.zustand,z)+wbAbschnitt('💶',WB_TEXT.kosten,(st?wbKv(T.lohnL,eur(mgrEintrag(b,st).lohn)):'')+alle)
+      +wbAbschnitt('💡',WB_TEXT.tipps,p(`${G.Er} kommt mit deinem Rang von selbst, gehört dann fest zum Gut und steigt mit späteren Rängen auf. ${G.Er} erledigt beim Weiterblättern, was du in den Einstellungen einschaltest, und berichtet im Winzerboten. Einkäufe zahlt ${G.er} aus deiner Kasse.`)+mib('manager')))}
+  if(/^leute_/.test(iId)){const k=iId.slice(6), h=k==='helfer';
+    const z=h?wbKv(T.angestellt,`${S.helfer}, ${wbT(T.reichen,{n:rbn(helferReben())})}`,fe.helfer?'rot':'')+wbKv(T.leistung.replace(' {n} Reben',''),`${rbn(leistung())} Reben`,leseFaktor()<1?'rot':'')
+      :wbKv(T.angestellt,String(S.lagerarb),fe.lagerarb?'rot':'')+wbKv('Gebraucht',String(lagerBedarf()),fe.lagerarb?'rot':'');
+    return wbPanelRahmen(leuteTitel(k),wbAbschnitt('<img src="bilder/sym-mitarbeiter.webp" alt="">',WB_TEXT.zustand,z)+wbAbschnitt('💶',WB_TEXT.kosten,wbKv(T.lohnL,eur(lohnSumme(k)))+alle)
+      +wbAbschnitt('💡',WB_TEXT.tipps,p(`${h?helferRegel():lagerRegel()}. ${amt}`)+mib('arbeit')))}
+  return wbPanelRahmen(T.hand.titel,wbAbschnitt('💡',WB_TEXT.tipps,p(`${T.hand.text} ${helferRegel()}. ${lagerRegel()}. Eingestellt wird im Arbeitsamt, deine zwei Köpfe, ${MGR_BEREICHE.handel.name} und ${MGR_BEREICHE.weingut.name}, kommen mit deinem Rang von selbst.`)+`${mib('arbeit')} ${mib('manager')}`));
 }
 function reserveChips(){const d=S.dauer||{}; return `<div class="chips" style="flex-wrap:wrap">${DAUER_RESERVE.map(n=>`<button class="chip ${(+d.reserve||0)===n?'an':''}" data-a="dauerRes" data-id="${n}">${n?num(n):'keine'}</button>`).join('')}</div>`}
 function mgrLogHtml(b){
@@ -1506,7 +1529,7 @@ function wbFeldI(id){const wm=`Dein ${MGR_BEREICHE.weingut.name}`, mr=aufgabeAkt
 const wbKv=(k,v,kl)=>`<div class="kv"><span>${k}</span><span${kl?` class="${kl}"`:''}>${v}</span></div>`;
 function wbAbschnitt(sym,titel,inhalt){return inhalt?`<section class="iab"><div class="isym">${sym}</div><div><h4>${titel}</h4>${inhalt}</div></section>`:''}
 function wbPanel(iId){
-  if(iId==='leute') return wbPanelLeute();   // seit 16.4.4
+  if(/^(leute|leute_\w+|kopf_\w+)$/.test(iId)) return wbPanelLeute(iId);   // seit 16.4.4, seit 17.3.4.1 je Fenster im Ort Leute
   if(/^masch_/.test(iId)) return wbPanelMasch(iId.slice(6));   // seit 16.4.6
   if(/^k_/.test(iId)) return wbPanelKeller(iId.slice(2));   // seit 16.5.2
   if(/^wl_/.test(iId)) return wbPanelWein(iId.slice(3));   // seit 16.5.5
@@ -2317,7 +2340,7 @@ const FU_ZEIG={
   'r3-2':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'r3-3':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_ausbau"]']},   // seit 16.5.6 das i der Karte Kellerausbau
   'r3-4':{tab:'stadt',sub:'amt',sel:[fiSel('spenden')]},
-  'r4-1':{tab:'gut',sub:'leute',sel:[fiSel('leute')]},
+  'r4-1':{tab:'gut',sub:'leute',karte:'kopf_handel',sel:['[data-a="mgr"][data-id="handel"]','#wb_kopf_handel']},   // seit 17.3.4.1 die Kopf-Fenster im Ort Leute (Einstellungen-Knopf)
   'r4-2':{tab:'stadt',sub:'handel',sel:[fiSel('markt')]},
   'r4-3':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_sekt"]']},   // seit 16.5.2 das i der Karte Sektkeller
   'r4-4':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},   // seit 16.4.6 der Knopf "Maschine kaufen" statt der Kauf-Karten
@@ -2325,20 +2348,20 @@ const FU_ZEIG={
   'r5-2':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
   'r5-3':{tab:'stadt',sub:'amt',sel:[fiSel('fest')]},
   'r5-4':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
-  'r6-1':{tab:'gut',sub:'leute',sel:[fiSel('leute')]},
+  'r6-1':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},
   'r6-2':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'r6-3':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
-  'r6-4':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="handel"]',fiSel('leute')]},
+  'r6-4':{tab:'gut',sub:'leute',karte:'kopf_handel',sel:['[data-a="mgr"][data-id="handel"]','#wb_kopf_handel']},
   'r6-5':{tab:'gut',sub:'keller',karte:'k_sekt',sel:['[data-a="sektAnlage"]','[data-a="bInfo"][data-id="k_sekt"]']},
   'r7-1':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
   'r7-2':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
   'r7-3':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},
   'r8-1':{tab:'stadt',sub:'laeden',sel:[fiSel('regalRein'),fiSel('regal')]},
   'r8-2':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
-  'r8-3':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="weingut"]',fiSel('leute')]},
+  'r8-3':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},
   'r8-4':{tab:'buero',sub:'erfolge',sel:[fiSel('botschafter')]},
   'r9-1':{tab:'stadt',sub:'amt',sel:[fiSel('fest')]},
-  'r9-2':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="handel"]',fiSel('leute')]},
+  'r9-2':{tab:'gut',sub:'leute',karte:'kopf_handel',sel:['[data-a="mgr"][data-id="handel"]','#wb_kopf_handel']},
   'r9-3':{tab:'stadt',sub:'amt',sel:[fiSel('anreg')]},
   'r10-1':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   'p1':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
@@ -2352,12 +2375,12 @@ const FU_ZEIG={
   'm5':{tab:'buero',sub:'erfolge',sel:[fiSel('brett')]},
   'm6':{tab:'buero',sub:'erfolge',karte:'brett',sel:['.album',fiSel('brett')]},
   'p2':{tab:'stadt',sub:'amt',sel:[fiSel('verband')]},
-  'r10-2':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="weingut"]',fiSel('leute')]},
+  'r10-2':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},
   'r10-3':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},
   // Seit 14.7.7: die Figur draußen und Einsatzplan und Chefsache beim Weingut-Manager.
   'l1':{tab:'stadt',sub:'arbeit',sel:[fiSel('helfer')]},
-  'l4':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="weingut"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
-  'l5':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="weingut"]']},
+  'l4':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},   // seit 16.4.4 die Zeile in "Deine Leute", seit 17.3.4.1 das Kopf-Fenster
+  'l5':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},
   // Warnungen: sel darf eine Funktion sein, dann leuchtet genau das betroffene Fass.
   'w1':{tab:'stadt',sub:'amt',karte:'anmelden',sel:()=>{const l=S.lots.find(fuKabFrueh); return [l?`[data-a="anmelden"][data-id="${l.id}"]`:'',fiSel('anmelden')]}},
   'w2':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
@@ -2377,7 +2400,7 @@ const FU_ZEIG={
   'k04':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'k05':{tab:'gut',sub:'aktuell',karte:'rang',sel:['[data-a="gebietSb"]','#wb_rang']},   // seit 17.3.3.4 im Rang-Block auf dem Klemmbrett (bis 17.3.3 in der Karte Dein Betrieb)
   'k06':{tab:'gut',sub:'masch',sel:['[data-a="bInfo"][data-id^="masch_"]','[data-a="maschKaufen"]']},
-  'k07':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="handel"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
+  'k07':{tab:'gut',sub:'leute',karte:'kopf_handel',sel:['[data-a="mgr"][data-id="handel"]','#wb_kopf_handel']},   // seit 16.4.4 die Zeile in "Deine Leute", seit 17.3.4.1 das Kopf-Fenster
   'k08':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_zuckern"]','[data-a="bInfo"][data-id="k_pruefer"]','#subs [data-id="keller"]']},   // seit 16.5.1 im Keller, seit 16.5.4 das i der Karten
   // Seit 16.7.1 (Bauplan 16.7, Entscheidung 10): Ziele im Büro tragen ihren Bereich (buero), weil das Büro sonst mit den großen Kacheln öffnet.
   'k09':{tab:'buero',sub:'erfolge',sel:[fiSel('rangliste')]},

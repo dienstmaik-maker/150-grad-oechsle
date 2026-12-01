@@ -807,6 +807,10 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .lzeile.leiter{cursor:inherit}
 .lzeile.gesperrt{cursor:default;opacity:.8}.lzeile.gesperrt>img{filter:grayscale(1) brightness(.9)}
 .wbk.gesperrt .lzeile{opacity:1}
+/* Seit 17.3.4.1 (leute-maschinen.html, Korrektur 17.2.9): "Handels-Managerin" passt sonst nicht einzeilig in den Titel, beide Kopf-Fenster gleich. */
+.wbk.kopf .wbtext h3{font-size:19px;letter-spacing:0}
+/* Seit 17.3.4.1: "Du machst alles selbst" passt bei 375 erst mit 18 einzeilig (Stilfibel: Titel einzeilig, Schrift für Neues ab 13). */
+.wbk.lang .wbtext h3{font-size:18px;letter-spacing:0}
 /* Seit 16.4.5: Abschnitte im Fenster der Köpfe, Zeilen von Chefsache und Einsatzplan */
 .mgrab{margin-top:12px;padding-top:8px;border-top:1px solid rgba(120,80,40,.3)}
 .mgrab>h4{margin:0 0 6px;font:700 17px/1.2 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:var(--f-titel)}

@@ -1848,9 +1848,21 @@ const WB_TEXT={
     stufe:'Stufe {st} von {n}', lohn:'{lohn} im Monat', kommt:'kommt mit dem nächsten Monat', keiner:'Noch keiner angestellt', fehlt1:'Es fehlt einer', fehltN:'Es fehlen {n}',
     // Seit 16.9.6 (Bauplan 16.9, Entscheidung 14): weibliche Stufennamen der Leiter draußen, nur für die Anzeige als Titel im Arbeitsamt und in "Deine Leute"
     // (leuteTitel). Die Zahl steht dann in der Zeile darunter (anzahl), damit keine falsche Mehrzahl entsteht. LEUTE_ST bleibt für Sätze und Spielführer.
-    weiblich:{helfer:['Erntehelferin','Winzergesellin','Rebmeisterin']}, anzahl:'{n} angestellt',
+    // Seit 17.3.4.1 (Bauplan 17.3.4, Maik 01.12.2026 in 17.2.9): Die Karten heißen nach der Stufe, draußen weiblich, drinnen männlich, je einzeln (stufeTitel),
+    // ohne "Draußen" und "Drinnen", im Ort Leute und im Arbeitsamt gleich. Bis 17.3.3 hießen die Kellerleute ohne Stufe "Kellerleute" (LEUTE_ST).
+    stufeTitel:{helfer:['Erntehelferin','Winzergesellin','Rebmeisterin'],lagerarb:['Kellerhelfer','Kellergeselle','Kellermeister']}, anzahl:'{n} angestellt',
     reichen:'Reichen für {n} Reben', leistung:'Ernteleistung {n} Reben', draussen:'Draußen', drinnen:'Drinnen', angestellt:'Angestellt', stufeL:'Stufe', lohnL:'Lohn im Monat',
-    sperre:'vorher geht es nicht in den nächsten Monat', koepfe:'Köpfe', loehne:'Löhne der Leute', mgrLohn:'Löhne der Köpfe'},
+    sperre:'vorher geht es nicht in den nächsten Monat', koepfe:'Köpfe', loehne:'Löhne der Leute', mgrLohn:'Löhne der Köpfe',
+    // Seit 17.3.4.1 (leute-maschinen.html Variante A mit Korrektur 17.2.9): Ort Leute mit "Du machst alles selbst", zwei Kopf-Fenstern und einer Karte je Gruppe.
+    // Platzhalter, Wortlaut in Meilenstein 17.8.
+    hand:{titel:'Du machst alles selbst', klein:'Deine Leute', hin:'Noch packt die Familie an', familie:'Deine Familie schafft {ha} Hektar', selbst:'{l} l und {fl} Flaschen betreust du selbst',
+      text:'Am Anfang packt deine Familie alles an. Die Leute kommen nach und nach, sobald dein Gut wächst.',
+      helferAb:'wenn du mehr als {ha} Hektar hast', lagerAb:'wenn dein Fassraum über {l} l oder deine Flaschen über {fl} wachsen'},
+    kopf:{klein:{handel:'Verkauf und Weinhandlungen', weingut:'Einsatzplan, Keller und Leute'}, dienst:'Im Dienst', kommt:'Kommt mit dem nächsten Monat', vonSelbst:'Kommt mit deinem Rang von selbst',
+      tut:'Übernimmt beim Weiterblättern: {was}.', spaeter:' Mit späteren Rängen kommt dazu: {was}.', ab:' Was du lieber selbst machst, schaltest du in den Einstellungen ab.',
+      wird:'Kommt mit dem Rang {rang} von selbst und übernimmt dann nach und nach: {was}.', einst:'Einstellungen ›'},
+    gruppe:{helfer:'Im Weinberg', lagerarb:'Im Keller'}, zumAmt:'Zum Arbeitsamt', alle:'Alle Löhne im Monat', davonKoepfe:'Davon die Köpfe',
+    maschDeckt:'Erntemaschinen decken ab'},
   // Seit 16.4.5 (Maiks Entscheidung 3): Abschnitte im Fenster der zwei Köpfe. Platzhalter, Wortlaut in Meilenstein 17.
   mgr:{aufgaben:'Aufgaben', einsatz:'📋 Einsatzplan', verkauf:'Verkauf', reserve:'Je Wein bleiben im Keller, außer kurz vorm Verderben:'},
   // Seit 16.4.6 (Bild 22, Annahmen 1 bis 4): Maschinen-Karten und Fenster "Maschine kaufen". Platzhalter, Wortlaut in Meilenstein 17.
@@ -1918,6 +1930,7 @@ const FENSTER_BILD={
   l_ausbau:'lagerkarte-ausbau.webp',   // Notlösung, bestellt bei Timo: kellerkarte-ausbau, Mail 1
   // Leute und Maschinen
   leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
+  kopf_handel:'manager-handel.jpg', kopf_weingut:'manager-weingut.jpg', leute_helfer:'leute-erntehelferin.jpg', leute_lagerarb:'manager-keller.jpg',   // seit 17.3.4.1
   ein_maschinen:'maschine.jpg',   // Platzhalter, Soll 1000137385 (Timos Feld mit Rebenbündeln), baut 17.3.4 ein
   // Stadt: Rathaus
   verband:'wahl.jpg', weltschau:'weltweinschau.jpg', anmelden:'amt.jpg', wettb:'praemierung.jpg', auktionen:'auktion.jpg', anreg:'kontrolle.jpg', fest:'hoffest.jpg', ein_rathaus:'amt.jpg',
