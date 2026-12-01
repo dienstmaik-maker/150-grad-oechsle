@@ -1883,6 +1883,7 @@ const SICHT={
   berg_menge:['da','da','da'], berg_sekt:['aus',3,3], berg_spitze:['aus',5,5], berg_sl:['aus','aus','aus'],
   ein_keller:['da','da','da'], k_sekt:['aus',3,3], schatz:['aus',4,4],
   leute:['aus',0,0], ein_maschinen:['aus',1,1],
+  gaestehaus:[0,0,0],   // seit 17.5.4.3 (Bauplan 17.5.4 Annahme 3): in allen Spielstufen grau mit Schloss, bis es ab dem Weinbaurat frei ist
   botschafter:['aus',5,5], urkunden:['aus',0,0], brett:['da','da','da'],
   anleitung:['da','da','da'], lexikon:['da','da','da'],
   namen:['da','da','da'], meingut:['aus',0,0], chronik:['aus',0,0],
@@ -1898,6 +1899,7 @@ const FENSTER_BILD={
   // Leute und Maschinen
   leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
   kopf_handel:'manager-handel.jpg', kopf_weingut:'manager-weingut.jpg', leute_helfer:'leute-erntehelferin.jpg', leute_lagerarb:'manager-keller.jpg',   // seit 17.3.4.1
+  gaestehaus:'nah-gaestezimmer.jpg',   // seit 17.5.4.3, Platzhalter nach dem Fenster-Plan 17 (Neue Fenster Nr. 8), bis Timo ein eigenes malt
   ein_maschinen:'maschinen-von-hand.webp',   // seit 17.3.4.2 Timos Feld mit Rebenbündeln (1000137385, Maik 01.12.2026), bis dahin maschine.jpg
   // Stadt: Rathaus
   verband:'wahl.jpg', weltschau:'weltweinschau.jpg', anmelden:'amt.jpg', wettb:'praemierung.jpg', auktionen:'auktion.jpg', anreg:'kontrolle.jpg', fest:'hoffest.jpg', ein_rathaus:'amt.jpg',
@@ -2139,3 +2141,24 @@ const TIPP={gut:80,offen:60,
     lohnt:'Mit etwas Sonne wird daraus noch {next}. Eine Woche warten lohnt sich meistens.',
     sonne:'Die Trauben brauchen noch etwas Sonne.',
     gut:'Ein guter Zeitpunkt. Lesen oder noch eine Woche, beides geht.'}};
+// --- Lesetrupps und Gästehaus (seit 17.5.4, Bauplan 17.5.4, Konzept Teil 1 Abschnitt 8, Teil 3 Abschnitt 4 "Trupp-Check") ---
+// Jede Lese braucht einen Lesetrupp, ein Trupp liest einen Weinberg und ist bis zum Monatswechsel belegt (Annahme 1). LESETRUPPS je Monat (Teil 3: lesetrupps_max,
+// Standard 2), GAESTEHAUS_TRUPPS mit dem Gästehaus (Teil 3: mit Ausbau 3). Den dritten Trupp gibt es nur dauerhaft über das Gästehaus bei den Leuten, Tagelöhner gibt es
+// nicht (Maik 01.12.2026, Frage 1 C). GAESTEHAUS_PREIS 120.000 € ist Annahme 3 (Teil 1 und 3 nennen keinen Preis), so teuer wie die zweite Stufe des Kellerausbaus,
+// Stellschraube, ob er passt, misst 17.7. Keine Folgekosten. Frei ab dem Weinbaurat (Rang 6), mit dem die Spitzen-Sorte und damit der dritte Weinberg kommt.
+// Der Eintrag in FREI ist hier angehängt statt oben im Block, weil die Stelle eines Schlüssels in FREI den festen Wurf der Abstände bestimmt (freiAbstand, Thema 14).
+const LESETRUPPS=2, GAESTEHAUS_TRUPPS=3, GAESTEHAUS_PREIS=120000;
+FREI.gaestehaus={r:6};
+// Platzhalter-Texte (Annahmen 2 bis 4, Wortlaut 17.8, Regel 12). knopf: kleine Zeile im Knopf Lesen, klemm und klemmZ: Zeile auf dem Klemmbrett,
+// unterwegs und wieder: Hinweis auf der Weinbergkarte und Kurzmeldung, wenn kein Trupp frei ist, gast und gastSprung: ab dem Weinbaurat ohne Gästehaus.
+// karte: die Karte im Ort Leute (Annahme 3). In keinem Text steht ein Wort von Tagelöhnern (Maiks Entscheidung 4).
+const TRUPP_TEXT={knopf:'{f} von {n} Trupps frei', klemm:'Lesetrupps:', klemmZ:'{f} von {n} frei', unterwegs:'Lesetrupps unterwegs', wieder:'Im {mon} sind wieder alle frei.',
+  gast:'Ein Gästehaus für Saisonkräfte bringt dir jeden Monat einen dritten Lesetrupp. Bauen kannst du es bei deinen Leuten.', gastSprung:'Zum Gästehaus',
+  karte:{titel:'Gästehaus', klein:'Für Saisonkräfte', bauen:'Gästehaus bauen', gebaut:'Gebaut, drei Lesetrupps', offen:'Bauen möglich', einmal:'einmal',
+    zu:'Saisonkräfte wohnen hier während der Lese, so hast du jeden Monat einen dritten Lesetrupp.',
+    wird:'Ab dem Rang {rang} kannst du hier ein Gästehaus für Saisonkräfte bauen. Dann hast du jeden Monat drei statt zwei Lesetrupps.',
+    auf:'Einmal {preis}, danach jeden Monat drei Lesetrupps statt zwei, ohne laufende Kosten. Jeder Trupp liest einen Weinberg im Monat.',
+    frage:'Gästehaus bauen?', frageText:'Ein Haus mit Zimmern für Saisonkräfte, einmal {preis}.', frageKlein:'Danach hast du jeden Monat drei Lesetrupps statt zwei.',
+    nein:'Lieber nicht', fertig:'Das Gästehaus ist fertig', fertigText:'Ab jetzt hast du jeden Monat drei Lesetrupps.',
+    bote:'{name} baut ein Gästehaus', boteText:'Neben dem Weingut stehen jetzt Zimmer für Saisonkräfte. In der Lese ist damit ein dritter Lesetrupp unterwegs.',
+    geld:'Das Gästehaus kostet {preis}.', iText:'Jede Lese braucht einen Lesetrupp, jeder Trupp liest einen Weinberg im Monat. Zwei Trupps hast du immer, mit dem Gästehaus drei. Mit dem neuen Monat sind alle wieder frei.'}};

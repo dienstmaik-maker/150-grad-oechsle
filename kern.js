@@ -596,7 +596,7 @@ function roh(i){try{const o=JSON.parse(localStorage.getItem(KEYS[i])||'null');re
 function lies(i){const o=roh(i);return o&&o.v174?o:null}
 function liesAlt(i){const o=roh(i);return o&&!o.v174?o:null}
 // Übernimmt einen gelesenen Spielstand und bringt alte Stände auf den heutigen Stand.
-function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null; altSchau(); altHang()}   // seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen
+function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null;if(S.gaestehaus==null) S.gaestehaus=0;if(S.trupp===undefined) S.trupp=null; altSchau(); altHang()}   // seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen; seit 17.5.4 Gästehaus (S.gaestehaus 0) und Lesetrupps (S.trupp null, alle frei) in Ständen bis 17.5.3
 // Seit 8.3: Spielstände ohne Uhr fangen bei 0 an und merken sich, dass sie erst seit 8.3 zählen.
 // Seit 8.5: Kellermeister Stufe 1 keltert statt abzufüllen. Hatte ein alter Spielstand auf Stufe 1 das Abfüllen an, ist jetzt das Keltern an.
 // Version 12.1 (Maik 20.11.2026): Alte Spielstände ab Winzer bekommen den Sektkeller geschenkt (Bestandsschutz), mit einer Zeile im Winzerboten (sektBote).
@@ -3462,7 +3462,21 @@ function lot(id){return S.lots.find(l=>l.id===+id)}
 // die Leseart aus dem Weinstil (STIL_TRAUBEN) und beim Jahrhundertwein jh. Bis 17.4.2 hieß es lese(id,la,p,hefe) mit Leseart und Anteil.
 // Seit 17.5.2 (Bauplan 17.5.2 Annahmen 3 und 10): Mit jetzt liest sie den Stand der aufgedeckten Wochen (Minispiel, "Jetzt lesen"), bei S.woche 0 den Stand
 // vom Ende des Vormonats, im August die Startwerte vom 1. August. Ohne jetzt deckt sie wie in 17.4 erst den ganzen Monat auf.
+// Seit 17.5.4 (Bauplan 17.5.4, Annahme 1, Konzept Teil 3 Abschnitt 4 "Trupp-Check"): Lesetrupps. Ein Trupp ist belegt, sobald gelesen wird (lese, das Siegel der
+// Weinstil-Wahl), nicht beim Öffnen des Minispiels oder beim Warten. S.trupp {z, n}: Monat (jahr*12+monat) und belegte Trupps, ein anderer Monat heißt alle frei,
+// so gibt der Monatswechsel sie ohne eigene Zeile frei. Die Sekt-Lese braucht einen Trupp wie jede andere. S.gaestehaus 1 heißt drei Trupps (Annahme 3).
+// Testschalter window.TRUPPS_AUS nur im Arbeitsspeicher (Annahme 7, Regel 4 der Meilenstein-Notiz): keine Prüfung, nichts belegt, rechnet wie 17.5.3.
+const truppsAn=()=>!window.TRUPPS_AUS;
+const truppMax=()=>S.gaestehaus?GAESTEHAUS_TRUPPS:LESETRUPPS;
+const truppBelegt=()=>S.trupp&&S.trupp.z===S.jahr*12+S.monat?S.trupp.n:0;
+const truppFrei=()=>truppsAn()?Math.max(0,truppMax()-truppBelegt()):truppMax();
+function truppBeleg(){if(truppsAn()) S.trupp={z:S.jahr*12+S.monat,n:truppBelegt()+1}}
+// Gästehaus (Annahme 3): einmal GAESTEHAUS_PREIS ab dem Weinbaurat (FREI.gaestehaus), danach jeden Monat GAESTEHAUS_TRUPPS. Der Bau steht im nächsten Winzerboten.
+function gaestehausBauen(){if(S.gaestehaus||!frei('gaestehaus')||S.geld<GAESTEHAUS_PREIS) return false; zahle(GAESTEHAUS_PREIS); S.gaestehaus=1;
+  const K=TRUPP_TEXT.karte; boteMerk(K.bote.replace('{name}',S.name),K.boteText,'nah-gaestezimmer'); return true}
+// Seit 17.5.4: Ohne freien Lesetrupp liest sie nicht (Annahme 2), mit der Lese ist ein Trupp belegt (truppBeleg, Annahme 1).
 function lese(id,st,hefe,jetzt){
+  if(truppFrei()<=0) return;
   if(!jetzt) leseAufdecken();
   const sk=sektSorte(id); if(sk&&!S.sektkeller) return;
   const f=S.felder[id], Z=leseZeilen(id); if(!Z) return;
@@ -3482,6 +3496,7 @@ function lese(id,st,hefe,jetzt){
   f.leseW=(f.leseW||0)+z.wert;
   S.lots.push(neu);
   if(!f.teil) f.boden=Math.max(0,f.boden-4);
+  truppBeleg();
   f.gelesen=true; f.menge=0; f.lese={j:S.jahr,m:S.monat,l,st};   // seit 17.4.4.1: für "Gelesen im …" auf der Weinbergkarte (Annahme 1)
   kompLese(id,l); fx('schere'); geh('gut','keller');
   return neu;
