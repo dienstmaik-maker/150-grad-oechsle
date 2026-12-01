@@ -39,13 +39,14 @@ const MIN_NORMAL={tafel:50,qba:60,kab:75,spat:85,aus:95,ba:125,tba:150};
 // aus Festen), handLohnF (Faktor auf den Lohn der Erntehelfer, die von Hand lesen), aukF (Faktor auf die Chance einer Auktion).
 // Seit 13.5.5 (Bauplan 13.5, Maik 21.11.2026): steil:1 heißt, Erntemaschine und Vollernter fahren dort nicht (Mosel). Düngerstreuer, Laubschneider und Abfüllanlage gehen überall.
 // Der Aufschlag auf den Lohn der Handlese (handLohnF) steht an der Mosel seitdem neutral auf 1, sonst wäre sie doppelt bestraft. Die Konstante bleibt als Stellschraube für 14.2. spiel ist der Satz zur Spielweise, erst der Hinweis für die erste Partie.
+// Seit 17.4.1.2: klima ist die Klimagruppe nach Konzept 17 Teil 1 Abschnitt 6 (Maik 01.12.2026, Frage 2 im Bauplan 17.4.1): warm, mittel oder kuehl.
 const REGIONEN={
-  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],warm:0,weg:'beide',wettPlus:3,handLohnF:1,steil:1,text:'Steile Schieferhänge, Riesling-Land. Steillagen-Ruf: Bei Wettbewerben zählt jeder Wein 3 Punkte mehr.',min:MIN_NORMAL},
-  rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],warm:0,weg:'beide',preisF:1.1,aukF:.7,text:'Berühmtes Riesling-Land: Jeder Wein bringt 10 % mehr Geld.',min:MIN_NORMAL},
-  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],warm:3,weg:'edel',aukPreisF:.8,text:'Warmes Silvaner-Land: Land ist hier günstig, Eiswein selten.',min:MIN_NORMAL},
-  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],warm:3,weg:'edel',ertragF:1.1,text:'Warm mit milden Wintern: Die Reben tragen mehr, Eiswein gibt es selten.',min:MIN_NORMAL},
-  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],warm:-10,weg:'frost',reifeF:1.25,text:'Kühle Silvaner-Heimat mit kalten Wintern, Eiswein-Land. Der Wein gewinnt in der Flasche schneller an Wert.',min:MIN_NORMAL},
-  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],warm:-10,weg:'frost',festF:1.5,text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern, Eiswein-Land. Feste bringen hier mehr Ansehen.',min:MIN_NORMAL}
+  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],warm:0,klima:'mittel',weg:'beide',wettPlus:3,handLohnF:1,steil:1,text:'Steile Schieferhänge, Riesling-Land. Steillagen-Ruf: Bei Wettbewerben zählt jeder Wein 3 Punkte mehr.',min:MIN_NORMAL},
+  rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],warm:0,klima:'warm',weg:'beide',preisF:1.1,aukF:.7,text:'Berühmtes Riesling-Land: Jeder Wein bringt 10 % mehr Geld.',min:MIN_NORMAL},
+  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],warm:3,klima:'mittel',weg:'edel',aukPreisF:.8,text:'Warmes Silvaner-Land: Land ist hier günstig, Eiswein selten.',min:MIN_NORMAL},
+  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],warm:3,klima:'warm',weg:'edel',ertragF:1.1,text:'Warm mit milden Wintern: Die Reben tragen mehr, Eiswein gibt es selten.',min:MIN_NORMAL},
+  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],warm:-10,klima:'kuehl',weg:'frost',reifeF:1.25,text:'Kühle Silvaner-Heimat mit kalten Wintern, Eiswein-Land. Der Wein gewinnt in der Flasche schneller an Wert.',min:MIN_NORMAL},
+  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],warm:-10,klima:'kuehl',weg:'frost',festF:1.5,text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern, Eiswein-Land. Feste bringen hier mehr Ansehen.',min:MIN_NORMAL}
 };
 // Version 7.0 (Schritt I): Texte für den Steckbrief. stufe aus den Messungen von Schritt H (Präsident auf Mittel in der Mitte: Rheinhessen und Pfalz
 // um Jahr 100, Rheingau und Mosel 108 bis 122, Franken und Württemberg 116 bis 117 mit großer Streuung und weniger Geld). Franken und Württemberg
@@ -1967,3 +1968,64 @@ const FENSTER_BILD={
   // Vor der Partie (seit 17.3.7.1): Namen, Gebiete, Mitspieler, Schwierigkeit und ein alter Stand. Die Speicherplätze nehmen ihr Weingut (vSlots, o.bild).
   neu_namen:'buero-familie.webp', neu_mit:'gegnerpraesident.jpg', neu_schwer:'aufstieg.jpg', neu_alt:'erbschaft.jpg',
   g_mosel:'gebiet-mosel.webp', g_rheingau:'gebiet-rheingau.webp', g_rheinhessen:'gebiet-rheinhessen.webp', g_pfalz:'gebiet-pfalz.webp', g_franken:'gebiet-franken.webp', g_wuerttemberg:'gebiet-wuerttemberg.webp'};
+/* ================= Konzept 17 (seit 17.4.1, Bauplan 17.4.1 Jahrgang, Stapel und Hagel, 01.12.2026) ================= */
+// Alle neuen Zahlen aus Konzept 17 an einer Stelle, nach Thema gebündelt (Regel 6 der Meilenstein-Notiz 17.4). Herkunft je Zeile im Kommentar.
+// Monate: Das Konzept zählt August als 8 bis Dezember als 12, im Code ist S.monat 0 bis 11, August also 7 (Regel 7). Wo unten Monate stehen, ist das gesagt.
+// --- Jahrgang (Teil 3 Abschnitt 1, init_jahr) ---
+// Wurf 1 bis 100 je Jahr (fest, Thema 15): bis JAHRGANG.normal normal, bis .warm warm, bis .kuehl kühl, darüber nass. Ein Jahrhundertjahr nimmt sich vorher
+// die untersten Würfe bis zu seiner Chance (roll <= jh_chance), deshalb liegt normal bei 40 Prozent abzüglich der Jahrhundertjahre.
+const JAHRGANG={normal:40,warm:60,kuehl:80};
+const JAHRGANG_ARTEN=['normal','warm','kuehl','nass','jh'];
+// Jahrhundertjahr (Teil 3, get_jahrhundert_chance, Teil 1 Abschnitt 6 Phasen-Chance): Chance in Prozent bis einschließlich Spieljahr bis.
+// Spieljahr ist S.jahr-START_JAHR+1 (zeitSpieljahr, Annahme 2 im Bauplan 17.4.1). JH_PAUSE: so viele Jahre nach einem Jahrhundertjahr gibt es keins
+// ((jahr - letztes) <= 2 heißt Chance 0, also mindestens 2 normale Jahre dazwischen).
+const JH_PHASEN=[{bis:25,p:0},{bis:60,p:4},{bis:95,p:10},{bis:Infinity,p:18}], JH_PAUSE=2;
+// --- Wetterkarten (Teil 1 Abschnitt 6, Kalibrierte Stapel-Mischungen) ---
+// Kurznamen der Karten: sonne Sonne, gold Goldener Herbst, kuehl Kühle Nächte, regen Regen, faeule Graufäule, frost Nachtfrost.
+const KARTEN={sonne:['☀️','Sonne'],gold:['🍂','Goldener Herbst'],kuehl:['🌙','Kühle Nächte'],regen:['🌧️','Regen'],faeule:['🍄','Graufäule'],frost:['❄️','Nachtfrost']};
+// Grundstapel je Monat mit 10 Karten, davon STAPEL_ZUG gezogen. Schlüssel sind Monate im Code (7 August bis 11 Dezember).
+// August bis Oktober gleich in allen Gebieten, November und Dezember je Klimagruppe (Reihenfolge Grundstapel, Region, Jahrgang).
+const STAPEL_ZUG=4;
+const STAPEL={
+  7:{sonne:6,gold:2,kuehl:1,regen:1},                    // August, alle Gebiete
+  8:{sonne:4,gold:2,kuehl:2,regen:2},                    // September, alle Gebiete
+  9:{sonne:4,gold:2,kuehl:2,regen:2},                    // Oktober, alle Gebiete
+  10:{kuehl:{sonne:3,kuehl:4,regen:3,faeule:0},          // November je Klimagruppe
+      mittel:{sonne:3,kuehl:3,regen:3,faeule:1},
+      warm:{sonne:4,kuehl:3,regen:2,faeule:1}},
+  11:{kuehl:{sonne:2,kuehl:3,regen:3,faeule:1,frost:1},  // Dezember je Klimagruppe
+      mittel:{sonne:2,kuehl:3,regen:3,faeule:1,frost:1},
+      warm:{sonne:3,kuehl:3,regen:2,faeule:1,frost:1}}};
+// Jahrgangs-Tausch (Teil 1 Abschnitt 6, Jahrgänge): je Regel aus der Karte aus höchstens n Stück, jede durch die Karte ein[i] (fehlt sie, fällt die Karte ersatzlos weg).
+// mon begrenzt auf Monate im Code (11 Dezember). Liegt weniger von aus im Stapel als n, wird getauscht, was da ist, in der Reihenfolge von ein (Annahme 6).
+// Im Jahrhundertjahr fällt die Graufäule ersatzlos weg, der Stapel hat dann 9 Karten.
+const JAHRGANG_TAUSCH={
+  normal:[],
+  warm:[{aus:'regen',n:2,ein:['gold','sonne']}],
+  kuehl:[{aus:'sonne',n:2,ein:['kuehl','kuehl']},{aus:'regen',n:1,ein:['frost'],mon:[11]}],
+  nass:[{aus:'sonne',n:2,ein:['regen','regen']}],
+  jh:[{aus:'faeule',n:10,ein:[]},{aus:'sonne',n:2,ein:['gold','gold']},{aus:'regen',n:1,ein:['frost'],mon:[11]}]};
+// --- Klima (Teil 1 Abschnitt 6, Maik 01.12.2026, Frage 2 im Bauplan 17.4.1) ---
+// Klimagruppe je Gebiet steht in REGIONEN[..].klima (Pfalz und Rheingau warm, Mosel und Rheinhessen mittel, Franken und Württemberg kühl).
+// KLIMA_GRUPPE: Regionsfaktor auf den Wochenschritt, Klimafaktor je Spieljahr (KLIMA_JAHR) wirkt nur auf die Öchsle. Beide verdrahtet 17.4.2.
+const KLIMA_GRUPPE={kuehl:.85,mittel:1,warm:1.15};
+// Stützwerte [Spieljahr, Faktor] aus Teil 1, dazwischen gerade Linie, nach Jahr 120 bleibt 1,05 (Annahme 3 im Bauplan 17.4.1).
+const KLIMA_JAHR=[[1,.6],[20,.65],[40,.75],[60,.85],[80,.93],[100,1],[120,1.05]];
+// --- Hagel (Teil 3 Abschnitt 1, HAGEL_WAHRSCHEINLICHKEIT) ---
+// chance: Prozent je Jahr, Stellschraube (Teil 3 nennt nur den Namen, 10 nach Annahme 4 im Bauplan 17.4.1, so häufig wie das alte Ereignis).
+// mon: Monate im Konzept 6 bis 9 (Juni bis September), im Code S.monat 5 bis 8. staerke: Verlust an Menge in Prozent.
+const HAGEL={chance:10,mon:[6,9],staerke:[20,40]};
+// --- Monatswetter aus den Wochenkarten (Annahme 8 im Bauplan 17.4.1) ---
+// Damit Kopfzeile und Karten nicht widersprechen: Nachtfrost ergibt Frost, sonst ab 2 Regen Regen, sonst ab 3 Sonne oder Goldener Herbst sonnig,
+// sonst ab 2 Kühlen Nächten kalt, sonst mild.
+const KARTEN_WETTER={regen:2,sonnig:3,kalt:2};
+// Platzhalter-Texte zum Jahrgang (Annahme 10 im Bauplan 17.4.1, Wortlaut in 17.8): Titel, was das Jahr bringt, was es für die Lese heißt.
+// zeile steht auf dem Klemmbrett unter "Lage", nur wenn der Jahrgang nicht normal ist. bild bis Timos jahrgang kommt.
+const JAHRGANG_TEXT={
+  normal:{name:'normaler Jahrgang',t:'Ein normaler Jahrgang',x:'Die Alten erwarten ein Jahr wie viele andere, ohne große Ausreißer. Im Herbst entscheiden die Wochen selbst, wann du liest.',bild:'herbst'},
+  warm:{name:'warmer Jahrgang',t:'Ein warmer Jahrgang',x:'Die Alten erwarten einen warmen Herbst mit weniger Regen. Die Trauben werden süß, warte nicht zu lange mit der Lese.',bild:'herbst',zeile:'Warmer Jahrgang: weniger Regen, mehr Sonne im Herbst.'},
+  kuehl:{name:'kühler Jahrgang',t:'Ein kühler Jahrgang',x:'Die Alten erwarten einen kühlen Herbst mit vielen kalten Nächten. Die Säure bleibt hoch, und im Dezember friert es eher.',bild:'herbst',zeile:'Kühler Jahrgang: kalte Nächte, im Dezember öfter Frost.'},
+  nass:{name:'nasser Jahrgang',t:'Ein nasser Jahrgang',x:'Die Alten erwarten einen nassen Herbst. Regen kostet Trauben, lies lieber etwas früher.',bild:'herbst',zeile:'Nasser Jahrgang: viel Regen im Herbst.'},
+  jh:{name:'Jahrhundertjahrgang',t:'Ein Jahrhundertjahrgang',x:'So ein Jahr gab es seit hundert Jahren nicht: ein goldener Herbst ohne Graufäule. Wer jetzt Geduld hat, holt den Wein seines Lebens.',bild:'supersommer',zeile:'Jahrhundertjahrgang: goldener Herbst ohne Graufäule.'}};
+// Platzhalter (Wortlaut 17.8): die Klimagruppen in Worten für "Dein Gebiet", die Gebietswahl und das Lexikon.
+const KLIMA_NAME={kuehl:'kühl',mittel:'mittel',warm:'warm'};
