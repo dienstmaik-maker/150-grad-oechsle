@@ -2230,7 +2230,9 @@ function kbKnopf(l){const T=WB_TEXT.wein;
 function ghKopf(id,L){
   const T=WB_TEXT.wein, G=WB_TEXT.stadt.gh, R=L.filter(l=>wege(l).length), fl=R.reduce((a,l)=>a+l.liter,0), bald=L.filter(l=>haltText(l).r<=2).length;
   const best=R.length?Math.max(...R.map(l=>wege(l)[0].p)):0, n=R.length?0:Math.min(...L.map(l=>lager(l).min-l.flMonate));
-  return (bald?kHin('rot',bald===1?T.bald:wbT(T.baldN,{n:bald})):'')
+  // Seit 17.3.5.5 (Entscheidung 3): derselbe Hinweis wie im Kellerbuch, rot vor "zum Verkaufen", Zeilen und Reihenfolge kommen aus weinKarten (wkSort, wkReife).
+  const nv=L.filter(l=>wkLage(l)==='v').length;
+  return (bald?kHin('rot',bald===1?T.bald:wbT(T.baldN,{n:bald})):nv?kHin('gelb',wbT(T.nVerk,{n:nv})):'')
     +`<div class="wkzu"><div><b class="zahl">${num(fl)}</b> ${G.reif}<div class="wbunter">${R.length?wbT(G.bis,{p:eur2(best)}):wbT(G.erst,{n,mon:n===1?'Monat':'Monaten'})}</div></div></div>`}
 function ghZeile(l){
   const T=WB_TEXT.wein, W=wege(l), L=lager(l), H=haltText(l), was=l.sekt?T.sekt:l.stufe?STUFEN[l.stufe].name:T.wein;
