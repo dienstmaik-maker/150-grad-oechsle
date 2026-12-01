@@ -1158,7 +1158,9 @@ const kbTitel=t=>`<div class="kbtitel"><span class="kbranke">❧</span><h3>${t}<
 // "Winzerbote lesen" öffnet den ganzen Winzerboten. Platzhalter, Wortlaut in Meilenstein 17.8.
 function kbLage(){
   const T=KB_TEXT, Z=[], auf=S.rangNeu===S.jahr*12+S.monat, m=S.monat;
-  const zeile=(sym,was,text,kl,klein)=>`<div class="kbn${kl?' '+kl:''}">${sym.length>2?`<img src="bilder/${sym}.webp" alt="">`:`<span class="kbsym">${sym}</span>`}<div><b>${was}</b> <em>${text}</em>${klein?`<small>${klein}</small>`:''}</div></div>`;
+  // Seit 17.5.2.7: Bildname nur aus Buchstaben, Ziffern und Bindestrich, sonst ein Zeichen. Bis dahin galt jedes sym länger als 2 als Bild, Emoji mit
+  // Variantenzeichen (🌧️, 🎖️) luden dann bilder/🌧️.webp und fanden nichts (Fund in der Fenster-Prüfung 17.5.2.7).
+  const zeile=(sym,was,text,kl,klein)=>`<div class="kbn${kl?' '+kl:''}">${/^[a-z0-9-]+$/i.test(sym)?`<img src="bilder/${sym}.webp" alt="">`:`<span class="kbsym">${sym}</span>`}<div><b>${was}</b> <em>${text}</em>${klein?`<small>${klein}</small>`:''}</div></div>`;
   if(auf) Z.push(zeile('🎖️',T.aufstieg,wbT(T.aufgestiegen,{rang:esc(rangN(S.rang))}),'gold'));
   if(m>=7&&m<=10) for(const id of weinberge()){const f=S.felder[id]; if(!f.reben) continue;
     // Seit 17.4.4.5: Weinstil und "noch … bis …" aus wbReife wie auf der Weinbergkarte (bis 17.4.3 die Öchsle-Stufe aus wbOe).
