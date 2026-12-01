@@ -265,7 +265,7 @@ function handText(f,vor){
 // Seit 17.4.2 (Annahme 14 im Bauplan 17.4.2): Unter der Lese-Hilfe eine schlichte Zeile mit Öchsle, Säure und reifen Trauben, bis die Balken kommen (17.4.4).
 // Platzhalter, Wortlaut 17.8. Bis 17.4.2.3 stand hier das alte Wagnis (wagnisHinweis, wagnisKnoepfe).
 function reifeZeile(id){const f=S.felder[id]; if(!(f.menge>0)||f.gelesen||f.sa==null) return '';
-  return `<br><b>🍇 Reife:</b> ${Math.round(f.oe)}° Öchsle, ${num(Math.round(f.sa*10)/10)} g/l Säure, ${Math.round(f.reif)} % reif, ${Math.round(f.ueber)} % überreif${f.edel?', Edelfäule':''}`}
+  return `<br><b>🍇 Reife:</b> ${Math.round(f.oe)}° Öchsle, ${(Math.round(f.sa*10)/10).toLocaleString('de-DE')} g/l Säure, ${Math.round(f.reif)} % reif, ${Math.round(f.ueber)} % überreif${f.edel?', Edelfäule':''}`}
 // Seit 16.1.7 (Maik 25.11.2026): die beste Weinstufe, die jetzt gelesen werden kann, über die Lesearten, mit besteStufe und pruefeQualitaet wie die Anmeldung (Öchsle, Qualitätspunkte, Rang, Leseart). Lese-Hilfe und Siegel am Öchsle-Balken rechnen damit.
 function besteJetzt(f){let best=null,bla=null;
   for(const la of ['alles','reif','ueber']){const b=besteStufe(feldQ(f,la)); if(b&&(!best||STUFEN[b].rang>STUFEN[best].rang)){best=b;bla=la}}
@@ -651,7 +651,7 @@ function marktBericht(){
 }
 // Öchsle am Stock, ab August, solange noch Trauben hängen.
 function oeBericht(){
-  const kurz=f=>f.gelesen?'gelesen':f.menge<=0?'keine Trauben':`${f.oe}°${f.plus>0?` (+${f.plus})`:''} · ${num(f.menge)}\u00a0l${f.gefroren?' · ❄️':f.edel?' · edelfaul':''}`;
+  const kurz=f=>f.gelesen?'gelesen':f.menge<=0?'keine Trauben':`${Math.round(f.oe)}°${f.plus>0?` (+${f.plus})`:''} · ${num(f.menge)}\u00a0l${f.gefroren?' · ❄️':f.edel?' · edelfaul':''}`;
   return '<h4>Öchsle am Stock</h4>'+weinberge().filter(id=>S.felder[id].reben).map(id=>`<div class="zz"><b>${dot(id)}${SORTEN[id].name}</b>${kurz(S.felder[id])}</div>`).join('');
 }
 // Die Infoseite als Zeitung "Der Winzerbote". Das Bild der Jahreszeit liegt dahinter, die Zeitung beginnt etwa auf halber Höhe.
@@ -1150,7 +1150,7 @@ function kbLage(){
   if(auf) Z.push(zeile('🎖️',T.aufstieg,wbT(T.aufgestiegen,{rang:esc(rangN(S.rang))}),'gold'));
   if(m>=7&&m<=10) for(const id of weinberge()){const f=S.felder[id]; if(!f.reben) continue;
     const name=S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz):SORTEN[id].name, O=wbOeAn(id)?wbOe(id):null;
-    Z.push(zeile('aufg-traube',name+':',O?`${f.oe}°${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?`, ${O.t}`:''}`:f.gelesen?T.gelesen:T.keine))}
+    Z.push(zeile('aufg-traube',name+':',O?`${Math.round(f.oe)}°${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?`, ${O.t}`:''}`:f.gelesen?T.gelesen:T.keine))}
   // Seit 17.4.1.7 (Maik 30.11.2026, Variante A): der Jahrgang als Zeile, nur wenn er nicht normal ist. Platzhalter, Wortlaut 17.8.
   {const J=S.jg&&S.jg.j===S.jahr&&JAHRGANG_TEXT[S.jg.art]; if(J&&J.zeile){const [a,b]=J.zeile.split(': '); Z.push(zeile(J.sym,a+':',b))}}
   const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
@@ -1445,7 +1445,8 @@ function wbStufe(st,z,SW,N,fmt){if(st>=N.length-1) return {p:100,t:wbT(WB_TEXT.t
 // das Siegel der erreichten Stufe ab Qualitätswein (Entscheidung 15), Eiswein in Platin, wenn er möglich ist.
 // Seit 16.1.7 (Maik 25.11.2026): Das Siegel zeigt die Stufe aus besteJetzt, also dieselbe Rechnung wie Lese-Hilfe und Anmeldung, nicht nur die Öchsle. Der Text "noch X° bis …" bleibt die Öchsle-Angabe.
 const WB_OE=['tafel','qba','kab','spat','aus','ba','tba'];
-function wbOe(id){const f=S.felder[id], M=R().min, oe=f.oe, darf=s=>(s!=='ba'&&s!=='tba'||f.edel)&&rolleDarf(id,s);
+// Seit 17.4.2.7: Die Wochen rechnen die Öchsle mit Kommastellen (wendeWoche), gezeigt und verglichen wird gerundet wie beim Lesen (feldQ).
+function wbOe(id){const f=S.felder[id], M=R().min, oe=Math.round(f.oe), darf=s=>(s!=='ba'&&s!=='tba'||f.edel)&&rolleDarf(id,s);
   let st=null; for(const s of WB_OE) if(oe>=M[s]&&darf(s)) st=s;
   const next=WB_OE.find(s=>darf(s)&&M[s]>oe&&M[s]<=oeGrenze(id)), g=n=>wbT(WB_TEXT.grad,{n});
   const t=next?(st?wbT(WB_TEXT.bis,{st:STUFEN[st].name,n:g(M[next]-oe),next:STUFEN[next].name}):wbT(WB_TEXT.unter,{n:g(M[next]-oe),next:STUFEN[next].name})):st?wbT(WB_TEXT.top,{st:STUFEN[st].name}):'';
@@ -1462,7 +1463,7 @@ function wbZustand(id){const f=S.felder[id], m=S.monat;
   return !f.reben?WB_TEXT.nicht:f.gelesen?WB_TEXT.gelesen:f.teil&&f.menge<=0?WB_TEXT.teil:m<5?PHASE[m]:m===5?wbT(WB_TEXT.erwartet,{l:num(f.menge)}):f.menge<=0?WB_TEXT.leer:''}
 function wbZuZeile(id){const f=S.felder[id];
   if(!wbOeAn(id)) return `<div class="wbunter wbzz">${wbZustand(id)}</div>`;
-  const O=wbOe(id); return `<div class="wbunter wbzz"><b class="zahl">${f.oe}°</b>${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?` · ${O.t}`:''}</div>`}
+  const O=wbOe(id); return `<div class="wbunter wbzz"><b class="zahl">${Math.round(f.oe)}°</b>${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?` · ${O.t}`:''}</div>`}
 // Dünger-Balken (Weinbergkarte A): zugeklappt immer zu sehen, rot wie der rote Hinweis, gelb, sobald "Düngen nötig" gilt (dieselben Grenzen wie der Hinweis).
 // Seit 17.3.8.5 (Maik 01.12.2026, "Der gehört natürlich daneben, nicht ins Bild rein"): rechts neben dem Bild unter der Öchsle-Zeile statt unten im Bild.
 const wbDuengKl=id=>wbDuengRot(id)?'rot':wbDuengNoetig(id)?'gelb':'';
@@ -1482,7 +1483,7 @@ function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
   const pt=n=>wbT(WB_TEXT.punkte,{n:epT(n)}), st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt), bs=wbBoden(id), B=wbStufe(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt), Q=qualTeile(id);
   const z=(sym,k,wert,bar,knopf,zweit)=>`<div class="wbreihe5"><img src="bilder/${sym}.webp" alt=""><div><div class="wbkv"><b>${k}</b><span>${wert}</span></div>${bar}${zweit?`<div class="wbzweit">${zweit}</div>`:''}</div><div class="wbrk">${knopf||''}</div></div>`;
   const O=wbOeAn(id)?wbOe(id):null, T=WB_TEXT.boden, auto=WB_TEXT.auto;
-  const oe=O?z(O.sg?'siegel-'+O.sg:'aufg-traube',WB_TEXT.oe,`${f.oe}°${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}`,wbBalken(O.p),kn.lesen,O.t)
+  const oe=O?z(O.sg?'siegel-'+O.sg:'aufg-traube',WB_TEXT.oe,`${Math.round(f.oe)}°${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}`,wbBalken(O.p),kn.lesen,O.t)
     :z('aufg-traube',WB_TEXT.oe,wbZustand(id)||WB_TEXT.leer,wbBalken(0),kn.lesen,S.monat<7&&!f.gelesen?WB_TEXT.abAug:'');
   const pfl=z('sym-rebstufe',WB_TEXT.pflege,PFLEGE_STUFEN[st],wbBalken(R_.p),kn.schneiden||(helferSchneidet(id)?wbAuto(auto.schneiden):''),
     wbStufeRest(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt)+(f.schnitt===S.jahr?`, ${WB_TEXT.geschnitten}`:''));

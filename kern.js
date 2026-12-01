@@ -1682,7 +1682,8 @@ const handFehlt=f=>false;
 const handlese=f=>handFeld(f)&&!handFehlt(f);
 // Seit 13.2.3: Auch die überreife Lese (+5°) bleibt unter der Grenze des Weinbergs.
 // Seit 14.5.5 mit der Qualität des Weinbergs (qp), dem dritten Schlüssel.
-function feldQ(f,la){const id=feldId(f); return {oe:Math.min(id?oeGrenze(id):OE_MAX,f.oe+(la==='ueber'?5:0)),leseart:la,edel:f.edel,eis:f.gefroren,masch:handFehlt(f)?1:0,sorte:id,qp:id?qualWb(id):0,...(f.jh?{jh:1}:{})}}
+// Seit 17.4.2.7: Die Wochen rechnen die Öchsle mit Kommastellen (wendeWoche), der Wein bekommt sie gerundet auf ganze Grad, wie die Anzeige.
+function feldQ(f,la){const id=feldId(f); return {oe:Math.min(id?oeGrenze(id):OE_MAX,Math.round(f.oe)+(la==='ueber'?5:0)),leseart:la,edel:f.edel,eis:f.gefroren,masch:handFehlt(f)?1:0,sorte:id,qp:id?qualWb(id):0,...(f.jh?{jh:1}:{})}}
 // Abnutzung bei der Lese (8.0): reben ist der Teil der Lese, den die Maschinen schaffen, M ihre Ernteleistung zusammen. Auslastung reben/M (höchstens 1),
 // je Maschine ABNUTZ_VOLL mal Auslastung mal Pflege-Faktor nach dem Zustand vor der ersten Lese des Jahres (ma.lj, ma.lz). Bruchteile sammelt ma.abn.
 function maschAbnutzung(reben,M){
