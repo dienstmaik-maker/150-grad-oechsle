@@ -17,7 +17,7 @@ const slFl=()=>slFeld()?SPITZE_HA*HA_REBEN:0, slPlatz=()=>{const f=slFeld(); ret
 // Der Chef bleibt, wo er ist (chefNorm), in den Lehrjahren teilt das Spiel still nach der Regel neu zu.
 function slKauf(){const k=slKenn(); if(!k||S.felder[k]) return null;
   const f=S.felder[k]={reben:SPITZE_HA*HA_REBEN,pflSt:0,ep:SL_EP_START,form:SL_FORM,bodenP:SL_BODEN_START,boden:BODEN_START}; feldReset(f); f.pflSt=epStufe(k); f.bodenSt=wbBoden(k);
-  if(S.monat>SCHNITT_BIS){f.schnitt=S.jahr; f.schnittWer='kauf'; f.schnittZ=0}
+  if(S.monat>SCHNITT_BIS){f.schnitt=S.jahr; f.schnittWer='kauf'; f.schnittZ=0; f.anK=0; anSetz(f)}
   chefNorm(); return k}
 // rollenAn: Spielt die Partie mit den Rollen? Ohne Spielstand (Titelbild, Neues Spiel) gilt, was ein neues Spiel bekäme.
 const rollenAn=()=>S?!!S.rollen:!!ROLLEN_NEU;
@@ -166,11 +166,21 @@ const rolleDarf=(id,st)=>{const rl=id&&SORTEN[id]?SORTEN[id].rolle:null; return 
 const schnittKosten=id=>Math.round(schnittHa(id)*(S.felder[id].reben||0)/HA_REBEN);
 const schnittOffen=id=>{const f=S.felder[id]; return !!f&&f.reben>0&&S.monat<=SCHNITT_BIS&&f.schnitt!==S.jahr};
 // Seit 14.2.3: Wer schneidet (wer 'chef' oder 'helfer'). f.schnittZ merkt den Zuwachs für die Entwicklungspunkte zum Jahreswechsel.
-function schneide(id,wer='chef'){zahle(schnittKosten(id)); const f=S.felder[id]; f.schnitt=S.jahr; f.schnittWer=wer; f.schnittZ=zuwachsVon(wer)}
+// Seit 17.6.1 merkt der Schnitt auch das Können für den Anschnitt (f.anK, anKoennen) und den Qualitätsfaktor (f.anQ, anSetz). an wählt den Anschnitt gleich mit (Fenster "Schneiden").
+function schneide(id,wer='chef',an){zahle(schnittKosten(id)); const f=S.felder[id]; if(an) f.an=an; f.schnitt=S.jahr; f.schnittWer=wer; f.schnittZ=zuwachsVon(wer); f.anK=anKoennen(wer); anSetz(f)}
+// Seit 17.6.1 (Teil 2 Hebel B, Teil 3 wende_anschnitt_effekte_an, Bauplan 17.6.1 Annahmen 2 und 3): Anschnitt je Weinberg (f.an viel, normal oder wenig, ohne Eintrag normal).
+// Er wirkt mit dem Können dessen, der geschnitten hat (f.anK: Chef 1, Erntehelfer nach Stufe 0, 0,5 oder 1), nur im Jahr des Schnitts und nicht ohne Schnitt
+// (gekaufte Spitzenlage nach April: schnittWer 'kauf', also nichts). Liter auf die Menge im Juni, Grad auf den Startwert am 1. August, Faktor ans Fass (l.anQ, Preis in 17.6.3).
+// window.ANSCHNITT_TEST (nur im Arbeitsspeicher, Annahme 9) erzwingt einen Anschnitt für alle Weinberge, zum Beispiel 'wenig'.
+const anWahl=f=>{const t=window.ANSCHNITT_TEST; return ANSCHNITT.wahl[t]?t:f&&ANSCHNITT.wahl[f.an]?f.an:'normal'};
+const anKoennen=wer=>wer==='chef'?ANSCHNITT.koennen.chef:wer==='helfer'?(ANSCHNITT.koennen.helfer[leuteSt('helfer')]||0):0;
+const anWirktJetzt=f=>!!f&&f.schnitt===S.jahr&&(f.schnittWer==='chef'||f.schnittWer==='helfer');
+function anWirk(f,an=anWahl(f),K=anWirktJetzt(f)?(f.anK||0):0){const W=ANSCHNITT.wahl[an]; return {an,K,liter:1+W.liter*K,grad:W.grad*K,q:Math.round((1+(W.faktor-1)*K)*1000)/1000}}
+function anSetz(f){f.anQ=anWirk(f).q}
 // Seit 14.2.4: Erziehungsform umstellen (Annahme 12). Punkte und Stufe fallen auf 0, die Reben bleiben. Es kostet einen Rebschnitt der neuen Form in der Erziehung.
 // Annahme von Claude: Umstellen geht nur von Januar bis April und zählt als Rebschnitt des Jahres durch dich.
 const formUmKosten=(id,form)=>Math.round(FORMEN[form].haErz*(S.felder[id].reben||0)/HA_REBEN);
-function formUmstellen(id,form){const f=S.felder[id]; zahle(formUmKosten(id,form)); f.form=form; f.ep=0; f.pflSt=0; f.wild=0; f.schnitt=S.jahr; f.schnittWer='chef'; f.schnittZ=ZUWACHS.chef}
+function formUmstellen(id,form){const f=S.felder[id]; zahle(formUmKosten(id,form)); f.form=form; f.ep=0; f.pflSt=0; f.wild=0; f.schnitt=S.jahr; f.schnittWer='chef'; f.schnittZ=ZUWACHS.chef; f.anK=ANSCHNITT.koennen.chef; anSetz(f)}
 // Seit 14.2.4: Sommerschnitt von Hand (Annahme 18) für Weinberge ohne Maschine, im Juni, frei mit dem Laubschneider. Wirkung wie der Laubschneider (f.laub),
 // das Ansehen gibt es einmal im Jahr (S.laubAns), auch wenn Hand und Maschine schneiden (Annahme von Claude).
 const laubHandKosten=id=>Math.round(LAUB_HAND_HA*(S.felder[id].reben||0)/HA_REBEN);
@@ -1507,7 +1517,8 @@ const gebietF=()=>KLIMA_GRUPPE[R().klima]||1;
 function klimaF(sj=zeitSpieljahr()){const K=KLIMA_JAHR; if(sj<=K[0][0]) return K[0][1];
   for(let i=1;i<K.length;i++) if(sj<=K[i][0]){const [a,fa]=K[i-1],[b,fb]=K[i]; return fa+(fb-fa)*(sj-a)/(b-a)} return K[K.length-1][1]}
 // Startwerte am 1. August (Teil 1 Abschnitt 3).
-function hangStart(id){const f=S.felder[id], s=HANG_START[hangVon(id)]; Object.assign(f,{unreif:100-s.reif,reif:s.reif,ueber:0,oe:s.oe,oeM:s.oe,sa:s.sa,plus:0,edel:false,frostW:0,faul:0})}
+// Seit 17.6.1 plus die Grad des Anschnitts (anWirk, Annahme 3), so verschiebt sich die ganze Reifekurve, der Deckel gilt weiter.
+function hangStart(id){const f=S.felder[id], s=HANG_START[hangVon(id)], oe=s.oe+anWirk(f).grad; Object.assign(f,{unreif:100-s.reif,reif:s.reif,ueber:0,oe,oeM:oe,sa:s.sa,plus:0,edel:false,frostW:0,faul:0})}
 // Eine Wochenkarte k auf den Weinberg id, genau nach wende_woche_an (Teil 3 Abschnitt 2). m Monat im Code, w Woche 1 bis 4, gf Gebietsfaktor, kf Klimafaktor.
 // Die Reife schiebt erst von unreif nach reif, dann von reif nach überreif, je höchstens, was dort liegt (Annahme 2). Regen nimmt den reifen Trauben ihren Anteil,
 // den überreifen doppelt, der Kordon halbiert es (FORMEN.kordon.schutz). Was fehlt, ist verloren.
@@ -1560,7 +1571,7 @@ function wachse(m){
     if((m===3||m===4)&&w==='frost'){f.frostF=formSchutz(id,SPAETFROST_MENGE); L.push(`Spätfrost schädigt die Blüte beim ${so.name}.`)}
     // Seit 13.2.2: statt der Jungreben der Mengen-Faktor der Rebpflege (pflegeMenge).
     // Seit 14.2.4 mal der Menge der Erziehungsform, seit 14.5.3 für jede Sorte gleich (formMenge).
-    if(m===5) f.menge=Math.round(f.reben*pflegeMenge(f,id)*formMenge(id)*so.ertrag*(reg.ertragF||1)*(.6+.4*f.boden/100)*(1+BODEN_ST_MENGE*wbBoden(id))*f.frostF*festR(.9,1.1,fest(6,si,S.jahr,m)));
+    if(m===5) f.menge=Math.round(f.reben*pflegeMenge(f,id)*formMenge(id)*so.ertrag*(reg.ertragF||1)*(.6+.4*f.boden/100)*(1+BODEN_ST_MENGE*wbBoden(id))*f.frostF*festR(.9,1.1,fest(6,si,S.jahr,m))*anWirk(f).liter); // seit 17.6.1 mal dem Anschnitt (anWirk, Annahme 3)
     // Seit 17.4.2: Am 1. August die Startwerte des Hangs (hangStart), danach rechnen die Wochen (wochenBis). Juli, Monatsreihen, Regen im Oktober
     // und das Warten ab November nach dem alten Monatsmodell sind weg.
     if(m===7&&f.menge>0&&!f.gelesen) hangStart(id);
@@ -2425,7 +2436,7 @@ function monatLauf(){
       // Seit 13.2.2: Rebpflege-Zähler der Sorte. Bis Ende April des abgelaufenen Jahres geschnitten (f.schnitt) zählt PFLEGE_GUT, sonst PFLEGE_PATZER zurück.
       if(f.reben){
         // Seit 14.2.2: Entwicklungspunkte (epJahr), die Stufe folgt den Punkten und fällt mit ihnen.
-        const vor=f.pflSt||0, gs=f.schnitt===S.jahr-1; epJahr(f,id,G[id].gut,f.schnittZ!=null?f.schnittZ:1,G[id].zd); f.pflSt=epStufe(id);
+        const vor=f.pflSt||0, gs=f.schnitt===S.jahr-1; epJahr(f,id,G[id].gut,f.schnittZ!=null?f.schnittZ:1,G[id].zd); f.pflSt=epStufe(id); anSetz(f);
         if(f.pflSt>vor) pflegeAuf(Z,id,f.pflSt);
         // Seit 14.4.3: Haben nur Erntehelfer (Stufe 1, ohne Zuwachs) geschnitten, sagt es der Winzerbote, nicht in den Lehrjahren (Platzhalter).
         if(gs&&f.schnittWer==='helfer'&&f.schnittZ===0&&S.schwer!=='einfach') Z.push(HELFER_NUR_BOTE.replace('{sorte}',SORTEN[id].name));
@@ -3517,6 +3528,8 @@ function lese(id,st,hefe,jetzt){
   if(M>0&&maschDarf(id)) maschAbnutzung(f.reben*Math.min(1,M/Math.max(1,rebenGesamt()-handLeseReben())),M);
   const q=feldQ(f,z.la);
   const neu={id:S.nextId++,sorte:id,jahrgang:S.jahr,liter:l,oe:q.oe,stil:st,sa:Z.sa,rt:z.rt,leseart:z.la,edel:!!f.edel,eis:st==='eis',...(q.masch?{masch:1}:{}),status:'trauben',stufe:null,qp:qualWb(id),fassMonate:0,flMonate:0,...(f.laub===S.jahr?{laub:1}:{}),boden:f.boden,bst:wbBoden(id),pfl:f.pflSt||0,...(jhStil(st)?{jh:1}:{})};
+  // Seit 17.6.1 (Annahme 3): Anschnitt und sein Qualitätsfaktor wandern ans Fass, nur wenn er wirkt (l.anQ, ohne Eintrag 1, Preis in 17.6.3).
+  {const A=anWirk(f); if(A.q!==1) Object.assign(neu,{an:A.an,anQ:A.q})}
   // Seit 13.5.8: Die Sekt-Trauben liegen erst im Keller (sektTr), Kosten und Ansehen kommen mit dem Umlagern in den Sektkeller (sektUmlagern).
   // Seit 14.7.5: Macht der Kellermeister den Sekt (Automatik), gilt die Vorwahl des Spielers (sektVorwahl), sonst die Wahl bei der Lese.
   // Seit 17.4.3 (Annahme 12): nur, wenn der Weinstil Sekt ist. Wählt der Spieler bei der Sekt-Sorte Tafelwein, wird es ein gewöhnliches Fass.
