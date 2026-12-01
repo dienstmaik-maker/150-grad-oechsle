@@ -1206,6 +1206,8 @@ function kbLage(){
   // Seit 17.5.2 (Bauplan 17.5.2 Annahme 9, Fenster-Plan Nr. 3): Ist im Lesemonat (August bis Dezember, im Code 7 bis 11) mindestens eine Woche aufgedeckt,
   // die Zeile "Lesewoche 2 von 4: Regen" mit der zuletzt aufgedeckten Karte. Mit dem neuen Monat (S.woche 0) geht sie wieder. Platzhalter, Wortlaut 17.8.
   {const K=leseKarten(); if(K.length){const k=K[K.length-1]; Z.push(zeile(KARTEN[k][0],LESE_SPIEL.klemm.replace('{w}',K.length),KARTEN[k][1]))}}
+  // Seit 17.5.4.2 (Annahme 4): von August bis Dezember (im Code 7 bis 11), solange ein Weinberg hängt, die freien Lesetrupps. Platzhalter, Wortlaut 17.8.
+  if(m>=7&&m<=11&&feldHaengt().length) Z.push(zeile('🧺',TRUPP_TEXT.klemm,wbT(TRUPP_TEXT.klemmZ,{f:truppFrei(),n:truppMax()})));
   if(vhZeile()) Z.push(vhKbZeile());
   const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
   Z.push(zeile('⚖️',wbT(T.markt,{lage:T[lg]}),wbT(T.preise,{p:proz(S.markt)}),'',wbT(T.budget,{r:eur(mr),f:eur(mf)})));
@@ -1578,6 +1580,11 @@ function wbAnteile(f){const roh=[f.unreif||0,f.reif||0,f.ueber||0]; roh.push(Mat
 function wbMengeReihe(id,z){const W=wbReife(id); if(!W) return ''; const A=wbAnteile(S.felder[id]);
   const bar=`<div class="wbbar menge" role="img" aria-label="${esc(WB_TEXT.menge)}"><i class="u" style="width:${A.u}%"></i><i class="r" style="width:${A.r}%"></i><i class="ue" style="width:${A.ue}%"></i></div>`;
   return z('aufg-traube',WB_TEXT.menge,wbMengeText(W),bar,'',wbT(WB_TEXT.anteile,A)+(A.w?wbT(WB_TEXT.weg,A):''))}
+// Seit 17.5.4.2 (Annahme 2): Tipp auf den grauen Knopf Lesen. Die Kurzmeldung "Lesetrupps unterwegs", ab dem Weinbaurat ohne Gästehaus statt dessen ein Info-Panel
+// mit dem Satz zum Gästehaus und einem leisen Sprung zum Ort Leute (Stilfibel: mit Bild oder mehr als einer Zeile kein Schild). Platzhalter, Wortlaut 17.8.
+function truppUnterwegs(){const T=TRUPP_TEXT, w=wbT(T.wieder,{mon:MON[(S.monat+1)%12]});
+  if(S.gaestehaus||!frei('gaestehaus')) return meldung(T.unterwegs,w);
+  openSheet(`${sbild('nah-gaestezimmer')}<h3>${esc(T.unterwegs)}</h3><p>${esc(w)} ${esc(T.gast)}</p><div class="btns lleise"><button class="leise" data-a="tab" data-id="gut" data-sub="leute">${esc(T.gastSprung)}</button></div><div class="btns"><button class="sec" data-a="close">Okay</button></div>`)}
 function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
   const pt=n=>wbT(WB_TEXT.punkte,{n:epT(n)}), st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt), bs=wbBoden(id), B=wbStufe(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt), Q=qualTeile(id);
   const z=(sym,k,wert,bar,knopf,zweit)=>`<div class="wbreihe5"><img src="bilder/${sym}.webp" alt=""><div><div class="wbkv"><b>${k}</b><span>${wert}</span></div>${bar}${zweit?`<div class="wbzweit">${zweit}</div>`:''}</div><div class="wbrk">${knopf||''}</div></div>`;
@@ -1730,6 +1737,7 @@ function vBerg(){
     const hw=fass?['rot',H.fass]:lf?['rot',H.leute]:knapp?['rot',H.leistung]
       :dueng&&chefD&&wbDuengNoetig(id)?[wbDuengRot(id)?'rot':'gelb',H.duengen]:schnitt&&!helferSchneidet(id)?['gelb',H.schneiden]
       :laubHandOffen(id)&&!autoLaub(id)?['gelb',H.laub]:ausdOffen(id)&&!autoAusd(id)?['gelb',H.ausd]:pflanz&&platz&&!f.reben?['gelb',H.pflanzen]
+      :kannLesen&&truppFrei()<=0?['grau',TRUPP_TEXT.unterwegs]   /* seit 17.5.4.2 (Annahme 2): kein Lesetrupp frei */
       :kannLesen&&wbUeber(id)?['gelb',H.ueber]:kannLesen?['gelb',H.lesen]
       :!f.reben?['grau',H.leer]:f.gelesen?['grau',H.gelesen]:['gruen',H.fertig];
     // Graue Info-Zeilen (Entscheidungen 13, 14, 21): Macht jemand anderes die Arbeit, steht statt des Knopfs die Zeile. Platzhalter, Wortlaut in Meilenstein 17.
@@ -1757,7 +1765,9 @@ function vBerg(){
     // Seit 17.3.3.1 (Weinbergkarte A): Lesen, Schneiden und Düngen stehen neben ihrem Balken (wbReihen), Lesen mit Siegel (Stilfibel "Siegel am Hauptknopf"),
     // die übrigen Knöpfe wie bisher unten. Bedingungen und Befehle unverändert.
     const K=[], arm=k=>S.geld<k, kn={};
-    if(kannLesen){kn.lesen=`<button class="klein vb" data-a="lesen" data-id="${id}">Lesen</button>`; }
+    // Seit 17.5.4.2 (Maiks Entscheidung 2, Variante A, Annahme 4): im Knopf Lesen klein die freien Lesetrupps wie der Preis am Schneiden-Knopf. Ist keiner frei,
+    // ist der Knopf grau ohne Siegel, aber antippbar, ein Tipp sagt warum (AKT.lesen). Bis 17.5.3 ein kleiner Knopf mit Siegel ohne Zeile.
+    if(kannLesen){const tf=truppFrei(); kn.lesen=pk('lesen','Lesen','',{id,vb:tf>0,arm:tf<=0,klein:wbT(TRUPP_TEXT.knopf,{f:tf,n:truppMax()}).replace(/ (\S+ \S+)$/,'<br>$1')})}   // zweizeilig, "1 von 2" und "Trupps frei", neben dem Siegel ist eine Zeile zu kurz
     if(schnitt&&!helferSchneidet(id)) kn.schneiden=pk('schneiden','Schneiden',eur(schnittKosten(id)),{id,arm:arm(schnittKosten(id))});
     if(dueng&&chefD) kn.duengen=pk('duengen','Düngen',eur(duengKosten(id)),{id,arm:arm(duengKosten(id))});
     if(laubHandOffen(id)&&!autoLaub(id)) K.push(pk('sommerHand','Sommerschnitt',eur(laubHandKosten(id)),{id,arm:arm(laubHandKosten(id))}));
@@ -3364,6 +3374,7 @@ const AKT={
   lesen(d){
     const id=d.id, f=S.felder[id], so=SORTEN[id]; if(!f||!so) return;
     if(sektSorte(id)&&!S.sektkeller) return meldung('Ohne Sektkeller kein Sekt',`Die ${ROLLEN.sekt.name} liest du erst, wenn du einen Sektkeller hast.`);
+    if(truppFrei()<=0) return truppUnterwegs();
     leseSpielSheet(id)},
   // Annahme 2: eine Woche weiter über die Wochen-Funktion (leseWoche, kern.js), aufgedeckt bleibt aufgedeckt. still (Test-Spieler, Prüfskript) zeichnet nichts.
   leseWarten(d){const k=leseWoche(); if(d.still) return k; save(); const t=TAB,s=SUB,y=window.scrollY; render(); TAB=t; SUB=s; window.scrollTo(0,y); leseSpielSheet(d.id); return k},
