@@ -1565,16 +1565,34 @@ function jgHagel(j){
   return {mon:festI(HAGEL.mon[0],HAGEL.mon[1],fest(18,1,j,0))-1,staerke:festI(HAGEL.staerke[0],HAGEL.staerke[1],fest(18,2,j,0))/100};
 }
 // Das ganze Wetterjahr j im Gebiet r, eine reine Funktion. stapel[m] mit m als Monat im Code (7 bis 11): zug (4 Wochenkarten) und rest.
+// Seit 17.5.1 dazu die Zeichen des Jahres und die Ansagen von Bauernregel, Wetterfrosch und Wetterwarte (vhJahr), gleich für ganz Deutschland wie der Jahrgang.
 function jahrgang(j=S.jahr,r=S.region){
   const art=jgArt(j), kl=REGIONEN[r].klima, st={};
   for(let m=7;m<=11;m++) st[m]=jgZiehe(j,m,jgStapel(m,art,kl));
-  return {j,r,art,klima:kl,stapel:st,hagel:jgHagel(j)};
+  return {j,r,art,klima:kl,stapel:st,hagel:jgHagel(j),...vhJahr(j,art)};
+}
+/* ================= Siebenschläfer und Wettervorhersage (seit 17.5.1, Bauplan 17.5.1, Maiks Entscheidung vom 01.12.2026) ================= */
+// Ein anderer Jahrgang als ausser, so oft, wie er im Spieljahr von j wirklich vorkommt (Annahme 3): Anteile aus JAHRGANG, das Jahrhundertjahr mit seiner Chance
+// aus JH_PHASEN (bis Spieljahr 25 also nie), normal verliert diese Chance, weil das Jahrhundertjahr die untersten Würfe nimmt (jgArten). u ist ein fester Wurf 0 bis 1.
+const VH_ARTEN=['normal','warm','kuehl','nass','jh'];
+function vhAnteile(j){const sj=j-START_JAHR+1, c=JH_PHASEN.find(x=>sj<=x.bis).p, A={}; let vor=0;
+  for(const [a,bis] of JAHRGANG){A[a]=bis-vor; vor=bis} A.normal-=c; A.jh=c; return A}
+function vhFremd(j,ausser,u){const A=vhAnteile(j), K=VH_ARTEN.filter(a=>a!==ausser&&A[a]>0), sum=K.reduce((s,a)=>s+A[a],0);
+  let x=u*sum; for(const a of K){x-=A[a]; if(x<0) return a} return K[K.length-1]}
+// Am 1. Januar fest (Annahme 1 bis 3): Zeichen (Thema 19) in ZEICHEN_TREU Prozent der echte Jahrgang, sonst ein anderer. Jede Quelle (Themen 20 bis 22) liest die Zeichen
+// mit ihrer Lese-Quote VH_LESEN richtig, sonst nennt sie einen anderen Jahrgang als die Zeichen. Nur fest(), nie Math.random (Annahme 2).
+const VH_THEMA={zeichen:19,bauer:20,frosch:21,warte:22};
+function vhJahr(j,art=jgArt(j)){
+  const zeichen=festI(1,100,fest(19,0,j,0))<=ZEICHEN_TREU?art:vhFremd(j,art,fest(19,1,j,0)), V={zeichen};
+  for(const q of ['bauer','frosch','warte']){const t=VH_THEMA[q]; V[q]=festI(1,100,fest(t,0,j,0))<=VH_LESEN[q]?zeichen:vhFremd(j,zeichen,fest(t,1,j,0))}
+  return V;
 }
 // Der gespeicherte Jahrgang (S.jg), wenn er zu Jahr und Gebiet passt, sonst frisch gerechnet. jgSetzen legt ihn am 1. Januar, beim Start und beim Laden.
 const jgVon=(j=S.jahr)=>S.jg&&S.jg.j===j&&S.jg.r===S.region?S.jg:jahrgang(j);
 // Die vier gezogenen Wochenkarten des Monats m (im Code 7 bis 11) im Gebiet r, für Spieler und Gegner gleich (seit 17.4.2).
 const jgZug=(m,r=S.region,j=S.jahr)=>(r===S.region?jgVon(j):jahrgang(j,r)).stapel[m].zug;
-function jgSetzen(){if(!S.jg||S.jg.j!==S.jahr||S.jg.r!==S.region) S.jg=jahrgang()}
+// Seit 17.5.1 auch, wenn ein Stand aus 17.4 noch keine Ansagen im Jahrgang hat (S.jg.warte), rein aus der Startzahl, ändert also nichts am Wetter.
+function jgSetzen(){if(!S.jg||S.jg.j!==S.jahr||S.jg.r!==S.region||S.jg.warte==null) S.jg=jahrgang()}
 /* ================= Jahrhundertjahre (seit 13.6.1, seit 17.4.1.4 aus dem Jahrgang) ================= */
 // Seit 17.4.1.4: Ein Jahrhundertjahr ist ein Jahrgang 'jh' (jgArt, Phasen und Abstand nach Konzept 17 Teil 3), es gibt keinen Vorgeschmack mehr.
 // Bis 17.4.1.3 lagen vier um Jahr 91 (JH_ERST), alle JH_ABSTAND Jahre, das erste nur als Vorgeschmack (JH_VOR). jhListe(bis) sind die Jahrhundertjahre der Partie bis bis.
