@@ -712,8 +712,11 @@ function musikWahl(){
   if(TAB==='ende') return 'auf';
   if(TAB==='feier') return S.feier&&S.feier.start?'gut':'auf';
   if(TAB==='monat'){const E=(S.bericht&&S.bericht.ehr)||[]; return E.some(e=>e.a)?'auf':E.length?'wett':'gut'}
-  return MUSIK[TAB]?TAB:'gut';
+  return ortArt();
 }
+// Seit 17.3.1 (Annahme 6, Vorarbeit 2 aus 17.2): Musik und Ortsfarbe hängen am Ort, nicht am Reiter. Die Kellerei spielt kellerei und trägt die Farbe ort-keller,
+// Weinberg, Leute, Maschinen, Klemmbrett und das Büro das Weingut, die Stadt die Stadt.
+function ortArt(){return TAB==='gut'&&SUB==='keller'?'keller':TAB==='stadt'?'stadt':'gut'}
 // "5 Std. 30 Min.", unter einer Stunde nur Minuten.
 function zeitTxt(s){s=Math.floor(s||0); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?`${h} Std. ${m} Min.`:s<60?'unter 1 Min.':`${m} Min.`}
 function zeitSpieljahr(){return S.jahr-START_JAHR+1}
@@ -3372,7 +3375,7 @@ function lese(id,la,p,hefe){
 function neuHinweis(hat){let alt=null; try{alt=localStorage.getItem(NEU_KEY); localStorage.setItem(NEU_KEY,VERSION)}catch(e){return false} return hat&&alt!==VERSION}
 function ideeFertig(){try{localStorage.removeItem(IDEE_KEY)}catch(e){} meldung('Danke für deine Idee!','Jede Idee wird gelesen. Was daraus wird, siehst du bei „Was geplant ist“ und später bei „Was ist neu“.')}
 function subNachbar(d){
-  const L=SUBS[TAB]; if(!S||!L||S.pruefer||imKlemm()) return;
+  const L=SUBS[TAB]&&zungen(); if(!S||!L||S.pruefer||imKlemm()) return;   // seit 17.3.1 nur über die Zungen, die es gibt
   const i=L.findIndex(s=>s[0]===SUB)+d; if(i<0||i>=L.length) return;
   SUB=L[i][0]; render();
 }
