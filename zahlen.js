@@ -244,9 +244,7 @@ const EP_SCHNITT=1, EP_BODEN=0, VERWILDERN=[5,10,20], GC_HALTEN=1, CHEF_SCHNITT_
 const BODEN_PUNKTE={einfach:1.5,hoehe:2,sued:3.5};
 // Ansehen bei der Anmeldung: Grundwert der Weinstufe plus 1 je ANS_JE_QP Punkte Qualität. Seit 14.5.6 (Entscheidung 25) 10, bis dahin 5.
 const ANS_JE_QP=10;
-// Jahrhundertjahre ohne Terroir: um JH_ERST, dann alle JH_ABSTAND Jahre, jedes bis zu JH_STREU Jahre früher oder später, je Partie fest gewürfelt.
-// Seit 14.4.2 (Maik 24.11.2026, Frage 1): JH_ERST 91 statt 90, Vorgeschmack in Jahr 89 bis 93, die echten ab Jahr 94, nicht vor dem Vizepräsidenten.
-const JH_ERST=91, JH_STREU=2;
+// Seit 17.4.1.4 kommen die Jahrhundertjahre aus dem Jahrgang (JH_PHASEN und JH_PAUSE im Abschnitt Konzept 17). JH_ERST 91 und JH_STREU 2 sind weg.
 // Sommerschnitt von Hand LAUB_HAND_HA Euro je Hektar. Die Skala der Qualitätspunkte (QP_MIN, QP_MAX, QP_MAX_JH, JH_ZUSCHLAG, SONNE_QP_MAX) ist seit 14.5.2 weg.
 const LAUB_HAND_HA=500;
 // Seit 14.5.5 (Entscheidungen 19 und 34, Bauplan 14.5): der dritte Schlüssel je Wein, so viele Punkte Qualität braucht die Weinstufe (pruefeQualitaet).
@@ -942,7 +940,8 @@ const CHANCE_ZEIGE={einfach:'zahl',mittel:'wort',schwer:''}, RAT_WARTEN=.6, MGR_
 // das Wagnis läuft wie in einem normalen Jahr.
 // Warm (weg edel) bekommt Jahrhundertsommer, kühl (weg frost) Jahrhundertwinter, die Mitte wechselt ab: Sommer, Winter, Sommer, Winter.
 // JH_ART: Name, Weg und die Tendenz, die der Winzerbote in der Mitte im Jahrhundertjahr klar meldet. JH_TEXT: Ankündigung im Januar, Wortlaut seit 13.8.
-const JH_ANZAHL=4, JH_ABSTAND=5, JH_VOR=1;
+// Seit 17.4.1.4 überholt: Zahl, Abstand und Vorgeschmack (JH_ANZAHL 4, JH_ABSTAND 5, JH_VOR 1) sind weg. Die Jahrhundertjahre kommen aus dem Jahrgang (jgArt),
+// nach Phasen und mit Abstand (Konzept 17 Teil 3), jedes ist ein echtes. Sommer oder Winter folgt bis 17.4.2 weiter dem Weg des Gebiets (jhArt, Annahme 9).
 // Seit 13.6.2 (Maik 21.11.2026, Entscheidung 1): Im Jahrhundertjahr ist die Chance überall JH_CHANCE. Sommer: Edelfäulnis sicher, die Trockenbeerenauslese
 // mit JH_CHANCE, sonst ist das Feld weg. Winter: Eiswein mit JH_CHANCE. Gelingt das, wird der Wein der Jahrhundertwein (Trockenbeerenauslese oder Eiswein).
 // JH_QP: feste Punkte jedes Jahrhundertweins bei Wettbewerben, Lagerjahre und Medaillen geben nichts dazu. Startwert aus 13.6.3: damit liegt die
@@ -951,10 +950,8 @@ const JH_ANZAHL=4, JH_ABSTAND=5, JH_VOR=1;
 // Seit 14.2.6 (Entscheidung 28): Statt JH_QP (bis 14.2.5: 163 feste Punkte) bekam der Jahrhundertwein JH_ZUSCHLAG. Seit 14.5.2 trägt er die Qualität seines Weinbergs.
 const JH_CHANCE=.75, JH_ANS=100;
 const JH_ART={sommer:{name:'Jahrhundertsommer',weg:'edel',tend:'feucht',bild:'supersommer'},winter:{name:'Jahrhundertwinter',weg:'frost',tend:'klar',bild:'eiswein'}};
-// Seit 13.6.9: sommerVor und winterVor kündigen den Vorgeschmack an, Wortlaut seit 13.8.
+// Seit 17.4.1.4 ohne sommerVor und winterVor (Vorgeschmack, bis 17.4.1.3), der Wortlaut steht in _geschichte entwurf.md unter "Aus 17.4 für 17.8".
 const JH_TEXT={
-  sommerVor:['Ein Jahrhundertsommer zum Vorgeschmack','Die Alten {wo} sind sich einig wie selten: So einen Sommer gab es seit hundert Jahren nicht. Für einen Jahrhundertwein ist es noch zu früh, das hier ist der Vorgeschmack. Wer genau hinschaut, weiß, was kommt.'],
-  winterVor:['Ein Jahrhundertwinter zum Vorgeschmack','Die Alten {wo} sind sich einig wie selten: So einen Winter gab es seit hundert Jahren nicht. Für einen Jahrhundertwein ist es noch zu früh, das hier ist der Vorgeschmack. Wer genau hinschaut, weiß, was kommt.'],
   sommer:['Der Jahrhundertsommer ist da','Die Alten {wo} sind sich einig wie selten: Dieses Jahr wird ein Jahrhundertsommer. Wer die Spitzen-Sorte bis November hängen lässt, bekommt die Edelfäulnis sicher. Wer bis Dezember wartet, kann den Jahrhundertwein holen.'],
   winter:['Der Jahrhundertwinter ist da','Die Alten {wo} sind sich einig wie selten: Dieser Winter wird ein Jahrhundertwinter. Wer die Spitzen-Sorte bis Dezember hängen lässt, kann den Jahrhundertwein holen, einen Eiswein, wie ihn das Dorf noch nicht gesehen hat.']};
 // Seit 13.4.8 (Maik 21.11.2026): Ein misslungenes Wagnis kostet immer das ganze Feld, auch mit der Spende an die Feuerwehr. Ihre Frostfeuer

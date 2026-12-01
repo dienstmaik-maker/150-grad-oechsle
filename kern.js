@@ -598,7 +598,7 @@ function roh(i){try{const o=JSON.parse(localStorage.getItem(KEYS[i])||'null');re
 function lies(i){const o=roh(i);return o&&o.v147?o:null}
 function liesAlt(i){const o=roh(i);return o&&!o.v147?o:null}
 // Übernimmt einen gelesenen Spielstand und bringt alte Stände auf den heutigen Stand.
-function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();altEdel();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); altJh();jgSetzen(); altSchau(); altHang()}
+function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();altEdel();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); altSchau(); altHang()}
 // Seit 8.3: Spielstände ohne Uhr fangen bei 0 an und merken sich, dass sie erst seit 8.3 zählen.
 // Seit 8.5: Kellermeister Stufe 1 keltert statt abzufüllen. Hatte ein alter Spielstand auf Stufe 1 das Abfüllen an, ist jetzt das Keltern an.
 // Version 12.1 (Maik 20.11.2026): Alte Spielstände ab Winzer bekommen den Sektkeller geschenkt (Bestandsschutz), mit einer Zeile im Winzerboten (sektBote).
@@ -1535,18 +1535,16 @@ function jahrgang(j=S.jahr,r=S.region){
 // Der gespeicherte Jahrgang (S.jg), wenn er zu Jahr und Gebiet passt, sonst frisch gerechnet. jgSetzen legt ihn am 1. Januar, beim Start und beim Laden.
 const jgVon=(j=S.jahr)=>S.jg&&S.jg.j===j&&S.jg.r===S.region?S.jg:jahrgang(j);
 function jgSetzen(){if(!S.jg||S.jg.j!==S.jahr||S.jg.r!==S.region) S.jg=jahrgang()}
-/* ================= Jahrhundertjahre (seit 13.6.1) ================= */
-// Seit 14.2.5 (Entscheidungen 21, 25, 29): Die Jahrhundertjahre hängen nicht mehr am Terroir. Sie liegen um START_JAHR+JH_ERST, dann alle JH_ABSTAND Jahre,
-// jedes bis zu JH_STREU Jahre früher oder später, je Partie fest gewürfelt (fest, Thema 12). S.jhAb merkt das erste, gesetzt beim Start der Partie.
-function jhJahre(){const J=[]; for(let k=0;k<JH_ANZAHL;k++) J.push(START_JAHR+JH_ERST+k*JH_ABSTAND+festI(-JH_STREU,JH_STREU,fest(12,k,START_JAHR,0))); return J}
-const jhNr=(j=S.jahr)=>jhJahre().indexOf(j);
-// Seit 13.6.9: wie jhArt, aber nur in den echten Jahrhundertjahren nach dem Vorgeschmack (JH_VOR). Nur sie ändern Chancen und geben den Jahrhundertwein.
-const jhEcht=(j=S.jahr)=>jhNr(j)>=JH_VOR?jhArt(j):null;
+/* ================= Jahrhundertjahre (seit 13.6.1, seit 17.4.1.4 aus dem Jahrgang) ================= */
+// Seit 17.4.1.4: Ein Jahrhundertjahr ist ein Jahrgang 'jh' (jgArt, Phasen und Abstand nach Konzept 17 Teil 3), es gibt keinen Vorgeschmack mehr.
+// Bis 17.4.1.3 lagen vier um Jahr 91 (JH_ERST), alle JH_ABSTAND Jahre, das erste nur als Vorgeschmack (JH_VOR). jhListe(bis) sind die Jahrhundertjahre der Partie bis bis.
+function jhListe(bis=S.jahr){const A=jgArten(bis), J=[]; for(let j=START_JAHR;j<=bis;j++) if(A[j]==='jh') J.push(j); return J}
+// Laufende Nummer des Jahrhundertjahrs j ab 0, sonst -1. Die Mitte wechselt damit weiter Sommer und Winter ab (jhArt).
+const jhNr=(j=S.jahr)=>jgArt(j)==='jh'?jhListe(j).length-1:-1;
+// Jedes Jahrhundertjahr ist ein echtes. Bis 17.4.2 (Annahme 9 im Bauplan 17.4.1) gibt jhArt Sommer oder Winter nach dem Weg des Gebiets, damit der alte Herbst weiterrechnet.
+const jhEcht=(j=S.jahr)=>jhArt(j);
 // sommer oder winter im Jahrhundertjahr j, sonst null. Warm Sommer, kühl Winter, die Mitte abwechselnd mit dem Sommer zuerst.
 function jhArt(j=S.jahr){const k=jhNr(j); if(k<0) return null; const g=REGIONEN[S.region].weg; return g==='edel'?'sommer':g==='frost'?'winter':k%2?'winter':'sommer'}
-// Probestände, die schon Terroir haben: Das erste Jahrhundertjahr ist das nächste Jahr.
-// Seit 13.6.9 (S.jhV): Stände aus 13.6 hatten das erste Jahrhundertjahr im Jahr nach dem Terroir, es rückt auf JH_ABSTAND Jahre nach dem Terroir.
-function altJh(){if(S.jhAb!=null&&!S.jhV) S.jhAb+=JH_ABSTAND-1; if((S.bodenSt||0)>=BODEN_STUFEN.length-1&&S.jhAb==null) S.jhAb=S.jahr+1; S.jhV=1}
 // Chance des Wegs w (edel oder frost) im Gebiet r im Jahr j, 0 wenn der Weg dort zu ist. Das Rang-Schloss prüft wegeOffen.
 // Seit 13.7.6: Grundwert ohne Verschiebung (wegGrund), daraus die Chance (wegChance). Den Grundwert kennt jeder aus dem Weinkompendium.
 function wegChance(w,r=S.region,j=S.jahr){const p=wegGrund(w,r,j); return p>=1?1:wagP(p,j)}
@@ -2122,7 +2120,7 @@ function neuesSpiel(){
   S.bericht=zeitung([],[],[]);
   // Version 7.7: Der Spielstart ist selbst eine Feier: Bühne mit der Geschichte, Kaufvertrag, dann die erste Ausgabe vom Winzerboten.
   elternMerk(); S.feier={start:1,von:0,zu:0}; FSTUFE=0;
-  jgSetzen(); S.jhAb=jhJahre()[0]; S.jhV=1; S.bodenFl={einfach:0,hoehe:0,sued:0}; S.bodenStL={}; bodenVerduennen(); // seit 14.2.5
+  jgSetzen(); S.bodenFl={einfach:0,hoehe:0,sued:0}; S.bodenStL={}; bodenVerduennen(); // seit 14.2.5
   START=null; TAB='feier'; save(); render();
 }
 
@@ -2389,7 +2387,7 @@ function monatLauf(){
   if(eisEigen()) schlag(66,...eisT('eigen'),'eiswein',{du:1});
   if((S.monat===3||S.monat===4)&&S.wetter==='frost'&&rebenGesamt()) schlag(62,'Spätfrost im Frühjahr','Eine Frostnacht hat die jungen Triebe geschädigt. Die Ernte fällt dieses Jahr kleiner aus.','spaetfrost',{du:1});
   // Seit 13.6.1: Das Jahrhundertjahr kündigt der Winzerbote im Januar als größte Schlagzeile an (JH_TEXT, Wortlaut seit 13.8).
-  if(S.monat===0&&jhArt()){const a=jhArt(), T=JH_TEXT[jhEcht()?a:a+'Vor']; schlag(99,T[0],T[1].replace('{wo}',WO[S.region]),JH_ART[a].bild,{gold:1,sonder:1,du:1})}
+  if(S.monat===0&&jhArt()){const a=jhArt(), T=JH_TEXT[a]; schlag(99,T[0],T[1].replace('{wo}',WO[S.region]),JH_ART[a].bild,{gold:1,sonder:1,du:1})}
   if(S.monat===0) schlag(28,'Prädikatsweine anmelden','Die Weine vom letzten Jahrgang können jetzt im Rathaus als Prädikatswein angemeldet werden. Bis März ist außerdem Pflanzzeit.','kellerbuch',{archiv:1});
   if(S.monat<=2) schlag(20,'Rebenmarkt geöffnet',rebenMarktText()+'. Gepflanzt wird bis Ende März.','rebenmarkt',{archiv:1});
   if(S.monat===11){const t=steuerSchau(); if(t.steuer>0) schlag(35,'Steuer-Tipp zum Jahresende',`Bisher sind es rund ${eur(t.gew)} Gewinn in diesem Jahr. Darauf fallen im Januar rund ${eur(t.steuer)} Steuer an. Was du im Dezember noch kaufst, zum Beispiel Fassraum, Flaschen, Dünger oder eine Maschinenwartung, senkt den Gewinn.${spOffen()?` Eine Spende im Rathaus senkt ihn auch, um höchstens ${pz(SP_DECKEL)}.`:''} Kredit tilgen senkt ihn nicht.`,eisEigen()?'':'amt',{archiv:1})}
