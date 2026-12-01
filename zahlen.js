@@ -1894,13 +1894,13 @@ const WB_TEXT={
     zuckern:'Most zuckern oder wässern', pruefer:'Weinprüfer', zuckerUnter:'Bis {erl} % erlaubt, höchstens {max} %',
     pansch:'Gepanschte Weine im Keller', kontrolle:'Kontrolle',
     strafe:'Strafe bei einem Fund', kiekerZ:'Der Prüfer hat dich auf dem Kieker.', erlaubt:'Erlaubt als Tafelwein', hoechstens:'Höchstens',
-    fassraum:'Fassraum', fassUnter:'{bel} von {ges} l belegt', imFass:'Im Fass', aeltest:'Ältestes Fass seit {n} {mon}, verdirbt in {r} {mon2}', hefe:'Hefezeit',
+    fassraum:'Fassraum', fassUnter:'{bel} von {ges} l belegt', hefe:'Hefezeit',   // imFass und aeltest ungenutzt seit 17.3.5, gestrichen in 17.3.8.6
     hefeUnter:'Am weitesten: noch {n} {mon}', hefeFertig:'Fertig, jetzt abfüllen', flaschen:'Leere Flaschen', zumKauf:'Zu „Maschine kaufen“ im Betrieb',
     anlage:'Abfüllanlage', ohneAnlage:'Ohne Abfüllanlage füllst du von Hand ab, ein Liter je Flasche. Die Anlage kaufst du im Betrieb unter „Maschine kaufen“.',
     trauben:'Trauben im Kelterhaus', frei:'Fassraum frei', weine:'Weine im Fass', angemeldet:'davon angemeldet', sektHefe:'Sekt auf der Hefe', sektFlasche:'Sektflasche, Korken und Agraffe',
     fassPreis:'Fassraum je Liter', flPreis:'Leere Flasche', sektPreis:'Sektkeller, einmal', anlagePreis:'{name}, Ausbau', jeLiter:'{p} je Liter'},
   // Seit 16.5.6: Karten im Lager. Platzhalter, Wortlaut in Meilenstein 17.
-  lager:{fassraum:'Fassraum', fassKlein:'Fässer kaufen', flaschen:'Flaschen', flKlein:'Leere Flaschen kaufen', ausbau:'Kellerausbau', belegt:'Fassraum belegt',
+  lager:{fassraum:'Fassraum', flaschen:'Flaschen', ausbau:'Kellerausbau', belegt:'Fassraum belegt',
     fassUnter:'{bel} von {ges} l belegt', platz:'Flaschenplatz belegt', flUnter:'{n} von {ges} Flaschen', ausgebaut:'Ausgebaut', stufe:'Stufe {k} von {n}',
     betreut:'Betreut bis', stufeN:'Stufe {k}, {name}', gebaut:'gebaut', moeglich:'Möglich noch', zuletzt:'Zuletzt gebaut', naechste:'Nächste Stufe: {name}',
     hin:{leute:'Mehr Kellerleute nötig', fass:'Noch {l} l möglich', fl:'Noch {n} Flaschen möglich', fertig:'Fertig ausgebaut', zu:'Stufe {st} noch gesperrt', kann:'Stufe {st} möglich'}},
@@ -1914,7 +1914,7 @@ const WB_TEXT={
     iMgr:'Deine Handels-Managerin und die Daueraufträge verkaufen vorerst nach ihrer Reserve, auch Weine auf Behalten.',
     fassAn:'Im Fass, angemeldet, {h}', fassNicht:'Im Fass, noch nicht angemeldet, {h}', reiftIn:'Verkaufsfertig in {n} {mon}, dann +{r} % je Jahr',
     reifeB:'Flaschenreife +{b} %, je Jahr +{r} %, {h}', baldT:'Hält nur noch {n} {mon}, jetzt verkaufen', leer:'Noch keine Einträge. Hier stehen später alle deine Weine im Fass und in der Flasche.',
-    bald:'Ein Wein verdirbt bald', baldN:'{n} Weine verderben bald', fassL:'dazu {l} l im Fass', imFass:'Im Fass', sekt:'Sekt', wein:'Wein', nichtAn:'nicht angemeldet',
+    bald:'Ein Wein verdirbt bald', baldN:'{n} Weine verderben bald', fassL:'dazu {l} l im Fass', sekt:'Sekt', wein:'Wein', nichtAn:'nicht angemeldet',
     reif:'reif in {n} {mon}', fass:'im Fass', weine:'Weine', flaschen:'Flaschen', imFassL:'Im Fass', wert:'Geschätzter Wert',
     i:'Alle deine Weine im Fass und in der Flasche, je Sorte eine Karte. Was zuerst verdirbt, steht oben. Rot heißt, bald ist es zu spät. Ein Tipp auf einen Wein zeigt alle Angaben und die Knöpfe. Die drei kleinen Siegel zeigen, wie weit der Eintrag auf dem Siegelbrett ist, für den dieser Wein zählt. Wein im Fass, gepanschter Wein und Stufen aus einer anderen Sorte zählen nicht.'}};
 // Seit 17.3.3.3 (Klemmbrett A): Texte der Lage und der Zeile des Spielführers auf dem Klemmbrett. Platzhalter, Wortlaut in Meilenstein 17.8.
