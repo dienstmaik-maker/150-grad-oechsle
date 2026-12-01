@@ -2034,3 +2034,37 @@ const JAHRGANG_TEXT={
 const KLIMA_NAME={kuehl:'kühl',mittel:'mittel',warm:'warm'};
 // Lexikon-Kapitel Gebiet, Eintrag Klimagruppe (Fenster-Plan, Neue Fenster Nr. 5). {liste} sind die Gruppen mit ihren Gebieten, {du} dein Gebiet mit Gruppe.
 const KLIMA_GRUPPE_KOMP='Jedes Gebiet gehört zu einer Klimagruppe: {liste}. {du} In warmen Gebieten reifen die Trauben schneller, in kühlen langsamer, dafür gibt es dort im November keine Graufäule. Die mittleren Gebiete bekommen einen Ausgleich: die Mosel 10 % mehr Ansehen, Rheinhessen 10 % mehr Menge.';
+// --- Reife im Weinberg (seit 17.4.2, Bauplan 17.4.2 Reife im Weinberg) ---
+// Hang je Rolle (Teil 1 Abschnitt 3, Annahme 1 im Bauplan 17.4.2): Sekt kühler Hang, Menge normaler Hang, Spitze Südhang, die Spitzenlage wie der Südhang (istSL).
+// Sorten ohne Rolle rechnen wie der normale Hang (rolleK gibt dann menge).
+const HANG_ROLLE={sekt:'kuehl',menge:'normal',spitze:'sued'};
+// Startwerte am 1. August (Teil 1 Abschnitt 3): reif in Prozent aller Trauben (der Rest ist unreif, überreif 0), Öchsle in Grad, Säure in g/l.
+// Gleich in allen Gebieten, Teil 1 nennt sie für die mittlere Region und hebt den kühlen Hang eigens auf 52 Grad, damit die kühlen Gebiete im ersten Jahr spielbar bleiben.
+const HANG_START={kuehl:{reif:45,oe:52,sa:17},normal:{reif:35,oe:50,sa:16},sued:{reif:45,oe:55,sa:15.5}};
+// Monatsschritte je Hang (Teil 1 Abschnitt 6, mittlere Region, Klima 1,0). Schlüssel sind Monate im Code (7 August bis 11 Dezember, im Konzept 8 bis 12).
+// reif: Prozentpunkte von unreif nach reif, ueber: von reif nach überreif, oe: Öchsle-Anstieg, sa: Säure-Abbau in g/l. Je Woche ein Viertel (wende_woche_an, Teil 3 Abschnitt 2).
+// Kühler und normaler Hang nach Oktober: keine Öchsle mehr, 20 Prozentpunkte von reif nach überreif je Monat (Teil 1), kein Säure-Abbau (Annahme 4.2 und 4.3).
+// Südhang im November und Dezember: Öchsle aus SUED_NOV_DEZ je Karte, darum oe null.
+const HANG_SCHRITT={
+  kuehl:{7:{reif:55,ueber:0,oe:14,sa:5.5},8:{reif:0,ueber:30,oe:14,sa:2.5},9:{reif:0,ueber:30,oe:10,sa:1},10:{reif:0,ueber:20,oe:0,sa:0},11:{reif:0,ueber:20,oe:0,sa:0}},
+  normal:{7:{reif:35,ueber:0,oe:17,sa:5.5},8:{reif:30,ueber:0,oe:18,sa:3},9:{reif:0,ueber:40,oe:10,sa:1},10:{reif:0,ueber:20,oe:0,sa:0},11:{reif:0,ueber:20,oe:0,sa:0}},
+  sued:{7:{reif:55,ueber:10,oe:20,sa:3},8:{reif:0,ueber:30,oe:17,sa:2},9:{reif:0,ueber:30,oe:18,sa:1},10:{reif:0,ueber:20,oe:null,sa:.5},11:{reif:0,ueber:10,oe:null,sa:.5}}};
+// Deckel der Öchsle je Hang (Teil 1 Abschnitt 3 und 6): kühl 90, normal 105, Süd 175. Boden-Stufe und Pflegestufe heben ihn nicht mehr (Konzept geht vor).
+const DECKEL17={kuehl:90,normal:105,sued:175};
+// Untergrenzen aus wende_woche_an (Teil 3 Abschnitt 2): Öchsle nie unter 40, Säure nie unter 4,0 g/l.
+const OE_BODEN=40, SA_BODEN=4;
+// Wirkung je Wetterkarte (Teil 3 Abschnitt 2, wende_woche_an): reife auf die Verschiebung der Trauben, oe auf den Öchsle-Anstieg, sa auf den Säure-Abbau, bonus Grad je Woche.
+// regen.verlust: Anteil reifer Trauben, den eine Regenwoche kostet, in Prozent je Monat im Code (7 August bis 11 Dezember); überreife verlieren doppelt.
+// Der Kordon halbiert den Verlust über FORMEN.kordon.schutz (0,5, Maiks Entscheidung, Konzept Teil 2 und 3). Graufäule nimmt alle hängenden Trauben (keine Faktoren).
+const KARTE_WIRKUNG={
+  sonne:{reife:1,oe:1,sa:1,bonus:0},
+  gold:{reife:1.5,oe:1.5,sa:1.5,bonus:0},
+  kuehl:{reife:1,oe:1,sa:.3,bonus:0},
+  regen:{reife:.5,oe:.5,sa:1,bonus:-3,verlust:{7:2,8:2,9:5,10:8,11:8}},
+  frost:{reife:1,oe:1,sa:1,bonus:11},
+  faeule:{reife:0,oe:0,sa:0,bonus:0}};
+// Südhang und Spitzenlage im November und Dezember (Monat im Code 10 und 11): Öchsle je Woche nach Karte (Teil 1 Abschnitt 6, Teil 3 get_nov_dez_oechsle),
+// mal Gebiets- und Klimafaktor. Goldener Herbst das Anderthalbfache der Sonne (Annahme 4.1 im Bauplan 17.4.2), Graufäule ohne Wert.
+const SUED_NOV_DEZ={10:{sonne:10,kuehl:9,regen:1,frost:11,gold:15},11:{sonne:12,kuehl:11,regen:2,frost:11,gold:18}};
+// Edelfäule: Der Südhang hat sie ab Oktober (Monat im Code 9) immer (Teil 1 Abschnitt 3), sie ändert die Rechnung nicht (Annahme 5 im Bauplan 17.4.2).
+const EDEL_AB=9;
