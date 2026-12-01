@@ -1794,6 +1794,8 @@ const EINSATZ_TEXT={
 // was fehlt. Bilder der Karten: je Lage ein Platzhalter aus den vorhandenen Bildern bis Meilenstein 17. Platzhalter, Wortlaut in Meilenstein 17.
 const WB_TEXT={
   oe:'Öchsle', reb:'Rebstufe', bod:'Bodenstufe', dueng:'Dünger', stand:'Stand',
+  // Seit 17.3.3.1 (Weinbergkarte A, Balkenliste in Maiks Reihenfolge). Platzhalter, Wortlaut in Meilenstein 17.8.
+  formen:'Erziehungsform', formSatz:'Dein {form} bringt {m} % Menge und {q} Punkte Qualität.', pflege:'Pflege', qual:'Qualität', von100:'{n} von 100', hoechste:'höher geht es nicht', abAug:'Lese ab August', geschnitten:'✂️ geschnitten', auto:{schneiden:'Helfer schneiden', duengen:'Helfer düngen'},
   bis:'{st}, noch {n} bis {next}', top:'{st}, höher geht es nicht', unter:'noch {n} bis {next}', punkte:'{n} Punkte', grad:'{n}°',
   erwartet:'rund {l} l erwartet', gelesen:'Für dieses Jahr gelesen', teil:'Ein Teil ist gelesen, der Rest ist verloren', leer:'Keine Trauben mehr am Stock', nicht:'Nicht angebaut',
   gesperrt:'Ab dem Rang {rang}',

@@ -833,6 +833,23 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .wbreihe .wbkv{margin-bottom:3px}
 .wbfakt>.breit{grid-column:1/-1}
 .wbmehr{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
+/* Seit 17.3.3.1 (Weinbergkarte A, weinberg.html und entwurf.css Teil 3 .bfreihe): Dünger-Balken unten im Bild, zugeklappt eine Zeile Öchsle,
+   aufgeklappt fünf gleich lange Balken mit dem Knopf rechts daneben (Spalte 112), darunter klein der Rest. Farben aus der Stilfibel. */
+.wbduenger{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:5px;padding:12px 6px 6px;background:linear-gradient(rgba(30,15,5,0),rgba(30,15,5,.82) 45%);font:600 13px/1 var(--schrift);color:var(--f-hell);text-align:left;pointer-events:none}
+.wbduenger .wbbar{min-width:0;height:9px}.wbduenger b{flex:none;font-weight:700}
+.wbzz{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbreihe5{display:grid;grid-template-columns:40px minmax(0,1fr) 112px;column-gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(120,80,40,.22)}
+.wbreihe5>img{width:40px;height:40px}
+.wbreihe5 .wbkv{margin-bottom:3px}.wbreihe5 .wbkv>span{font-style:normal;font-weight:600;color:var(--ink)}
+.wbreihe5 .wbzweit{margin-top:3px;font:italic 14px/1.25 var(--schrift);color:var(--mut)}
+.wbreihe5 .wbzweit .rot{color:var(--rot)}
+.wbrk{min-width:0}
+.wbrk>button{width:100%;min-width:0;min-height:52px;margin:0;padding:9px 6px 11px;font-size:15px}
+.wbrk>button.pk{min-height:58px;padding:12px 6px 14px}
+.wbrk>button.vb{padding-left:40px}.wbrk>button.vb::before{width:38px;height:38px;margin-top:-19px;left:0}
+.wbauto{display:flex;align-items:center;gap:5px;font:italic 13px/1.2 var(--schrift);color:var(--f-grau-info)}
+.wbauto>img{flex:none;width:24px;height:24px;border-radius:50%}
+.wbform{font-weight:400;font-style:italic}
 .wbkn>button.pk{min-width:0}
 /* Seit 16.5.3: Name der Abfüllanlage in der Karte "Wein abfüllen" im Keller. */
 .kanl{margin:2px 0 4px;font:700 17px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:var(--f-titel);text-align:center}

@@ -1380,8 +1380,11 @@ function csKnopf(k){if(csBeiMgr()||!CS_STUFE[k]||!csKann(k)) return ''; const T=
 // Seit 16.1 (Bauplan 16.1 Weinberg, Timos Bild 1): je Sorte eine Karte zum Auf- und Zuklappen. Zu: Hinweis, Sorte mit Lage, Öchsle-Balken oder Stand.
 // Auf: drei Balken mit Timos Symbolen, Fakten in zwei Spalten, ganz unten die Knöpfe. Offen ist immer nur eine (FI_AUF 'wb:<Sorte>', beim Ortswechsel alle zu).
 // Bilder der Karten sind Platzhalter je Lage bis Meilenstein 17 (Entscheidung 11). Texte in WB_TEXT, Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 17.3.3.1 (Annahme 3, Maik "Ihr Bild gehört zum einfachen Hang"): der einfache Hang zeigt die Jahreszeit-Bilder der alten Karte "Boden und Düngung"
+// (jz-<Jahreszeit>.webp, Platzhalter bis Timos hang-* aus Mail 2, Einbau 17.8), die anderen Lagen ihr Bild aus dem Fenster-Plan.
 const WB_BILD={einfach:'sommer',hoehe:'fruehling',sued:'nah-steillage'};
 const wbBild=id=>istSL(id)?'spitzenlage':WB_BILD[lageVon(id)]||'sommer';
+const wbBildPfad=id=>!istSL(id)&&S.rollen&&lageVon(id)==='einfach'?`bilder/jz-${WB_JZ[S.monat]}.webp`:`bilder/${wbBild(id)}.jpg`;
 const wbAuf=id=>FI_AUF.has('wb:'+id);
 const wbT=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
 // Stufe mit zwei Angaben (Entscheidung 3): wo man steht und was bis zur nächsten Stufe fehlt, dazu die Füllung des Balkens innerhalb der Stufe.
@@ -1400,30 +1403,47 @@ function wbOe(id){const f=S.felder[id], M=R().min, oe=f.oe, darf=s=>(s!=='ba'&&s
 // Seit 16.1.7 (Maik 25.11.2026): "Düngen nötig" ab einem Jahresschnitt des Bodens unter der ersten Stufe von VERLUST (darunter steigt das Rebensterben), rot unter DUENG_ROT, statt der eigenen 80 %. Dünger-Balken rot wie der rote Hinweis.
 const wbDuengNoetig=id=>bodenSchnitt(id)<VERLUST[0][0], wbDuengRot=id=>bodenSchnitt(id)<DUENG_ROT;
 const wbBalken=(p,kl)=>`<div class="wbbar${kl?' '+kl:''}"><i style="width:${Math.round(p)}%"></i></div>`;
-// Der Teil, der auch zugeklappt zu sehen ist: Öchsle-Balken ab Juli, davor die Phase, im Juni die erwartete Menge (Entscheidung 5).
-function wbStand(id){const f=S.felder[id], m=S.monat, z=t=>`<div class="wbunter">${t}</div>`;
-  if(!f.reben) return z(WB_TEXT.nicht);
-  if(f.gelesen) return z(WB_TEXT.gelesen);
-  if(f.teil&&f.menge<=0) return z(WB_TEXT.teil);
-  if(m<5) return `<div class="wbal"><b>${WB_TEXT.stand}</b><span class="wbunter">${PHASE[m]}</span></div>`;
-  if(m===5) return `<div class="wbal"><b>${WB_TEXT.stand}</b><span class="wbunter">${wbT(WB_TEXT.erwartet,{l:num(f.menge)})}</span></div>`;
-  if(f.menge<=0) return z(WB_TEXT.leer);
-  const O=wbOe(id);
-  return `<div class="wbal"><b>${WB_TEXT.oe}</b>${wbBalken(O.p)}${O.sg?`<img class="siegel" src="bilder/siegel-${O.sg}.webp" alt="${STUFEN[O.sg].name}">`:''}</div>${z(`<b class="zahl">${f.oe}°</b>${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?` · ${O.t}`:''}`)}`}
+// Seit 17.3.3.1 (Bauplan 17.3.3, Weinbergkarte A, Maik 30.11.2026): zugeklappt unter dem Hinweis nur noch eine kleine Zeile, ab Juli die Öchsle mit Stufe,
+// davor die Phase, im Juni die erwartete Menge (Entscheidung 5 aus 16.1). Der Öchsle-Balken steht seitdem aufgeklappt in der Balkenliste (wbReihen).
+// wbOeAn sagt, ob es Öchsle am Stock gibt, wbZustand liefert den Satz, wenn nicht. Beides nutzt auch die Zeile Öchsle in der Balkenliste.
+const wbOeAn=id=>{const f=S.felder[id]; return !!f.reben&&!f.gelesen&&f.menge>0&&S.monat>5};
+function wbZustand(id){const f=S.felder[id], m=S.monat;
+  return !f.reben?WB_TEXT.nicht:f.gelesen?WB_TEXT.gelesen:f.teil&&f.menge<=0?WB_TEXT.teil:m<5?PHASE[m]:m===5?wbT(WB_TEXT.erwartet,{l:num(f.menge)}):f.menge<=0?WB_TEXT.leer:''}
+function wbZuZeile(id){const f=S.felder[id];
+  if(!wbOeAn(id)) return `<div class="wbunter wbzz">${wbZustand(id)}</div>`;
+  const O=wbOe(id); return `<div class="wbunter wbzz"><b class="zahl">${f.oe}°</b>${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}${O.t?` · ${O.t}`:''}</div>`}
+// Dünger-Balken unten im Bild (Weinbergkarte A): immer zu sehen, rot wie der rote Hinweis, gelb, sobald "Düngen nötig" gilt (dieselben Grenzen wie der Hinweis).
+const wbDuengKl=id=>wbDuengRot(id)?'rot':wbDuengNoetig(id)?'gelb':'';
+const wbImBild=id=>{const f=S.felder[id]; return f.reben?`<span class="wbduenger"><b>${WB_TEXT.dueng}</b>${wbBalken(f.boden,wbDuengKl(id))}<b>${f.boden} %</b></span>`:''};
 // Graue Info-Zeile (Entscheidungen 13, 14 und 21): Leute draußen mit 🧑‍🌾, der Weingut-Manager mit Timos Mitarbeiter-Symbol, sonst das Zeichen am Satzanfang.
 function wbInfo(t,wer,kl){if(!t) return ''; const s=String(t), m=/^([^\p{L}\d<(„"]+)\s+/u.exec(s), rest=m?s.slice(m[0].length):s;
   // Seit 16.2.6: Leute draußen mit Timos Erntehelferin (Bild 41) statt 🧑‍🌾.
   const sym=wer==='leute'?'<img src="bilder/leute-erntehelferin.jpg" alt="">':wer==='mgr'?'<img src="bilder/sym-mitarbeiter.webp" alt="">':m?`<span class="em">${m[1].trim()}</span>`:'';
   return `<div class="wbinfo${kl?' '+kl:''}">${sym}<span>${rest}</span></div>`}
-// Aufgeklappt, Teil 1 und 2 (Entscheidung 6): drei Balken mit Timos Symbolen, Boden und Dünger vom Boden dieses Weinbergs (Entscheidung 19), dann die Fakten.
-function wbBalkenAuf(id){const f=S.felder[id]; if(!f.reben) return '';
-  const st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,n=>wbT(WB_TEXT.punkte,{n:epT(n)})), B=wbStufe(wbBoden(id),wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,n=>wbT(WB_TEXT.punkte,{n:epT(n)}));
-  const z=(sym,k,t,bar)=>`<div class="wbst"><img src="bilder/${sym}.webp" alt=""><div><div class="wbkv"><b>${k}</b><span>${t}</span></div>${bar}</div></div>`;
-  return z('sym-rebstufe',WB_TEXT.reb,R_.t,wbBalken(R_.p))+z('sym-bodenstufe',WB_TEXT.bod,B.t,wbBalken(B.p))+z('sym-duenger',WB_TEXT.dueng,`${f.boden} %`,wbBalken(f.boden,wbDuengRot(id)?'rot':''))}
+// Seit 17.3.3.1 (Bauplan 17.3.3, Weinbergkarte A, Maiks Reihenfolge vom 26.11.2026): aufgeklappt fünf gleich lange Balken, je der Knopf direkt daneben:
+// Öchsle mit Lesen, Pflege mit Schneiden, Dünger mit Düngen, Bodenstufe und Qualität ohne Knopf. Macht die Arbeit jemand anderes, steht statt des Knopfs klein,
+// wer sie macht. Die Werte sind dieselben wie bis 17.3.2 (Annahme 2), Qualität aus qualTeile wie im Info-Panel. Der Öchsle-Balken wird in 17.4 zum Reifebalken.
+// kn: {lesen, schneiden, duengen} als fertige Knöpfe aus vBerg. Platzhalter, Wortlaut in Meilenstein 17.8.
+const wbStufeRest=(st,z,SW,N,fmt)=>st>=N.length-1?WB_TEXT.hoechste:wbT(WB_TEXT.unter,{n:fmt(Math.max(0,SW[st+1]-z)),next:N[st+1]});
+const wbAuto=t=>`<span class="wbauto"><img src="bilder/leute-erntehelferin.jpg" alt="">${t}</span>`;
+function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
+  const pt=n=>wbT(WB_TEXT.punkte,{n:epT(n)}), st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt), bs=wbBoden(id), B=wbStufe(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt), Q=qualTeile(id);
+  const z=(sym,k,wert,bar,knopf,zweit)=>`<div class="wbreihe5"><img src="bilder/${sym}.webp" alt=""><div><div class="wbkv"><b>${k}</b><span>${wert}</span></div>${bar}${zweit?`<div class="wbzweit">${zweit}</div>`:''}</div><div class="wbrk">${knopf||''}</div></div>`;
+  const O=wbOeAn(id)?wbOe(id):null, T=WB_TEXT.boden, auto=WB_TEXT.auto;
+  const oe=O?z(O.sg?'siegel-'+O.sg:'aufg-traube',WB_TEXT.oe,`${f.oe}°${f.plus>0?` <span class="plus">+${f.plus}°</span>`:''}`,wbBalken(O.p),kn.lesen,O.t)
+    :z('aufg-traube',WB_TEXT.oe,wbZustand(id)||WB_TEXT.leer,wbBalken(0),kn.lesen,S.monat<7&&!f.gelesen?WB_TEXT.abAug:'');
+  const pfl=z('sym-rebstufe',WB_TEXT.pflege,PFLEGE_STUFEN[st],wbBalken(R_.p),kn.schneiden||(helferSchneidet(id)?wbAuto(auto.schneiden):''),
+    wbStufeRest(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt)+(f.schnitt===S.jahr?`, ${WB_TEXT.geschnitten}`:''));
+  const due=z('sym-duenger',WB_TEXT.dueng,`${f.boden} %`,wbBalken(f.boden,wbDuengKl(id)),kn.duengen||(helferDuengt(id)?wbAuto(auto.duengen):''),
+    `${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}, <span class="${bodenSchnitt(id)<BODEN_GUT?'rot':''}">${wbT(T.jahr,{n:bodenSchnitt(id)})}</span>`);
+  const bod=z('sym-bodenstufe',WB_TEXT.bod,BODEN_STUFEN[bs],wbBalken(B.p),'',wbStufeRest(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt));
+  const qu=z('siegel-qba',WB_TEXT.qual,wbT(WB_TEXT.von100,{n:Q.q}),wbBalken(Q.q),'');
+  return oe+pfl+due+bod+qu}
 function wbFakten(id){const f=S.felder[id], so=SORTEN[id], m=S.monat, F=WB_TEXT.fakt, L=[], add=(k,v,breit)=>L.push(`<div${breit?' class="breit"':''}><dt>${k}</dt><dd>${v}</dd></div>`);
   if(f.reben) add(F.reben,rbn(f.reben));
   if(f.reben&&m>=6&&f.menge>0&&!f.gelesen) add(F.menge,`${num(f.menge)} l`);
-  if(f.reben) add(F.form,FORMEN[formVon(id)].name);
+  // Seit 17.3.3.1 (Maik 26.11.2026 "die Erziehungsform mit ihrer Wirkung"): Form mit Menge und Qualitätspunkten, dieselben Werte wie das Info-Panel.
+  if(f.reben){const Fm=FORMEN[formVon(id)]; add(F.form,`${Fm.name} <span class="wbform">(${Math.round(formMenge(id)*100)} % Menge, ${Fm.qual} Punkte Qualität)</span>`,1)}
   add(rolleVon(id)?F.rolle:F.eignung,rolleVon(id)?rolleVon(id).name:eigText(eignung(id)));
   add(F.lage,istSL(id)?wbT(WB_TEXT.slLage,{name:SL_NAME,ha:SPITZE_HA,n:rbn(platzFuer(id))}):wbT(WB_TEXT.lage,{lage:`${LAGEN[lageVon(id)].sym} ${LAGEN[lageVon(id)].kurz}`,n:rbn(platzFuer(id))}),1);
   if(!f.reben){add(F.preis,eur2(rebenPreis(id)/STOCK_F)); add(F.ertrag,`rund ${String(Math.round(so.ertrag*(R().ertragF||1)/STOCK_F*10)/10).replace('.',',')} l`)}
@@ -1452,7 +1472,7 @@ function wbKarte(id,titel,klein,kopf,auf,o={}){
 // o.ohneBild gibt es seitdem nicht mehr, jedes Bedienfenster hat ein Bild (Maik 26.11.2026).
 function wbKBild(id,o){const t=FENSTER_BILD[id];
   if(t) return 'bilder/'+(t==='*hof'?wgBild(wgStufe(),JZ[S.monat])+'.jpg':t);
-  return o.bild?`bilder/${o.bild}.${o.bildArt||'jpg'}`:SORTEN[id]?`bilder/${wbBild(id)}.jpg`:''}
+  return o.bild?`bilder/${o.bild}.${o.bildArt||'jpg'}`:SORTEN[id]?wbBildPfad(id):''}
 // Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 5): Sichtbarkeit eines Fensters je Spielstufe nach SICHT (zahlen.js). frei ist die Bedingung, die der Ort schon prüft.
 // Liefert 'da', 'aus' oder 'grau'. Grau steht nur der nächste Schritt (Grundaufbau "Umfang und Fortschritt"), alles Spätere bleibt aus.
 function sicht(id,frei){const e=SICHT[id], v=e?e[['einfach','mittel','schwer'].indexOf(S.schwer)]??e[1]:'aus';
@@ -1495,9 +1515,10 @@ function wbPanel(iId){
       +wbKv('Wirkung der Stufe',`${PFLEGE_STUFEN[st]}: ${Math.round(STUFE_MENGE[st]*100)}\u00a0% Menge`)
       +wbKv('Qualität',`${Q.q} von 100 Punkten: Pflege ${Math.round(Q.pflege)}, Boden ${Math.round(Q.boden)}, Form ${Q.form}, Laubschnitt ${Q.laub}${ausdFrei()?`, Ausdünnen ${Q.ausd}`:''}`)
       +wbKv('Erziehungsform',`${F.name}, ${Math.round(formMenge(id)*100)} % Menge, ${F.qual} Punkte Qualität, Lese ${formLese(id,formVon(id))}`)
-      +wbKv('Deckel',`${deckel(id)}° Öchsle`)+wbKv('Klima',klimaText(id))
-      +wbKv('Edelfäulnis',f.edel?'ja':!wagnisFeld(id)?'nie bei dieser Sorte':'nur über das Wagnis im Herbst')
-      +(f.gefroren?wbKv('Trauben','❄️ gefroren'):'')+(f.teil&&f.menge>0?wbKv('Lese','Ein Teil ist schon gelesen, der Rest hängt noch.'):'');
+      // Seit 17.3.3.1 (Maik 26.11.2026): "Deckel" und "Edelfäulnis nie bei der Sorte" stehen nicht mehr auf der Karte (wörtlich in _fuehrer entwurf.md, Aus 17.3 für 17.8).
+      +wbKv('Klima',klimaText(id))+(f.edel?wbKv('Edelfäulnis','ja'):'')
+      +(f.gefroren?wbKv('Trauben','❄️ gefroren'):'')+(f.teil&&f.menge>0?wbKv('Lese','Ein Teil ist schon gelesen, der Rest hängt noch.'):'')
+      +wbBodenZustand(id);
     const zs=zuwachsVon(helferSchneidet(id)?'helfer':'chef'), zd=zuwachsVon(helferDuengt(id)?'helfer':'chef',1), wer=helferSchneidet(id)?`${EINSATZ_TEXT.auto}, ${leuteStName('helfer',leuteSt('helfer'))}`:`${EINSATZ_TEXT.chef}, du selbst`;
     k=wbKv('Rebschnitt',`${eur(schnittKosten(id))}, ${eur(schnittHa(id))} je Hektar`)+wbKv('Düngen',`${eur(duengKosten(id))} je Düngung, höchstens ${DUENG_MAX} Mal im Jahr`)
       +(frei('laub_hand')?wbKv('Laubschnitt von Hand',`${eur(laubHandKosten(id))}, ${eur(LAUB_HAND_HA)} je Hektar`):'')+(ausdFrei()?wbKv('Ausdünnen',`${eur(ausdKosten(id))}, ${eur(AUSD_HAND_HA)} je Hektar`):'')   /* seit 16.9.6 (Fund 2) je Hektar wie beim Laubschnitt */
@@ -1505,9 +1526,23 @@ function wbPanel(iId){
   else z=P.nicht;
   k+=wbKv('Preis je Rebe',eur2(rebenPreis(id)/STOCK_F))+wbKv('Ertrag je Rebe',`rund ${String(Math.round(so.ertrag*(R().ertragF||1)/STOCK_F*10)/10).replace('.',',')} l`);
   const lese=m>=7&&f.reben&&f.menge>0&&!f.gelesen?`<div class="hilfe">${leseHilfe(f)}${wagnisHinweis(id)}</div>`:'';
-  const tipp=`<p style="margin:0 0 6px">${wbFeldI(id)}</p>${lese}${mib(m>=7?'lese':'berg')}`;
-  return wbPanelRahmen(`${so.name}`,wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.zustand,z)+wbAbschnitt('🪙',P.kosten,k)+wbAbschnitt('💡',P.tipps,tipp));
+  if(f.reben&&bonusMasch('duenger')) k+=wbKv('Düngerstreuer',`${STREU_PLUS} statt ${DUENG_PLUS} Punkte Boden, ${Math.round(STREU_RABATT*100)} % billiger`);
+  const tipp=`<p style="margin:0 0 6px">${wbFeldI(id)}</p>${lese}<p style="margin:0 0 6px">${wbBodenTipp()}</p>${mib(m>=7?'lese':'berg')}`;
+  return wbPanelRahmen(`${S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz)+', ':''}${so.name}`,wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.zustand,z)
+    +(f.reben?wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.formen,wbFormVergleich(id)):'')+wbAbschnitt('🪙',P.kosten,k)+wbAbschnitt('💡',P.tipps,tipp));
 }
+// Seit 17.3.3.1 (Annahme 2): Was die Karte "Boden und Düngung" je Weinberg zeigte, steht im Info-Panel der Weinbergkarte, mit denselben Werten.
+function wbBodenZustand(id){const f=S.felder[id]; if(!f.reben) return ''; const T=WB_TEXT.boden, st=wbBoden(id), v=verlustSpanne(bodenSchnitt(id)), fp=frostPlus();
+  return wbKv('Bodenstufe',`${BODEN_STUFEN[st]}, ${epT(wbBodenP(id))} von ${BODEN_MAX} Punkten${st<BODEN_STUFEN.length-1?`, ab ${BODEN_SCHWELLE[st+1]} Punkten ${BODEN_STUFEN[st+1]}`:''}`)
+    +wbKv('Boden',`${f.boden} %, ${bodenText(f.boden)}, ${wbT(T.jahr,{n:bodenSchnitt(id)})}, ${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}`,bodenSchnitt(id)<BODEN_GUT?'rot':'')
+    +(istSL(id)?'':wbKv('Gutes Bodenjahr',wbT(T.gutJahr,{n:epT(BODEN_PUNKTE[lageVon(id)]*wbZd(id))})))
+    +wbKv('Rebensterben',wbT(T.sterben,{von:v[1]+fp,bis:v[2]+fp}))}
+// Annahme 4: Platzhalter-Satz, was die eigene Form für Menge und Qualität bringt, darunter die Formen dieses Weinbergs im Vergleich. Wortlaut in Meilenstein 17.8.
+function wbFormVergleich(id){const fm=formVon(id), F=FORMEN[fm];
+  return `<p style="margin:0 0 6px">${wbT(WB_TEXT.formSatz,{form:F.name,m:Math.round(formMenge(id)*100),q:F.qual})}</p>`
+    +formenFuer(id).map(k=>wbKv(`${k===fm?'✓ ':''}${FORMEN[k].name}`,`${Math.round(FORMEN[k].menge*100)} % Menge, ${FORMEN[k].qual} Punkte Qualität`)).join('')}
+// Tipps zum Boden, wörtlich aus dem Info-Panel der Karte "Boden und Düngung" (bis 17.3.2, wbPanelBoden).
+const wbBodenTipp=()=>`Jeder Weinberg hat seinen eigenen Boden. Er verliert jeden Monat ${BODEN_MONAT} Punkte, in einem Regenmonat ${BODEN_REGEN}, und mit jeder Lese 4. Einmal Düngen bringt ${DUENG_PLUS}, mit dem Düngerstreuer ${STREU_PLUS} und ${Math.round(STREU_RABATT*100)} % billiger, höchstens ${DUENG_MAX} Mal im Jahr je Weinberg, bezahlt nach seinen Hektar. Ein guter Boden bringt mehr Trauben, bessere Weine und weniger tote Reben: Je besser der Bodenschnitt des Jahres, desto weniger Reben gehen zum Jahreswechsel ein. Deinen Chef-Weinberg düngst du selbst auf seiner Karte, die Weinberge auf Automatik düngen deine Erntehelfer, sobald der Boden auf ${HELFER_DUENG} % fällt, im August schon unter 90 %.`;
 const wbPanelRahmen=(titel,inhalt)=>`<div class="ipanel"><i class="igriff"></i><h3 class="iband">${wbT(WB_TEXT.panel,{titel:esc(titel)})}</h3>${inhalt}<p class="iwisch">${WB_TEXT.wisch}</p><div class="btns"><button class="sec" data-a="close">Zurück</button></div></div>`;
 // Seit 16.1.5 (Entscheidungen 10 und 19, Timos Bilder 18 bis 21): Karte "Boden und Düngung" ganz oben, eine Übersicht je Weinberg. Das Bild wechselt mit der
 // Jahreszeit (Dezember bis Februar Winter, März bis Mai Frühling, Juni bis August Sommer, sonst Herbst). Kein Düngen-Knopf mehr, gedüngt wird auf der Sorten-Karte.
@@ -1564,7 +1599,10 @@ function vBerg(){
   const mr=aufgabeAktiv('reben'), mh=aufgabeAktiv('helfer'), rot=t=>`<div class="rot" style="font-size:14px;margin-top:4px">${t}</div>`;
   let h='', zu='';
   for(const id of weinberge()){
-    const f=S.felder[id], so=SORTEN[id], titel=dot(id)+so.name, klein=istSL(id)?`${LAGEN.sued.sym} ${SL_NAME}`:`${LAGEN[lageVon(id)].sym} ${LAGEN[lageVon(id)].kurz}`;
+    // Seit 17.3.3.1 (Weinbergkarte A, Maik 26.11.2026 "Name, Sorte"): Titel ist der Weinberg (Lage oder Spitzenlage), darunter klein die Sorte mit ihrem Punkt.
+    // Spielstände mit den alten Sorten ohne Rollen haben je Sorte denselben Hang, dort bleibt die Sorte der Titel und die Lage die Unterzeile.
+    const f=S.felder[id], so=SORTEN[id], lg=istSL(id)?`${LAGEN.sued.sym} ${SL_NAME}`:`${LAGEN[lageVon(id)].sym} ${LAGEN[lageVon(id)].kurz}`;
+    const titel=S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz):dot(id)+so.name, klein=S.rollen?dot(id)+so.name:lg;
     if(einZu('feld_'+id)) continue;
     // Seit 16.1 (Entscheidung 2): Gesperrte Sorten stehen wieder da, zugeklappt, ausgegraut, mit Timos Schloss, ganz unten (bis 16.0 ausgeblendet).
     if(!f.reben&&!sorteFrei(id)){zu+=wbKarte(id,titel,klein,wbGrauKopf(sorteAb(id)),'',{gesperrt:1,iName:so.name}); continue}   // seit 17.3.2.2 der graue Zustand des Grundmusters
@@ -1597,10 +1635,12 @@ function vBerg(){
     if(pflanz&&!platz) so_(istSL(id)?'Auf deinem Land ist kein Platz mehr frei.':LAGE_SATZ.voll.replace('{lage}',LAGE_SATZ.auf[lageVon(id)]));
     if(haengt) so_('Lese ab August.');
     // Knöpfe nur, wenn sie Sinn ergeben (Entscheidung 9). Die Befehle heißen wie bis 16.0, der Test-Spieler ruft sie direkt auf. Fehlt Geld, grau, aber antippbar.
-    const K=[], arm=k=>S.geld<k;
-    if(kannLesen) K.push(`<button class="klein" data-a="lesen" data-id="${id}">Lesen</button>`,...wagnisKnoepfe(id));
-    if(schnitt&&!helferSchneidet(id)) K.push(pk('schneiden','Schneiden',eur(schnittKosten(id)),{id,arm:arm(schnittKosten(id))}));
-    if(dueng&&chefD) K.push(pk('duengen','Düngen',eur(duengKosten(id)),{id,arm:arm(duengKosten(id))}));
+    // Seit 17.3.3.1 (Weinbergkarte A): Lesen, Schneiden und Düngen stehen neben ihrem Balken (wbReihen), Lesen mit Siegel (Stilfibel "Siegel am Hauptknopf"),
+    // die übrigen Knöpfe wie bisher unten. Bedingungen und Befehle unverändert.
+    const K=[], arm=k=>S.geld<k, kn={};
+    if(kannLesen){kn.lesen=`<button class="klein vb" data-a="lesen" data-id="${id}">Lesen</button>`; K.push(...wagnisKnoepfe(id))}
+    if(schnitt&&!helferSchneidet(id)) kn.schneiden=pk('schneiden','Schneiden',eur(schnittKosten(id)),{id,arm:arm(schnittKosten(id))});
+    if(dueng&&chefD) kn.duengen=pk('duengen','Düngen',eur(duengKosten(id)),{id,arm:arm(duengKosten(id))});
     if(laubHandOffen(id)&&!autoLaub(id)) K.push(pk('sommerHand','Sommerschnitt',eur(laubHandKosten(id)),{id,arm:arm(laubHandKosten(id))}));
     if(ausdOffen(id)&&!autoAusd(id)) K.push(pk('ausduennen','Ausdünnen',eur(ausdKosten(id)),{id,arm:arm(ausdKosten(id))}));
     if(pflanz&&platz) K.push(helferKann(3)?`<button class="klein" data-a="${formFrage(id)?'formWahl':'pflanzAuftrag'}" data-id="${id}" data-weiter="pflanzAuftrag">Auftrag</button>`:`<button class="klein" data-a="${formFrage(id)?'formWahl':'pflanzen'}" data-id="${id}" data-weiter="pflanzen">Pflanzen</button>`);
@@ -1608,8 +1648,8 @@ function vBerg(){
     // Zeilen über den Knöpfen: die Chance des Wagnisses (seit 13.4.6) und was das Ausdünnen bringt.
     const kl=[kannLesen&&wagnisChance(id)!=null&&chanceZeige(wagnisChance(id))&&`🎲 Warten: Chance ${chanceZeige(wagnisChance(id))}${chanceRat(wagnisChance(id))?`, der alte Winzer würde ${chanceRat(wagnisChance(id))}`:''}`,
       ausdOffen(id)&&!autoAusd(id)&&AUSD_LINKS.replace('{kosten}',eur(ausdKosten(id))).replace('{m}',`${Math.round(AUSD_MENGE*100)} %`).replace('{qp}',AUSD_QP)].filter(Boolean);
-    const auf=I.join('')+wbBalkenAuf(id)+wbFakten(id)+kl.map(x=>`<div class="wbklein">${x}</div>`).join('')+(K.length?`<div class="wbkn">${K.join('')}</div>`:'');
-    h+=wbKarte(id,titel,klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`+wbStand(id),auf,{iName:so.name});
+    const auf=I.join('')+wbReihen(id,kn)+wbFakten(id)+kl.map(x=>`<div class="wbklein">${x}</div>`).join('')+(K.length?`<div class="wbkn">${K.join('')}</div>`:'');
+    h+=wbKarte(id,titel,klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`+wbZuZeile(id),auf,{iName:so.name,imBild:wbImBild(id),bildTitel:`${S.rollen?titel+', ':''}${so.name}`});
   }
   h+=zu; zu='';
   // Seit 16.1.5 (Entscheidungen 2 und 10): Die Fenster Einsatzplan, Düngung und Übersicht sind weg. Der Einsatzplan steht unter "Mehr" auf der Sorten-Karte
