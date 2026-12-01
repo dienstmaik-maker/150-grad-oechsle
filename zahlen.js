@@ -2191,3 +2191,14 @@ const ANSCHNITT={
   reihe:['viel','normal','wenig'],
   koennen:{chef:1,helfer:[0,0,.5,1]}
 };
+// Fenster "Schneiden" und "Anschnitt festlegen" (Bauplan 17.6.1 Annahmen 4 bis 6, Entwurf konzept17.html Variante A). Platzhalter, Wortlaut 17.8 (Regel 10).
+// rat: der Satz des alten Winzers nur in den Lehrjahren, je Empfehlung (Menge-Sorte im 1. Akt bis RAT_AKT1 viel, Spitzen-Sorte wenig, sonst normal).
+const ANSCHNITT_TEXT={titelChef:'{sorte} schneiden', titelHelfer:'Anschnitt am {sorte}', frage:'Wie viele Augen bleiben am Rebstock?',
+  zeile:{viel:['Viel Anschnitt','mehr Menge'],normal:['Normaler Anschnitt','wie das Schema'],wenig:['Wenig Anschnitt','mehr Qualität']},
+  normalKlein:'keine Änderung', wirkung:'{l} % Liter, {g}° Öchsle, {q} % Qualität', keine:'wirkt bei deinen Erntehelfern nicht',
+  werChef:'Du schneidest selbst', werHelfer:'Deine {stufe} schneiden', werSchema:'Deine Erntehelfer schneiden nach Schema',
+  voll:'der Anschnitt wirkt voll', halb:'der Anschnitt wirkt nur halb', nicht:'der Anschnitt wirkt erst ab Winzergesellen',
+  rat:{viel:'Der alte Winzer rät: „Hier lass ruhig viele Augen stehen, am Anfang zählt jeder Liter.“',normal:'Der alte Winzer rät: „Bleib hier beim Schema, das passt am besten.“',
+    wenig:'Der alte Winzer rät: „Am Südhang lieber wenige Augen, das gibt weniger, aber bessere Trauben.“'},
+  knopfChef:'Schneiden', knopfHelfer:'Festlegen', mehr:'Anschnitt festlegen: {an}', zeig:'Anschnitt {jahr}: {an}', info:'Anschnitt', geschnitten:' Anschnitt: {an}.',
+  kurz:{viel:'viel',normal:'normal',wenig:'wenig'}, RAT_AKT1:40};

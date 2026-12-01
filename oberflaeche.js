@@ -1649,9 +1649,37 @@ function sicht(id,frei){const e=SICHT[id], v=e?e[['einfach','mittel','schwer'].i
 const wbGrauKopf=r=>`<div class="hinw grau wbgrau"><i></i><img src="bilder/sym-schloss.webp" alt="Gesperrt"><em>${wbT(WB_TEXT.gesperrt,{rang:rangN(r)})}</em></div>`;
 // Seit 16.1.3 (Entscheidung 9): Pflanzen und Roden gehen von Januar bis März, wenn die Sorte frei ist (Bedingung wie bis 16.0).
 const wbPflanz=id=>S.monat<=2&&sorteFrei(id)&&!(sektSorte(id)&&!S.sektkeller)&&!(istSL(id)&&slPlatz()<10);
+// Seit 17.6.1: Prüfung vor dem Rebschnitt des Chefs, wie bis 17.6.1 im Knopf "Schneiden" (offen, Geld, Chef-Grenze). true, wenn er schneiden darf, sonst kommt die Meldung.
+function schnittPruef(id){if(!schnittOffen(id)) return false; const k=schnittKosten(id);
+  if(S.geld<k){meldung('Zu wenig Geld',`Der Rebschnitt kostet ${eur(k)}.`); return false}
+  chefNorm(); if(chefSchnitte()>=CHEF_SCHNITT_MAX){const sc=weinberge().filter(x=>S.felder[x].schnitt===S.jahr&&S.felder[x].schnittWer!=='helfer'&&S.felder[x].schnittWer!=='kauf').map(x=>SORTEN[x].name).join(' und '); meldung('Keine Zeit mehr',`${CHEF_SCHNITT_MAX===1?'Mehr als einen Weinberg':`Mehr als ${CHEF_SCHNITT_MAX} Weinberge`} schaffst du in einem Winter nicht selbst. Diesen Winter hast du schon den ${sc} geschnitten.`); return false} // Platzhalter, Wortlaut in Meilenstein 17
+  return true}
+// Seit 17.6.1 (Bauplan 17.6.1 Annahmen 4 bis 6, Entwurf konzept17.html Variante A): Fenster "Schneiden" (modus 'chef', Siegel und Kosten) oder "Anschnitt festlegen"
+// (modus 'helfer', aus "Mehr"). Oben, wer schneidet und wie stark der Anschnitt deshalb wirkt, darunter drei Zeilen mit der Wirkung schon mal dem Können,
+// Auswahl in zwei Schritten (wahlSetz, wahlOk). Vorausgewählt ist der zuletzt gewählte (anWahl). Rat des alten Winzers nur in den Lehrjahren (anRat).
+// Hat ein Erntehelfer dieses Jahr schon geschnitten, zählt sein Können vom Schnitt (f.anK), sonst das der Leute heute.
+function anKoennenJetzt(id,modus){const f=S.felder[id]; return modus==='chef'?ANSCHNITT.koennen.chef:anWirktJetzt(f)?(f.anK||0):anKoennen('helfer')}
+function anRat(id){return rolleK(id)==='spitze'||istSL(id)?'wenig':rolleK(id)==='menge'&&zeitSpieljahr()<=ANSCHNITT_TEXT.RAT_AKT1?'viel':'normal'}
+const anVz=n=>(n>0?'+':n<0?'−':'±')+String(Math.round(Math.abs(n)*10)/10).replace('.',',');
+function anschnittSheet(id,modus){const f=S.felder[id], T=ANSCHNITT_TEXT, K=anKoennenJetzt(id,modus), chef=modus==='chef', st=leuteSt('helfer'), vor=anWahl(f);
+  const wer=chef?T.werChef:K>0?wbT(T.werHelfer,{stufe:LEUTE_ST.helfer.stufen[st-1]||LEUTE_ST.helfer.stufen[0]}):T.werSchema, wirkt=K>=1?T.voll:K>0?T.halb:T.nicht;
+  const ziel=chef?'schneidenJa':'anschnittJa';
+  let h=`<div class="anfen"><h3>${dot(id)}${wbT(chef?T.titelChef:T.titelHelfer,{sorte:esc(SORTEN[id].name)})}</h3><p class="lmon">${T.frage}</p>`;
+  h+=`<div class="werzeile"><img src="bilder/${chef?'sym-rebstufe.webp':LEUTE_BILD.helfer}" alt=""><span><b>${wer}:</b> ${wirkt}.</span></div>`;
+  h+=ANSCHNITT.reihe.map(k=>{const W=ANSCHNITT.wahl[k], Z=T.zeile[k];
+    const kl=k==='normal'?T.normalKlein:K>0?wbT(T.wirkung,{l:anVz(W.liter*100*K),g:anVz(W.grad*K),q:anVz((W.faktor-1)*100*K)}):T.keine;
+    return `<button class="wahl an3${k===vor?' an':''}" data-a="wahlSetz" data-ziel="${ziel}" data-id="${id}" data-an="${k}"><b>${Z[0]}</b><span>${Z[1]}</span><small>${kl}</small></button>`}).join('');
+  if(S.schwer==='einfach') h+=`<div class="tipp"><i>💬</i><span>${T.rat[anRat(id)]}</span></div>`;
+  const vw=esc(JSON.stringify({ziel,id,an:vor}));
+  const knopf=chef?`<button class="pk vb" id="wahlok" data-a="wahlOk" data-wahl="${vw}"><span>${T.knopfChef}</span><b>${eur(schnittKosten(id))}</b></button>`
+    :`<button id="wahlok" data-a="wahlOk" data-wahl="${vw}">${T.knopfHelfer}</button>`;
+  frageSheet(h+`<div class="btns unten"><button class="sec" data-a="${chef?'close':'bMehr'}" data-id="${id}">${chef?'Abbrechen':'Zurück'}</button>${knopf}</div></div>`)}
 // Inhalt von "Mehr": Form ändern, der Einsatzplan dieses Weinbergs (beim Weingut-Manager nur der Weg dorthin) und Roden. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 17.6.1 (Annahme 4): an Weinbergen der Erntehelfer "Anschnitt festlegen" von Januar bis April, danach zeigt "Mehr" den gewählten Anschnitt nur an.
 function wbMehrListe(id){const f=S.felder[id], L=[], E=EINSATZ_TEXT, b=(x,txt,kl,da='')=>`<button class="${kl||''}" data-a="mehrTu" data-x="${x}" data-id="${id}"${da}>${txt}</button>`;
   if(!f||!f.reben) return L;
+  if(helferSchneidet(id)){const an=ANSCHNITT_TEXT.kurz[anWahl(f)];
+    L.push(S.monat<=SCHNITT_BIS?b('anschnittWahl',wbT(ANSCHNITT_TEXT.mehr,{an}),'sec'):`<p class="mut anzeig">${wbT(ANSCHNITT_TEXT.zeig,{jahr:S.jahr,an})}</p>`)}
   if(!istSL(id)&&S.monat<=SCHNITT_BIS&&formenFuer(id).length>1) L.push(b('formAendern','Form ändern','sec'));
   if(planBeiMgr()) L.push(b('einsatz',WB_TEXT.einsatz,'sec'));
   else{if(helferKann(1)&&!chefStill()) L.push(b('schneider',helferSchneidet(id)?WB_TEXT.chefMachen:WB_TEXT.chefAbgeben,'sec'));
@@ -1681,6 +1709,7 @@ function wbPanel(iId){
   let z='', k='';
   if(f.reben){const st=f.pflSt||0, Q=qualTeile(id), F=FORMEN[formVon(id)];
     z=wbKv(`Rebschnitt ${S.jahr}`,f.schnitt===S.jahr?'✂️ geschnitten':m<=SCHNITT_BIS?'offen bis Ende April':`nicht geschnitten, verwildert um ${wildVerlust(f.wild||0)} Punkte`,f.schnitt!==S.jahr&&m>SCHNITT_BIS?'rot':'')
+      +wbKv(ANSCHNITT_TEXT.info,ANSCHNITT_TEXT.zeile[anWahl(f)][0]+(anWirktJetzt(f)?', '+(f.anK>=1?ANSCHNITT_TEXT.voll:f.anK>0?ANSCHNITT_TEXT.halb:ANSCHNITT_TEXT.nicht):''))   // seit 17.6.1
       +wbKv('Wirkung der Stufe',`${PFLEGE_STUFEN[st]}: ${Math.round(STUFE_MENGE[st]*100)}\u00a0% Menge`)
       +wbKv('Qualität',`${Q.q} von 100 Punkten: Pflege ${Math.round(Q.pflege)}, Boden ${Math.round(Q.boden)}, Form ${Q.form}, Laubschnitt ${Q.laub}${ausdFrei()?`, Ausdünnen ${Q.ausd}`:''}`)
       +wbKv('Erziehungsform',`${F.name}, ${Math.round(formMenge(id)*100)} % Menge, ${F.qual} Punkte Qualität, Lese ${formLese(id,formVon(id))}`)
@@ -3111,7 +3140,7 @@ const AKT={
   abfZumKauf(){closeSheet(); geh('gut','masch'); render(); if($('#wb_ein_maschinen')){FI_AUF.add('wb:ein_maschinen'); render()} setTimeout(()=>fuLeuchte({sel:['[data-a="maschKaufen"]']}),120)},   // seit 16.4.6, das Fenster mit allen Maschinen (Annahme 4)
   bMehr(d){const L=wbMehrListe(d.id); if(!L.length) return; openSheet(`<h3>${dot(d.id)}${wbT(WB_TEXT.mehrKopf,{sorte:esc(SORTEN[d.id].name)})}</h3><div class="wbmehr">${L.join('')}</div><div class="btns"><button class="sec" data-a="close">Zurück</button></div>`)},
   // Knöpfe aus "Mehr" rufen die bisherigen Befehle. Nach einem Schalter im Einsatzplan kommt "Mehr" wieder, sofern kein Hinweis offen ist.
-  mehrTu(d){const x=d.x, id=d.id, m0=MELD_N; if(!['formAendern','roden','einsatz','schneider','planSetz'].includes(x)) return; closeSheet(); AKT[x](Object.assign({},d));
+  mehrTu(d){const x=d.x, id=d.id, m0=MELD_N; if(!['formAendern','roden','einsatz','schneider','planSetz','anschnittWahl'].includes(x)) return; closeSheet(); AKT[x](Object.assign({},d));
     if((x==='schneider'||x==='planSetz')&&!$('#sheet').classList.contains('an')&&MELD_N===m0) AKT.bMehr({id})},
   slMinus(){const r=$('#slr');r.value=Math.max(+r.min,+r.value-(+r.dataset.st));slUpd()},
   slPlus(){const r=$('#slr');r.value=Math.min(+r.max,+r.value+(+r.dataset.st));slUpd()},
@@ -3281,13 +3310,16 @@ const AKT={
     duenge(id);fx('stempel');save();render();
   },
   // Seit 13.2.4: Rebschnitt von Hand, je Sorte einmal von Januar bis April.
-  schneiden(d){
-    if(!schnittOffen(d.id)) return; const k=schnittKosten(d.id);
-    if(S.geld<k) return meldung('Zu wenig Geld',`Der Rebschnitt kostet ${eur(k)}.`);
-    chefNorm(); if(chefSchnitte()>=CHEF_SCHNITT_MAX){const sc=weinberge().filter(id=>S.felder[id].schnitt===S.jahr&&S.felder[id].schnittWer!=='helfer'&&S.felder[id].schnittWer!=='kauf').map(id=>SORTEN[id].name).join(' und '); return meldung('Keine Zeit mehr',`${CHEF_SCHNITT_MAX===1?'Mehr als einen Weinberg':`Mehr als ${CHEF_SCHNITT_MAX} Weinberge`} schaffst du in einem Winter nicht selbst. Diesen Winter hast du schon den ${sc} geschnitten.`)} // Platzhalter, Wortlaut in Meilenstein 17
-    schneide(d.id);fx('schere');save();render();
-    meldung('Geschnitten',`Der ${SORTEN[d.id].name} ist für dieses Jahr geschnitten, für ${eur(k)}. Zum Jahreswechsel bringt das Entwicklungspunkte.`); // Platzhalter, Wortlaut in Meilenstein 17
+  // Seit 17.6.1 (Bauplan 17.6.1 Annahme 4): Geld und Chef-Grenze prüft das Spiel wie bisher, dann öffnet das Fenster "Schneiden" mit dem Anschnitt (anschnittSheet).
+  // Geschnitten wird erst mit dem Siegel-Knopf (schneidenJa). Bis 17.6.1 schnitt der Knopf sofort.
+  schneiden(d){if(schnittPruef(d.id)) anschnittSheet(d.id,'chef')},
+  schneidenJa(d){closeSheet(); if(!schnittPruef(d.id)) return; const k=schnittKosten(d.id), an=ANSCHNITT.wahl[d.an]?d.an:anWahl(S.felder[d.id]);
+    schneide(d.id,'chef',an);fx('schere');save();render();
+    meldung('Geschnitten',`Der ${SORTEN[d.id].name} ist für dieses Jahr geschnitten, für ${eur(k)}. Zum Jahreswechsel bringt das Entwicklungspunkte.${wbT(ANSCHNITT_TEXT.geschnitten,{an:ANSCHNITT_TEXT.kurz[an]})}`); // Platzhalter, Wortlaut in Meilenstein 17
   },
+  // Seit 17.6.1 (Annahme 4): Anschnitt am Weinberg der Erntehelfer aus "Mehr", von Januar bis April, ohne Siegel und ohne Kosten. Danach kommt "Mehr" wieder.
+  anschnittWahl(d){const f=S.felder[d.id]; if(!f||!f.reben||S.monat>SCHNITT_BIS) return; anschnittSheet(d.id,'helfer')},
+  anschnittJa(d){const f=S.felder[d.id]; closeSheet(); if(!f||!ANSCHNITT.wahl[d.an]||S.monat>SCHNITT_BIS) return; f.an=d.an; anSetz(f); save(); render(); AKT.bMehr({id:d.id})},
   // Seit 14.2.3: Rebschnitt je Weinberg abgeben oder selbst machen, Düngen für das ganze Weingut.
   // Seit 14.4.3 (Chef-Grenze): "Selbst schneiden" teilt den Chef diesem Weinberg zu, der bisherige geht mit einem Hinweis an die Leute. Hat der Chef diesen Winter
   // schon geschnitten, kommt der neue erst im nächsten Winter dran (Platzhalter, Wortlaut in Meilenstein 17). In den Lehrjahren teilt das Spiel selbst zu.
