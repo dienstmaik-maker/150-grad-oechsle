@@ -627,14 +627,16 @@ function bueroRang(){
   const r=S.rang, n=RAENGE[r+1], v=vermoegen(), bep=flaecheBep(), frei=Math.round((S.ha-bep)*10)/10, L=rangListe(), platz=L.findIndex(x=>x.du)+1, vor=L[platz-2];
   const neu=S.rangNeu===S.jahr*12+S.monat, w=(ist,soll)=>soll?clamp(ist/soll*100,0,100):100;
   const z=(t,ist,soll,txt)=>`<div class="kv"><span>${ist>=soll?'✅':'▫️'} ${t}</span><span>${txt}</span></div>`;
-  const kopf=(n?`<div class="wbunter">Nächstes Ziel: <b>${esc(frau()&&n.w||n.name)}</b></div>
-    ${z('Ansehen',S.ansehen,n.ans,`${num(S.ansehen)} von ${num(n.ans)}`)}${z('Bepflanzt',bep,n.ha,`${bep.toLocaleString('de-DE')} von ${n.ha} Hektar`)}${z('Vermögen',v,n.verm,vonGeld(v,n.verm))}`
-    :kHin('gruen','Höchster Rang erreicht')+`<div class="kv"><span>⭐ Ansehen</span><span>${num(S.ansehen)}</span></div><div class="kv"><span>💰 Vermögen</span><span>${eur(v)}</span></div>${S.amt?`<div class="kv"><span>🗳️ Stimmung im Verband</span><span>${stimmZ()} von 100</span></div>`:''}`)
+  // Seit 17.3.2.1 (Grundmuster, zugeklappt 160 hoch): zu nur Ziel, wie viele der drei Häkchen stehen und der Platz, die drei Zeilen mit den Häkchen stehen oben im aufgeklappten Teil.
+  const hk=n?[S.ansehen>=n.ans,bep>=n.ha,v>=n.verm].filter(Boolean).length:0;
+  const kopf=(n?`<div class="wbunter">Nächstes Ziel: <b>${esc(frau()&&n.w||n.name)}</b></div><div class="wbunter">${hk===3?'✅':'▫️'} ${hk} von 3 erfüllt</div>`:kHin('gruen','Höchster Rang erreicht'))
     +`<div class="wbunter">📊 Platz ${platz} von ${L.length}${vor?`, vor dir ${esc(vor.name)}`:', du führst'}</div>`;
+  const haken=n?`${z('Ansehen',S.ansehen,n.ans,`${num(S.ansehen)} von ${num(n.ans)}`)}${z('Bepflanzt',bep,n.ha,`${bep.toLocaleString('de-DE')} von ${n.ha} Hektar`)}${z('Vermögen',v,n.verm,vonGeld(v,n.verm))}`
+    :`<div class="kv"><span>⭐ Ansehen</span><span>${num(S.ansehen)}</span></div><div class="kv"><span>💰 Vermögen</span><span>${eur(v)}</span></div>${S.amt?`<div class="kv"><span>🗳️ Stimmung im Verband</span><span>${stimmZ()} von 100</span></div>`:''}`;
   const bar=(ist,soll)=>wbBalken(w(ist,soll),ist>=soll?'':'gelb');
   const barF=soll=>`<div class="wbbar fl${bep>=soll?'':' gelb'}"><i class="hell" style="width:${w(S.ha,soll)}%"></i><i style="width:${w(bep,soll)}%"></i></div>`;
   const zl=(t,b,txt)=>`<div class="wbal"><b>${t}</b>${b}</div><div class="wbunter rwert">${txt}</div>`;
-  const auf=(n?zl('⭐ Ansehen',bar(S.ansehen,n.ans),`${num(S.ansehen)} von ${num(n.ans)}`)
+  const auf=haken+(n?zl('⭐ Ansehen',bar(S.ansehen,n.ans),`${num(S.ansehen)} von ${num(n.ans)}`)
       +zl('🌱 Bepflanzt',barF(n.ha),`${bep.toLocaleString('de-DE')} von ${n.ha} Hektar bepflanzt, ${S.ha.toLocaleString('de-DE')} Hektar gekauft`)
       +(frei>0?`<div class="wbklein">Noch ${rbn(frei*HA_REBEN)} Reben frei zum Nachpflanzen (${frei.toLocaleString('de-DE')} ha).</div>`:'')
       +(S.ha<n.ha&&!maklerGrund()?`<div class="wbklein">Keine Auktion in Sicht? Der Makler im Rathaus verkauft dir einen Hektar für ${eur(MAKLER_PREIS)}.</div>`:'')
@@ -1024,7 +1026,7 @@ function leuteHtml(){
   const auf=lz?I+det('helfer',T.draussen+': '+LEUTE_ST.helfer.name,`Fest angestellt, pflegen die Reben und lesen die Trauben. Einer je ${haWort(REBEN_JE_HELFER/HA_REBEN)} Reben${ALLEIN_HA?`, die ersten ${ALLEIN_HA} Hektar schafft deine Familie`:''}${ms?`, deine Erntemaschinen im Einsatz decken ${haWort(ms)} ab`:''}. ${S.rang>=R_STREU?'Sie fahren auch die Maschinen und lesen':'Sie lesen auch'} Edelfäulnis und Eiswein von Hand.`)
     +det('lagerarb',T.drinnen+': '+LEUTE_ST.lagerarb.name,`Betreuen Fassraum und leere Flaschen. Einer je ${num(FASS_JE_LAGERARB)} l Fassraum und ${num(flJeLager())} Flaschen${bonusMasch('abfuell')?', mit der Abfüllanlage':''}${ALLEIN_FASS||ALLEIN_FL?`, ${num(ALLEIN_FASS)} l und ${num(ALLEIN_FL)} Flaschen betreust du selbst`:''}.${maschFrei('abfuell')||S.maschinen.some(x=>x.typ==='abfuell')?' Einer bedient auch die Abfüllanlage.':''}`)
     +`<div class="wbkn">${pk('arbeitsamt','Zum Arbeitsamt','',{sec:1})}</div>`:'';
-  return wbKarte('leute',T.titel,T.klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`,auf,{ohneBild:1,iId:'leute',iName:T.titel,unter,gesperrt:!lz});
+  return wbKarte('leute',T.titel,T.klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`,auf,{ohneBild:1,iId:'leute',iName:T.titel,unter,gesperrt:!lz,aufbar:!!koepfe});   // seit 17.3.2.1 gesperrt aufklappbar, damit die Köpfe zu sehen bleiben (Stilfibel "Gesperrt")
 }
 // Info-Panel der Karte "Deine Leute": Zustand, Löhne und als Tipp der i-Text des alten Fensters.
 function wbPanelLeute(){
@@ -1112,13 +1114,13 @@ function mgrVorstellen(){
 function hoffestHtml(){
   const art=festArt(), F=FESTE[art||'weinfest'], m=S.monat, zeit=m>=5&&m<=7, schon=S.festJahr===S.jahr;
   const fI=`${F.text} bringt Ansehen. Gefeiert wird von Juni bis August, einmal im Jahr. Das Wetter im Festmonat entscheidet mit: Sonne bringt mehr, Regen weniger.${art!=='hoffest'?` Ab dem Rang ${RAENGE[R_HOFFEST].name} wird daraus das große Hoffest.`:''}`;
-  if(!art) return {zu:fenster('fest',F.name,'',{zu:`ab dem Rang ${RAENGE[R_WEINFEST].name}`,i:fI})};
+  if(!art) return {zu:''};   // bis 17.3.1 fenster() mit o.zu, das nichts zeichnete
+  // Seit 17.3.2.1 im Grundmuster (bKarte), das Bild des Festes links statt als Band im Inhalt.
   const mf=!schon&&aufgabeAktiv('fest');
-  return {jetzt:zeit&&!schon,h:fenster('fest',F.name,`<div class="kbild" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.7)),url(bilder/hoffest.jpg)"><b>🎉 ${F.name}</b><span>Juni bis August, einmal im Jahr</span></div>
-    <div class="kv"><span>Kosten</span><span>${eur(F.preis)}</span></div><div class="kv"><span>Bringt</span><span>rund ${Math.round(festAns(F))} Ansehen</span></div>`,{
+  return {jetzt:zeit&&!schon,h:bKarte('fest',F.name,`<div class="kv"><span>Kosten</span><span>${eur(F.preis)}</span></div><div class="kv"><span>Bringt</span><span>rund ${Math.round(festAns(F))} Ansehen</span></div>`,{
     hin:[mf&&`${MGR_BEREICHE.handel.sym} ${mgrG('handel').Dein} ${MGR_BEREICHE.handel.name} richtet das Fest aus, bei Sonne oder spätestens im August.`],
     links:schon?(S.fest?'Das Fest steigt diesen Monat, der Bericht kommt im nächsten Winzerboten.':`Das ${F.name} ${S.jahr} ist gefeiert. Nächstes Jahr wieder.`):zeit?'':'Gefeiert wird von Juni bis August.',
-    kn:pk('hoffest','Feiern',eur(F.preis),{aus:!(zeit&&!schon),arm:S.geld<F.preis}),i:fI})};
+    kn:pk('hoffest','Feiern',eur(F.preis),{aus:!(zeit&&!schon),arm:S.geld<F.preis}),i:fI,sym:'🎉',klein:'Juni bis August, einmal im Jahr',bild:'hoffest'})};
 }
 // Aktuelles: der Rang und darunter die anklickbaren Hinweise, die zur passenden Stelle führen.
 // Version 4.0: Kauf- und Verkaufsknopf mit dem Preis drauf. o: id, n (data-Werte), sec (zweiter Knopf), aus (gesperrt),
@@ -1130,7 +1132,9 @@ function pk(a,t,p,o={}){
 // Zeile unten in der Karte: links eine kurze Erklärung, rechts die Knöpfe untereinander.
 function kz(links,...kn){return `<div class="kz${links?'':' reihe'}"><div>${links||''}</div><div class="kzk">${kn.join('')}</div></div>`}
 // Kurze Karte für einen Ort, an dem am Anfang noch nichts steht (ein Satz, was hier später passiert).
-function einKarte(id,titel,text){return `<section class="card fen"><header class="fkopf"><h3>${titel}</h3></header><div class="fin"><div class="fleer">${text}</div></div></section>`}
+// Seit 17.3.2.1 im Grundmuster A (wbKarte, Kennung ein_<Ort>): zugeklappt der erste Satz, aufgeklappt der Rest, ohne i, weil es nichts zu erklären gibt.
+function einKarte(id,titel,text){const s=String(text), i=s.search(/[.!?] /), k=i>0?s.slice(0,i+1):s, r=i>0?s.slice(i+2):'';
+  return wbKarte('ein_'+id,titel,'',`<div class="wbunter">${k}</div>`,r?`<div class="wbklein">${r}</div>`:'',{ohneBild:1,ohneI:1,iName:titel,kl:'einkarte'})}
 function fenster(id,titel,inhalt,o={}){
   if(einZu(id)) return '';
   const auf=FI_AUF.has(id), buch=o.buch===undefined?BUCH_ORT[SUB]:o.buch;
@@ -1303,7 +1307,7 @@ function bKarte(id,titel,inhalt,o={}){
   if(o.zu) return '';
   const kern=Array.isArray(inhalt)?(inhalt.length?`<div class="fzl">${inhalt.join('')}</div>`:`<div class="fleer">${o.leer||'Gerade gibt es hier nichts zu tun.'}</div>`):(inhalt||'');
   const auf=(o.hin||[]).filter(Boolean).map(t=>`<div class="wbklein">${t}</div>`).join('')+kern+(o.kopf&&o.links?`<div class="wbklein">${o.links}</div>`:'')+kKn([].concat(o.kn||[]));
-  return sKarte(id,titel,o.kopf||(o.links?`<div class="wbunter">${o.links}</div>`:''),auf,{sym:o.sym,buch:o.buch,i:o.i,z:o.z,unter:o.unter,klein:o.klein,kl:o.kl,iName:o.iName});
+  return sKarte(id,titel,o.kopf||(o.links?`<div class="wbunter">${o.links}</div>`:''),auf,{sym:o.sym,buch:o.buch,i:o.i,z:o.z,unter:o.unter,klein:o.klein,kl:o.kl,iName:o.iName,bild:o.bild,bildArt:o.bildArt});
 }
 // Seit 16.7.4 (Bauplan 16.7, Entscheidung 5, Briefing Konflikt 2): Wissen hat die Spielanleitung und das Weinlexikon. Die Karte "Weinarchiv" (kompFenster) entfällt,
 // ihr Siegel-Zähler steht beim Siegelbrett, das Lexikon ist hier eine Karte (vLexikon). Der Spielführer steht in den Einstellungen. Platzhalter, Wortlaut in Meilenstein 17.
@@ -1428,14 +1432,22 @@ function wbFakten(id){const f=S.felder[id], so=SORTEN[id], m=S.monat, F=WB_TEXT.
   return `<dl class="wbfakt">${L.join('')}</dl>`}
 // Die Karte selbst. kopf ist der immer sichtbare Teil rechts vom Bild, auf der aufgeklappte Teil darunter. Gesperrte Karten klappen nicht auf.
 // Seit 16.4.2: o.unter steht immer sichtbar unter Bild und Kopf über die ganze Breite (Zeilen, die neben dem Bild umbrechen würden). Seit 16.4.4 o.ohneBild.
+// Seit 17.3.2.1 (Bauplan 17.3.2, Grundmuster A, Maik 30.11.2026, Vorlage grundmuster.html und entwurf.css Teil 3): jedes Bedienfenster ist zugeklappt 160 hoch,
+// links das Bild über die ganze Höhe mit ⤢ (ein Tipp öffnet das Vollbild, AKT.vollbild), rechts Titel und Unterzeile je einzeilig, Hinweis und ein Hauptwert,
+// unten die Lasche. Bild, Text und Lasche haben eigene Tippflächen: Text und Lasche klappen auf, das Bild nicht. o.unter (bis 17.3.1 immer sichtbar unter dem Kopf)
+// steht seitdem oben im aufgeklappten Teil, damit die Höhe fest bleibt (Annahme im Stand). o.aufbar: gesperrt, aber aufklappbar (Leute, Stilfibel "Gesperrt").
+// o.imBild liegt unten im Bild (zum Beispiel ein Balken). Ohne Inhalt zum Aufklappen gibt es keine Lasche. Kennungen (id, iId) bleiben wie bisher.
 function wbKarte(id,titel,klein,kopf,auf,o={}){
-  const iId=o.iId||'feld_'+id, zu=!o.gesperrt, offen=zu&&wbAuf(id);
-  const kl=`${zu?` data-a="karte" data-id="${id}" role="button" aria-expanded="${offen}"`:''}`;
+  const iId=o.iId||'feld_'+id, zu=(!o.gesperrt||o.aufbar)&&!!(auf||o.unter), offen=zu&&wbAuf(id), b=wbKBild(id,o);
+  const tip=zu?` data-a="karte" data-id="${id}" role="button" aria-expanded="${offen}"`:'';
+  const bild=b?`<button class="wbbild" data-a="vollbild" data-bild="${b}" data-titel="${esc(o.bildTitel||titel)}" aria-label="Bild von ${esc(titel)} groß ansehen" style="background-image:url(${b})">${o.imBild||''}<i class="wblupe" aria-hidden="true">⤢</i></button>`
+    :`<div class="wbbild leer">${o.imBild||''}</div>`;
   return `<section class="card fen wbk${o.kl?' '+o.kl:''}${o.gesperrt?' gesperrt':''}${offen?' auf':''}" id="wb_${id}"><i class="pin"></i>
-    <div class="wbkopf"${kl}>${o.ohneBild?'':`<div class="wbbild" style="background-image:url(bilder/${o.bild||wbBild(id)}.${o.bildArt||'jpg'})"></div>`}
-      <div class="wbtext"><h3>${titel}<small>${klein}</small></h3>${kopf}</div>
-      <button class="fi" data-a="bInfo" data-id="${iId}" aria-label="Erklärung zu ${esc(o.iName||'')}"><i>i</i></button></div>
-    ${o.unter?`<div class="wbunterz"${zu?` data-a="karte" data-id="${id}"`:''}>${o.unter}</div>`:''}${offen?`<div class="fin wbauf"><div class="wbtrenn">❦</div>${auf}</div>`:''}${zu?`<span class="wbzu" data-a="karte" data-id="${id}" aria-hidden="true">${offen?'▴':'▾'}</span>`:''}</section>`}
+    <div class="wbkopf">${bild}<div class="wbtext"${tip}><h3>${titel}<small>${klein||''}</small></h3>${kopf}</div>
+      ${o.ohneI?'':`<button class="fi" data-a="bInfo" data-id="${iId}" aria-label="Erklärung zu ${esc(o.iName||'')}"><i>i</i></button>`}</div>
+    ${offen?`<div class="fin wbauf"><div class="wbtrenn">❦</div>${o.unter?`<div class="wbunterz">${o.unter}</div>`:''}${auf||''}</div>`:''}${zu?`<button class="wbzu" data-a="karte" data-id="${id}" aria-label="${esc(titel)} auf- oder zuklappen"><span>${offen?'▴':'▾'}</span></button>`:''}</section>`}
+// Bild der Karte: o.bild (Name ohne Endung, dazu o.bildArt) vor dem Bild der Sorte im Weinberg. o.ohneBild zeigt bis 17.3.2.3 eine leere Bildfläche.
+function wbKBild(id,o){if(o.ohneBild&&!o.bild) return ''; return `bilder/${o.bild||wbBild(id)}.${o.bildArt||'jpg'}`}
 // Seit 16.1.3 (Entscheidung 9): Pflanzen und Roden gehen von Januar bis März, wenn die Sorte frei ist (Bedingung wie bis 16.0).
 const wbPflanz=id=>S.monat<=2&&sorteFrei(id)&&!(sektSorte(id)&&!S.sektkeller)&&!(istSL(id)&&slPlatz()<10);
 // Inhalt von "Mehr": Form ändern, der Einsatzplan dieses Weinbergs (beim Weingut-Manager nur der Weg dorthin) und Roden. Platzhalter, Wortlaut in Meilenstein 17.
@@ -1954,8 +1966,9 @@ function vStadt(){
       ST_PANEL.wg_alle={titel:WB_TEXT.wein.titel,z:wbKv(G.weine,fl.length)+wbKv(G.reifL,num(reif.reduce((a,l)=>a+l.liter,0))),k:wbKv(G.budget,`${eur(mr)} von ${eur(mf)}`),t:gi,buch:'handel',sym:'⚖️'};
       const kopfH=[D.hin&&wbInfo(D.hin,''),aufgabeAktiv('handel')&&wbInfo(verkaufText('grenze'),''),aufgabeAktiv('handel')&&wm&&wbInfo(verkaufText('wartet',wm[1]),'','rot'),
         erst&&`<div class="hilfe">⏳ Noch nichts verkaufsreif. Als Erstes reif: ${esc(lotName(erst.l))} im ${inMonaten(erst.n)}.</div>`,D.stand&&`<div class="fstand">${D.stand}</div>`].filter(Boolean).join('');
-      h+=`<section class="card fen wkband" id="gh_weine"><header class="fkopf"><h3>${WB_TEXT.wein.titel}</h3><button class="fi" data-a="bInfo" data-id="wg_alle" aria-label="Erklärung zu ${WB_TEXT.wein.titel}"><i>i</i></button></header>
-        <div class="fin">${kopfH}${fl.length?`<div class="wbunter">${wbT(G.band,{n:fl.length,r:num(reif.reduce((a,l)=>a+l.liter,0))})}</div>`:`<div class="fleer">${G.leer}</div>`}</div></section>`
+      // Seit 17.3.2.1 im Grundmuster (Kennung gh_weine, i wg_alle): zugeklappt die Zahl der Weine, aufgeklappt die Hinweise, die bis 17.3.1 über der Zahl standen.
+      h+=wbKarte('gh_weine',WB_TEXT.wein.titel,'',fl.length?`<div class="wbunter">${wbT(G.band,{n:fl.length,r:num(reif.reduce((a,l)=>a+l.liter,0))})}</div>`:`<div class="wbunter">${G.leer}</div>`,kopfH,
+        {bild:'kellerbuch',iId:'wg_alle',iName:WB_TEXT.wein.titel,kl:'wkband'})
         +weinKarten(fl,{pre:'wg',kopf:ghKopf,zeile:ghZeile});
       for(const [id,L] of wkGruppen(fl)){const R=L.filter(l=>wege(l).length);
         ST_PANEL['wg_'+id]={titel:SORTEN[id].name,z:wbKv(G.weine,L.length)+wbKv(G.reifL,num(R.reduce((a,l)=>a+l.liter,0)))+(R.length?wbKv(G.best,eur2(Math.max(...R.map(l=>wege(l)[0].p)))):''),k:'',t:gi,buch:'handel',sym:'⚖️'}}
@@ -2140,8 +2153,8 @@ function vLagerWeine(){
   const T=WB_TEXT.wein;
   if(einZu('weine')) return '';
   const ls=weinLager(), wert=ls.reduce((a,l)=>a+lotWert(l),0);
-  return `<section class="card fen wkband"><header class="fkopf"><h3>${T.titel}</h3><button class="fi" data-a="bInfo" data-id="wl_alle" aria-label="Erklärung zu ${T.titel}"><i>i</i></button></header>
-    <div class="fin">${ls.length?`<div class="wbunter">${wbT(T.band,{n:ls.length,w:eur(Math.round(wert/100)*100)})}</div>`:`<div class="fleer">${T.leer}</div>`}</div></section>${weinKarten(ls)}`}
+  // Seit 17.3.2.1 im Grundmuster (Kennung wl_alle), mit dem Bild des Kellerbuchs (Fenster-Plan, Kellerei Nr. 10).
+  return wbKarte('wl_alle',T.titel,'',`<div class="wbunter">${ls.length?wbT(T.band,{n:ls.length,w:eur(Math.round(wert/100)*100)}):T.leer}</div>`,'',{bild:'kellerbuch',iId:'wl_alle',iName:T.titel,kl:'wkband'})+weinKarten(ls)}
 // Info-Panel: wl_alle für alle Weine, sonst je Sorte mit Flaschen, Fass, Wert und dem Satz der Rolle.
 function wbPanelWein(id){
   const T=WB_TEXT.wein, alle=id==='alle', ls=weinLager().filter(l=>alle||l.sorte===id), so=SORTEN[id], ro=!alle&&rolleVon(id);
@@ -2290,17 +2303,17 @@ const FU_ZEIG={
   'r6-1':{tab:'gut',sub:'leute',sel:[fiSel('leute')]},
   'r6-2':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'r6-3':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
-  'r6-4':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="handel"]',fiSel('leute')]},
+  'r6-4':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="handel"]',fiSel('leute')]},
   'r6-5':{tab:'gut',sub:'keller',karte:'k_sekt',sel:['[data-a="sektAnlage"]','[data-a="bInfo"][data-id="k_sekt"]']},
   'r7-1':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
   'r7-2':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
   'r7-3':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},
   'r8-1':{tab:'stadt',sub:'laeden',sel:[fiSel('regalRein'),fiSel('regal')]},
   'r8-2':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
-  'r8-3':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="weingut"]',fiSel('leute')]},
+  'r8-3':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="weingut"]',fiSel('leute')]},
   'r8-4':{tab:'buero',sub:'erfolge',sel:[fiSel('botschafter')]},
   'r9-1':{tab:'stadt',sub:'amt',sel:[fiSel('fest')]},
-  'r9-2':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="handel"]',fiSel('leute')]},
+  'r9-2':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="handel"]',fiSel('leute')]},
   'r9-3':{tab:'stadt',sub:'amt',sel:[fiSel('anreg')]},
   'r10-1':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   'p1':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
@@ -2314,12 +2327,12 @@ const FU_ZEIG={
   'm5':{tab:'buero',sub:'erfolge',sel:[fiSel('brett')]},
   'm6':{tab:'buero',sub:'erfolge',karte:'brett',sel:['.album',fiSel('brett')]},
   'p2':{tab:'stadt',sub:'amt',sel:[fiSel('verband')]},
-  'r10-2':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="weingut"]',fiSel('leute')]},
+  'r10-2':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="weingut"]',fiSel('leute')]},
   'r10-3':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},
   // Seit 14.7.7: die Figur draußen und Einsatzplan und Chefsache beim Weingut-Manager.
   'l1':{tab:'stadt',sub:'arbeit',sel:[fiSel('helfer')]},
-  'l4':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="weingut"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
-  'l5':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="weingut"]']},
+  'l4':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="weingut"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
+  'l5':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="weingut"]']},
   // Warnungen: sel darf eine Funktion sein, dann leuchtet genau das betroffene Fass.
   'w1':{tab:'stadt',sub:'amt',karte:'anmelden',sel:()=>{const l=S.lots.find(fuKabFrueh); return [l?`[data-a="anmelden"][data-id="${l.id}"]`:'',fiSel('anmelden')]}},
   'w2':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
@@ -2339,7 +2352,7 @@ const FU_ZEIG={
   'k04':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'k05':{tab:'gut',sub:'aktuell',sel:['[data-a="klapp"][data-id="gebiet"]','[data-a="bInfo"][data-id="betrieb"]']},   // seit 16.4.2 in der Karte Dein Betrieb
   'k06':{tab:'gut',sub:'masch',sel:['[data-a="bInfo"][data-id^="masch_"]','[data-a="maschKaufen"]']},
-  'k07':{tab:'gut',sub:'leute',sel:['[data-a="mgr"][data-id="handel"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
+  'k07':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="handel"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
   'k08':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_zuckern"]','[data-a="bInfo"][data-id="k_pruefer"]','#subs [data-id="keller"]']},   // seit 16.5.1 im Keller, seit 16.5.4 das i der Karten
   // Seit 16.7.1 (Bauplan 16.7, Entscheidung 10): Ziele im Büro tragen ihren Bereich (buero), weil das Büro sonst mit den großen Kacheln öffnet.
   'k09':{tab:'buero',sub:'erfolge',sel:[fiSel('rangliste')]},
@@ -2831,6 +2844,9 @@ const AKT={
   karte(d){const k='wb:'+d.id, auf=FI_AUF.has(k); for(const x of [...FI_AUF]) if(x.startsWith('wb:')) FI_AUF.delete(x); if(!auf) FI_AUF.add(k);
     render(); const el=$('#wb_'+d.id); if(el&&!auf){const r=el.getBoundingClientRect(), top=($('#top')||{}).offsetHeight||0; if(r.top<top+8||r.top>innerHeight*.45) window.scrollBy(0,r.top-top-14)}},
   bInfo(d){openSheet(wbPanel(d.id))},
+  // Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 4): Tipp aufs Bild einer Karte zeigt es groß über allem, ein Tipp oder Wischen schließt (vollbildZu).
+  vollbild(d){const v=$('#vollbild'); if(!v) return; v.querySelector('img').src=d.bild; v.querySelector('p').textContent=d.titel||''; v.hidden=false; void v.offsetWidth; v.classList.add('an')},
+  vollbildZu(){const v=$('#vollbild'); if(!v||v.hidden) return; v.classList.remove('an'); v.hidden=true; v.querySelector('img').removeAttribute('src')},
   // Seit 16.7.5: die graue Aufgabe "Trag deinen Namen ein" im Klemmbrett führt in die Familie und klappt die Karte "Deine Namen" auf.
   namenGeh(){bueroKarte('familie','namen')},
   maschKaufen(){frageSheet(maschKaufFenster())},
@@ -3384,7 +3400,12 @@ document.addEventListener('pointerup',e=>{
   if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5) return;
   WISCH_ZEIT=Date.now(); FU_PAUSE=false; tonAn(); subNachbar(dx<0?1:-1);
 });
+// Seit 17.3.2.2: Wischen in jede Richtung schließt das Vollbild, Escape auch, die Pfeiltasten wechseln dann nicht den Ort.
+let VB_W=null;
+document.addEventListener('touchstart',e=>{VB_W=e.target.closest('#vollbild')?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!VB_W) return; const t=e.changedTouches[0], d=Math.hypot(t.clientX-VB_W.x,t.clientY-VB_W.y); VB_W=null; if(d>40){WISCH_ZEIT=Date.now(); AKT.vollbildZu()}},{passive:true});
 document.addEventListener('keydown',e=>{
+  const vb=$('#vollbild'); if(vb&&!vb.hidden){if(e.key==='Escape'||e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault(); AKT.vollbildZu()} return}
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
   if($('#sheet').classList.contains('an')||$('#titel').classList.contains('an')||$('#buch').classList.contains('an')||/INPUT|TEXTAREA/.test(e.target.tagName)) return;
   subNachbar(e.key==='ArrowLeft'?-1:1);

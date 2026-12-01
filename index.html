@@ -490,6 +490,8 @@ img.fass{height:1.1em;vertical-align:-.18em}
 #feier .ischw{position:fixed;inset:0;z-index:4;background:#000;pointer-events:none;animation:iein .9s ease-out forwards}
 #feier.aus .ischw{animation:iaus .45s ease-in forwards}
 .card.rneu{border:2px solid #c9a227;box-shadow:0 0 0 1px rgba(201,162,39,.35),0 0 16px rgba(240,199,90,.45)}
+/* Seit 17.3.2.1: an der Karte im Grundmuster als Linie innen statt Rand, damit sie 160 hoch bleibt. */
+.wbk.rneu{border:0;outline:2px solid #c9a227;outline-offset:-2px}
 .rneuB{display:inline-block;background:#c9a227;color:#2a1c10;font:700 11px/1.5 var(--knopf);letter-spacing:1px;text-transform:uppercase;border-radius:4px;padding:0 6px;vertical-align:2px}
 .uwand{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 /* Version 8.2: Spenden. Runde Schilder aus Holz, Kupfer, Bronze und Silber, Messingtafel der Bank, Holzbogen mit Namenstafel. */
@@ -721,11 +723,20 @@ html.brett,html.brett body{background:#3d2312 url(bilder/holz-weingut.jpg) cente
 html.brett main{padding-top:18px}
 .wbk{position:relative;overflow:visible;padding:0;margin:0 0 18px}
 .wbk .pin{position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ff9a8a,#c62a1d 52%,#6d0f08);box-shadow:0 3px 3px rgba(0,0,0,.45);z-index:2;pointer-events:none}
-.wbkopf{position:relative;display:flex;gap:10px;padding:12px 8px 6px 10px;cursor:pointer}
-.wbbild{flex:0 0 36%;min-height:108px;border-radius:6px;background:#6b5a45 center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(90,50,20,.45),0 1px 3px rgba(0,0,0,.35)}
-.wbtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-right:30px}
-.wbtext h3{margin:0;font:700 20px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:#4a1526}
-.wbtext h3 small{display:block;margin-top:2px;font:400 13.5px/1.25 var(--schrift);font-variant-caps:normal;letter-spacing:0;color:var(--mut)}
+/* Seit 17.3.2.1 (Grundmuster A, Maik 30.11.2026, entwurf.css Teil 3): zugeklappt immer 160 hoch (--wbk-h), Bild links über die ganze Höhe als eigener Knopf mit ⤢ fürs Vollbild,
+   rechts Titel und Unterzeile einzeilig mit Auslassung, Hinweis und ein Hauptwert, die Lasche ist ein eigener Knopf 44 x 44 unten in der Mitte. */
+.wbk{--wbk-h:160px}
+.wbkopf{position:relative;display:flex;gap:10px;height:var(--wbk-h);padding:12px 8px 22px 10px}
+.wbbild{position:relative;flex:0 0 36%;height:100%;overflow:hidden;border-radius:6px;background:#6b5a45 center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(90,50,20,.45),0 1px 3px rgba(0,0,0,.35)}
+button.wbbild{min-height:0;margin:0;padding:0;border:0;border-image:none;filter:none;text-shadow:none;transform:none;cursor:zoom-in}
+.wblupe{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:rgba(43,24,12,.62);color:#F3DFB4;font:700 15px/24px var(--schrift);font-style:normal;text-align:center}
+.wbtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-right:30px;overflow:hidden}
+.wbtext[data-a]{cursor:pointer}
+.wbtext h3{margin:0;font:700 20px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:#4a1526;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtext h3 small{display:block;margin-top:2px;font:400 13.5px/1.25 var(--schrift);font-variant-caps:normal;letter-spacing:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.wbk .hinw{white-space:nowrap}.wbk .hinw>em{overflow:hidden;text-overflow:ellipsis}
+.wbk .wbauf .hinw{white-space:normal}
+.wbk button.klein{min-height:44px}   /* Grundmuster: kleine Knöpfe in den Bedienfenstern 44 statt 40 hoch (Stilfibel Punkt 9) */
 .wbk .fi{position:absolute;top:4px;right:2px}
 .wbk .fi.an>i,.wbk .fi>i{background:none}
 .hinw{display:flex;align-items:center;gap:7px;font:italic 600 16px/1.2 var(--schrift);color:#8a4a10}
@@ -744,8 +755,9 @@ html.brett main{padding-top:18px}
 .wbbar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(#97c25a,#4f7a26)}
 .wbbar.rot>i{background:linear-gradient(#e2775f,#a3261b)}
 .wbunter{font:italic 14px/1.25 var(--schrift);color:var(--mut)}
-.wbzu{display:block;width:44px;height:22px;margin:-4px auto -11px;position:relative;z-index:1;border-radius:0 0 10px 10px;background:linear-gradient(#7a4a24,#5a3216);color:#f0d9a8;font-size:13px;line-height:20px;text-align:center;cursor:pointer;box-shadow:0 2px 3px rgba(0,0,0,.4)}
-.wbauf{padding:2px 14px 16px}
+button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margin:0 0 0 -22px;min-height:0;padding:0;border:0;border-image:none;background:none;filter:none;text-shadow:none;transform:none;z-index:1;cursor:pointer}
+.wbzu>span{position:absolute;left:0;right:0;bottom:0;height:22px;border-radius:0 0 10px 10px;background:linear-gradient(#7a4a24,#5a3216);color:#f0d9a8;font:13px/20px system-ui,sans-serif;text-align:center;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.wbauf{padding:0 14px 24px}
 .wbtrenn{text-align:center;color:#6b8a2a;font:16px/1 Georgia,serif;margin:4px 0 2px}
 .wbst{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(120,80,40,.22)}
 .wbst>img{flex:none;width:46px;height:46px}
@@ -764,9 +776,9 @@ html.brett main{padding-top:18px}
 .wbkn>button{flex:1 1 40%;min-width:0}
 .wbklein{margin-top:8px;font:14px/1.3 var(--schrift);color:var(--mut)}
 /* Seit 16.4.2 (Bild 22): Zeilen mit Symbol in der Karte Dein Betrieb, Dein Gebiet in der aufgeklappten Karte */
-.wbunterz{padding:0 14px 8px 12px;cursor:pointer}
-/* Seit 16.5.5 (Bild 07): Deine Weine oben im Lager, links die Flasche der Rolle, im Kopf Flaschen und das beste Siegel, je Zeile das Siegel der Stufe */
-.wkarte .wbbild{flex:0 0 26%;min-height:84px}
+.wbunterz{padding:0 0 4px}   /* seit 17.3.2.1 oben im aufgeklappten Teil */
+/* Seit 16.5.5 (Bild 07): Deine Weine oben im Lager, links die Flasche der Rolle, im Kopf Flaschen und das beste Siegel, je Zeile das Siegel der Stufe.
+   Seit 17.3.2.1 ist das Bild so breit wie in jedem Bedienfenster (Grundmuster A). */
 .wkzu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;font:15px/1.25 var(--schrift)}.wkzu .zahl{font-size:20px}
 .wksgz{flex:none;width:40px;height:40px}.wksg{width:22px;height:22px;margin:-4px 0 -4px 6px;vertical-align:middle}
 .wkz .bz1 small{font-weight:400}.wkband .fin .wbunter{margin:0}
@@ -968,6 +980,13 @@ button.pk>small{font-size:13px}
 .hinw{color:#7a400c}.hinw.rot{color:#a0221a}.hinw.gruen{color:#36601f}.hinw.grau{color:#5e4e3a}
 /* "Zu wenig Geld" als Kurzmeldung, auch mit längerem Text (dann bis zu zwei Zeilen). */
 #ksiegel.kurz.lang{width:min(92vw,520px)}#ksiegel.kurz.lang small{white-space:normal}
+/* Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 4, Vorlage entwurf.css): Vollbild eines Kartenbilds über allem, ein Tipp oder Wischen schließt. Bei "Bewegung reduzieren" ohne Übergang. */
+.vollbild{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 12px 24px;background:rgba(0,0,0,.86);opacity:0;transition:opacity .2s;cursor:zoom-out}
+.vollbild.an{opacity:1}.vollbild[hidden]{display:none}
+.vollbild img{max-width:100%;max-height:calc(100% - 60px);border-radius:6px;box-shadow:0 0 0 2px #D9A845,0 6px 18px rgba(0,0,0,.6)}
+.vollbild p{margin:0;font:italic 600 16px/1.3 var(--schrift);color:#F3DFB4;text-align:center}
+.vollbild .vzu{position:absolute;top:calc(6px + env(safe-area-inset-top));right:6px;width:44px;height:44px;color:#F3DFB4;font:700 26px/44px var(--schrift);text-align:center;text-shadow:0 1px 2px #000}
+@media (prefers-reduced-motion:reduce){.vollbild{transition:none}}
 </style>
 </head>
 <body>
@@ -976,6 +995,7 @@ button.pk>small{font-size:13px}
 <div id="ksiegel" data-a="kompAuf"></div>
 <div id="titel"></div>
 <div id="buch"></div>
+<div class="vollbild" id="vollbild" data-a="vollbildZu" role="dialog" aria-label="Bild groß" hidden><span class="vzu" aria-hidden="true">✕</span><img alt=""><p></p></div>
 <input type="file" id="datei" accept=".json,application/json" hidden>
 <script src="anleitung.js"></script>
 <script src="fuehrer.js"></script>
