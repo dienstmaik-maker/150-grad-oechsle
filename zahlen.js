@@ -2163,3 +2163,16 @@ const TRUPP_TEXT={knopf:'{f} von {n} Trupps frei', klemm:'Lesetrupps:', klemmZ:'
     nein:'Lieber nicht', fertig:'Das Gästehaus ist fertig', fertigText:'Ab jetzt hast du jeden Monat drei Lesetrupps.',
     bote:'{name} baut ein Gästehaus', boteText:'Neben dem Weingut stehen jetzt Zimmer für Saisonkräfte. In der Lese ist damit ein dritter Lesetrupp unterwegs.',
     geld:'Das Gästehaus kostet {preis}.', iText:'Jede Lese braucht einen Lesetrupp, jeder Trupp liest einen Weinberg im Monat. Zwei Trupps hast du immer, mit dem Gästehaus drei. Mit dem neuen Monat sind alle wieder frei.'}};
+// --- Keller-Takt (seit 17.5.5, Bauplan 17.5.5, Konzept Teil 1 Abschnitt 8, Teil 3 Abschnitt 4 "1-Monats-Gärtakt") ---
+// Jede Lese gärt im Fassraum den Lesemonat und GAERZEIT Monate danach (Teil 3: "für den aktuellen und den nächsten Monat reserviert"). Am Los steht l.gaerBis,
+// der letzte Gärmonat als jahr*12+monat (Monate im Code 0 bis 11, August 7: Lese im August 2030 heißt gaerBis 2030*12+8, also September). Bis dahin wird nichts
+// angemeldet, abgefüllt oder verkauft, außer Federweißer, der gärender Most ist (Annahme 2). Danach bleibt der Wein wie bisher im Fass, bis er abgefüllt ist
+// (Maiks Entscheidung 2, die Gärzeit ist die Mindestzeit im Fass). Auch die Sekt-Lese gärt erst im Fass, dann geht sie in den Sektkeller (Annahme 5).
+// Für 17.6 (Regel 7 der Meilenstein-Notiz): Edelstahl verdoppelt die Gärkapazität für Sekt und Menge-Sorte, Barrique gibt dem Spitzenwein Vorrang. 17.5 baut davon nichts.
+const GAERZEIT=1;
+// Platzhalter-Texte (Annahmen 4 und 7, Wortlaut 17.8, Regel 12): fehlt, sprung, mgr, mgrGeld, mgrLeute in der Weinstil-Wahl, gaert am Fass und als Grund beim Anmelden,
+// zeile am Fass-Balken der Kellerei je Lese in der Gärzeit, sekt und sektKm in der Sekt-Karte und nach der Sekt-Lese.
+const TAKT_TEXT={fehlt:'Es fehlen {l} l Fassraum', sprung:'Zum Fassraum', mgr:'Dein {mgr} kauft {l} l Fassraum dazu',
+  mgrGeld:'Es fehlen {l} l Fassraum, dein {mgr} kauft keinen unter deiner Geldgrenze', mgrLeute:'Es fehlen {l} l Fassraum, deinem {mgr} fehlen Kellerleute dafür',
+  gaert:'gärt bis {mon}', zeile:'{l} l {name} gären bis {mon}', hinweis:'Jede Lese gärt im Lesemonat und im Monat danach im Fass, erst dann kannst du sie anmelden.',
+  sekt:'Gärt bis {mon} im Fass, danach kommt er in den Sektkeller.', sektKm:'Gärt bis {mon} im Fass, danach legen ihn deine Kellerleute in den Sektkeller.'};

@@ -911,7 +911,30 @@ function spBote(s){
   const f=t=>t.replace(/\{W\}/g,S.name).replace(/\{N\}/g,S.ich||S.name).replace('{EIN}',anr('einen Jungwinzer','eine Jungwinzerin')).replace('{EB}',anr('Ehrenbürger','Ehrenbürgerin'));
   schlag(66,f(SP_BOTE[s][0]),f(SP_BOTE[s][1]),spFoto(s),{du:1,archiv:1,...(s===8?{gold:1}:{})});
 }
-function fassBelegt(){return S.lots.filter(l=>l.status==='fass').reduce((a,l)=>a+l.liter,0)}
+// Seit 17.5.5 (Bauplan 17.5.5, Annahmen 1 bis 5, Konzept Teil 3 Abschnitt 4 "Keller-Takt"): Jede Lese gärt bis l.gaerBis (jahr*12+monat, Monate 0 bis 11, GAERZEIT
+// in zahlen.js) im Fassraum. gaert(l) heißt, sie gärt in diesem Monat noch. Ein Los ohne gaerBis (Spielstand vor 17.5.5) gilt als fertig gegoren (Annahme 1).
+// Die Sekt-Trauben (sektTr) belegen jetzt auch Fassraum (Annahme 5), deshalb zählt fassBelegt sie mit. fassFrei ist der freie Fassraum vor der Lese mit den noch
+// nicht gekelterten Trauben dieses Monats (Annahme 3), leseFass sagt, ob eine Zeile der Weinstil-Wahl passt (Annahme 4): null passt, {fehlt} gesperrt,
+// {fehlt,n,kost,la,mgr:1} kauft der Weingut-Manager beim Siegel n Liter (in Schritten von 500 l wie von Hand und in mgrBetrieb) und stellt la Kellerleute ein,
+// {fehlt,n,grund} kann er nicht (Geldgrenze oder Kellerleute ohne die Aufgabe 'lager'). Testschalter window.TAKT_AUS nur im Arbeitsspeicher (Annahme 11):
+// keine Gärzeit, keine Prüfung, fassBelegt wie vor 17.5.5.
+const taktAn=()=>!window.TAKT_AUS;
+const zJetzt=()=>S.jahr*12+S.monat;
+const gaert=l=>taktAn()&&!!l&&l.gaerBis!=null&&zJetzt()<=l.gaerBis;
+const gaerMon=l=>MON[l.gaerBis%12];
+function fassBelegt(){return S.lots.filter(l=>l.status==='fass'||(l.status==='sektTr'&&taktAn())).reduce((a,l)=>a+l.liter,0)}
+function fassFrei(){return S.fassraum-fassBelegt()-(taktAn()?S.lots.filter(l=>l.status==='trauben').reduce((a,l)=>a+l.liter,0):0)}
+function leseFass(liter){if(!taktAn()) return null; const fehlt=Math.ceil(liter-fassFrei()); if(fehlt<=0) return null;
+  if(!aufgabeAktiv('fass')) return {fehlt};
+  const n=Math.ceil(fehlt/500)*500, kost=Math.round(n*fassPreis()*100)/100, la=Math.max(0,Math.ceil((S.fassraum+n-fassKap())/FASS_JE_LAGERARB));
+  if(la>0&&!aufgabeAktiv('lager')) return {fehlt,n,grund:'leute'};
+  if(S.geld-mgrPuffer('weingut')<kost+la*VERMITTLUNG) return {fehlt,n,grund:'geld'};
+  return {fehlt,n,kost,la,mgr:1}}
+// Der Kauf des Weingut-Managers beim Siegel der Lese, wie in mgrBetrieb (Einstellen über VERMITTLUNG, Fassraum zu fassPreis), gemeldet im Gutsbüro.
+function leseFassKauf(F){if(!F||!F.mgr) return false; const L=[];
+  for(let i=0;i<F.la;i++){zahle(VERMITTLUNG); S.lagerarb++; S.loehne.lagerarb.push(S.angebot.lagerarb); S.loehne.lagerarb.sort((x,y)=>x-y)}
+  if(F.la) L.push(`${kellerZahl(F.la)} eingestellt`);
+  zahle(F.kost); S.fassraum+=F.n; L.push(`${num(F.n)} l Fassraum gekauft`); mgrMelde('weingut',L); return true}
 // Seit 13.2.5: Zusätze aus Pflege und Boden, zum Beispiel "Trockenbeerenauslese Grand Cru vom Terroir". Alle Namen von Weinen kommen aus lotName.
 const weinZusatz=l=>`${(l.pfl||0)>=NAME_PFLEGE_AB?' '+PFLEGE_STUFEN[l.pfl]:''}${(l.bst||0)>=NAME_BODEN_AB?' vom '+BODEN_STUFEN[l.bst]:''}`;
 // Seit 13.6.2: Ein Jahrhundertwein ist eine Trockenbeerenauslese oder ein Eiswein aus dem gelungenen Wagnis im Jahrhundertjahr (l.jh), der Name steht auf dem Etikett.
@@ -1419,7 +1442,10 @@ const sektSorte=id=>!!S.rollen&&(SORTEN[id]||{}).rolle==='sekt';
 const sektAufHefe=()=>S.lots.filter(l=>l.status==='hefe');
 const sektTrauben=()=>S.lots.filter(l=>l.status==='sektTr');
 const sektFertig=l=>l.status==='hefe'&&l.flMonate>=lager(l).min;
-function sektUmlagern(l){if(!l||l.status!=='sektTr'||!S.sektkeller) return 0; zahle(Math.round(l.liter*sektKosten()*100)/100); l.status='hefe'; l.flMonate=0; l.ans=sektAnmelden(l); return 1}
+// Seit 17.5.5 (Annahme 5): erst nach der Gärzeit. Die Kellerleute (ende) legen ihn schon beim Weiterblättern am Ende des letzten Gärmonats um, die Hefezeit zählt
+// dann wie beim Spieler, der am Anfang des nächsten Monats umlagert, deshalb flMonate -1 (der Monatswechsel zählt gleich danach hoch).
+function sektUmlagern(l,ende){if(!l||l.status!=='sektTr'||!S.sektkeller) return 0; const fr=ende&&gaert(l)&&zJetzt()===l.gaerBis; if(gaert(l)&&!fr) return 0;
+  zahle(Math.round(l.liter*sektKosten()*100)/100); l.status='hefe'; l.flMonate=fr?-1:0; l.ans=sektAnmelden(l); return 1}
 function sektAbfuellen(l){if(!l||l.status!=='hefe') return 0; l.status='flasche'; tatMerk('sekt'); return 1}
 // Spielstände bis 13.5.7: Sekt, der noch auf der Hefe liegt, wechselt einmal in den neuen Zustand, fertiger gilt als abgefüllt.
 function altHefe(){if(S.v1358) return; for(const l of S.lots) if(l.sekt&&l.status==='flasche'&&l.flMonate<lager(l).min) l.status='hefe'; S.v1358=1}
@@ -1668,6 +1694,7 @@ function pruefeAnmeldung(l,st){
   const g=pruefeQualitaet(st,l), d=STUFEN[st];
   if(l.fassMonate<1) g.push('muss mindestens einen Monat im Fass liegen');
   if(st==='feder'&&l.fassMonate>1) g.push('nur im Monat nach der Lese möglich');
+  if(st!=='feder'&&gaert(l)) g.push(TAKT_TEXT.gaert.replace('{mon}',gaerMon(l)));   // seit 17.5.5 (Annahmen 1 und 2): Gärzeit, Federweißer darf gären
   if(d.rang>=3&&d.rang<=7&&S.jahr<=l.jahrgang) g.push('frühestens im Januar nach der Lese');
   if(st==='eis'&&!(S.monat===0&&S.jahr===l.jahrgang+1)) g.push('nur im Januar nach der Lese');
   if(d.geb&&d.geb>S.geld) g.push(`Gebühr von ${eur(d.geb)} nicht bezahlbar`);
@@ -2172,7 +2199,7 @@ function verfallListe(){
   for(const l of S.lots){
     if(l.status==='trauben'&&KT.has(l.id)) v.push(`${num(l.liter-KT.get(l.id))}\u00a0l ${SORTEN[l.sorte].name}-Trauben finden keinen Fassraum, deine Kellerleute keltern ${num(KT.get(l.id))}\u00a0l`);   // seit 15.6.4, Platzhalter
     else if(l.status==='trauben') v.push(`${num(l.liter)}\u00a0l ${SORTEN[l.sorte].name}-Trauben sind nicht gekeltert${l.mgrNot&&aufgabeAktiv('fass')?(l.mgrNot==='geld'?`, dein ${MGR_BEREICHE.weingut.name} kauft keinen Fassraum unter deiner Geldgrenze`:`, deinem ${MGR_BEREICHE.weingut.name} fehlen Kellerleute für mehr Fassraum`):''}`);
-    else if(l.status==='sektTr') v.push(`${num(l.liter)} Flaschen ${SORTEN[l.sorte].name}-Sekt sind nicht im Sektkeller`);
+    else if(l.status==='sektTr'&&!gaert(l)) v.push(`${num(l.liter)} Flaschen ${SORTEN[l.sorte].name}-Sekt sind nicht im Sektkeller`);
     else if(l.status==='fass'&&l.stufe==='feder') v.push(`Federweißer ${l.jahrgang} ${SORTEN[l.sorte].name} ist nicht abgefüllt`);
     else if(l.status==='fass'&&l.fassMonate>=7) v.push(`${lotName(l)} liegt zu lange im Fass`);
     else if(l.status==='flasche'&&l.flMonate>=lager(l).max) v.push(`${lotName(l)} hat seine Haltbarkeit erreicht`);
@@ -2360,7 +2387,7 @@ function monatLauf(){
   if(S.schau&&S.monat===WELT_MONAT&&S.amt) schauAuswerten();
   kellerTeilKeltern();   // seit 15.6.4, vor dem Verderben
   if(weg.length){Z.push('Verdorben: '+weg.join('; ')+'.')}
-  S.lots=S.lots.filter(l=>!(l.status==='trauben'||l.status==='sektTr'||(l.status==='fass'&&(l.stufe==='feder'||l.fassMonate>=7))||(l.status==='flasche'&&l.flMonate>=lager(l).max)));
+  S.lots=S.lots.filter(l=>!(l.status==='trauben'||(l.status==='sektTr'&&!gaert(l))||   /* seit 17.5.5: Sekt-Trauben verderben erst im Monat nach der Gärzeit */(l.status==='fass'&&(l.stufe==='feder'||l.fassMonate>=7))||(l.status==='flasche'&&l.flMonate>=lager(l).max)));
   for(const l of S.lots){if(l.status==='fass')l.fassMonate++; else if(l.status==='flasche'||l.status==='hefe')l.flMonate++}
   const K=kosten(); zahle(K.basis+K.loehne+K.zins); S.geld-=K.tilgung;
   if(S.kredit){S.kredit.rest-=K.tilgung; if(S.kredit.erb) S.kredit.erb=Math.max(0,S.kredit.erb-K.tilgung); if(S.kredit.rest<=0){S.kredit=null; Z.push('Dein Kredit ist abbezahlt.')}}
@@ -2771,7 +2798,8 @@ function aufgaben(){
   for(const id of weinberge()){const f=S.felder[id]; if(f.menge>0&&!f.gelesen&&handFehlt(f)) A.push({t:`✋ ${SORTEN[id].name}: für die Handlese fehlen ${handBedarf(f)-S.helfer} Erntehelfer, sonst nur Tafelwein`,tab:'stadt',sub:'arbeit'})}}
   for(const l of S.lots) if(l.status==='trauben') A.push(kellerMacht('keltern')&&l.liter<=S.fassraum-fassBelegt()+(aufgabeAktiv('fass')?Infinity:0)?{t:`${SORTEN[l.sorte].name}-Trauben: deine Kellerleute keltern beim Weiterblättern`,tab:'gut',sub:'keller',ruhig:1}:kellerTeil().has(l.id)?{t:`${SORTEN[l.sorte].name}-Trauben: der Fassraum reicht nicht, deine Kellerleute keltern beim Weiterblättern nur, was passt`,rot:1,tab:'gut',sub:'keller'}:{t:`${SORTEN[l.sorte].name}-Trauben müssen diesen Monat gekeltert werden`,rot:1,tab:'gut',sub:'keller'});
   // Seit 13.5.8: Sekt von Hand, bis Lagerarbeiter Stufe 3.
-  for(const l of S.lots) if(l.status==='sektTr') A.push(kellerMacht('sekt')?{t:`${SORTEN[l.sorte].name}-Sekt: deine Kellerleute legen ihn beim Weiterblättern in den Sektkeller`,tab:'gut',sub:'keller',ruhig:1}:{t:`${SORTEN[l.sorte].name}-Sekt muss diesen Monat in den Sektkeller`,rot:1,tab:'gut',sub:'keller'});
+  // Seit 17.5.5 (Annahme 5): Sekt in der Gärzeit steht nicht auf dem Klemmbrett, die Kellerleute legen ihn am Ende des letzten Gärmonats in den Sektkeller.
+  for(const l of S.lots) if(l.status==='sektTr'&&(kellerMacht('sekt')?!(gaert(l)&&zJetzt()<l.gaerBis):!gaert(l))) A.push(kellerMacht('sekt')?{t:`${SORTEN[l.sorte].name}-Sekt: deine Kellerleute legen ihn beim Weiterblättern in den Sektkeller`,tab:'gut',sub:'keller',ruhig:1}:{t:`${SORTEN[l.sorte].name}-Sekt muss diesen Monat in den Sektkeller`,rot:1,tab:'gut',sub:'keller'});
     else if(sektFertig(l)&&!kellerMacht('sekt')) A.push({t:`🍾 ${lotName(l)}: die Hefezeit ist um, jetzt abfüllen`,tab:'gut',sub:'keller'});
   for(const l of S.lots) if(l.status==='fass'){
     if(l.stufe==='feder') A.push({t:`Federweißer ${SORTEN[l.sorte].name} muss diesen Monat abgefüllt werden`,rot:1,tab:'gut',sub:'keller'});
@@ -3143,7 +3171,7 @@ function lagerArbeit(L){
   if(st>=2&&abgabe('abfuellen')&&kellerMacht('abfuellen')) for(const l of S.lots.filter(l=>l.status==='fass'&&l.stufe)) if(S.flaschen>=abfFl(l)){const an=bonusMasch('abfuell'); fuelleAb(l); L.push(`${lotName(l)} abgefüllt${an?' mit der Abfüllanlage':''}`)}
   // Seit 13.5.8 (Entscheidung 6): Stufe 3 legt den Sekt in den Sektkeller und füllt ihn ab, wenn die vom Spieler gewählte Hefezeit um ist. Abgefüllt wird am Ende
   // des Monats, in dem sie endet (beim Weiterblättern vor dem Monatswechsel), so ist er im selben Monat verkäuflich wie beim Spieler, der am Monatsanfang abfüllt.
-  if(st>=3&&abgabe('sekt')&&kellerMacht('sekt')){for(const l of sektTrauben()) if(sektUmlagern(l)) L.push(`${num(l.liter)} Flaschen ${lotName(l)} in den Sektkeller gelegt`);
+  if(st>=3&&abgabe('sekt')&&kellerMacht('sekt')){for(const l of sektTrauben()) if(sektUmlagern(l,1)) L.push(`${num(l.liter)} Flaschen ${lotName(l)} in den Sektkeller gelegt`);
     for(const l of sektAufHefe()) if(l.flMonate+1>=lager(l).min){sektAbfuellen(l); L.push(`${lotName(l)} abgefüllt`)}}
 }
 const lagerKann=n=>!!S.lagerarb&&leuteSt('lagerarb')>=n;
@@ -3481,6 +3509,8 @@ function lese(id,st,hefe,jetzt){
   const sk=sektSorte(id); if(sk&&!S.sektkeller) return;
   const f=S.felder[id], Z=leseZeilen(id); if(!Z) return;
   const z=Z.zeilen.find(x=>x.stil===st)||Z.zeilen[Z.vor], l=z.liter; st=z.stil; if(l<=0) return;
+  // Seit 17.5.5 (Annahme 4, Maiks Entscheidung 4): Passt die Zeile nicht in den freien Fassraum, liest sie nicht, außer der Weingut-Manager kauft die Lücke jetzt.
+  {const F=leseFass(l); if(F&&!F.mgr) return; leseFassKauf(F)}
   const M=maschLeistung();
   if(M>0&&maschDarf(id)) maschAbnutzung(f.reben*Math.min(1,M/Math.max(1,rebenGesamt()-handLeseReben())),M);
   const q=feldQ(f,z.la);
@@ -3492,6 +3522,7 @@ function lese(id,st,hefe,jetzt){
     // Seit 14.5.7 (Maik 25.11.2026, Frage 2): das lange Hefelager (HEFE_LANG_P) als Punkte am Sekt (l.sektP), die Qualität bleibt die des Weinbergs.
     // Der Abzug vom einfachen Hang (13.4.9 bis 14.5.7) ist mit dem Nachtrag zu 14.5 weg, der Sekt steht immer auf der Höhenlage.
     if(h>SEKT_REIFE) neu.sektP=HEFE_LANG_P}
+  if(taktAn()) neu.gaerBis=zJetzt()+GAERZEIT;   // seit 17.5.5 (Annahmen 1 und 5): auch die Sekt-Trauben gären erst im Fass
   // Seit 13.4.6: Erlös der Lese für die Warnung des Weingut-Managers, seit 17.4.3 der Wert der gelesenen Zeile.
   f.leseW=(f.leseW||0)+z.wert;
   S.lots.push(neu);
