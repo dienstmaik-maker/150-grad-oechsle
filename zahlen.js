@@ -2206,7 +2206,7 @@ const ANSCHNITT={
   koennen:{chef:1,helfer:[0,0,.5,1]}
 };
 // Fenster "Schneiden" und "Anschnitt festlegen" (Bauplan 17.6.1 Annahmen 4 bis 6, Entwurf konzept17.html Variante A). Platzhalter, Wortlaut 17.8 (Regel 10).
-// rat: der Satz des alten Winzers nur in den Lehrjahren, je Empfehlung (Menge-Sorte im 1. Akt bis RAT_AKT1 viel, Spitzen-Sorte wenig, sonst normal).
+// rat: der Satz des alten Winzers in den Lehrjahren, ratWarum in den Gesellenjahren (seit 17.6.6.4), je Empfehlung (Menge-Sorte im 1. Akt bis RAT_AKT1 viel, Spitzen-Sorte wenig, sonst normal, wirkt der Anschnitt nicht: normal, in den Gesellenjahren mit schema).
 const ANSCHNITT_TEXT={titelChef:'{sorte} schneiden', titelHelfer:'Anschnitt am {sorte}', frage:'Wie viele Augen bleiben am Rebstock?',
   zeile:{viel:['Viel Anschnitt','mehr Menge'],normal:['Normaler Anschnitt','wie das Schema'],wenig:['Wenig Anschnitt','mehr Qualität']},
   normalKlein:'keine Änderung', wirkung:'{l} % Liter, {g}° Öchsle, {q} % Qualität', keine:'wirkt bei deinen Erntehelfern nicht',
@@ -2214,6 +2214,11 @@ const ANSCHNITT_TEXT={titelChef:'{sorte} schneiden', titelHelfer:'Anschnitt am {
   voll:'der Anschnitt wirkt voll', halb:'der Anschnitt wirkt nur halb', nicht:'der Anschnitt wirkt erst ab Winzergesellen',
   rat:{viel:'Der alte Winzer rät: „Hier lass ruhig viele Augen stehen, am Anfang zählt jeder Liter.“',normal:'Der alte Winzer rät: „Bleib hier beim Schema, das passt am besten.“',
     wenig:'Der alte Winzer rät: „Am Südhang lieber wenige Augen, das gibt weniger, aber bessere Trauben.“'},
+  // Seit 17.6.6.4 (Maik 01.12.2026, Anschnitt je Spielstufe): In den Gesellenjahren rät der alte Winzer mit kurzem Warum, in den Lehrjahren gilt rat, in der Meisterprüfung keiner.
+  ratWarum:{viel:'Der alte Winzer rät zu viel Anschnitt. Warum: Am Anfang zählt jeder Liter, die Qualität bringt hier noch wenig.',
+    normal:'Der alte Winzer rät zum normalen Anschnitt. Warum: Mehr Menge kostet hier Qualität, und weniger Liter lohnen sich bei dieser Sorte nicht.',
+    wenig:'Der alte Winzer rät zu wenig Anschnitt. Warum: Am Südhang macht die Qualität den Preis, nicht die Menge.',
+    schema:'Der alte Winzer rät zum normalen Anschnitt. Warum: Deine Leute schneiden noch nach Schema, mehr oder weniger Augen wirken bei ihnen nicht.'},
   knopfChef:'Schneiden', knopfHelfer:'Festlegen', mehr:'Anschnitt festlegen: {an}', zeig:'Anschnitt {jahr}: {an}', info:'Anschnitt', geschnitten:' Anschnitt: {an}.',
   kurz:{viel:'viel',normal:'normal',wenig:'wenig'}, RAT_AKT1:40};
 // --- Preis (seit 17.6.3.1, Teil 2 Abschnitt 4, Maiks Entscheidungen 1 bis 3 vom 27.11.2026, Bauplan 17.6.3 Annahmen 1 bis 5) ---

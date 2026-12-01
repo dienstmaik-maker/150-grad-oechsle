@@ -1682,23 +1682,26 @@ function schnittPruef(id){if(!schnittOffen(id)) return false; const k=schnittKos
   return true}
 // Seit 17.6.1 (Bauplan 17.6.1 Annahmen 4 bis 6, Entwurf konzept17.html Variante A): Fenster "Schneiden" (modus 'chef', Siegel und Kosten) oder "Anschnitt festlegen"
 // (modus 'helfer', aus "Mehr"). Oben, wer schneidet und wie stark der Anschnitt deshalb wirkt, darunter drei Zeilen mit der Wirkung schon mal dem Können,
-// Auswahl in zwei Schritten (wahlSetz, wahlOk). Vorausgewählt ist der zuletzt gewählte (anWahl). Rat des alten Winzers nur in den Lehrjahren (anRat).
+// Auswahl in zwei Schritten (wahlSetz, wahlOk). Seit 17.6.6.4 je Spielstufe (Maik 01.12.2026, Entscheidung "Der Anschnitt kommt zurück", Punkt "Je Spielstufe"):
+// Lehrjahre drei Zeilen ohne Zahlen, der Rat (anRat) vorgewählt, ein Satz vom alten Winzer. Gesellenjahre ohne Vorwahl, Wirkung als Zahl, Rat mit Warum (ratWarum).
+// Meisterprüfung nur die Zahlen, ohne Rat und ohne Vorwahl. Bis 17.6.6.4 war in allen Stufen der zuletzt gewählte (anWahl) vorgewählt, der Rat nur in den Lehrjahren.
 // Hat ein Erntehelfer dieses Jahr schon geschnitten, zählt sein Können vom Schnitt (f.anK), sonst das der Leute heute.
 function anKoennenJetzt(id,modus){const f=S.felder[id]; return modus==='chef'?ANSCHNITT.koennen.chef:anWirktJetzt(f)?(f.anK||0):anKoennen('helfer')}
 function anRat(id){return rolleK(id)==='spitze'||istSL(id)?'wenig':rolleK(id)==='menge'&&zeitSpieljahr()<=ANSCHNITT_TEXT.RAT_AKT1?'viel':'normal'}
 const anVz=n=>(n>0?'+':n<0?'−':'±')+String(Math.round(Math.abs(n)*10)/10).replace('.',',');
-function anschnittSheet(id,modus){const f=S.felder[id], T=ANSCHNITT_TEXT, K=anKoennenJetzt(id,modus), chef=modus==='chef', st=leuteSt('helfer'), vor=anWahl(f);
+function anschnittSheet(id,modus){const f=S.felder[id], T=ANSCHNITT_TEXT, K=anKoennenJetzt(id,modus), chef=modus==='chef', st=leuteSt('helfer'), lehr=S.schwer==='einfach', rk=K>0?anRat(id):lehr?'normal':'schema', vor=lehr?rk:null;   // wirkt der Anschnitt nicht, rät der alte Winzer zum Schema
   const wer=chef?T.werChef:K>0?wbT(T.werHelfer,{stufe:LEUTE_ST.helfer.stufen[st-1]||LEUTE_ST.helfer.stufen[0]}):T.werSchema, wirkt=K>=1?T.voll:K>0?T.halb:T.nicht;
   const ziel=chef?'schneidenJa':'anschnittJa';
   let h=`<div class="anfen"><h3>${dot(id)}${wbT(chef?T.titelChef:T.titelHelfer,{sorte:esc(SORTEN[id].name)})}</h3><p class="lmon">${T.frage}</p>`;
   h+=`<div class="werzeile"><img src="bilder/${chef?'sym-rebstufe.webp':LEUTE_BILD.helfer}" alt=""><span><b>${wer}:</b> ${wirkt}.</span></div>`;
   h+=ANSCHNITT.reihe.map(k=>{const W=ANSCHNITT.wahl[k], Z=T.zeile[k];
     const kl=k==='normal'?T.normalKlein:K>0?wbT(T.wirkung,{l:anVz(W.liter*100*K),g:anVz(W.grad*K),q:anVz((W.faktor-1)*100*K)}):T.keine;
-    return `<button class="wahl an3${k===vor?' an':''}" data-a="wahlSetz" data-ziel="${ziel}" data-id="${id}" data-an="${k}"><b>${Z[0]}</b><span>${Z[1]}</span><small>${kl}</small></button>`}).join('');
-  if(S.schwer==='einfach') h+=`<div class="tipp"><i>💬</i><span>${T.rat[anRat(id)]}</span></div>`;
-  const vw=esc(JSON.stringify({ziel,id,an:vor}));
-  const knopf=chef?`<button class="pk vb" id="wahlok" data-a="wahlOk" data-wahl="${vw}"><span>${T.knopfChef}</span><b>${eur(schnittKosten(id))}</b></button>`
-    :`<button id="wahlok" data-a="wahlOk" data-wahl="${vw}">${T.knopfHelfer}</button>`;
+    return `<button class="wahl an3${k===vor?' an':''}" data-a="wahlSetz" data-ziel="${ziel}" data-id="${id}" data-an="${k}"><b>${Z[0]}</b><span>${Z[1]}</span>${lehr?'':`<small>${kl}</small>`}</button>`}).join('');
+  const rat=lehr?T.rat:S.schwer==='mittel'?T.ratWarum:null;
+  if(rat) h+=`<div class="tipp"><i>💬</i><span>${rat[rk]}</span></div>`;
+  const vw=vor?` data-wahl="${esc(JSON.stringify({ziel,id,an:vor}))}"`:' disabled';   // ohne Vorwahl gesperrt bis zur Wahl (wahlSetz)
+  const knopf=chef?`<button class="pk vb" id="wahlok" data-a="wahlOk"${vw}><span>${T.knopfChef}</span><b>${eur(schnittKosten(id))}</b></button>`
+    :`<button id="wahlok" data-a="wahlOk"${vw}>${T.knopfHelfer}</button>`;
   frageSheet(h+`<div class="btns unten"><button class="sec" data-a="${chef?'close':'bMehr'}" data-id="${id}">${chef?'Abbrechen':'Zurück'}</button>${knopf}</div></div>`)}
 // Inhalt von "Mehr": Form ändern, der Einsatzplan dieses Weinbergs (beim Weingut-Manager nur der Weg dorthin) und Roden. Platzhalter, Wortlaut in Meilenstein 17.
 // Seit 17.6.1 (Annahme 4): an Weinbergen der Erntehelfer "Anschnitt festlegen" von Januar bis April, danach zeigt "Mehr" den gewählten Anschnitt nur an.
