@@ -2342,7 +2342,8 @@ function monatLauf(){
   if((S.monat===3||S.monat===4)&&S.wetter==='frost'&&rebenGesamt()) schlag(62,'Spätfrost im Frühjahr','Eine Frostnacht hat die jungen Triebe geschädigt. Die Ernte fällt dieses Jahr kleiner aus.','spaetfrost',{du:1});
   // Seit 13.6.1: Das Jahrhundertjahr kündigt der Winzerbote im Januar als größte Schlagzeile an. Seit 17.4.2 ein Text für jeden Jahrhundertjahrgang (JH_TEXT, Platzhalter),
   // vorher je nach Weg des Gebiets Sommer oder Winter.
-  if(S.monat===0&&jgArt()==='jh') schlag(99,JH_TEXT[0],JH_TEXT[1].replace('{wo}',WO[S.region]),'supersommer',{gold:1,sonder:1,du:1});
+  // Seit 17.4.6.4 ohne diese Schlagzeile: Der Jahrgang bleibt im Januar still, auch das Jahrhundertjahr (Maik 01.12.2026, Bauplan 17.4.4 Entscheidung 5, Fund der lesenden Prüfung).
+  // JH_TEXT bleibt in zahlen.js, Hinweise auf den Jahrgang kommen mit dem Siebenschläfer in 17.5.
   if(S.monat===0) schlag(28,'Prädikatsweine anmelden','Die Weine vom letzten Jahrgang können jetzt im Rathaus als Prädikatswein angemeldet werden. Bis März ist außerdem Pflanzzeit.','kellerbuch',{archiv:1});
   if(S.monat<=2) schlag(20,'Rebenmarkt geöffnet',rebenMarktText()+'. Gepflanzt wird bis Ende März.','rebenmarkt',{archiv:1});
   if(S.monat===11){const t=steuerSchau(); if(t.steuer>0) schlag(35,'Steuer-Tipp zum Jahresende',`Bisher sind es rund ${eur(t.gew)} Gewinn in diesem Jahr. Darauf fallen im Januar rund ${eur(t.steuer)} Steuer an. Was du im Dezember noch kaufst, zum Beispiel Fassraum, Flaschen, Dünger oder eine Maschinenwartung, senkt den Gewinn.${spOffen()?` Eine Spende im Rathaus senkt ihn auch, um höchstens ${pz(SP_DECKEL)}.`:''} Kredit tilgen senkt ihn nicht.`,eisEigen()?'':'amt',{archiv:1})}
