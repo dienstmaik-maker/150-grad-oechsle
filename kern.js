@@ -1037,13 +1037,13 @@ function neuerWettbewerb(typ){
   S.wett={typ,feld:F,ein:null,zufall:rint(-4,4)};
 }
 // Seit 14.5.7 (Entscheidung 36, Annahmen 24 bis 28): die Jury wertet Qualität plus Wert der Weinstufe (STUFEN.jury, Sekt SEKT_JURY) plus Flaschenreife
-// (nicht bei der Landesprämierung, nicht beim Jahrhundertwein) plus Öchsle über der Schwelle (höchstens OE_JURY_MAX) plus Jahrhundertwein JH_JURY,
+// (nicht bei der Landesprämierung, nicht beim Jahrhundertwein) plus Reife-Treffer (seit 17.6.2.3 rt, höchstens RT_JURY_MAX, bis dahin oe aus den Grad über der Schwelle) plus Jahrhundertwein JH_JURY,
 // dazu die Punkte eigen am Wein: Medaillen und Weinkritiker (l.medP), beim Sekt Hefelager und Hang (l.sektP). juryTeile gibt die Bausteine ohne Tagesform.
 function juryTeile(l,mitReife){return {qual:l.qp||0,stufe:l.sekt?SEKT_JURY:(STUFEN[l.stufe]||{}).jury||0,reife:mitReife?reifeBonus(l):0,
-  oe:l.sekt?0:Math.min(OE_JURY_MAX,oeUeber(l.stufe,l)),jh:jhWein(l)?JH_JURY:0,med:l.medP||0,sekt:l.sekt?(l.sektP||0):0}}
+  rt:l.sekt?0:Math.round((l.rt||0)*RT_JURY_MAX/100),jh:jhWein(l)?JH_JURY:0,med:l.medP||0,sekt:l.sekt?(l.sektP||0):0}}
 const juryGrund=(l,mitReife)=>Object.values(juryTeile(l,mitReife)).reduce((a,b)=>a+b,0);
 // Die Bausteine in Worten für die Fenster der Wettbewerbe. Platzhalter, Wortlaut in Meilenstein 17.
-function juryText(l,mitReife){const t=juryTeile(l,mitReife), n={stufe:l.sekt?'Sekt':'Weinstufe',reife:'Flaschenreife',oe:'Öchsle',jh:'Jahrhundertwein',med:'Medaillen',sekt:'Hefelager'};
+function juryText(l,mitReife){const t=juryTeile(l,mitReife), n={stufe:l.sekt?'Sekt':'Weinstufe',reife:'Flaschenreife',rt:'Reife-Treffer',jh:'Jahrhundertwein',med:'Medaillen',sekt:'Hefelager'};
   return `${juryGrund(l,mitReife)} Punkte: Qualität ${t.qual}`+Object.keys(n).filter(x=>t[x]).map(x=>`, ${n[x]} ${t[x]>0?'+':'−'}${Math.abs(t[x])}`).join('')}
 // Punkte eines Weins im laufenden Wettbewerb. Stehen beim Einreichen fest.
 function wettPunkte(l){const w=S.wett;return juryGrund(l,w.typ!=='land')+w.zufall}
@@ -1882,9 +1882,9 @@ const qualPreisF=qp=>QUAL_PREIS_AB+QUAL_PREIS_JE*(qp||0);
 const sortePreisF=id=>SORTE_PREIS[rolleK(id)]||1;
 // Schwelle der Weinstufe für den Öchsle-Zuschlag: die Tabelle R().min, seit 17.4.3 auch beim Eiswein (bis dahin EIS_OE_SCHWELLE, Annahme 37). Federweißer und Sekt haben keine (Annahme der Bau-Sitzung).
 const oeSchwelle=st=>st==='feder'||!st?null:R().min[st];
-// Grad über der Schwelle, ohne Deckel (die Jury nimmt ihn ab 14.5.7 mit OE_JURY_MAX), beim Sekt 0.
+// Grad über der Schwelle, ohne Deckel (die Jury nahm ihn von 14.5.7 bis 17.6.2.3 mit OE_JURY_MAX), beim Sekt 0.
 // Seit dem Nachtrag zu 14.7.1 (Maik 25.11.2026, "Zucker hebt den Preis nicht"): Es zählen nur die Öchsle der Trauben vor dem Zuckern (oeTraube),
-// im Preis (oePreisF) und bei der Jury (juryTeile). Grund (Maik): Reife kommt aus dem Wetter, Zuckern darf sich nicht lohnen.
+// im Preis (oePreisF), bis 17.6.2.3 auch bei der Jury (juryTeile). Grund (Maik): Reife kommt aus dem Wetter, Zuckern darf sich nicht lohnen.
 // oeTraube zählt nie mehr als die Öchsle von heute, so drückt Wasser den Zuschlag weiter, Zucker hebt ihn nie. Ohne Zucker (auch die Werte eines Weinbergs) ist es w.oe wie bisher.
 const oeTraube=w=>w.oeT!=null?Math.min(w.oe||0,w.oeT):(w.oe||0);
 const oeUeber=(st,w)=>{const s=w.sekt?null:oeSchwelle(st); return s==null?0:Math.max(0,Math.round(oeTraube(w))-s)};
@@ -1950,7 +1950,7 @@ kompWissen('sektkeller','technik','Sektkeller',()=>`Kostet einmal ${eur(SEKTKELL
 // Seit 14.5.3 (Annahme 11): die Erziehungsform mit Wahl fürs Leben und Maschinen-Regel, in der Meisterprüfung steht sie nur hier. Platzhalter, Wortlaut in Meilenstein 17.
 kompWissen('form','technik','Erziehungsform',()=>`${Object.values(FORMEN).map(F=>`${F.name}: ${Math.round(F.menge*100)} % Menge, ${F.qual} Punkte Qualität, Rebschnitt ${eur(F.ha)} je Hektar`).join('. ')}. ${KOMP17_TEXT.kordon} ${FORM_MASCH_SATZ} ${FORM_WAHL_SATZ}`);   // seit 17.4.4.5 Regen in jeder Herbstwoche statt im Oktober
 kompWissen('reife','technik','Flaschenreife',()=>'In der Flasche gewinnt ein Wein mit jedem Jahr an Wert, höchstens bis zum Vierfachen. Wie schnell das geht und wie lange er hält, hängt an der Rebsorte und am Kellerausbau.');
-kompWissen('zuckern','technik','Zuckern und Wässern',()=>`Zucker hebt die Öchsle im Most, aber nie über den Deckel des Weinbergs, aus dem die Trauben kommen. Wasser streckt die Menge. Beides geht um höchstens ${ZUCKER_MAX} %. Bis ${ZUCKER_ERLAUBT} % ist das beim Tafelwein erlaubt. Alles andere ist Panscherei und ein Fall für den Weinprüfer.`);
+kompWissen('zuckern','technik','Zuckern und Wässern',()=>`Zucker hebt die Öchsle im Most, aber nie über den Deckel des Weinbergs, aus dem die Trauben kommen. Wasser streckt die Menge. Beides geht um höchstens ${ZUCKER_MAX} %. Bis ${ZUCKER_ERLAUBT} % ist das beim Tafelwein erlaubt. Alles andere ist Panscherei und ein Fall für die Weinkontrolle.`);   // seit 17.6.2.3 (Annahme 6)
 for(const id of Object.keys(MASCH)) kompWissen('masch_'+id,'technik',MASCH[id].name,
   ()=>{const T=MASCH[id]; return `${T.bonus?MASCH_BONUS[id]():`Schafft ${rbn(T.leist)} Reben bei der Lese und deckt übers Jahr ${T.helfer} Hektar Reben ab`}. Zu kaufen ${maschFreiText(id)} für ${eur(T.preis)}.`});
 kompWissen('hagel','gefahr','Hagel',()=>'Zwischen Juni und September kann ein Unwetter einen Teil der Trauben zerschlagen, die noch am Stock hängen.');

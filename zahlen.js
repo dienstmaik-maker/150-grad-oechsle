@@ -999,7 +999,7 @@ const KOMP_TEXT={
   keller3:'Ein Gewölbe voller kleiner Eichenfässer mit je 225 Litern, innen über dem Feuer geröstet. Sie geben dem Wein Noten von Vanille, Rauch und Schokolade mit. Nach drei Füllungen ist ein Barrique ausgelaugt und muss ersetzt werden. Teurer geht Ausbau kaum, feiner auch nicht.',
   sektkeller:'Für Sekt bekommt der fertige Grundwein in der Flasche Zucker und Hefe, das heißt Tirage. Die Hefe gärt ein zweites Mal, und weil die Flasche zu ist, bleibt die Kohlensäure im Wein. Danach liegt er auf der Hefe, in Deutschland mindestens neun Monate, gute Sekte oft zwei Jahre und länger. Auf Rüttelpulten wird jede Flasche gedreht, bis die Hefe im Hals sitzt. Beim Degorgieren friert man den Hals ein und lässt den Pfropfen herausschießen, ein Schuss Dosage macht den Sekt trocken oder milder. Zum Schluss kommen Korken und Agraffe drauf, das Drahtkörbchen, das den Druck hält.',
   reife:'Mit dem Abfüllen ist ein Wein nicht fertig. In der Flasche runden sich Säure und Frucht, aus jungen, lauten Aromen werden reife. Am besten liegt er dunkel, kühl und ruhig. Einfache Sorten trinkt man trotzdem jung, ein großer Riesling hält Jahrzehnte.',
-  zuckern:'Zucker im Most macht den Wein nicht süßer, die Hefe vergärt ihn zu mehr Alkohol. Bei einfachen Weinen ist das in Grenzen erlaubt, bei Prädikatswein streng verboten. Wasser im Wein war und ist immer Betrug. Wer es trotzdem tut, sollte den Weinprüfer nicht vergessen.',
+  zuckern:'Zucker im Most macht den Wein nicht süßer, die Hefe vergärt ihn zu mehr Alkohol. Bei einfachen Weinen ist das in Grenzen erlaubt, bei Prädikatswein streng verboten. Wasser im Wein war und ist immer Betrug. Wer es trotzdem tut, sollte die Weinkontrolle nicht vergessen.',
   masch_duenger:'Reben holen jedes Jahr Nährstoffe aus dem Boden, die irgendwann fehlen. Der Streuer hängt hinten am Schlepper und verteilt den Dünger gleichmäßig zwischen den Zeilen. Von Hand mit dem Eimer landet immer zu viel auf einem Fleck und zu wenig auf dem nächsten.',
   masch_klein:'Die kleine Maschine für den Anfang, gezogen vom Schlepper. Sie fährt über die Rebzeile und rüttelt die Beeren mit Schlagstäben vom Stock. Aussuchen kann sie nicht, sie nimmt mit, was hängt. Edelfaule Trauben bleiben deshalb Handarbeit.',
   masch_laub:'Im Juni wachsen die Triebe über den Drahtrahmen hinaus. Der Laubschneider stutzt sie wie eine Hecke, oben und an den Seiten. Danach kommen Licht und Luft an die Trauben, sie reifen besser und faulen seltener.',
@@ -1613,9 +1613,11 @@ const RANG_KOPF={neu:'Neu für dich',kauf:'Das darfst du jetzt kaufen oder einst
 const RANG_EV_STUECK=[
   {t:'deine Handels-Managerin verkauft an Großhandel und Export, dein Weingut-Manager kauft Fassraum und Flaschen',ev:'export',ohne:'deine Handels-Managerin verkauft an den Großhandel, dein Weingut-Manager kauft Fassraum und Flaschen'},
   {t:'deine Handels-Managerin verkauft im eigenen Laden',ev:'laden',ohne:'Stufe 3 für die Handels-Managerin'}];
-// Seit 14.5.6 (Annahme 23): Der Auftakt zum 2. Akt nennt das Wagnis beim Weinprüfer. Platzhalter, Wortlaut in Meilenstein 17.
-const AKT_AUFTAKT={2:{t:'Der zweite Akt beginnt',text:'Ab jetzt steht dir die Hintertür offen, aber die Weinkontrolle schaut genauer hin. Beim Weinprüfer darfst du jetzt auch über deiner Qualität anmelden, jeder fehlende Punkt kostet Chance.'},
-  3:{t:'Der dritte Akt beginnt',text:'Ab jetzt setzt du deinen Ruf ein, wenn du etwas wagst.'}};
+// Seit 17.6.2.3 (Bauplan 17.6.2, Annahme 8) ohne das Wagnis beim Weinprüfer und ohne den Einsatz je Akt, bis dahin 2. Akt "Beim Weinprüfer darfst du jetzt auch über deiner
+// Qualität anmelden, jeder fehlende Punkt kostet Chance." und 3. Akt "Ab jetzt setzt du deinen Ruf ein, wenn du etwas wagst." Der 3. Akt nennt jetzt den Ansehens-Abzug
+// der Weinkontrolle (STRAFE_ANS_AKT). Platzhalter, Wortlaut in Meilenstein 17.8.
+const AKT_AUFTAKT={2:{t:'Der zweite Akt beginnt',text:'Ab jetzt steht dir die Hintertür offen, aber die Weinkontrolle schaut genauer hin.'},
+  3:{t:'Der dritte Akt beginnt',text:'Ab jetzt geht es um deinen Ruf: Findet die Weinkontrolle Gepanschtes, kostet es dich auch Ansehen.'}};
 const TITEL_NAMEN=[[['Spielidee &amp;','Entwicklung'],'Maik','Dienst'],[['Chef-Tester &amp;','Visuelle Effekte'],'Timo','Dienst']];
 
 // ===== Seit 14.5.1 (Bauplan 14.5 Qualität, Lesereife und Weinprüfer, 25.11.2026). Alle Zahlen sind Startwerte, gemessen wird in Meilenstein 15.
@@ -1645,8 +1647,8 @@ const AUSD_MELDUNG='Der {sorte} ist für {kosten} ausgedünnt: Die Lese {jahr} b
 // Seit 14.5.4 in preis, lotWert, leseWert und schmier (qualPreisF, sortePreisF in kern.js). JH_PREIS seit 14.5.7 (jhPreisF).
 const QUAL_PREIS_AB=.5, QUAL_PREIS_JE=.01, SORTE_PREIS={menge:1,sekt:1,spitze:1.05}, JH_PREIS=.1;
 // Öchsle-Nachtrag (Maik 25.11.2026, Annahmen 35 bis 38 im Bauplan 14.5), seit 14.5.4. Preis: OE_PREIS_JE je Grad über der Schwelle der Weinstufe
-// (R().min, seit 17.4.3 auch beim Eiswein, bis dahin EIS_OE_SCHWELLE 110), höchstens OE_PREIS_MAX, nicht in der Qualität. Jury: derselbe Überschuss, höchstens OE_JURY_MAX Punkte (ab 14.5.7).
-const OE_PREIS_JE=.01, OE_PREIS_MAX=.1, OE_JURY_MAX=10, OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
+// (R().min, seit 17.4.3 auch beim Eiswein, bis dahin EIS_OE_SCHWELLE 110), höchstens OE_PREIS_MAX, nicht in der Qualität. Jury: von 14.5.7 bis 17.6.2.3 derselbe Überschuss, höchstens OE_JURY_MAX (10) Punkte, jetzt RT_JURY_MAX (Konzept 17).
+const OE_PREIS_JE=.01, OE_PREIS_MAX=.1, OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
 // Klima je Weinberg: Seit 17.4.2 rechnen Hang, Klimagruppe und Klimafaktor nach Konzept 17 (Abschnitt Konzept 17). Die festen Grad je Lage, Sorte und Gebiet
 // (KLIMA_LAGE, KLIMA_SORTE, KLIMA_GEBIET) und DECKEL_BASIS sind weg, der Deckel steht in DECKEL17. Die Worte bleiben als Platzhalter bis 17.8.
 // Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz. Platzhalter, Wortlaut in Meilenstein 17.
@@ -1840,7 +1842,7 @@ const WB_TEXT={
       // Seit 16.5.4: Karten der Hintertür. Platzhalter, Wortlaut in Meilenstein 17.
       zuckerMost:'{l} l Most im Kelterhaus', pansch1:'Ein gepanschter Wein im Keller',
       panschN:'{n} gepanschte Weine im Keller', kieker:'Der Prüfer hat dich auf dem Kieker', sauber:'Noch alles sauber'},
-    zuckern:'Most zuckern oder wässern', pruefer:'Weinprüfer', zuckerUnter:'Bis {erl} % erlaubt, höchstens {max} %',
+    zuckern:'Most zuckern oder wässern', pruefer:'Weinkontrolle',   /* seit 17.6.2.3 (Annahme 6) Weinkontrolle statt Weinprüfer, Platzhalter bis 17.8 */ zuckerUnter:'Bis {erl} % erlaubt, höchstens {max} %',
     pansch:'Gepanschte Weine im Keller', kontrolle:'Kontrolle',
     strafe:'Strafe bei einem Fund', kiekerZ:'Der Prüfer hat dich auf dem Kieker.', erlaubt:'Erlaubt als Tafelwein', hoechstens:'Höchstens',
     fassraum:'Fassraum', fassUnter:'{bel} von {ges} l belegt', hefe:'Hefezeit',   // imFass und aeltest ungenutzt seit 17.3.5, gestrichen in 17.3.8.6
@@ -2180,6 +2182,9 @@ const TAKT_TEXT={fehlt:'Es fehlen {l} l Fassraum', sprung:'Zum Fassraum', mgr:'D
 // Ohne Rebschnitt verliert ein Weinberg VERWILDERN Punkte mal die Jahre ohne Schnitt (f.wild), also 2, 4, 6 … (bis 17.6.1 die Liste 5, 10, 20).
 // GC_HALTEN (1, mindestens ein Punkt je Rebschnitt ab Grand Cru) ist weg: Erntehelfer Stufe 1 bringen genau 0 Punkte, sie halten den Weinberg nur (Teil 3).
 const EP_PREMIER=45, VERWILDERN=2;
+// --- Jury (seit 17.6.2.3, Bauplan 17.6.2 Annahme 7, Annahme 6 der Projekt-Notiz): Der Öchsle-Anteil der Jury wird zum Reife-Anteil, gleich groß, damit die
+// Jury-Zahlen in der Größe bleiben: Reife-Treffer (0 bis 100) mal RT_JURY_MAX durch 100, gerundet. Vorher OE_JURY_MAX 10 Punkte aus den Grad über der Schwelle.
+const RT_JURY_MAX=10;
 // --- Anschnitt (seit 17.6.1, Teil 2 Abschnitt 2 Hebel B, Teil 3 Abschnitt 4 wende_anschnitt_effekte_an, Bauplan 17.6.1 Annahmen 2 und 3) ---
 // Je Weinberg viel, normal oder wenig (f.an, ohne Eintrag normal). liter Anteil mehr oder weniger Liter (auf die Menge im Juni), grad Öchsle auf den Startwert
 // am 1. August, faktor Qualitätsfaktor am Wein (für den Preis in 17.6.3). Alles mal dem Können dessen, der schneidet (koennen: chef, helfer je Stufe 1 bis 3, Index 0 ungenutzt).
