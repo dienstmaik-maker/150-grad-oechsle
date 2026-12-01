@@ -263,7 +263,7 @@ const FORM_VORAUS='Vorausgewählt ist die Form, die der alte Winzer empfiehlt. D
 // Seit 14.2.5: Winzerbote, wenn eine Lage eine neue Boden-Stufe erreicht. Platzhalter, Wortlaut in Meilenstein 17.
 const BODEN_LAGE_BOTE='🌱 {lage}: Der Boden ist jetzt {stufe}.';
 const LAUB_HAND_BOTE='✂️ Ab jetzt kannst du im Juni den Sommerschnitt von Hand machen, im Weinberg bei jeder Sorte. Eine Maschine kommt in deine steilen Hänge nicht.';
-const VERSION='17.3.1';   // seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
+const VERSION='17.3.2';   // seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
 // Seit 13.3.6 (Maik 21.11.2026): Im Umbau starten neue Partien ohne Spielführer, sonst verspricht er Dinge nach den alten Rängen.
 // Mit neuen Texten muss er am Ende wieder an sein (14.4), dann FU_START=1.
 const FU_START=0;
@@ -1500,7 +1500,7 @@ const WAS_NEU=[
     ['⏳','17.7','Messen','',[]],
     ['⏳','17.8','Bilder und Buch','',[]],
     ['⏳','17.9','Rüberspielen','',[]],
-    ['','17.3','Fenster','',['Unten stehen Betrieb, Stadt, Büro und Klemmbrett, der Betrieb öffnet den Weinberg, Leute und Maschinen haben eigene Orte']]]},
+    ['','17.3','Fenster','',['Unten stehen Betrieb, Stadt, Büro und Klemmbrett, der Betrieb öffnet den Weinberg, Leute und Maschinen haben eigene Orte','Alle Fenster sehen gleich aus und haben ein Bild, ein Tipp darauf zeigt es groß']]]},
   {k:'✅ 16.0 Design',d:'fertig 26.11.2026',p:['Das Spiel bekommt das neue Aussehen nach Timos Entwürfen'],v:[
     ['','16.8','Fenster von unten','25.11.2026',['Alle Fenster kommen von unten im Papyrus-Stil, nach unten wischen schließt sie','Kurze Meldungen erscheinen als kleines Schild unten und verschwinden von selbst','Das Wachssiegel steht nur noch auf Knöpfen, die etwas Verbindliches tun','Beim Kredit wählst du erst die Laufzeit und nimmst ihn dann mit Siegel auf','Auktion, Wettbewerbe und Weinhandlung schließt du mit „Später“, sie bleiben im Klemmbrett']],
     ['','16.7','Büro','25.11.2026',['Das Büro öffnet mit vier großen Kacheln: Erfolge, Wissen, Familie und Einstellungen','Dein Rang zeigt alles zum nächsten Aufstieg mit Balken, dazu Ehrungen, Ruf des Hauses und Urkunden als Karten','Das Siegelbrett hängt jetzt bei den Erfolgen, jedes Siegel ein rundes Feld','Das Weinlexikon steht unter Wissen, das Weinarchiv in der Kellerei gibt es nicht mehr','Oben in der Familie hängt die Namenstafel deines Weinguts']],
