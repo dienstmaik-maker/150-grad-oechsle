@@ -101,7 +101,8 @@ const EIGNUNG={mosel:{riesling:1,mueller:.85,spaetb:.7},rheingau:{riesling:1,spa
 // Version 6.0 (Schritt 3): Sterne am Preis. Faktor je Stern der Sorte im Gebiet, zusätzlich zu den Qualitätspunkten, in preis, lotWert und leseWert.
 // Die Gegner bekommen den Faktor für ★★★, weil sie mit ihrer besten Sorte rechnen. Neutral gestellt (1), abgestimmt wird in Schritt 4.
 const STERN_PREIS_3=1, STERN_PREIS_2=1, STERN_PREIS_1=1;
-// Seit 13.3.5 (Bauplan 13.3): ans ist das Ansehen bei der Anmeldung, einmal je Wein (Sorte, Jahrgang, Stufe), dazu ANS_PFLEGE und ANS_TERROIR.
+// Von 13.3.5 bis 17.6.4.1 war ans das Ansehen bei der Anmeldung (Federweißer 3, Tafelwein 3, Qualitätswein 5, Kabinett 6, Spätlese 8, Auslese 14,
+// Beerenauslese 22, Trockenbeerenauslese 34, Eiswein 28), seitdem gilt ANSEHEN17.wein je Weinstil und Pflegestufe (Abschnitt Konzept 17).
 // Seit 14.5.1 (Annahme 24 im Bauplan 14.5): jury ist der Wert der Weinstufe bei der Jury (bis 14.4 als qp in den Qualitätspunkten), noch ungenutzt bis 14.5.7.
 // Seit 14.5.4 (Entscheidungen 31 und 49): preis ist der Listenpreis bei 50 Punkten Qualität, die alten Preise mal 1,3 (bis 14.5.3: 3, 2,5, 4,5, 7, 10,5, 17, 38, 75, 60).
 // Der Eiswein hat einen Preis, seine drei Wertstufen nach den Öchsle (EIS_WERT, Faktor 1, 1,3, 1,7) sind weg.
@@ -109,15 +110,15 @@ const STERN_PREIS_3=1, STERN_PREIS_2=1, STERN_PREIS_1=1;
 // Seit 17.6.3.1 ohne preis je Stufe, die Flaschenpreise stehen in PREIS17.flasche (Abschnitt Konzept 17). Bis dahin: Federweißer 3,90, Tafelwein 3,25,
 // Qualitätswein 5,85, Kabinett 9,10, Spätlese 13,65, Auslese 22,10, Beerenauslese 52, Trockenbeerenauslese 110,50, Eiswein 91.
 const STUFEN={
-  feder:{name:'Federweißer',rang:0,jury:2,geb:0,ans:3},
-  tafel:{name:'Tafelwein',rang:1,jury:3,geb:0,ans:3},
-  qba:{name:'Qualitätswein',rang:2,jury:6,geb:0,ans:5},
-  kab:{name:'Kabinett',rang:3,jury:10,geb:60,ans:6},
-  spat:{name:'Spätlese',rang:4,jury:14,geb:90,ans:8},
-  aus:{name:'Auslese',rang:5,jury:18,geb:130,ans:14},
-  ba:{name:'Beerenauslese',rang:6,jury:24,geb:200,ans:22},
-  tba:{name:'Trockenbeerenauslese',rang:7,jury:30,geb:300,ans:34},
-  eis:{name:'Eiswein',rang:8,jury:28,geb:300,ans:28}
+  feder:{name:'Federweißer',rang:0,jury:2,geb:0},
+  tafel:{name:'Tafelwein',rang:1,jury:3,geb:0},
+  qba:{name:'Qualitätswein',rang:2,jury:6,geb:0},
+  kab:{name:'Kabinett',rang:3,jury:10,geb:60},
+  spat:{name:'Spätlese',rang:4,jury:14,geb:90},
+  aus:{name:'Auslese',rang:5,jury:18,geb:130},
+  ba:{name:'Beerenauslese',rang:6,jury:24,geb:200},
+  tba:{name:'Trockenbeerenauslese',rang:7,jury:30,geb:300},
+  eis:{name:'Eiswein',rang:8,jury:28,geb:300}
 };
 // Seit 13.3.2 (Bauplan 13.3, Maik 21.11.2026): zwei Schlösser je Wein. Der Rang gibt ihn frei (FREI, Schlüssel wein_ und die Stufe), der Deckel muss reichen.
 // Der Deckel wirkt schon übers Öchsle (oeGrenze). Wer mehr Öchsle hat, als sein Rang erlaubt, meldet die höchste erlaubte Stufe an. Die Auslese geht seitdem mit und ohne Edelfäulnis.
@@ -258,8 +259,7 @@ const ZUWACHS={chef:1,helfer:[0,0,.5,.9]};
 const EP_SCHNITT=1, EP_BODEN=0, CHEF_SCHNITT_MAX=1;
 // Bodenpunkte je Lage und gutem Jahr, wenn der Chef düngt (Entscheidung 39).
 const BODEN_PUNKTE={einfach:1.5,hoehe:2,sued:3.5};
-// Ansehen bei der Anmeldung: Grundwert der Weinstufe plus 1 je ANS_JE_QP Punkte Qualität. Seit 14.5.6 (Entscheidung 25) 10, bis dahin 5.
-const ANS_JE_QP=10;
+// ANS_JE_QP (1 Ansehen je 10 Punkte Qualität bei der Anmeldung, seit 14.5.6, bis dahin 5) ist seit 17.6.4.1 weg, die Qualität zählt über die Pflegestufe (ANSEHEN17.wein).
 // Seit 17.4.1.4 kommen die Jahrhundertjahre aus dem Jahrgang (JH_PHASEN und JH_PAUSE im Abschnitt Konzept 17). JH_ERST 91 und JH_STREU 2 sind weg.
 // Sommerschnitt von Hand LAUB_HAND_HA Euro je Hektar. Die Skala der Qualitätspunkte (QP_MIN, QP_MAX, QP_MAX_JH, JH_ZUSCHLAG, SONNE_QP_MAX) ist seit 14.5.2 weg.
 const LAUB_HAND_HA=500;
@@ -329,11 +329,13 @@ const WO={mosel:'an der Mosel',rheingau:'im Rheingau',rheinhessen:'in Rheinhesse
 // Seit 14.7.2: dazu die Stücke mit (K) aus dem Bauplan 14.4 (Köpfe), Wort für Wort, nur klein am Anfang und ohne Punkt, weil die Stücke mit Komma aneinanderhängen.
 // Seit 13.3.8 (Nachtrag 3, Maik 22.11.2026): Flächen-Hürden fest 3, 7, 14, 18, 24, 27, 28, 28, 28 Hektar bepflanzt, Besitz-Deckel 5, 9, 17, 32, 42, 47, ab dem Weinbaurat 50
 // (Wunschfläche des nächsten Ziels mal 1,25). ans und verm sind hier die heutigen Werte, die Hürde rechnet RANG_HUERDE unten daraus.
+// Seit 17.6.4.4 (Maiks Antwort A auf Frage 1 im Bauplan 17.6.4, Annahme 9): Jungwinzer, Winzer und Winzermeister brauchen kein Ansehen (ans 0, beim Winzermeister
+// auch ansW 0), weil Weine erst ab Spitzenqualität Ansehen bringen (Teil 2). Bis dahin ans 30, 120 und 210 (ansW 300). Fläche und Vermögen bleiben, ab Weingutsbesitzer alles wie bisher.
 const RAENGE=[
   {name:'Neuling',kurz:'Neuling',ans:0,ha:0,verm:0,rahmen:20000,haAlt:0,deckel:5},
-  {name:'Jungwinzer',kurz:'Jungwinzer',w:'Jungwinzerin',kw:'Jungwinzerin',ans:30,ha:3,verm:100000,rahmen:40000,haAlt:3,deckel:9,neu:['ein geschenkter Hang vom alten Winzer','Erntehelfer'],kauf:['Land beim Makler im Rathaus']},
-  {name:'Winzer',kurz:'Winzer',w:'Winzerin',kw:'Winzerin',ans:120,ha:7,verm:250000,rahmen:80000,haAlt:4,deckel:17,neu:['Kabinett','Spenden fürs Dorf','dein Kellergeselle füllt ab und klebt die Etiketten','die Handels-Managerin verkauft an die Weinhandlungen'],kauf:['der Düngerstreuer']},
-  {name:'Winzermeister',kurz:'Winzermeister',w:'Winzermeisterin',kw:'Winzermeisterin',ans:210,ansW:300,ha:14,verm:600000,rahmen:160000,haAlt:5,deckel:32,neu:['Spätlese','die Landesprämierung','Winzergesellen mit dem Laubschnitt von Hand','der Weingut-Manager schreibt den Einsatzplan fürs Düngen und Schneiden'],kauf:['die Erntemaschine','die Abfüllanlage','mit der ersten Spätlese der Edelstahltank im Keller']},
+  {name:'Jungwinzer',kurz:'Jungwinzer',w:'Jungwinzerin',kw:'Jungwinzerin',ans:0,ha:3,verm:100000,rahmen:40000,haAlt:3,deckel:9,neu:['ein geschenkter Hang vom alten Winzer','Erntehelfer'],kauf:['Land beim Makler im Rathaus']},
+  {name:'Winzer',kurz:'Winzer',w:'Winzerin',kw:'Winzerin',ans:0,ha:7,verm:250000,rahmen:80000,haAlt:4,deckel:17,neu:['Kabinett','Spenden fürs Dorf','dein Kellergeselle füllt ab und klebt die Etiketten','die Handels-Managerin verkauft an die Weinhandlungen'],kauf:['der Düngerstreuer']},
+  {name:'Winzermeister',kurz:'Winzermeister',w:'Winzermeisterin',kw:'Winzermeisterin',ans:0,ansW:0,ha:14,verm:600000,rahmen:160000,haAlt:5,deckel:32,neu:['Spätlese','die Landesprämierung','Winzergesellen mit dem Laubschnitt von Hand','der Weingut-Manager schreibt den Einsatzplan fürs Düngen und Schneiden'],kauf:['die Erntemaschine','die Abfüllanlage','mit der ersten Spätlese der Edelstahltank im Keller']},
   {name:'Weingutsbesitzer',kurz:'Gutsbesitzer',w:'Weingutsbesitzerin',kw:'Gutsbesitzerin',ans:600,ha:18,verm:1500000,rahmen:300000,haAlt:6,deckel:42,neu:['{sorte} für den Sekt','das Weinfest','kühle Höhenlagen bei den Auktionen','deine Handels-Managerin verkauft an Großhandel und Export, dein Weingut-Manager kauft Fassraum und Flaschen'],kauf:['der Sektkeller']},
   {name:'Gutsherr',kurz:'Gutsherr',w:'Gutsherrin',kw:'Gutsherrin',ans:1000,ha:24,verm:3500000,rahmen:300000,haAlt:8,deckel:47,neu:['Rebmeister','das Ausdünnen im August','dein Weingut-Manager stellt die Leute ein'],kauf:['die Schatzkammer mit dem Großen Holzfass im Keller','der große Vollernter']},
   {name:'Weinbaurat',kurz:'Weinbaurat',w:'Weinbaurätin',kw:'Weinbaurätin',ans:1500,ha:24,verm:6000000,rahmen:300000,haAlt:10,deckel:50,neu:['{sorte} für den steilen Südhang mit Südhang bei den Auktionen','das Amt des Weinbotschafters','deine Handels-Managerin verkauft im eigenen Laden'],kauf:['der Ausbau der Abfüllanlage']},
@@ -415,7 +417,8 @@ const MANAGER=[
 // Seit 13.4.1: Frost im Winterwetter (Dezember bis Februar) für alle Gebiete gleich, der alte Wert der Mitte (Annahme von Claude, frost je Gebiet ist weg).
 const WINTER_FROST=.25;
 const ZUCKER_MAX=20, ZUCKER_ERLAUBT=10, SCHMIER_ANTEIL=.1, SCHMIER_MIN=2000;
-const STRAFE_MIN=10000, STRAFE_ANS=30, STRAFE_ANS_WEITER=10, BESTECH_MIN=5000, BESTECH_MAX=50000, BESTECH_NEIN_ANS=20;
+// STRAFE_ANS_WEITER (10 Ansehen je weiterem gepanschten Wein im 3. Akt) ist seit 17.6.4.3 weg, es gilt ANSEHEN17.verfaelscht je Fund (Bauplan 17.6.4 Annahme 7).
+const STRAFE_MIN=10000, STRAFE_ANS=30, BESTECH_MIN=5000, BESTECH_MAX=50000, BESTECH_NEIN_ANS=20;
 // Version 10.0 (Spielende, Paket 1): Amtszeit und Wahl. Als Präsident ist alle WAHL_JAHRE Jahre Wahl, gerechnet in Monaten ab dem Amtsantritt.
 // WAHL_UMFRAGE Monate vorher kommt die Umfrage, ab da läuft der Wahlkampf. Die Stimmung im Verband (0 bis 100) startet bei STIMM_START,
 // nach einer Abwahl bei STIMM_ALT. Der Herausforderer ist die Marke auf dem Balken: MARKE_START, je gewonnener Wahl MARKE_PLUS mehr, höchstens MARKE_MAX.
@@ -525,7 +528,9 @@ const WETTNAME={land:'Landesprämierung',bund:'Bundeswettbewerb',welt:'Weltweins
 const PREISE={
   welt:[{m:'🌍',t:'Platz 1',ans:100,qp:10,geld:10000},{m:'🥈',t:'Platz 2',ans:64,qp:7,geld:5000},{m:'🥉',t:'Platz 3',ans:40,qp:5,geld:2000}],
   land:[{m:'🥇',t:'Gold',ans:24,qp:6,geld:0},{m:'🥈',t:'Silber',ans:18,qp:4,geld:0},{m:'🥉',t:'Bronze',ans:12,qp:2,geld:0}],
-  bund:[{m:'🏆',t:'Platz 1',ans:50,qp:10,geld:5000},{m:'🥈',t:'Platz 2',ans:32,qp:7,geld:2500},{m:'🥉',t:'Platz 3',ans:20,qp:5,geld:1000}]
+  // Seit 17.6.4.3 (Teil 2, Annahme 5): Gold, Silber, Bronze (bis dahin Platz 1, 2, 3), ans setzt der Abschnitt Konzept 17 aus ANSEHEN17.bund (15, 8, 4).
+  // gAns sind die alten Werte, die Gegner rechnen weiter damit (Annahme 11). Das Zeichen 🏆 bleibt für Gold, daran hängen Medaillen-Zählung und Album.
+  bund:[{m:'🏆',t:'Gold',gAns:50,qp:10,geld:5000},{m:'🥈',t:'Silber',gAns:32,qp:7,geld:2500},{m:'🥉',t:'Bronze',gAns:20,qp:5,geld:1000}]
 };
 // Paket D: schwankende Preise, Ereignisse und das Neue je Rang. Alle Zahlen an einer Stelle.
 // LAGER_SCHWANK: so weit schwanken Fassraum und Flaschen. REBEN_ANGEBOT: Rabatt auf eine Sorte je Monat in der Pflanzzeit.
@@ -868,8 +873,8 @@ const EREIGNIS={
 // Löhne: Das Arbeitsamt bietet jeden Monat einen neuen Monatslohn zwischen LOHN_MIN und LOHN_MAX, getrennt für Erntehelfer und Lagerarbeiter.
 // Wer eingestellt ist, behält seinen Lohn. S.loehne merkt ihn je Kopf, aufsteigend sortiert. Entlassen wird immer der teuerste.
 const LOHN_ARTEN=['helfer','lagerarb'];
-// Seit 13.3.3 (Bauplan 13.3, Maik 21.11.2026): Die SEKT_ANS Ansehen gibt es einmal im Jahr, in dem mindestens ein Sekt angemeldet wird, egal wie viele Posten. Die Mindestmenge SEKT_ANS_HA ist weg.
-const SEKT_ANS=8;
+// Von 13.3.3 bis 17.6.4.1 gab es SEKT_ANS (8) Ansehen einmal im Jahr, in dem mindestens ein Sekt angemeldet wird (S.sektJahr). Seitdem zählt der Sekt
+// wie jeder Wein je Weinberg und Jahrgang nach ANSEHEN17.wein.sekt (Bauplan 17.6.4 Annahme 2).
 // Seit 13.3.5: fester Zuschlag aufs Ansehen bei der Anmeldung nach der Pflegestufe des Weins (l.pfl: Setzling, Rebstock, Premier Cru, Grand Cru),
 // vom Terroir (l.bst ab NAME_BODEN_AB) noch einmal ANS_TERROIR. Gilt für jeden Wein und den Sekt, nicht für gepanschten (Annahme von Claude: auch beim Sekt).
 // Seit 14.2.6 (Annahme 15): ANS_PFLEGE und ANS_TERROIR sind weg, das Ansehen bei der Anmeldung folgt den Qualitätspunkten (ANS_JE_QP).
@@ -922,7 +927,8 @@ const MGR_WARN_STUFE={einfach:.3}; // seit 17.4.2 ohne CHANCE_ZEIGE und RAT_WART
 // Raritäten-Krone gegen ihren Favoriten bei etwa 70 Prozent (gemessen wird in 14.1).
 // JH_ANS: Ansehen einmal bei der Anmeldung eines Jahrhundertweins, zusätzlich zum Ansehen der Stufe (Annahme von Claude).
 // Seit 14.2.6 (Entscheidung 28): Statt JH_QP (bis 14.2.5: 163 feste Punkte) bekam der Jahrhundertwein JH_ZUSCHLAG. Seit 14.5.2 trägt er die Qualität seines Weinbergs.
-const JH_ANS=100; // JH_CHANCE (.75) ist seit 17.4.2 weg
+// Seit 17.6.4.1 ist JH_ANS (100) weg, es wirkte nur bei der Anmeldung und geht im Jahrhundertwein-Siegel auf (ANSEHEN17.jh verdoppelt, Bauplan 17.6.4 Annahme 3).
+// JH_CHANCE (.75) ist seit 17.4.2 weg.
 // Seit 17.4.1.4 ohne sommerVor und winterVor (Vorgeschmack, bis 17.4.1.3), der Wortlaut steht in _geschichte entwurf.md unter "Aus 17.4 für 17.8".
 // Seit 17.4.2 ein Text für jeden Jahrhundertjahrgang (Platzhalter, Wortlaut 17.8), bis 17.4.2.3 je nach Weg Sommer oder Winter.
 const JH_TEXT=['Ein Jahrhundertjahrgang ist da','Die Alten {wo} sind sich einig wie selten: So einen Herbst gab es seit hundert Jahren nicht. Goldene Wochen und keine Graufäule, wer Geduld hat, holt den Wein seines Lebens.'];
@@ -1582,10 +1588,11 @@ const STUNDUNG_TEXT=['Die Bank stundet','Statt den Gerichtsvollzieher zu schicke
 // Stundung (14.4.5): Bei der dritten Mahnung in Folge STUNDUNG_MONATE Monate ohne Mahnung statt der Pfändung, ab der Generation STUNDUNG_AB_GEN, einmal je Generation.
 const STUNDUNG_MONATE=12, STUNDUNG_AB_GEN=2;
 // Hintertür und Kontrollen je Akt (14.4.6): Kontrollen ab dem Akt KONTR_AB_AKT, Abstand in Monaten je Spielstufe, Anzeige je Spielstufe,
-// Grundstrafe in Ansehen je Akt (die Zuschläge STRAFE_ANS_WEITER und BESTECH_NEIN_ANS nur im 3. Akt), Verwarnung beim ersten Fund je Spielstufe,
-// Anzeige bei "Kontrolle anregen" je Spielstufe.
+// Verwarnung beim ersten Fund je Spielstufe, Anzeige bei "Kontrolle anregen" je Spielstufe.
+// Seit 17.6.4.3 (Annahme 7): Ansehen je Fund ANSEHEN17.verfaelscht in jedem Akt ab KONTR_AB_AKT, dazu BESTECH_NEIN_ANS nur im 3. Akt. Bis dahin STRAFE_ANS_AKT
+// (2. Akt 0, 3. Akt 150) plus STRAFE_ANS_WEITER (10) je weiterem gepanschten Wein im 3. Akt.
 const KONTR_AB_AKT=2, KONTR_ABSTAND={einfach:[24,48],mittel:[24,48],schwer:[12,48]}, KONTR_ZEIGE={einfach:'warnung',mittel:'strafe',schwer:'nichts'};
-const STRAFE_ANS_AKT={2:0,3:150}, VERWARNUNG={einfach:1,mittel:0,schwer:0}, ANREG_ZEIGE={einfach:'chance',mittel:'wort',schwer:'geruecht'};
+const VERWARNUNG={einfach:1,mittel:0,schwer:0}, ANREG_ZEIGE={einfach:'chance',mittel:'wort',schwer:'geruecht'};
 // Seit 14.4.6: Chance bei "Kontrolle anregen" für die Anzeige: ohne Gerücht PANSCH des Gegners, mit Gerücht ANREG_CHANCE_GERUECHT.
 // Der alte Winzer rät zum Hinweis ab einer Chance, bei der er sich lohnt (ANREG_FEHL durch ANREG_ANS plus ANREG_FEHL). Sätze sind Platzhalter, Wortlaut in Meilenstein 17.
 const ANREG_CHANCE_GERUECHT=.9;
@@ -1616,9 +1623,10 @@ const RANG_EV_STUECK=[
   {t:'deine Handels-Managerin verkauft im eigenen Laden',ev:'laden',ohne:'Stufe 3 für die Handels-Managerin'}];
 // Seit 17.6.2.3 (Bauplan 17.6.2, Annahme 8) ohne das Wagnis beim Weinprüfer und ohne den Einsatz je Akt, bis dahin 2. Akt "Beim Weinprüfer darfst du jetzt auch über deiner
 // Qualität anmelden, jeder fehlende Punkt kostet Chance." und 3. Akt "Ab jetzt setzt du deinen Ruf ein, wenn du etwas wagst." Der 3. Akt nennt jetzt den Ansehens-Abzug
-// der Weinkontrolle (STRAFE_ANS_AKT). Platzhalter, Wortlaut in Meilenstein 17.8.
-const AKT_AUFTAKT={2:{t:'Der zweite Akt beginnt',text:'Ab jetzt steht dir die Hintertür offen, aber die Weinkontrolle schaut genauer hin.'},
-  3:{t:'Der dritte Akt beginnt',text:'Ab jetzt geht es um deinen Ruf: Findet die Weinkontrolle Gepanschtes, kostet es dich auch Ansehen.'}};
+// der Weinkontrolle (bis 17.6.4.3 STRAFE_ANS_AKT). Seit 17.6.4.3 kostet ein Fund schon im 2. Akt Ansehen (Annahme 7), der Satz steht deshalb beim 2. Akt,
+// der 3. Akt sagt, dass jetzt das Ansehen führt (Teil 2 Abschnitt 6). Platzhalter, Wortlaut in Meilenstein 17.8.
+const AKT_AUFTAKT={2:{t:'Der zweite Akt beginnt',text:'Ab jetzt steht dir die Hintertür offen, aber die Weinkontrolle schaut genauer hin. Findet sie Gepanschtes, kostet es dich auch Ansehen.'},
+  3:{t:'Der dritte Akt beginnt',text:'Ab jetzt geht es um deinen Ruf: Für die nächsten Ränge zählt vor allem dein Ansehen.'}};
 const TITEL_NAMEN=[[['Spielidee &amp;','Entwicklung'],'Maik','Dienst'],[['Chef-Tester &amp;','Visuelle Effekte'],'Timo','Dienst']];
 
 // ===== Seit 14.5.1 (Bauplan 14.5 Qualität, Lesereife und Weinprüfer, 25.11.2026). Alle Zahlen sind Startwerte, gemessen wird in Meilenstein 15.
@@ -1872,7 +1880,7 @@ const WB_TEXT={
     i:'Alle deine Weine im Fass und in der Flasche, je Sorte eine Karte. Was zuerst verdirbt, steht oben. Rot heißt, bald ist es zu spät. Ein Tipp auf einen Wein zeigt alle Angaben und die Knöpfe. Die drei kleinen Siegel zeigen, wie weit der Eintrag auf dem Siegelbrett ist, für den dieser Wein zählt. Wein im Fass, gepanschter Wein und Stufen aus einer anderen Sorte zählen nicht.'}};
 // Seit 17.3.3.3 (Klemmbrett A): Texte der Lage und der Zeile des Spielführers auf dem Klemmbrett. Platzhalter, Wortlaut in Meilenstein 17.8.
 // Seit 17.3.3.4 (Rang-Knopf auf dem Klemmbrett, rang-betrieb.html A). Platzhalter, Wortlaut in Meilenstein 17.8.
-const RANG_TEXT={knopfAria:'Dein Rang {rang}, {n} von 3 Zielen erfüllt, auf- oder zuklappen', knopfAriaTop:'Dein Rang {rang}, auf- oder zuklappen', bildAria:'Hof-Bild groß ansehen',
+const RANG_TEXT={knopfAria:'Dein Rang {rang}, {n} von {m} Zielen erfüllt, auf- oder zuklappen', knopfAriaTop:'Dein Rang {rang}, auf- oder zuklappen', bildAria:'Hof-Bild groß ansehen',
   platz:'Platz {p} von {n}', vor:'vor dir {name}', fuehrst:'du führst', top:'Höchster Rang erreicht', alles:'Alles erfüllt, {ziel} kommt mit dem nächsten Monat',
   fehlt:'Bis {ziel} fehlen: {was}', ans:'Ansehen', haBep:'Hektar bepflanzt', bAns:'⭐ Ansehen', bFl:'🌱 Fläche', bVerm:'💰 Vermögen', bStimm:'🗳️ Stimmung',
   flaeche:'Gekauft {ha} Hektar: {lagen}', frei:'Platz für {n} Reben frei', gebiet:'Anbaugebiet {name}, zum Steckbrief', rangliste:'Rangliste', leiter:'🪜 Rangleiter, Rang {r} von {n}'};   // seit 17.3.6.1 leiter statt stand (Dein Stand entfällt)
@@ -2219,4 +2227,34 @@ const PREIS17={
   flasche:{feder:6,tafel:5,qba:7.25,kab:7.25,sekt:9.25,spat:10.5,aus:26,ba:67.5,tba:135,eis:160},
   qual:{ab:.7,je:.012,max:1.9},
   reifeAb:.5
+};
+// --- Ansehen (seit 17.6.4.1, Teil 2 Abschnitt 5, Maiks Entscheidungen 1 bis 5 im Bauplan 17.6.4, Annahmen 1 bis 13) ---
+// wein: Grundwert je Weinstil für Rebstock, Premier Cru, Grand Cru (Teil 2 "Ansehenspunkte pro Jahrgang & Weinberg"), die Jungrebe zählt wie der Rebstock,
+// es zählt die Pflegestufe am Wein (l.pfl). Der Federweiße fehlt in Teil 2 und bekommt 0 wie der Tafelwein, qba (nur alte Stände) rechnet wie Kabinett.
+// Ersetzt: STUFEN.ans (Federweißer 3, Tafelwein 3, Qualitätswein 5, Kabinett 6, Spätlese 8, Auslese 14, Beerenauslese 22, Trockenbeerenauslese 34, Eiswein 28),
+// ANS_JE_QP (10), SEKT_ANS (8, einmal im Jahr) und JH_ANS (100). Alle Werte gehen wie jedes Ansehen durch ruhm (mal DIFF.ans, Annahme 6).
+// reifeAb/reife: Reife-Treffer ab 90 bringt +2, barrique +3 (Barrique-Ausbau, gebaut in 17.6.5), jh: das Jahrhundertwein-Siegel verdoppelt (Teil 2).
+// alteReben: +2 je Grand-Cru-Weinberg auf Terroir zum Jahreswechsel (Annahme 4). bund: Gold, Silber, Bronze beim Bundeswettbewerb (Annahme 5, bis 17.6.4.3: 50, 32, 20).
+// verfaelscht: Abzug, wenn die Weinkontrolle Gepanschtes findet (Annahme 7, bis 17.6.4.3: STRAFE_ANS_AKT 0 im 2. und 150 im 3. Akt plus STRAFE_ANS_WEITER 10 je weiterem Wein).
+// faul: Abzug je Weinberg, dessen Trauben nach Dezember verfaulen (Annahme 8). mosel: +10 % auf jede Gutschrift an der Mosel (Maiks Entscheidung 5, Annahme 13).
+// Stellschraube für das Tempo ist DIFF.ans (17.7), die Werte hier sind Konzept-Zahlen.
+const ANSEHEN17={
+  wein:{feder:[0,0,0],tafel:[0,0,0],qba:[0,1,2],kab:[0,1,2],sekt:[1,2,4],spat:[1,3,5],aus:[3,6,10],ba:[6,10,16],tba:[12,18,28],eis:[12,18,28]},
+  reifeAb:90, reife:2, barrique:3, jh:2,
+  alteReben:2,
+  bund:[15,8,4],
+  verfaelscht:25, faul:5,
+  mosel:.1
+};
+PREISE.bund.forEach((p,i)=>p.ans=ANSEHEN17.bund[i]);   // Bundeswettbewerb Gold, Silber, Bronze (17.6.4.3), die Gegner behalten gAns
+// Texte zum Ansehen (Bauplan 17.6.4 Annahmen 4, 8 und 10). Platzhalter, Wortlaut in Meilenstein 17.8 (Regel 10).
+const ANSEHEN17_TEXT={
+  teile:{grund:'{wein}{pfl} {g}',pfl:['',' vom Premier Cru',' vom Grand Cru'],rt:'+{n} für den Reife-Treffer',ba:'+{n} für das Barrique',jh:'doppelt als Jahrhundertwein'},
+  meldung:' +{ans} Ansehen ({teile}).', schon:' Ansehen gab es für diesen Jahrgang und diese Stufe schon.',
+  lehr:' Tafelwein und Kabinett vom jungen Weinberg bringen kein Ansehen. Das gibt es erst für bessere Weine und gepflegte Weinberge.',
+  fenster:'⭐ +{ans} Ansehen', fensterKein:'kein Ansehen',
+  sekt:{allg:'Sekt bringt Ansehen, einmal je Weinberg und Jahrgang.',bringt:'Dieser Sekt bringt {ans} Ansehen, wenn er in den Sektkeller kommt.',
+    schon:'Für diesen Sekt-Jahrgang hast du das Ansehen schon.'},
+  alteReben:'Alte Reben: Deine Grand-Cru-Weinberge auf Terroir bringen ab jetzt jedes Jahr Ansehen, diesmal +{ans}.',
+  faul:' {ans} Ansehen.'
 };

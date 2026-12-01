@@ -332,6 +332,10 @@ function vollendetPruef(Z){
   const id=weinberge().find(i=>rolleK(i)==='spitze'&&terroir(i)&&((S.felder[i]||{}).pflSt||0)>=PFLEGE_STUFEN.length-1); if(!id) return;
   G.vollendet=S.jahr; G.gc_spitze=G.gc_spitze||S.jahr; Z.push(GESCH_TEXT.vollendet); feierNachDazu({welt:'vollendet',id});
 }
+// Seit 17.6.4.3 (Teil 2 "Terroir & Alte Reben", Bauplan 17.6.4 Annahme 4): zum Jahreswechsel ANSEHEN17.alteReben je bepflanztem Weinberg, der Grand Cru ist und auf
+// Terroir steht, jede Sorte und die Spitzenlage. Beim ersten Mal eine Zeile im Winzerboten (S.alteReben merkt das Jahr), danach still.
+const alteRebenGrund=()=>weinberge().filter(i=>(S.felder[i]||{}).reben>0&&terroir(i)&&(S.felder[i].pflSt||0)>=PFLEGE_STUFEN.length-1).length*ANSEHEN17.alteReben;
+function alteReben(Z){const g=alteRebenGrund(); if(!g) return 0; const a=ruhm(g,1); if(!S.alteReben){S.alteReben=S.jahr; Z.push(wbT(ANSEHEN17_TEXT.alteReben,{ans:a}))} return a}
 // Seit 13.8.7: Feiern, die warten (S.feierNach). Läuft schon eine Feier, etwa ein Aufstieg, kommt die nächste nach dem Anstoßen, sonst gleich nach dem Winzerboten.
 function feierNachDazu(F){(S.feierNach=S.feierNach||[]).push(F)}
 function feierNach(){if(!S.feier&&S.feierNach&&S.feierNach.length) S.feier=S.feierNach.shift(); return !!S.feier}
@@ -762,7 +766,7 @@ function tafelZoom(el,T){
 }
 // Legt alles an, was Etappe 3 braucht. Läuft bei neuen Spielen und bei alten Spielständen.
 function etappe3(n,schwer){
-  Object.assign(S,{schwer,rang:0,v3:1,sieger:null,wett:null,auktion:null,sektJahr:0,exLage:{ex:1}});
+  Object.assign(S,{schwer,rang:0,v3:1,sieger:null,wett:null,auktion:null,exLage:{ex:1}});   // sektJahr seit 17.6.4.2 weg
   const typen=misch(['vorsicht','qualitaet','zocker']).slice(0,n), andere=misch(Object.keys(REGIONEN).filter(r=>r!==S.region));
   S.gegner=typen.map((typ,i)=>({id:i,typ,name:GEGNER_TYP[typ].name,region:i===0&&Math.random()<.3?S.region:andere[i],ha:3,geld:40000,kredit:0,ansehen:0,rang:0,gen:1,genVers:rint(1,3)}));
   neueLaeden(); S.absatz=0;
@@ -847,7 +851,8 @@ const lageNurSatz=id=>LAGE_SATZ.nur.replace('{lage}',LAGE_SATZ.auf[lageVon(id)])
 // Seit 17.6.3.4 (Bauplan 17.6.3 Annahme 8): Behalten ist eine Regel. Damit Managerin und Daueraufträge nach dem Laden eines Stands bis 17.6.3.3 nicht
 // stillstehen, bekommt jeder fertige Wein ohne Ordnung einmal "Verkaufen", unter seiner Mindestreife "Reifen". S.ord17 merkt, dass es gelaufen ist (neue Partien haben es).
 function altOrdnung(){if(S.ord17) return; S.ord17=1; for(const l of S.lots||[]) if(l.status==='flasche'&&!l.ord) l.ord=l.flMonate<lager(l).min?'r':'v'}
-function altPresse(){delete S.presseJ; for(const l of S.lots||[]){delete l.durch; delete l.oeT}}   // seit 17.6.3.2 auch die Öchsle vor dem Zuckern (l.oeT), der Öchsle-Zuschlag ist weg
+// Seit 17.6.4.2 auch die Sperre für Sekt-Ansehen (S.sektJahr) und das Jahrhundertwein-Ansehen je Jahrgang (S.jhAns), beide weg mit ANSEHEN17.
+function altPresse(){delete S.presseJ; delete S.sektJahr; delete S.jhAns; for(const l of S.lots||[]){delete l.durch; delete l.oeT}}   // seit 17.6.3.2 auch die Öchsle vor dem Zuckern (l.oeT), der Öchsle-Zuschlag ist weg
 function altHang(){if(S.hang) return; const sued=Math.min(SUED_MAX-(S.spitze||S.spitzeVers?0:SPITZE_HA),S.ha,Math.max(S.spitze?SPITZE_HA:0,Math.ceil(handReben()/HA_REBEN)));
   S.hang={einfach:Math.round((S.ha-sued)*10)/10,hoehe:0,sued}; S.suedMax=sued; if(S.spitze||S.spitzeVers) S.spitzeAuk=S.spitzeVers||S.jahr}
 const verlustSpanne=b=>VERLUST.find(v=>b>=v[0]);
@@ -959,9 +964,13 @@ const jhWein=l=>!!(l&&l.jh&&!l.sekt&&(l.stufe==='tba'||l.stufe==='eis'));
 function lotName(l){return `${l.jahrgang} ${SORTEN[l.sorte].name}${l.stufe&&!l.sekt?' '+STUFEN[l.stufe].name:''}${jhWein(l)?' Jahrhundertwein':''}${l.sekt?'-Sekt':''}${weinZusatz(l)}${l.sekt&&hefeLang(l)?` (${l.hefe} Monate Hefelager)`:''}`}
 function rahmen(){return RAENGE[S.rang].rahmen}
 // Für Anzeigen (seit Teil D): ein Tabellenwert mit dem Faktor seiner Quelle, so wie ihn ruhm auf Stufe mittel gutschreibt.
-function ansQ(n,q){return Math.max(1,Math.round(n*(ANS_F[q]||1)))}
+// ansQ (Ansehen mal ANS_F ohne Spielstufe, nur für den Sekt-Satz) ist seit 17.6.4.2 weg, Anzeigen rechnen mit ruhmWert.
 // Seit 13.6.8: end=1 lässt ANS_F aus (Endwert aus dem Bauplan, zum Beispiel KRONE_ANS), die Schwierigkeit wirkt weiter.
-function ruhm(n,still,q,end){if(n>0)n=Math.max(1,Math.round(n*DIFF[S.schwer].ans*(end?1:(ANS_F[q]||1))));S.ansehen=Math.max(0,S.ansehen+n);if(S.amt&&n&&!still)stimmung(n>0?n*STIMM_PLUS:n*STIMM_MINUS);return n}
+// Seit 17.6.4 (Maiks Entscheidung 5, Annahme 13): An der Mosel ist jede Gutschrift ANSEHEN17.mosel mehr wert, egal woher, Abzüge nicht. ruhmWert rechnet
+// die Gutschrift ohne sie zu buchen (für Anzeigen wie im Anmelde-Fenster).
+const ansRegF=()=>S.region==='mosel'?1+ANSEHEN17.mosel:1;
+function ruhmWert(n,q,end){return n>0?Math.max(1,Math.round(n*DIFF[S.schwer].ans*(end?1:(ANS_F[q]||1))*ansRegF())):n}
+function ruhm(n,still,q,end){n=ruhmWert(n,q,end);S.ansehen=Math.max(0,S.ansehen+n);if(S.amt&&n&&!still)stimmung(n>0?n*STIMM_PLUS:n*STIMM_MINUS);return n}
 function reifeFaktor(l){const L=lager(l);return l.status==='flasche'?Math.min(4,1+Math.max(0,l.flMonate-L.min)/12*L.rate):1}
 // Seit 14.5.4: dieselbe Formel wie preis (weinWert), mit Flaschenreife und dem Abschlag im Fass, ohne Markt, Lage und Gebiet.
 function lotWert(l){
@@ -1073,7 +1082,7 @@ function wettAuswerten(){
       text=`${e.name} holt ${pr.t} ${wo}. Das bringt ${was}.${!l?' Der Wein ist schon verkauft, die Ehre bleibt trotzdem.':''}`;
       if(i===0&&S.gegner.length){const g=S.gegner[rint(0,S.gegner.length-1)]; if(GEGNER_SPRUCH[g.typ]) text+=' '+GEGNER_SPRUCH[g.typ].erfolg(g.name)}
     }else if(x.ki!=null){
-      const g=S.gegner[x.ki]; g.ansehen+=pr.ans*DIFF[S.schwer].ki; g.geld+=pr.geld;
+      const g=S.gegner[x.ki]; g.ansehen+=(pr.gAns??pr.ans)*DIFF[S.schwer].ki; g.geld+=pr.geld;   // seit 17.6.4.3 Gegner beim Bundeswettbewerb mit gAns (Annahme 11)
       N.push(`${g.name} holt ${pr.t}.`);
     }
   });
@@ -1442,14 +1451,13 @@ const hefeLang=l=>(l.hefe||SEKT_REIFE)>SEKT_REIFE;
 // Seit 17.6.3.2 ohne SEKT_F (1,6 mal Grundwein), der Sekt hat seinen Flaschenpreis in PREIS17.flasche.sekt (flaschenPreis).
 function sektF(l){return l.sekt?(SORTEN[l.sorte].sektStar?SEKT_STAR:1)*(R().sektPreisF||1):1}
 function regionF(id){const r=REGIONEN[id]; return (r.ertragF||1)*(1+GEGNER_SEKT*((r.sektPreisF||1)-1))*STERN_PREIS_3}
-// Seit 13.3.3: Sekt-Ansehen einmal im Jahr, in dem mindestens ein Sekt angemeldet wird. Der Sekt gilt mit der Lese als angemeldet.
-function sektAnsText(){return S.sektJahr===S.jahr?`Die ${ansQ(SEKT_ANS,'Weine')} Ansehen für Sekt hast du dieses Jahr schon.`:`Der erste Sekt des Jahres bringt ${ansQ(SEKT_ANS,'Weine')} Ansehen.`}
-// Seit 13.3.5: Zuschlag für Pflegestufe und Terroir aufs Ansehen bei der Anmeldung.
-// Seit 14.2.6 (Annahme 15): 1 Ansehen je ANS_JE_QP Qualitätspunkte statt der festen Zuschläge für Pflegestufe und Terroir.
-const ansZuschlag=l=>Math.floor((l.qp||0)/ANS_JE_QP);
+// Seit 17.6.4.2 (Bauplan 17.6.4 Annahme 2): Der Sekt bringt Ansehen wie jeder Wein einmal je Weinberg und Jahrgang (ansKey mit 'sekt'), die Sperre "einmal im Jahr"
+// (S.sektJahr, SEKT_ANS) ist weg. Der Satz in der Sektkeller-Karte nennt das Ansehen des ersten Sekts, der auf den Sektkeller wartet. Platzhalter, Wortlaut 17.8.
+function sektAnsText(){const l=sektTrauben().find(x=>!x.pansch), T=ANSEHEN17_TEXT.sekt; if(!l) return T.allg;
+  const W=ansWein(l,'sekt'); return !ansNeu(l,'sekt')?T.schon:wbT(T.bringt,{ans:ruhmWert(W.n,'Weine')})}
 // Seit 14.5.5: Punkte, die dem Wein zum Anspruch seiner Weinstufe fehlen (dritter Schlüssel). Bis 14.5.4 kosteten sie über anspruchF Preis und Ansehen (ausgeschaltet).
 const anspruchFehlt=(st,qp)=>Math.max(0,((ANSPRUCH||{})[st]||0)-(qp||0));
-function sektAnmelden(l){if(l.pansch||S.sektJahr===S.jahr) return 0; S.sektJahr=S.jahr; return ruhm(SEKT_ANS+ansZuschlag(l),0,'Weine')}
+function sektAnmelden(l){if(l.pansch) return 0; return ansGutschrift(l,'sekt').ans}
 const sektSorte=id=>!!S.rollen&&(SORTEN[id]||{}).rolle==='sekt';
 // Sekt, der noch auf der Hefe liegt, für den Sektkeller.
 // Seit 13.5.8 (Maik 22.11.2026, Entscheidung 6): Sekt in zwei Handgriffen, bis Lagerarbeiter Stufe 3 sie übernimmt (lagerArbeit).
@@ -1562,7 +1570,8 @@ function wochenBis(n,L=[]){
 function herbstEnde(){
   const N=S.wocheNach||{L:[],T:[]}; delete S.wocheNach; TOP.push(...N.T);
   const L=[...N.L,...wochenBis(4)];
-  if(S.monat===11) for(const id of feldHaengt()){S.felder[id].menge=0; L.push(`Die hängenden ${SORTEN[id].name}-Trauben sind im Dezember verfault.`)}
+  // Seit 17.6.4.3 (Annahme 8): Jeder Weinberg, dessen Trauben verfaulen, kostet ANSEHEN17.faul Ansehen (Graufäule bleibt Wetter und kostet nur die Trauben).
+  if(S.monat===11) for(const id of feldHaengt()){S.felder[id].menge=0; L.push(`Die hängenden ${SORTEN[id].name}-Trauben sind im Dezember verfault.`+wbT(ANSEHEN17_TEXT.faul,{ans:ruhm(-ANSEHEN17.faul)}))}
   return L;
 }
 // Beim Monatswechsel nach S.monat++ mit dem neuen Monat m: Spätfrost, Menge im Juni, Startwerte am 1. August, S.woche auf 0.
@@ -1737,10 +1746,24 @@ const anmeldbar=l=>l.status==='fass'&&!l.stufe&&['feder',...REIHE].some(st=>!pru
 /* ---- Ansehen bei der Anmeldung (seit 14.5.6, Entscheidung 25) ---- */
 // Seit 17.6.2.1 (Bauplan 17.6.2, Annahmen 4 und 5): Wagnis, Urteil, Herabstufen, Durchfallen und Presse sind weg (aktJetzt, pruefWagAkt, pruefFehlt,
 // pruefChance, urteil, urteilNr, herabStufe, HERAB_REIHE, ansDurch, presseRecht, presseFrei, presseGeht, pruefRat, presseRat). Der Weinprüfer bestätigt nur.
-// Ansehen: Grundwert der Weinstufe plus ansZuschlag, ohne Presse-Faktor (bis dahin PRESSE_ERFOLG 2). Die Tabelle aus Konzept Teil 2 baut 17.6.4.
-const ansErfolg=(l,st)=>STUFEN[st].ans+ansZuschlag(l);
-// Ansehen gibt es je Weinberg, Jahrgang und Stufe nur einmal (S.ansGeb, wie bisher), ansNeu sagt, ob es noch offen ist.
+// Seit 17.6.4.1 (Teil 2 Abschnitt 5, Bauplan 17.6.4 Annahmen 1 und 3): Ansehen eines Weins aus ANSEHEN17.wein je Weinstil und Pflegestufe am Wein (l.pfl, die
+// Jungrebe zählt wie der Rebstock), dazu Reife-Treffer ab 90 und Barrique (l.barr, 17.6.5), das Jahrhundertwein-Siegel verdoppelt alles einmal. Bis dahin ansErfolg:
+// STUFEN.ans plus 1 je ANS_JE_QP Punkte Qualität (ansZuschlag), Jahrhundertwein JH_ANS dazu.
+// Annahme von Claude 17.6.4.1: Die Boni gibt es nur auf einen Wein, der nach der Tabelle Ansehen bringt (Grundwert über 0), weil Ansehen nach Teil 2 nur aus
+// Spitzenqualität entsteht und der Satz in den Lehrjahren sonst nicht stimmt ("Tafelwein und Kabinett vom jungen Weinberg bringen kein Ansehen").
+const ansSpalte=l=>Math.max(0,Math.min(2,(l.pfl||0)-1));
+function ansWein(l,st){const A=ANSEHEN17, g=(A.wein[st]||[0,0,0])[ansSpalte(l)]||0;
+  const rt=g&&(l.rt||0)>=A.reifeAb?A.reife:0, ba=g&&l.barr?A.barrique:0, jh=g&&l.jh&&!l.sekt&&(st==='tba'||st==='eis')?A.jh:1;
+  return {g,rt,ba,jh,sp:ansSpalte(l),n:(g+rt+ba)*jh}}
+// Ansehen gibt es je Weinberg, Jahrgang und Stufe nur einmal (S.ansGeb, wie bisher), ansNeu sagt, ob es noch offen ist. Der Weinberg ist die Sorte (l.sorte),
+// beim Sekt steht 'sekt' als Stufe. S.ansGeb hält nur die letzten Jahrgänge.
 const ansKey=(l,st)=>l.sorte+'|'+l.jahrgang+'|'+st, ansNeu=(l,st)=>!(S.ansGeb||[]).includes(ansKey(l,st));
+// Seit 17.6.4.2: schreibt das Ansehen eines Weins einmal gut (Anmeldung und Sekt), W sind die Teile aus ansWein für die Meldung, erst sagt, ob es noch offen war.
+function ansGutschrift(l,st){const ak=ansKey(l,st), AG=S.ansGeb=(S.ansGeb||[]).filter(k=>+k.split('|')[1]>=S.jahr-2), W=ansWein(l,st), erst=!AG.includes(ak);
+  if(!W.n||!erst) return {W,erst,ans:0}; AG.push(ak); return {W,erst,ans:ruhm(W.n,0,'Weine')}}
+// Die Teile als Text für die Meldung, zum Beispiel "+7 Ansehen (Spätlese vom Grand Cru 5, +2 für den Reife-Treffer)". Platzhalter, Wortlaut 17.8.
+function ansTeileText(W,st){const T=ANSEHEN17_TEXT.teile, P=[wbT(T.grund,{wein:st==='sekt'?'Sekt':STUFEN[st].name,pfl:T.pfl[W.sp]||'',g:W.g})];
+  if(W.rt) P.push(wbT(T.rt,{n:W.rt})); if(W.ba) P.push(wbT(T.ba,{n:W.ba})); if(W.jh>1) P.push(T.jh); return P.join(', ')}
 // Name der Stufe für die Lese-Hilfe (bis 14.5.3 beim Eiswein mit seiner Wertstufe nach den Öchsle).
 const stufeText=st=>STUFEN[st].name;
 // Seit 13.4.2: auch gefrorene Trauben liest die Hand, wie früher, als es Eiswein nur mit Edelfäulnis gab.
@@ -2413,7 +2436,7 @@ function monatLauf(){
     const schnitt=bsR?Math.round(bsS/bsR):BODEN_START, fp=frostPlus(), rebVor=rebenGesamt(); let totAlle=0;
     // Seit 13.2.1: Boden-Zähler. Ein Jahresschnitt ab BODEN_GUT zählt +1, sonst bleibt er stehen. Die Stufe fällt nie.
     // Seit 14.2.5 je Lage mit eigenen Punkten nur für bepflanztes Land (bodenJahr), die Jahrhundertjahre stehen seit dem Start der Partie fest.
-    bodenJahr(G,Z); vollendetPruef(Z);
+    bodenJahr(G,Z); vollendetPruef(Z); alteReben(Z);   // seit 17.6.4.3 Alte Reben
     S.verlust={};
     for(const [si,id] of weinberge().map(x=>[R().sorten.indexOf(stamm(x)),x])){
       const f=S.felder[id]; feldReset(f);
@@ -2631,8 +2654,10 @@ const kontrAktiv=()=>(RANG_AKT[S.rang]||1)>=KONTR_AB_AKT, kontrAbstand=()=>KONTR
 function kontrNeu(){const k=S.kontr; if(k.scharf>0){k.scharf--; k.in=12}else{const A=kontrAbstand(); k.in=rint(A[0],A[1])}}
 function panschListe(){return S.lots.filter(l=>l.pansch&&l.status!=='trauben')}
 function strafeHoehe(){return Math.max(STRAFE_MIN,Math.round(2*panschListe().reduce((a,l)=>a+lotWert(l),0)/100)*100)}
-// Seit 14.4.6 (Entscheidung 57): Ansehen bei einem Fund je Akt (STRAFE_ANS_AKT), die Zuschläge je weiterem Wein und nach abgelehnter Bestechung nur im 3. Akt.
-function strafeAns(extra){const akt=RANG_AKT[S.rang]||1; return akt>=3?(STRAFE_ANS_AKT[3]||0)+STRAFE_ANS_WEITER*(panschListe().length-1)+(extra||0):STRAFE_ANS_AKT[akt]||0}
+// Seit 14.4.6 (Entscheidung 57): Ansehen bei einem Fund, der Zuschlag nach abgelehnter Bestechung nur im 3. Akt.
+// Seit 17.6.4.3 (Annahme 7, Teil 2 "Verfälschung bei Kontrolle erwischt"): ANSEHEN17.verfaelscht je Fund in jedem Akt ab KONTR_AB_AKT, egal wie viele Weine.
+// Bis dahin STRAFE_ANS_AKT (2. Akt 0, 3. Akt 150) plus STRAFE_ANS_WEITER je weiterem Wein.
+function strafeAns(extra){const akt=RANG_AKT[S.rang]||1; return akt<KONTR_AB_AKT?0:ANSEHEN17.verfaelscht+(akt>=3?(extra||0):0)}
 // Seit 14.4.6: In den Lehrjahren (VERWARNUNG) ist der erste Fund je Partie eine Verwarnung, der Wein ist weg, ohne Geldstrafe, Ansehen und scharfe Jahre (S.verwarnt).
 const verwarnOffen=()=>!!VERWARNUNG[S.schwer]&&!S.verwarnt;
 // Warnung des alten Winzers in Zahlen (Lehrjahre, KONTR_ZEIGE). Platzhalter, Wortlaut in Meilenstein 17.

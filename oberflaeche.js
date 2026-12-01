@@ -1262,16 +1262,18 @@ addEventListener('resize',()=>{if(typeof S!=='undefined'&&S) kbUnten()});
 // Platzhalter, Wortlaut in Meilenstein 17.8.
 function rangHaken(){const n=RAENGE[S.rang+1]; if(!n) return null;
   return [n.ans-S.ansehen<=0, Math.round((n.ha-flaecheBep())*10)/10<=0, n.verm-vermoegen()<=0]}
-function kbRangKnopf(){const H=rangHaken(), auf=FI_AUF.has('wb:rang'), T=RANG_TEXT, n=H?H.filter(Boolean).length:3;
+// Seit 17.6.4.4 (Annahme 9): Braucht der nächste Rang kein Ansehen (Jungwinzer bis Winzermeister), fehlen Häkchen und Balken fürs Ansehen (rangOhneAns).
+const rangOhneAns=()=>{const n=RAENGE[S.rang+1]; return !!n&&!n.ans};
+function kbRangKnopf(){const H0=rangHaken(), H=H0&&rangOhneAns()?H0.slice(1):H0, auf=FI_AUF.has('wb:rang'), T=RANG_TEXT, n=H?H.filter(Boolean).length:3;
   const hk=H?`<small aria-hidden="true">${H.map(x=>`<i class="hk ${x?'ok':'nok'}">${x?'✓':'○'}</i>`).join('')}</small>`:'';
-  return `<button class="kbrang${auf?' an':''}" id="wb_rang" data-a="kbRang" aria-expanded="${auf}" aria-label="${esc(wbT(H?T.knopfAria:T.knopfAriaTop,{rang:duK(),n}))}"><span>${esc(duK())} <i>${auf?'▴':'▾'}</i></span>${hk}</button>`}
+  return `<button class="kbrang${auf?' an':''}" id="wb_rang" data-a="kbRang" aria-expanded="${auf}" aria-label="${esc(wbT(H?T.knopfAria:T.knopfAriaTop,{rang:duK(),n,m:H?H.length:3}))}"><span>${esc(duK())} <i>${auf?'▴':'▾'}</i></span>${hk}</button>`}
 function kbRangBlock(){if(!FI_AUF.has('wb:rang')) return '';
   const T=RANG_TEXT, r=S.rang, n=RAENGE[r+1], v=vermoegen(), bep=flaecheBep(), L=rangListe(), platz=L.findIndex(x=>x.du)+1, vor=L[platz-2], H=rangHaken();
   const lang=esc(frau()&&RAENGE[r].w||RAENGE[r].name), bild=`bilder/${wgBild(wgStufe(),JZ[S.monat])}.jpg`, w=(ist,soll)=>soll?clamp(ist/soll*100,0,100):100;
   const fehlt=!n?T.top:H.every(Boolean)?wbT(T.alles,{ziel:esc(rangN(r+1))}):wbT(T.fehlt,{ziel:esc(rangN(r+1)),was:[!H[0]&&`${num(n.ans-S.ansehen)} ${T.ans}`,!H[1]&&`${(Math.round((n.ha-bep)*10)/10).toLocaleString('de-DE')} ${T.haBep}`,!H[2]&&eur(n.verm-v)].filter(Boolean).join(', ')});
   const z=(t,bar,zahl)=>`<div class="wbal"><b>${t}</b>${bar}<b class="zahl">${zahl}</b></div>`, bar=(ist,soll)=>wbBalken(w(ist,soll),ist>=soll?'':'gelb');
   const barF=soll=>`<div class="wbbar fl${bep>=soll?'':' gelb'}"><i class="hell" style="width:${w(S.ha,soll)}%"></i><i style="width:${w(bep,soll)}%"></i></div>`;
-  const balken=n?z(T.bAns,bar(S.ansehen,n.ans),`${num(S.ansehen)} / ${num(n.ans)}`)+z(T.bFl,barF(n.ha),`${bep.toLocaleString('de-DE')} / ${n.ha} ha`)+z(T.bVerm,bar(v,n.verm),geldKurz(v))
+  const balken=n?(rangOhneAns()?'':z(T.bAns,bar(S.ansehen,n.ans),`${num(S.ansehen)} / ${num(n.ans)}`))+z(T.bFl,barF(n.ha),`${bep.toLocaleString('de-DE')} / ${n.ha} ha`)+z(T.bVerm,bar(v,n.verm),geldKurz(v))
     :z(T.bAns,wbBalken(100),num(S.ansehen))+z(T.bFl,wbBalken(100),`${bep.toLocaleString('de-DE')} ha`)+z(T.bVerm,wbBalken(100),geldKurz(v))+(S.amt?z(T.bStimm,wbBalken(stimmZ(),'gelb'),`${stimmZ()} von 100`):'');
   const ges=S.ha*HA_REBEN, frei=ges-rebenGesamt();
   const mehr=`<div class="rgmehr">${wbT(T.flaeche,{ha:wbHa(S.ha),lagen:hangZeile()})}${S.spitze?`, ${SL_NAME} ${SPITZE_HA} ha`:''}${frei>=10?`. ${wbT(T.frei,{n:rbn(frei)})}`:''}</div>`
@@ -3483,7 +3485,7 @@ const AKT={
   leseJa(d){closeSheet(); const t=TAB,s=SUB,y=window.scrollY, l=lese(d.id,d.stil,d.h?+d.h:undefined,true); TAB=t; SUB=s; save(); render(); window.scrollTo(0,y);
     if(l&&l.sekt) meldung('Sekt-Trauben im Keller',`${num(l.liter)} Flaschen ${lotName(l)} warten im Keller. ${gaert(l)?wbT(kellerMacht('sekt')?TAKT_TEXT.sektKm:TAKT_TEXT.sekt,{mon:gaerMon(l)}):kellerMacht('sekt')?'Deine Kellerleute legen sie beim Weiterblättern in den Sektkeller.':'Leg sie noch diesen Monat im Keller in den Sektkeller, sonst verderben sie.'} Nach ${lager(l).min} Monaten auf der Hefe wird abgefüllt.`,'sektkeller')},
   // Seit 13.5.8: die zwei Handgriffe beim Sekt, bis Lagerarbeiter Stufe 3.
-  sektUmlagern(d){const l=lot(d.id); if(!sektUmlagern(l)) return; save(); render(); meldung('Sekt auf der Hefe',`${num(l.liter)} Flaschen ${lotName(l)} liegen jetzt im Sektkeller, abfüllen kannst du ${inMonaten(lager(l).min)}.${l.ans?` +${l.ans} Ansehen für den ersten Sekt des Jahres.`:''}`,'sektkeller')},
+  sektUmlagern(d){const l=lot(d.id); if(!sektUmlagern(l)) return; save(); render(); meldung('Sekt auf der Hefe',`${num(l.liter)} Flaschen ${lotName(l)} liegen jetzt im Sektkeller, abfüllen kannst du ${inMonaten(lager(l).min)}.${l.ans?wbT(ANSEHEN17_TEXT.meldung,{ans:l.ans,teile:ansTeileText(ansWein(l,'sekt'),'sekt')}):''}`,'sektkeller')},   // seit 17.6.4.2 nach ANSEHEN17
   sektAbfuellen(d){const l=lot(d.id); if(!l||!sektFertig(l)) return; sektAbfuellen(l); save(); render()},
   /* ---- Hintertür: Panschen ---- */
   zuckern(d){
@@ -3560,7 +3562,9 @@ const AKT={
     const jan=a=>a.g.length&&S.jahr===l.jahrgang&&a.g.every(x=>/Januar/.test(x));
     const ok=A.filter(a=>!a.g.length), spaeter=A.filter(jan), nein=A.filter(a=>a.g.length&&!jan(a)&&!(gaert(l)&&a.st!=='feder')&&!(a.st==='feder'&&l.fassMonate>1)), top=ok.length?ok[0].st:null;
     const zeile=({st,g})=>{const s=STUFEN[st],ill=M&&!maniLegal(l,st);
-      return `<div class="stufe"><div class="row"><b>${g.length?'✗':'✓'} ${s.name}${st===top&&!M?` <small class="mut">${PRUEFER_TEXT.vorschlag}</small>`:''}</b>${g.length?'':`<button class="klein ${st===top?'vb':'sec'}${ill?' wag':''}" data-a="anmeldeJa" data-id="${l.id}" data-st="${st}">${ill?`🤫 Unter der Hand (${eur(s.geb+schmier(l,st))})`:`Anmelden${s.geb?' ('+eur(s.geb)+')':''}`}</button>`}</div>${g.length?`<div class="mut">${g.map(esc).join(' · ')}</div>`:''}</div>`};
+      // Seit 17.6.4.4 (Annahme 10): Der Vorschlag nennt das Ansehen nach ANSEHEN17 samt Boni, Spielstufe und Mosel (ruhmWert), solange es für Jahrgang und Stufe offen ist.
+      const aW=st===top&&!M?ansWein(l,st):null, aZ=aW&&ansNeu(l,st)?` · ${aW.n?wbT(ANSEHEN17_TEXT.fenster,{ans:ruhmWert(aW.n,'Weine')}):ANSEHEN17_TEXT.fensterKein}`:'';
+      return `<div class="stufe"><div class="row"><b>${g.length?'✗':'✓'} ${s.name}${st===top&&!M?` <small class="mut">${PRUEFER_TEXT.vorschlag}${aZ}</small>`:''}</b>${g.length?'':`<button class="klein ${st===top?'vb':'sec'}${ill?' wag':''}" data-a="anmeldeJa" data-id="${l.id}" data-st="${st}">${ill?`🤫 Unter der Hand (${eur(s.geb+schmier(l,st))})`:`Anmelden${s.geb?' ('+eur(s.geb)+')':''}`}</button>`}</div>${g.length?`<div class="mut">${g.map(esc).join(' · ')}</div>`:''}</div>`};
     // Gepanschter Most geht am Weinprüfer vorbei (unter der Hand, Entscheidungen 53 und 59).
     // Unter dem Vorschlag zugeklappt "Andere Stufen": die niedrigeren als eine Knopfzeile und was gerade nicht geht, damit das Fenster bei 375 x 760 nicht rollt.
     // Gepanschter Most wie bisher je Stufe eine Zeile.
@@ -3583,14 +3587,13 @@ const AKT={
     // Seit 17.4.3 hängen die Kellerhelfer am ersten angemeldeten Wein ab Tafelwein als Jungwinzer (kellerWein, Tat wein1, Annahme 11 im Bauplan 17.6.2).
     l.stufe=st; const kw=kellerWein(l,st);
     // Seit 14.5.2 (Annahme 1): Die Qualität hat der Wein seit der Lese (l.qp), die Anmeldung rechnet nichts mehr.
-    // Ansehen gibt es je Sorte, Jahrgang und Stufe nur einmal, auch wenn die Lese auf mehrere Fässer verteilt ist. S.ansGeb merkt sich das.
-    const ak=ansKey(l,st), AG=S.ansGeb=(S.ansGeb||[]).filter(k=>+k.split('|')[1]>=S.jahr-2), erst=!AG.includes(ak);
-    if(s.ans&&!ohneAns&&erst) AG.push(ak);
-    // Seit 13.6.2: Der Jahrhundertwein bringt bei der Anmeldung einmal JH_ANS Ansehen dazu, je Jahrgang einmal (S.jhAns).
-    const jhA=jhWein(l)&&!ohneAns&&!(S.jhAns=S.jhAns||[]).includes(l.jahrgang); if(jhA) S.jhAns.push(l.jahrgang);
-    // Seit 14.2.6: plus 1 Ansehen je ANS_JE_QP Punkte (ansZuschlag in ansErfolg). Seit 17.6.2.1 ohne Presse und ohne Abzug fürs Durchfallen.
-    const ans=(s.ans&&!ohneAns&&erst?ruhm(ansErfolg(l,st),0,'Weine'):0)+(jhA?ruhm(JH_ANS,0,'Weine'):0);closeSheet();save();render();fx('stempel');
-    meldung('Angemeldet',`${lotName(l)} steht jetzt mit Qualität ${l.qp} im Kellerbuch.`+(ill?` Der Beamte hat ${eur(sg)} eingesteckt. Bis der Wein verkauft ist, darf ihn kein Prüfer finden.`:'')+(ans?` +${ans} Ansehen.`:s.ans&&!ohneAns?' Ansehen gab es für diesen Jahrgang und diese Stufe schon.':s.ans&&!ill?PANSCH_OHNE_ANS:'')+(st==='feder'?' Federweißer muss noch diesen Monat in die Flasche.':' Jetzt darf er abgefüllt werden.')+kw,'kellerbuch');
+    // Ansehen gibt es je Sorte, Jahrgang und Stufe nur einmal, auch wenn die Lese auf mehrere Fässer verteilt ist. S.ansGeb merkt sich das (ansGutschrift).
+    // Seit 17.6.4.2 (Annahmen 1 bis 3 und 10): nach ANSEHEN17.wein mit Boni, die Meldung nennt die Teile. JH_ANS und S.jhAns sind weg, das Siegel verdoppelt.
+    // In den Lehrjahren sagt ein Satz einmal je Partie (S.ans0), dass die kleinen Weine kein Ansehen bringen.
+    const A=ANSEHEN17_TEXT, G=ohneAns?{W:ansWein(l,st),erst:true,ans:0}:ansGutschrift(l,st);
+    const aT=G.ans?wbT(A.meldung,{ans:G.ans,teile:ansTeileText(G.W,st)}):!G.W.n?(S.schwer==='einfach'&&!S.ans0&&!ohneAns?(S.ans0=1,A.lehr):''):ohneAns?(ill?'':PANSCH_OHNE_ANS):!G.erst?A.schon:'';
+    closeSheet();save();render();fx('stempel');
+    meldung('Angemeldet',`${lotName(l)} steht jetzt mit Qualität ${l.qp} im Kellerbuch.`+(ill?` Der Beamte hat ${eur(sg)} eingesteckt. Bis der Wein verkauft ist, darf ihn kein Prüfer finden.`:'')+aT+(st==='feder'?' Federweißer muss noch diesen Monat in die Flasche.':' Jetzt darf er abgefüllt werden.')+kw,'kellerbuch');
   },
   abfuellen(d){
     const l=lot(d.id); closeSheet();
