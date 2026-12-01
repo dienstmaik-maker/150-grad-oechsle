@@ -1732,6 +1732,8 @@ const WB_TEXT={
   bis:'{st}, noch {n} bis {next}', top:'{st}, höher geht es nicht', unter:'noch {n} bis {next}', punkte:'{n} Punkte', grad:'{n}°',
   erwartet:'rund {l} l erwartet', gelesen:'Für dieses Jahr gelesen', teil:'Ein Teil ist gelesen, der Rest ist verloren', leer:'Keine Trauben mehr am Stock', nicht:'Nicht angebaut',
   // Seit 17.4.4 (Bauplan 17.4.4, Annahmen 1 bis 4 und 6): Reife- und Mengenbalken der Weinbergkarte. Platzhalter, Wortlaut in Meilenstein 17.8.
+  // Seit 17.4.4.8: zugeklappt passt nur eine kurze Zeile (168 px am Handy), dort nur der Weinstil wie im August, Monat und Liter stehen aufgeklappt.
+  zu:{gelesen:'Gelesen: {st}', faul:'Graufäule, alles verloren', teil:'Teils gelesen, Rest verloren'},
   geleseIm:'Gelesen im {m}: {l} {e} {st}', faul:'Die Graufäule hat alle Trauben genommen, die noch hingen', zone:'Zielzone {a} bis {b}°', zoneAb:'Zielzone ab {a}°',
   keinSekt:'über {n}° wird es kein Sekt mehr', reifeL:'Reife {s}, {noch}', reife:'Reife {s} {rt} %, Säure {sa} g/l, {noch}',
   menge:'Menge', mengeL:'rund {l} {e}', anteile:'{u} % unreif, {r} % reif, {ue} % überreif', weg:', {w} % weg', reifeTipp:'Öchsle und Säure ansehen',

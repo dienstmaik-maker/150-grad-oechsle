@@ -1466,12 +1466,13 @@ const wbBalken=(p,kl)=>`<div class="wbbar${kl?' '+kl:''}"><i style="width:${Math
 // Seit 17.3.3.1 (Bauplan 17.3.3, Weinbergkarte A, Maik 30.11.2026): zugeklappt unter dem Hinweis nur noch eine kleine Zeile, davor die Phase,
 // im Juni die erwartete Menge (Entscheidung 5 aus 16.1). Seit 17.4.4.1 (Annahme 1, Entwurf "84° +3° · Kabinett ★★★★☆"): vom 1. August bis zur Lese
 // Öchsle, Zuwachs im letzten Monat, Weinstil und Sterne aus wbReife, im Juli "Lese ab August", danach wbZustand (gelesen, verloren).
-function wbZustand(id){const f=S.felder[id], m=S.monat;
-  if(f.reben&&f.gelesen&&f.lese&&f.lese.j===S.jahr) return wbT(WB_TEXT.geleseIm,{m:MON[f.lese.m],l:num(f.lese.l),e:f.lese.st==='sekt'?'Flaschen':'l',st:stilName(f.lese.st)});
-  if(f.reben&&f.faul&&m>=7) return WB_TEXT.faul;
-  return !f.reben?WB_TEXT.nicht:f.gelesen?WB_TEXT.gelesen:f.teil&&f.menge<=0?WB_TEXT.teil:m<5?PHASE[m]:m===5?wbT(WB_TEXT.erwartet,{l:num(f.menge)}):f.menge<=0?WB_TEXT.leer:m===6?WB_TEXT.abAug:''}
+// Seit 17.4.4.8: kurz (zugeklappte Zeile) mit den Kurzformen aus WB_TEXT.zu, sonst passten "Gelesen im …" und die Graufäule nicht in die Zeile.
+function wbZustand(id,kurz){const f=S.felder[id], m=S.monat, K=WB_TEXT.zu;
+  if(f.reben&&f.gelesen&&f.lese&&f.lese.j===S.jahr) return wbT(kurz?K.gelesen:WB_TEXT.geleseIm,{m:MON[f.lese.m],l:num(f.lese.l),e:f.lese.st==='sekt'?'Flaschen':'l',st:stilName(f.lese.st)});
+  if(f.reben&&f.faul&&m>=7) return kurz?K.faul:WB_TEXT.faul;
+  return !f.reben?WB_TEXT.nicht:f.gelesen?WB_TEXT.gelesen:f.teil&&f.menge<=0?(kurz?K.teil:WB_TEXT.teil):m<5?PHASE[m]:m===5?wbT(WB_TEXT.erwartet,{l:num(f.menge)}):f.menge<=0?WB_TEXT.leer:m===6?WB_TEXT.abAug:''}
 function wbZuZeile(id){const f=S.felder[id], W=wbReife(id);
-  if(!W) return `<div class="wbunter wbzz">${wbZustand(id)}</div>`;
+  if(!W) return `<div class="wbunter wbzz">${wbZustand(id,1)}</div>`;
   return `<div class="wbunter wbzz"><b class="zahl">${W.oe}°</b>${wbPlus(f)} · ${stilName(W.z.stil)} ${sterneH(W.z.sterne)}</div>`}
 // Dünger-Balken (Weinbergkarte A): zugeklappt immer zu sehen, rot wie der rote Hinweis, gelb, sobald "Düngen nötig" gilt (dieselben Grenzen wie der Hinweis).
 // Seit 17.3.8.5 (Maik 01.12.2026, "Der gehört natürlich daneben, nicht ins Bild rein"): rechts neben dem Bild unter der Öchsle-Zeile statt unten im Bild.
@@ -1512,7 +1513,11 @@ function wbReifePanel(id){const W=wbReife(id); if(!W) return ''; const f=S.felde
 // Daneben die Liter der vorausgewählten Zeile der Lese, gerundet, weil die restlichen Wochen des Monats sie noch ändern.
 const wbRund=x=>Math.round(x/(x>=1000?100:10))*(x>=1000?100:10);
 const wbMengeText=W=>wbT(WB_TEXT.mengeL,{l:num(wbRund(W.z.liter)),e:W.z.stil==='sekt'?'Flaschen':'l'});
-function wbAnteile(f){const u=Math.round(f.unreif||0), r=Math.round(f.reif||0), ue=Math.round(f.ueber||0); return {u,r,ue,w:Math.max(0,100-u-r-ue)}}
+// Seit 17.4.4.8: nach größtem Rest gerundet, damit die vier Anteile zusammen genau 100 ergeben (65,5 und 34,5 % gaben vorher 101 %).
+function wbAnteile(f){const roh=[f.unreif||0,f.reif||0,f.ueber||0]; roh.push(Math.max(0,100-roh[0]-roh[1]-roh[2]));
+  const a=roh.map(Math.floor); let rest=100-a.reduce((s,x)=>s+x,0);
+  roh.map((x,i)=>[x-a[i],i]).sort((p,q)=>q[0]-p[0]||p[1]-q[1]).forEach(([d,i])=>{if(rest>0&&d>0){a[i]++; rest--}});
+  return {u:a[0],r:a[1],ue:a[2],w:a[3]}}
 function wbMengeReihe(id,z){const W=wbReife(id); if(!W) return ''; const A=wbAnteile(S.felder[id]);
   const bar=`<div class="wbbar menge" role="img" aria-label="${esc(WB_TEXT.menge)}"><i class="u" style="width:${A.u}%"></i><i class="r" style="width:${A.r}%"></i><i class="ue" style="width:${A.ue}%"></i></div>`;
   return z('aufg-traube',WB_TEXT.menge,wbMengeText(W),bar,'',wbT(WB_TEXT.anteile,A)+(A.w?wbT(WB_TEXT.weg,A):''))}
