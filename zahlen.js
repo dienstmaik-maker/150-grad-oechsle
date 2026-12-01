@@ -1956,7 +1956,8 @@ const HAGEL={chance:10,mon:[6,9],staerke:[20,40]};
 // sonst ab 2 Kühlen Nächten kalt, sonst mild.
 const KARTEN_WETTER={regen:2,sonnig:3,kalt:2};
 // Platzhalter-Texte zum Jahrgang (Annahme 10 im Bauplan 17.4.1, Wortlaut in 17.8): Titel, was das Jahr bringt, was es für die Lese heißt.
-// zeile steht auf dem Klemmbrett unter "Lage", nur wenn der Jahrgang nicht normal ist (vor dem Doppelpunkt fett), sym davor (höchstens zwei Zeichen lang, sonst liest kbLage es als Bildname). bild bis Timos jahrgang kommt.
+// Seit 17.4.4.6 zeigt das Spiel sie nicht mehr: Der Jahrgang bleibt im Januar still (Maiks Entscheidung 5 vom 01.12.2026), die Texte bleiben für den Siebenschläfer in 17.5.
+// Bis dahin standen sie im Info-Fenster am 1. Januar (zeigeJahrgang) und zeile auf dem Klemmbrett unter "Lage" (kbLage), sym war das Zeichen davor, bild das Bild bis Timos jahrgang.
 const JAHRGANG_TEXT={
   normal:{sym:'🍇',name:'normaler Jahrgang',t:'Ein normaler Jahrgang',x:'Die Alten erwarten ein Jahr wie viele andere, ohne große Ausreißer. Im Herbst entscheiden die Wochen selbst, wann du liest.',bild:'herbst'},
   warm:{sym:'☀️',name:'warmer Jahrgang',t:'Ein warmer Jahrgang',x:'Die Alten erwarten einen warmen Herbst mit weniger Regen. Die Trauben werden süß, warte nicht zu lange mit der Lese.',bild:'herbst',zeile:'Warmer Jahrgang: weniger Regen, mehr Sonne im Herbst.'},

@@ -443,12 +443,8 @@ function zeigeErbe(){
     <div class="btns"><button class="vb" data-a="erbeJa">Übergeben</button></div>`);
 }
 // Schriftstück ohne Eingabe (bisher nur der Anfang). S.erz merkt es bis zum nächsten Zeichnen, der Test-Spieler schließt es gleich wieder.
-// Seit 17.4.1.7 (Maik 30.11.2026, Variante A, Fenster-Plan Neue Fenster Nr. 4): Am 1. Januar ein Info-Fenster zum neuen Jahrgang, nach den Pflicht-Fenstern.
-// Bild bis Timos jahrgang aus JAHRGANG_TEXT (Annahme 10), Texte Platzhalter, Wortlaut 17.8. Beim Start der Partie kommt es nicht, dort läuft die Bühne.
-function zeigeJahrgang(){
-  S.jgZeig=0; save(); if(window.BOT||!S.jg) return; const T=JAHRGANG_TEXT[S.jg.art]||JAHRGANG_TEXT.normal;
-  openSheet(`${sbild(T.bild)}<h3>${T.sym} ${esc(T.t)} ${S.jahr}</h3><p>${esc(T.x)}</p><div class="btns"><button data-a="close">Weiter</button></div>`,null,'info');
-}
+// Von 17.4.1.7 bis 17.4.4.5 kam hier am 1. Januar ein Info-Fenster zum neuen Jahrgang (zeigeJahrgang, Fenster-Plan Neue Fenster Nr. 4).
+// Seit 17.4.4.6 (Maiks Entscheidung 5 vom 01.12.2026, Bauplan 17.4.4) bleibt der Jahrgang still, die Texte in JAHRGANG_TEXT warten auf den Siebenschläfer (17.5).
 function zeigeErz(){
   const T=GEN_TEXT[S.erz]; S.erz=null; save(); if(!T) return;
   openSheet(`${sbild(GEN_BILD[T===GEN_TEXT.anfang?'anfang':'uebergabe'])}<h3>${esc(T.t)}</h3>${T.p().map(x=>`<p>${esc(x)}</p>`).join('')}${T.mut?`<p class="mut">${esc(T.mut())}</p>`:''}<div class="btns"><button data-a="close">Weiter</button></div>`);
@@ -1156,8 +1152,7 @@ function kbLage(){
     // Seit 17.4.4.5: Weinstil und "noch … bis …" aus wbReife wie auf der Weinbergkarte (bis 17.4.3 die Öchsle-Stufe aus wbOe).
     const name=S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz):SORTEN[id].name, W=wbReife(id);
     Z.push(zeile('aufg-traube',name+':',W?`${W.oe}°${wbPlus(f)}, ${stilName(W.z.stil)}, ${W.noch}`:f.gelesen?T.gelesen:T.keine))}
-  // Seit 17.4.1.7 (Maik 30.11.2026, Variante A): der Jahrgang als Zeile, nur wenn er nicht normal ist. Platzhalter, Wortlaut 17.8.
-  {const J=S.jg&&S.jg.j===S.jahr&&JAHRGANG_TEXT[S.jg.art]; if(J&&J.zeile){const [a,b]=J.zeile.split(': '); Z.push(zeile(J.sym,a+':',b))}}
+  // Von 17.4.1.7 bis 17.4.4.5 stand hier eine Zeile zum Jahrgang, wenn er nicht normal war. Seit 17.4.4.6 bleibt der Jahrgang still (Maiks Entscheidung 5).
   const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
   Z.push(zeile('⚖️',wbT(T.markt,{lage:T[lg]}),wbT(T.preise,{p:proz(S.markt)}),'',wbT(T.budget,{r:eur(mr),f:eur(mf)})));
   return kbTitel(T.lage)+`<div class="kbneu">${Z.join('')}</div><button class="kbmehr" data-a="tab" data-id="monat">${T.bote} <b>›</b></button>`;
@@ -2704,7 +2699,7 @@ function openSheet(h,musik,art,zu){const a=SHEET_ARTEN.includes(art)?art:'info',
 function closeSheet(){const z=SUEBER; ABF_AUF=false; $('#sheet').className='';$('#sheet').innerHTML='';SL=null;SMUSIK=null;SART='';SZU=null;SUEBER=0;musikOrt(musikWahl());setTimeout(fuehrerZeig,0); if(z&&!window.BOT) setTimeout(pflichtWieder,0)}
 // Seit 16.8.6 (Bauplan 16.8, Entscheidung 6): Wer eine Rückfrage über einem Pflichtfenster schließt (SUEBER: Bestechen, Neues Spiel bei der Pleite), landet sofort
 // wieder im Pflichtfenster, in derselben Reihenfolge wie nach dem Monat (kern.js), nicht erst beim nächsten Tipp. Nur, wenn danach kein anderes Fenster offen ist.
-function pflichtWieder(){if(!S||window.BOT||$('#sheet').classList.contains('an')) return; if(S.pleite) zeigePleite(); else if(nfOffen()) zeigeNachfolger(); else if(S.pruefer) zeigePruefer(); else if(erbeOffen()) zeigeErbe(); else if(S.jgZeig) zeigeJahrgang()}
+function pflichtWieder(){if(!S||window.BOT||$('#sheet').classList.contains('an')) return; if(S.pleite) zeigePleite(); else if(nfOffen()) zeigeNachfolger(); else if(S.pruefer) zeigePruefer(); else if(erbeOffen()) zeigeErbe()}   // bis 17.4.4.5 dazu das Jahrgangs-Fenster
 // Kurzformen für die Rückfrage (seit 16.8.4) und die Pflicht-Entscheidung (seit 16.8.6).
 const frageSheet=(h,zu)=>openSheet(h,null,'frage',zu), pflichtSheet=h=>openSheet(h,null,'pflicht');
 // Seit 16.8.5: der Knopf mit Wachssiegel am Ende einer Auswahl in zwei Schritten (AKT.wahlSetz, AKT.wahlOk). vor: schon gewählte Angaben, sonst gesperrt bis zur Wahl.
