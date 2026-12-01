@@ -276,7 +276,7 @@ const FORM_VORAUS='Vorausgewählt ist die Form, die der alte Winzer empfiehlt. D
 // Seit 14.2.5: Winzerbote, wenn eine Lage eine neue Boden-Stufe erreicht. Platzhalter, Wortlaut in Meilenstein 17.
 const BODEN_LAGE_BOTE='🌱 {lage}: Der Boden ist jetzt {stufe}.';
 const LAUB_HAND_BOTE='✂️ Ab jetzt kannst du im Juni den Sommerschnitt von Hand machen, im Weinberg bei jeder Sorte. Eine Maschine kommt in deine steilen Hänge nicht.';
-const VERSION='17.4';   // seit 17.4.6.6 der fertige Meilenstein 17.4 (Regel 12), seit 17.4.5.5 die Etappe 17.4.5, seit 17.4.4.7 die Etappe 17.4.4, seit 17.4.3.6 die Etappe 17.4.3, seit 17.4.2.6 die Etappe 17.4.2 (Regel 12 der Meilenstein-Notiz 17.4), seit 17.4.1.9 die Etappe 17.4.1 (Bauplan 17.4.1, Versionsregel), seit 17.3.8 der fertige Meilenstein (Versionsregel), seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
+const VERSION='17.5.1';   // seit 17.5.1.6 die Etappe 17.5.1 (Regel 14 der Meilenstein-Notiz 17.5), seit 17.4.6.6 der fertige Meilenstein 17.4 (Regel 12), seit 17.4.5.5 die Etappe 17.4.5, seit 17.4.4.7 die Etappe 17.4.4, seit 17.4.3.6 die Etappe 17.4.3, seit 17.4.2.6 die Etappe 17.4.2 (Regel 12 der Meilenstein-Notiz 17.4), seit 17.4.1.9 die Etappe 17.4.1 (Bauplan 17.4.1, Versionsregel), seit 17.3.8 der fertige Meilenstein (Versionsregel), seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
 // Seit 13.3.6 (Maik 21.11.2026): Im Umbau starten neue Partien ohne Spielführer, sonst verspricht er Dinge nach den alten Rängen.
 // Mit neuen Texten muss er am Ende wieder an sein (14.4), dann FU_START=1.
 const FU_START=0;
@@ -1449,7 +1449,7 @@ const IDEE_KEY='oechsle-idee', IDEE_MAX=1000;
 // Seit 17.4.2.6: der Punkt aus 17.4.2 (Reife Woche für Woche). Platzhalter, Wortlaut in 17.8.
 const WAS_NEU=[
   {k:'🏁 Update 17',d:'in Arbeit',p:['Das Spiel bekommt neue Fenster und eine neue Leiste, danach einen Herbst mit Wetterkarten'],v:[
-    ['▶️','17.5','Noch warten?','',[]],
+    ['▶️','17.5','Noch warten?','',['Am Siebenschläfer sagt eine Bauernregel im Winzerboten den Jahrgang voraus, im Juli kannst du Wetterfrosch und Wetterwarte fragen, doch alle drei können sich irren']],
     ['⏳','17.6','Pflege und Preise','',[]],
     ['⏳','17.7','Messen','',[]],
     ['⏳','17.8','Bilder und Buch','',[]],
