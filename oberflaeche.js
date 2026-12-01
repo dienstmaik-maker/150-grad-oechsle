@@ -1260,14 +1260,30 @@ function wbPanelMasch(i){
   const k=wbKv(M.wartung,wbT(M.jeP,{p:eur(T.wart)}))+wbKv(M.verkauf,`${eur(T.preis*.5*ma.zustand/100)}, ${S.monat<=2?'jetzt':'ab Januar'}`);
   return wbPanelRahmen(T.name,wbAbschnitt('🚜',WB_TEXT.zustand,z)+wbAbschnitt('💶',WB_TEXT.kosten,k)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${MASCH_TEXT_I()}<br><br>Warten bringt den Zustand wieder hoch, verkaufen bringt die Hälfte vom Neupreis, je nach Zustand.</p>${mib('maschinen')}`));
 }
+// Seit 17.3.4.2 (Bauplan 17.3.4, Annahmen 1 und 2, leute-maschinen.html Variante A, Maik 26.11.2026): je eigene Maschine eine Karte in fester Reihenfolge
+// (MASCH_FOLGE: Düngerstreuer, Erntemaschine, Vollernter, Laubschneider, mehrere gleiche untereinander, bis 17.3.3 in Kaufreihenfolge), darunter "Maschine kaufen".
+// Ohne Maschine die Karte "Noch alles von Hand" mit Timos Feld (ein_maschinen), "Maschine kaufen" erst beim Aufklappen, der Düngerstreuer wird nicht genannt.
+// Sichtbar nach SICHT.ein_maschinen: in den Lehrjahren erst, wenn die erste Maschine frei ist (sonst ohne Zunge), sonst ab Rang 1 grau mit Schloss.
+// Die Abfüllanlage steht seit 16.5.3 nur in der Kellerei ("Wein abfüllen"), gekauft und ausgebaut wird sie hier im Fenster "Maschine kaufen". Die Nummer i bleibt die Stelle in S.maschinen.
+const MASCH_FOLGE=['duenger','klein','gross','laub'];
+const maschArt=ma=>Object.keys(MASCH).find(k=>MASCH[k]===mTyp(ma))||ma.typ;
+const maschKaufKn=()=>`<div class="mkauf"><button class="mkaufkn" data-a="maschKaufen">⚙️ ${WB_TEXT.masch.kaufen}</button></div>`;
 function vMaschinen(){
-  const M=WB_TEXT.masch, kn=`<div class="mkauf"><button class="mkaufkn" data-a="maschKaufen">⚙️ ${M.kaufen}</button></div>`;
-  if(einZu('maschinen')) return einKarte('maschinen','Noch alles von Hand',`Am Anfang machst du alles von Hand. Maschinen kommen nach und nach, der Düngerstreuer ${maschFreiText('duenger')}.`)+kn;
-  // Seit 16.5.3 (Bauplan 16.5, Entscheidung 1.4): Die Abfüllanlage steht nur noch in der Karte "Wein abfüllen" im Keller. Die Nummer i bleibt die Stelle in S.maschinen.
-  // Seit 17.3.1 (Fenster-Prüfung, Fund gut/masch leer): Als eigener Ort zeigt Maschinen ohne eigene Maschine die Karte "Noch alles von Hand" (Fenster-Plan), Platzhalter, Wortlaut in Meilenstein 17.8.
-  const K=S.maschinen.map((ma,i)=>ma.typ==='abfuell'?'':maschKarte(ma,i)).join('');
-  return (K||einKarte('maschinen','Noch alles von Hand','Noch machst du alles von Hand. Unten kaufst du deine erste Maschine.'))+kn;
+  const K=S.maschinen.map((ma,i)=>[ma,i,MASCH_FOLGE.indexOf(maschArt(ma))]).filter(x=>x[2]>=0).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).map(([ma,i])=>maschKarte(ma,i)).join('');
+  if(K) return K+maschKaufKn();
+  const v=sicht('ein_maschinen',einFrei('maschinen'));
+  return v==='aus'?'':maschHand(v==='grau');
 }
+// "Noch alles von Hand": grau mit Schloss bis zur ersten freien Maschine (nicht aufklappbar), danach aufklappbar mit dem Knopf "Maschine kaufen".
+function maschHand(grau){
+  const H=WB_TEXT.masch.hand, r=Math.min(...MASCH_FOLGE.filter(id=>!maschSteil(id)).map(id=>FREI['masch_'+id].r));
+  const kopf=(grau?wbGrauKopf(r):`<div class="hinw grau"><i></i><em>${H.hin}</em></div>`)+`<div class="wbunter">${H.unter}</div>`;
+  return wbKarte('ein_maschinen',H.titel,H.klein,kopf,grau?'':`<div class="wbklein">${H.text}</div><div class="wbkn">${pk('maschKaufen','⚙️ '+WB_TEXT.masch.kaufen,'')}</div>`,
+    {iId:'ein_maschinen',iName:H.titel,kl:'lang',gesperrt:grau});
+}
+// Info-Panel von "Noch alles von Hand": die Regeln aus dem Fenster "Maschine kaufen".
+function wbPanelMaschHand(){const H=WB_TEXT.masch.hand;
+  return wbPanelRahmen(H.titel,wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${H.text}<br><br>${MASCH_TEXT_I()}</p>${mib('maschinen')}`))}
 // Fenster von unten "Maschine kaufen" (Annahme 4): je Typ eine Zeile mit Bild, Angaben und Kaufen-Knopf, gesperrte mit Schloss und Freischalt-Text,
 // der Ausbau der Abfüllanlage als eigene Zeile. Dieselben Bedingungen wie die Kauf-Karten bis 16.4.5 (Januar bis März, schon vorhanden, Geld).
 function maschKaufFenster(){
@@ -1531,6 +1547,7 @@ function wbAbschnitt(sym,titel,inhalt){return inhalt?`<section class="iab"><div 
 function wbPanel(iId){
   if(/^(leute|leute_\w+|kopf_\w+)$/.test(iId)) return wbPanelLeute(iId);   // seit 16.4.4, seit 17.3.4.1 je Fenster im Ort Leute
   if(/^masch_/.test(iId)) return wbPanelMasch(iId.slice(6));   // seit 16.4.6
+  if(iId==='ein_maschinen') return wbPanelMaschHand();   // seit 17.3.4.2
   if(/^k_/.test(iId)) return wbPanelKeller(iId.slice(2));   // seit 16.5.2
   if(/^wl_/.test(iId)) return wbPanelWein(iId.slice(3));   // seit 16.5.5
   if(/^l_/.test(iId)) return wbPanelLager(iId.slice(2));   // seit 16.5.6
@@ -2343,21 +2360,21 @@ const FU_ZEIG={
   'r4-1':{tab:'gut',sub:'leute',karte:'kopf_handel',sel:['[data-a="mgr"][data-id="handel"]','#wb_kopf_handel']},   // seit 17.3.4.1 die Kopf-Fenster im Ort Leute (Einstellungen-Knopf)
   'r4-2':{tab:'stadt',sub:'handel',sel:[fiSel('markt')]},
   'r4-3':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_sekt"]']},   // seit 16.5.2 das i der Karte Sektkeller
-  'r4-4':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},   // seit 16.4.6 der Knopf "Maschine kaufen" statt der Kauf-Karten
+  'r4-4':{tab:'gut',sub:'masch',karte:'ein_maschinen',sel:['[data-a="maschKaufen"]']},   // seit 16.4.6 der Knopf "Maschine kaufen" statt der Kauf-Karten, seit 17.3.4.2 ohne Maschine aufgeklappt in "Noch alles von Hand" (karte nur, wenn es sie gibt)
   'r5-1':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},   // seit 14.7.7 die Kellerleute, wie r7-3 und r10-3
   'r5-2':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
   'r5-3':{tab:'stadt',sub:'amt',sel:[fiSel('fest')]},
-  'r5-4':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
+  'r5-4':{tab:'gut',sub:'masch',karte:'ein_maschinen',sel:['[data-a="maschKaufen"]']},
   'r6-1':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},
   'r6-2':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
-  'r6-3':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
+  'r6-3':{tab:'gut',sub:'masch',karte:'ein_maschinen',sel:['[data-a="maschKaufen"]']},
   'r6-4':{tab:'gut',sub:'leute',karte:'kopf_handel',sel:['[data-a="mgr"][data-id="handel"]','#wb_kopf_handel']},
   'r6-5':{tab:'gut',sub:'keller',karte:'k_sekt',sel:['[data-a="sektAnlage"]','[data-a="bInfo"][data-id="k_sekt"]']},
   'r7-1':{tab:'stadt',sub:'amt',sel:[fiSel('wettb')]},
-  'r7-2':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
+  'r7-2':{tab:'gut',sub:'masch',karte:'ein_maschinen',sel:['[data-a="maschKaufen"]']},
   'r7-3':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},
   'r8-1':{tab:'stadt',sub:'laeden',sel:[fiSel('regalRein'),fiSel('regal')]},
-  'r8-2':{tab:'gut',sub:'masch',sel:['[data-a="maschKaufen"]']},
+  'r8-2':{tab:'gut',sub:'masch',karte:'ein_maschinen',sel:['[data-a="maschKaufen"]']},
   'r8-3':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},
   'r8-4':{tab:'buero',sub:'erfolge',sel:[fiSel('botschafter')]},
   'r9-1':{tab:'stadt',sub:'amt',sel:[fiSel('fest')]},
@@ -2399,7 +2416,7 @@ const FU_ZEIG={
   'k03':{tab:'buero',sub:'erfolge',sel:[fiSel('brett'),'[data-a="buero"][data-id="erfolge"]']},   // seit 16.7.6 die Karte Siegelbrett, das Weinarchiv gibt es nicht mehr
   'k04':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'k05':{tab:'gut',sub:'aktuell',karte:'rang',sel:['[data-a="gebietSb"]','#wb_rang']},   // seit 17.3.3.4 im Rang-Block auf dem Klemmbrett (bis 17.3.3 in der Karte Dein Betrieb)
-  'k06':{tab:'gut',sub:'masch',sel:['[data-a="bInfo"][data-id^="masch_"]','[data-a="maschKaufen"]']},
+  'k06':{tab:'gut',sub:'masch',karte:'ein_maschinen',sel:['[data-a="bInfo"][data-id^="masch_"]','[data-a="maschKaufen"]']},
   'k07':{tab:'gut',sub:'leute',karte:'kopf_handel',sel:['[data-a="mgr"][data-id="handel"]','#wb_kopf_handel']},   // seit 16.4.4 die Zeile in "Deine Leute", seit 17.3.4.1 das Kopf-Fenster
   'k08':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_zuckern"]','[data-a="bInfo"][data-id="k_pruefer"]','#subs [data-id="keller"]']},   // seit 16.5.1 im Keller, seit 16.5.4 das i der Karten
   // Seit 16.7.1 (Bauplan 16.7, Entscheidung 10): Ziele im Büro tragen ihren Bereich (buero), weil das Büro sonst mit den großen Kacheln öffnet.
@@ -2531,7 +2548,8 @@ function fuLeuchte(z){
 }
 
 // Seit 17.3.1 (Annahme 5): Die Zungen des Reiters, ein Ort ohne Inhalt bekommt keine. Im Büro nur die Bereiche, die es gibt (bueroBer), im Betrieb die Leute erst mit Köpfen oder Leuten.
-function zungen(){const L=SUBS[TAB]||[]; if(TAB==='buero'){const BB=bueroBer(); return L.filter(s=>BB.some(b=>b[0]===s[0]))} return TAB==='gut'?L.filter(s=>s[0]!=='leute'||SUB==='leute'||leuteHtml()):L}
+// Seit 17.3.4.2 (Annahme 1) auch die Maschinen erst mit Inhalt, Leute und Maschinen nach SICHT je Spielstufe.
+function zungen(){const L=SUBS[TAB]||[]; if(TAB==='buero'){const BB=bueroBer(); return L.filter(s=>BB.some(b=>b[0]===s[0]))} return TAB==='gut'?L.filter(s=>s[0]==='leute'?SUB==='leute'||leuteHtml():s[0]==='masch'?SUB==='masch'||vMaschinen():true):L}
 function render(){
   if(S&&typeof chefNorm==='function') chefNorm();
   if(!S){fuehrerWeg(); FU_PAUSE=false; ortFarbe('gut'); ORT_ALT=null; musikOrt(musikWahl()); $('#app').innerHTML=START==='neu'||![0,1,2].some(i=>roh(i))?vStart():vSlots(); return}
@@ -2910,7 +2928,7 @@ const AKT={
   namenGeh(){bueroKarte('familie','namen')},
   maschKaufen(){frageSheet(maschKaufFenster())},
   // Seit 16.5.2: Sprung aus der Karte "Wein abfüllen" zum Knopf "Maschine kaufen" im Betrieb, gekauft wird nur dort (Entscheidung 1.4).
-  abfZumKauf(){closeSheet(); geh('gut','masch'); render(); setTimeout(()=>fuLeuchte({sel:['[data-a="maschKaufen"]']}),120)},   // seit 16.4.6, das Fenster mit allen Maschinen (Annahme 4)
+  abfZumKauf(){closeSheet(); geh('gut','masch'); render(); if($('#wb_ein_maschinen')){FI_AUF.add('wb:ein_maschinen'); render()} setTimeout(()=>fuLeuchte({sel:['[data-a="maschKaufen"]']}),120)},   // seit 16.4.6, das Fenster mit allen Maschinen (Annahme 4)
   bMehr(d){const L=wbMehrListe(d.id); if(!L.length) return; openSheet(`<h3>${dot(d.id)}${wbT(WB_TEXT.mehrKopf,{sorte:esc(SORTEN[d.id].name)})}</h3><div class="wbmehr">${L.join('')}</div><div class="btns"><button class="sec" data-a="close">Zurück</button></div>`)},
   // Knöpfe aus "Mehr" rufen die bisherigen Befehle. Nach einem Schalter im Einsatzplan kommt "Mehr" wieder, sofern kein Hinweis offen ist.
   mehrTu(d){const x=d.x, id=d.id, m0=MELD_N; if(!['formAendern','roden','einsatz','schneider','planSetz'].includes(x)) return; closeSheet(); AKT[x](Object.assign({},d));

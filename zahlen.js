@@ -1870,7 +1870,10 @@ const WB_TEXT={
     zustand:'Zustand', einsatzL:'Einsatz', leistung:'Leistung bei der Lese', bonus:'Bonus', wirkt:'wirkt', weg:'fällt weg', wartung:'Wartung', jeP:'{p} je %', stufe:'Stufe',
     verkauf:'Verkaufen bringt', abJan:'Verkaufen geht wieder ab Januar.', kaufen:'Maschine kaufen', kaufKopf:'Kaufen geht von Januar bis März, warten das ganze Jahr.',
     deckt:'Deckt übers Jahr ab', hat:'Du hast schon {ein}.', ausbau:'Abfüllanlage ausbauen', verbessern:'Verbessern', schonStufe2:'Deine Abfüllanlage ist schon auf Stufe 2.',
-    regeln:'So arbeiten Maschinen', noch:'Noch keine eigene Maschine.'},
+    regeln:'So arbeiten Maschinen', noch:'Noch keine eigene Maschine.',
+    // Seit 17.3.4.2 (leute-maschinen.html, Maik 26.11.2026): Karte ohne Maschine, der Düngerstreuer wird nicht genannt. Platzhalter, Wortlaut in Meilenstein 17.8.
+    hand:{titel:'Noch alles von Hand', klein:'Deine Maschinen', hin:'Du machst alles selbst', unter:'Maschinen kommen nach und nach',
+      text:'Am Anfang machst du alles von Hand. Mit jedem Rang kannst du dir mehr Arbeit abnehmen lassen, gekauft wird von Januar bis März.'}},
   // Seit 16.5.2 (Bauplan 16.5, Entscheidung 1, Bild 23): Karten im Keller. Platzhalter, Wortlaut in Meilenstein 17.
   keller:{keltern:'Wein keltern', faesser:'Fässer', sekt:'Sektkeller', abfuellen:'Wein abfüllen', vorrat:'Vorrat',
     hin:{most:'{l} l Most bereit', keineTr:'Keine Trauben im Kelterhaus', fassLeer:'Alle Fässer sind leer', bald:'Ein Fass verdirbt bald', baldN:'{n} Fässer verdirbt bald',
@@ -1931,7 +1934,7 @@ const FENSTER_BILD={
   // Leute und Maschinen
   leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
   kopf_handel:'manager-handel.jpg', kopf_weingut:'manager-weingut.jpg', leute_helfer:'leute-erntehelferin.jpg', leute_lagerarb:'manager-keller.jpg',   // seit 17.3.4.1
-  ein_maschinen:'maschine.jpg',   // Platzhalter, Soll 1000137385 (Timos Feld mit Rebenbündeln), baut 17.3.4 ein
+  ein_maschinen:'maschinen-von-hand.webp',   // seit 17.3.4.2 Timos Feld mit Rebenbündeln (1000137385, Maik 01.12.2026), bis dahin maschine.jpg
   // Stadt: Rathaus
   verband:'wahl.jpg', weltschau:'weltweinschau.jpg', anmelden:'amt.jpg', wettb:'praemierung.jpg', auktionen:'auktion.jpg', anreg:'kontrolle.jpg', fest:'hoffest.jpg', ein_rathaus:'amt.jpg',
   makler:'panorama-stadt-teil-1.jpg',   // Platzhalter, bestellt bei Timo: makler, Mail 1
