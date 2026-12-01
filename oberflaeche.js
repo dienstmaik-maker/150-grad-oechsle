@@ -560,8 +560,9 @@ function vSlots(){
   <div class="mut" style="margin:0 0 12px">Gespeichert wird von selbst nach jedem Monat. Mit „Als Datei sichern“ bekommst du eine Datei, die du aufheben oder auf ein anderes Gerät mitnehmen kannst.</div>
   ${tonKnoepfe()}<div class="mut" style="margin:0 0 12px">Bilder, Musik und Geräusche sind mit KI erstellt (Musik mit Treblo, Geräusche mit ElevenLabs, elevenlabs.io).</div></main>`;
 }
+// Seit 17.3.6.1 (Entscheidung 6): nur die Liste, sie steht aufklappbar im Rang-Block (kbRangBlock), bis dahin mit Überschrift in "Dein Stand".
 function rangLeiter(){const r=S.rang;
-  return `<h4 class="gs">🪜 Rang ${r+1} von ${RAENGE.length}</h4><div class="rleiter">${RAENGE.map((x,i)=>{const k=i<r?'ok':i===r?'jetzt':'zu';
+  return `<div class="rleiter">${RAENGE.map((x,i)=>{const k=i<r?'ok':i===r?'jetzt':'zu';
     return `<div class="rgl ${k}"><b>${k==='ok'?'✓':k==='jetzt'?'▸':'🔒'}</b><span>${k==='jetzt'?duK():rangK(i)}</span>${k==='zu'?`<small>${LEITER[i]}</small>`:''}</div>`}).join('')}</div>`}
 // Seit 16.7.2 ist vRang() gelöscht (Fenster "Aktueller Rang" aus Aktuelles, seit 16.3.5 ungenutzt), sein Inhalt steht in der Karte "Dein Rang" im Büro (bueroRang).
 // Version 10.0: Balken der Stimmung von 0 bis 100, der Strich ist die Marke des Herausforderers.
@@ -618,40 +619,20 @@ function vVerband(){
 function ranglisteHtml(){
   return rangListe().map((x,i)=>`<div class="rl ${x.du?'du':''}"><span>${i+1}.</span><div><b>${esc(x.name)}</b><span class="mut">${esc(x.sub)}<br>${x.du?duK():x.stuhl?(x.w?'Präsidentin':'Präsident'):x.rang===R_MAX?(x.w?'Herausforderin':'Herausforderer'):x.w&&RAENGE[x.rang].kw||RAENGE[x.rang].kurz} · ${num(x.ans)} Ansehen · ${x.ha} ha · ${eur(x.verm)}<br>${x.du&&S.amt?`🗳️ Stimmung ${stimmZ()} · ${wahlAus()?'keine Wahl mehr':'Wahl im '+monJahr(S.amt.wahl)}`:x.stuhl?'🪑 sitzt auf dem Stuhl im Festsaal':bisZiel(x.rang)}</span></div></div>`).join('');
 }
-// Seit 16.7.2 (Bauplan 16.7, Entscheidung 3.1, Maik 25.11.2026, 18:49 Uhr): Karte "Dein Rang" im Büro bei den Erfolgen, Kennung 'rangliste' wie das alte Fenster (Spielführer k09, z2-06).
-// Zu: Rang, das nächste Ziel mit den drei Häkchen und der Platz in der Rangliste. Auf: was bis 16.3.5 im Rang-Fenster von Aktuelles stand (vRang, seit 16.7.2 gelöscht): die drei Balken
-// (Bepflanzt als Doppelbalken, hell das gekaufte, dunkel das bepflanzte Land), die Werte je als eigene Zeile darunter, damit nichts umbricht, der Satz zum Aufstieg, die Nachpflanz-Zeile,
-// der Makler-Hinweis (wenn Land fehlt und maklerGrund() leer ist), am Ziel Stimmung im Verband, weltZeile und der Knopf zum Weinbauverband, dazu der Stuhl im Festsaal und der Knopf
-// Rangliste. Im Monat des Aufstiegs leuchtet sie golden wie bisher. Das i nennt die Generation wie vRang und verweist nicht mehr auf Aktuelles. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 16.7.2 Karte "Dein Rang" im Büro bei den Erfolgen, Kennung 'rangliste' wie das alte Fenster (Spielführer k09, z2-06).
+// Seit 17.3.6.1 (Bauplan 17.3.6, Maik 26.11.2026 "Unter Erfolge gehört es aber nicht", Entscheidung 6 vom 01.12.2026): nur noch die Rangliste mit dem Platz unter den anderen Winzern.
+// Rang, Balken und Abstand zur nächsten Stufe stehen im Rang-Block auf dem Klemmbrett, Stimmung im Verband und Rangleiter ebenda. Makler-Hinweis und Knopf zum Weinbauverband
+// entfallen (Annahme 1), beide stehen im Rathaus. Zu: Platz und wer vor dir steht. Auf: was die Gegner treiben, der Stuhl im Festsaal und die ganze Liste (ranglisteHtml).
+// Das i nennt die Generation wie bisher. Platzhalter, Wortlaut in Meilenstein 17.8.
 function bueroRang(){
-  const r=S.rang, n=RAENGE[r+1], v=vermoegen(), bep=flaecheBep(), frei=Math.round((S.ha-bep)*10)/10, L=rangListe(), platz=L.findIndex(x=>x.du)+1, vor=L[platz-2];
-  const neu=S.rangNeu===S.jahr*12+S.monat, w=(ist,soll)=>soll?clamp(ist/soll*100,0,100):100;
-  const z=(t,ist,soll,txt)=>`<div class="kv"><span>${ist>=soll?'✅':'▫️'} ${t}</span><span>${txt}</span></div>`;
-  // Seit 17.3.2.1 (Grundmuster, zugeklappt 160 hoch): zu nur Ziel, wie viele der drei Häkchen stehen und der Platz, die drei Zeilen mit den Häkchen stehen oben im aufgeklappten Teil.
-  const hk=n?[S.ansehen>=n.ans,bep>=n.ha,v>=n.verm].filter(Boolean).length:0;
-  const kopf=(n?`<div class="wbunter">Nächstes Ziel: <b>${esc(frau()&&n.w||n.name)}</b></div><div class="wbunter">${hk===3?'✅':'▫️'} ${hk} von 3 erfüllt</div>`:kHin('gruen','Höchster Rang erreicht'))
-    +`<div class="wbunter">📊 Platz ${platz} von ${L.length}${vor?`, vor dir ${esc(vor.name)}`:', du führst'}</div>`;
-  const haken=n?`${z('Ansehen',S.ansehen,n.ans,`${num(S.ansehen)} von ${num(n.ans)}`)}${z('Bepflanzt',bep,n.ha,`${bep.toLocaleString('de-DE')} von ${n.ha} Hektar`)}${z('Vermögen',v,n.verm,vonGeld(v,n.verm))}`
-    :`<div class="kv"><span>⭐ Ansehen</span><span>${num(S.ansehen)}</span></div><div class="kv"><span>💰 Vermögen</span><span>${eur(v)}</span></div>${S.amt?`<div class="kv"><span>🗳️ Stimmung im Verband</span><span>${stimmZ()} von 100</span></div>`:''}`;
-  const bar=(ist,soll)=>wbBalken(w(ist,soll),ist>=soll?'':'gelb');
-  const barF=soll=>`<div class="wbbar fl${bep>=soll?'':' gelb'}"><i class="hell" style="width:${w(S.ha,soll)}%"></i><i style="width:${w(bep,soll)}%"></i></div>`;
-  const zl=(t,b,txt)=>`<div class="wbal"><b>${t}</b>${b}</div><div class="wbunter rwert">${txt}</div>`;
-  const auf=haken+(n?zl('⭐ Ansehen',bar(S.ansehen,n.ans),`${num(S.ansehen)} von ${num(n.ans)}`)
-      +zl('🌱 Bepflanzt',barF(n.ha),`${bep.toLocaleString('de-DE')} von ${n.ha} Hektar bepflanzt, ${S.ha.toLocaleString('de-DE')} Hektar gekauft`)
-      +(frei>0?`<div class="wbklein">Noch ${rbn(frei*HA_REBEN)} Reben frei zum Nachpflanzen (${frei.toLocaleString('de-DE')} ha).</div>`:'')
-      +(S.ha<n.ha&&!maklerGrund()?`<div class="wbklein">Keine Auktion in Sicht? Der Makler im Rathaus verkauft dir einen Hektar für ${eur(MAKLER_PREIS)}.</div>`:'')
-      +zl('💰 Vermögen',bar(v,n.verm),`${eur(v)} von ${eur(n.verm)}`)
-      +`<div class="wbklein">Der Aufstieg zum Rang ${n.name} ${bringtSatz(r+1)}.${rahmenSatz(r+1)} Dafür brauchst du alles drei zugleich.</div>`
-    // Seit 10.0: Am Ziel stehen die Stimmung im Verband und die nächste Wahl.
-    :S.amt?`<div class="wbal"><b>🗳️ Stimmung</b>${amtBalken()}</div><div class="wbklein">${amtSatz()}</div>${weltZeile()}${kKn(`<button class="klein" data-a="tab" data-id="stadt" data-sub="amt">🗳️ Zum Weinbauverband</button>`)}`
-    :`<div class="wbklein">Höher geht es nicht.</div>`)
+  const T=RANG_TEXT, L=rangListe(), platz=L.findIndex(x=>x.du)+1, vor=L[platz-2];
+  const kopf=`<div class="wbunter">📊 ${wbT(T.platz,{p:platz,n:L.length})}${vor?`, ${wbT(T.vor,{name:esc(vor.name)})}`:`, ${T.fuehrst}`}</div>`;
+  const auf=[GEGNER_AKT[aktNr()-1],weltFormZeile()].filter(Boolean).map(t=>`<div class="wbklein">${t}</div>`).join('')
     +(S.sieger&&!S.amt?`<div class="wbklein">🪑 Auf dem Stuhl im Festsaal: ${esc(S.sieger)}</div>`:'')
-    +[GEGNER_AKT[aktNr()-1],weltFormZeile()].filter(Boolean).map(t=>`<div class="wbklein">${t}</div>`).join('')
-    +kKn(pk('rangliste','Rangliste','',{sec:1}));
+    +`<div class="fzl">${ranglisteHtml()}</div>`;
   const gen=`Du bist die ${genNr()}. Generation, ${amtEhre()?`die letzte Übergabe ist im Januar ${endeJahr()}`:`die nächste übernimmt im Januar ${genJahr(genNr())}`}.<br><br>`;
-  return sKarte('rangliste',`${neu?'<span class="rneuB">Neu</span> ':''}Dein Rang`,kopf,auf,{klein:duN(),iName:'Dein Rang',sym:'🪜',buch:'ziel',kl:neu?'rneu':'',
-    z:wbKv('Rang',`${r+1} von ${RAENGE.length}`)+wbKv('Platz',`${platz} von ${L.length}`),
-    i:gen+'Dein Ziel ist der Stuhl des Präsidenten im Weinbauverband und danach die drei Kronen der Weltweinschau. Gewonnen ist die Partie mit der dritten Krone, dann folgen die letzte Übergabe und die Chronik. Jeder Aufstieg braucht Ansehen, bepflanzte Fläche und Vermögen zugleich. Bei der Fläche zählt nur, was bepflanzt ist: Der helle Balken zeigt dein gekauftes Land, der dunkle das bepflanzte.'+(S.amt?` Wer ${anr('Präsident','Präsidentin')} ist, muss das Amt alle ${WAHL_JAHRE} Jahre in einer Wahl verteidigen. Die Regeln stehen im Rathaus in der Karte „Weinbauverband“.`:'')+`<br><br>„Rangliste“ zeigt dich und deine Gegner. ${RANGL_I}`});
+  return sKarte('rangliste',T.rangliste,kopf,auf,{klein:duN(),sym:'📊',buch:'ziel',z:wbKv('Platz',`${platz} von ${L.length}`),
+    i:gen+`Hier stehst du mit deinen Gegnern. ${RANGL_I} Wie weit es bis zum nächsten Rang ist, zeigt der Rang-Knopf auf dem Klemmbrett.`});
 }
 // "Weiter bis etwas ansteht": blättert ruhige Monate am Stück, höchstens zwölf. Hält an, sobald sprungHalt() einen Grund nennt,
 // oder einer Warnung beim Weiterblättern. SPRUNG trägt die Schlagzeilen der übersprungenen Monate in die letzte Zeitung ("Kurz gemeldet").
@@ -1195,8 +1176,9 @@ addEventListener('resize',()=>{if(typeof S!=='undefined'&&S) kbUnten()});
 // für Ansehen, Fläche und Vermögen. Die Häkchen rechnen wie aufstiegFehlt() in kern.js (Annahme 7), auf dem höchsten Rang gibt es keine.
 // Ein Tipp klappt den Rang-Block auf (FI_AUF 'wb:rang' wie eine Karte, der Knopf heißt deshalb wb_rang, Spielführer-Sprünge können ihn mit karte:'rang' öffnen):
 // Hof-Bild mit Vollbild, Rang und Platz, was bis zur nächsten Stufe fehlt, drei Balken, die Lagen und der Name des Gebiets mit dem Weg zum Steckbrief.
-// Das Rang-Schild der Kopfzeile öffnet ihn von überall (rangSchild). Unten ein leiser Knopf zu "Dein Stand" (geldInfo: Kasse des Jahres, Rangleiter, Spielzeit),
-// sonst gäbe es das nirgends mehr (Annahme im Stand, Büro räumt 17.3.6 auf). Platzhalter, Wortlaut in Meilenstein 17.8.
+// Das Rang-Schild der Kopfzeile öffnet ihn von überall (rangSchild). Seit 17.3.6.1 (Maik 01.12.2026, Entscheidung 6) ist "Dein Stand" (geldInfo) aufgeteilt:
+// hier unten Stimmung im Verband (mit Amt) und die Rangleiter zum Aufklappen, Kasse des Jahres und monatlich Fälliges im Konto der Bank, die Spielzeit in "Dein Spiel".
+// Platzhalter, Wortlaut in Meilenstein 17.8.
 function rangHaken(){const n=RAENGE[S.rang+1]; if(!n) return null;
   return [n.ans-S.ansehen<=0, Math.round((n.ha-flaecheBep())*10)/10<=0, n.verm-vermoegen()<=0]}
 function kbRangKnopf(){const H=rangHaken(), auf=FI_AUF.has('wb:rang'), T=RANG_TEXT, n=H?H.filter(Boolean).length:3;
@@ -1216,7 +1198,8 @@ function kbRangBlock(){if(!FI_AUF.has('wb:rang')) return '';
   return `<div class="rgblock" id="rgblock"><div class="rgkopf"><button class="rgbild" data-a="vollbild" data-bild="${bild}" data-titel="${esc(S.name)}, ${lang}" aria-label="${T.bildAria}" style="background-image:url(${bild})"><i aria-hidden="true">⤢</i></button>
     <div><b class="rgname">${lang}</b><span>${esc(S.name)} · ${wbT(T.platz,{p:platz,n:L.length})}${vor?`, ${wbT(T.vor,{name:esc(vor.name)})}`:`, ${T.fuehrst}`}</span></div></div>
     <div class="rgfehlt${!n||H.every(Boolean)?' gruen':''}">${fehlt}</div>${balken}${mehr}
-    <button class="kbmehr" data-a="rangliste">${T.rangliste} <b>›</b></button><button class="leise rgstand" data-a="geldInfo">${T.stand}</button></div>`}
+    ${S.amt?`<div class="rgmehr">${amtSatz()}</div>`:''}<details class="rgleiter"><summary>${wbT(T.leiter,{r:r+1,n:RAENGE.length})}</summary>${rangLeiter()}</details>
+    <button class="kbmehr" data-a="rangliste">${T.rangliste} <b>›</b></button></div>`}
 // Seit 17.3.3.4: Merkt für den Spielführer (e1-06), dass der Spieler seinen Stand gesehen hat, bis 17.3.3 über "Dein Stand", seitdem über den Rang-Knopf.
 const fuGeldGesehen=()=>{if(S.fu&&!S.fu.geld){S.fu.geld=1; save()}};
 // Seit 17.3.3.4: Steckbrief des Gebiets als Info-Panel, der Weg vom Rang-Block (bis 17.3.3 zugeklappt in der Karte "Dein Betrieb").
@@ -1344,16 +1327,21 @@ function bueroErfolge(){
       sym:'🏅',buch:'wettbewerb',z:wbKv('Ehrungen',wein.length)+wbKv('Siegel',`${sz.hab} von ${sz.max}`),
       i:'Medaillen gibt es bei der Landesprämierung, beim Bundeswettbewerb und als Präsident bei der Weltweinschau. Sie bringen Ansehen und machen den Wein wertvoller. Darunter steht, wie viele Siegel du auf dem Siegelbrett gesammelt hast.'})
     +rufFenster()
-    +(S.rang>=R_BOTSCHAFT?sKarte('botschafter','Weinbotschafter',kHin('gruen',`Jeden Januar +${BOTSCHAFT_ANS} Ansehen`),
+    +(bueroSicht('botschafter',S.rang>=R_BOTSCHAFT,R_BOTSCHAFT,'Weinbotschafter')??sKarte('botschafter','Weinbotschafter',kHin('gruen',`Jeden Januar +${BOTSCHAFT_ANS} Ansehen`),
       `<div class="wbklein">Seit dem Rang ${RAENGE[R_BOTSCHAFT].name} bist du Weinbotschafter ${WO[S.region]}. Für deine Reisen bekommst du jeden Januar ${BOTSCHAFT_ANS} Ansehen.</div>`,{
       klein:WO[S.region],bild:'weinbotschafter',sym:'🎗️',buch:'ziel',z:wbKv('Jeden Januar',`+${BOTSCHAFT_ANS} Ansehen`),
-      i:`Seit dem Rang ${RAENGE[R_BOTSCHAFT].name} bist du Weinbotschafter ${WO[S.region]}. Für deine Reisen bekommst du jeden Januar ${BOTSCHAFT_ANS} Ansehen.`}):'')
-    +sKarte('urkunden','Deine Urkunden',kHin(U?'gruen':'grau',U?`${U} ${U===1?'Urkunde':'Urkunden'} an der Wand`:'Noch keine Urkunde'),urkWand(),{sym:'📜',buch:'ziel',z:wbKv('Urkunden',U),
-      i:'Für jeden Aufstieg bekommst du eine Urkunde. Sie hängt hier an der Wand, die erste gibt es mit dem Aufstieg zum zweiten Rang. Darunter hängen die Schilder und Urkunden für deine Spenden im Rathaus.'})
+      i:`Seit dem Rang ${RAENGE[R_BOTSCHAFT].name} bist du Weinbotschafter ${WO[S.region]}. Für deine Reisen bekommst du jeden Januar ${BOTSCHAFT_ANS} Ansehen.`}))
+    +(bueroSicht('urkunden',!einZu('urkunden'),1,'Deine Urkunden')??sKarte('urkunden','Deine Urkunden',kHin(U?'gruen':'grau',U?`${U} ${U===1?'Urkunde':'Urkunden'} an der Wand`:'Noch keine Urkunde'),urkWand(),{sym:'📜',buch:'ziel',z:wbKv('Urkunden',U),
+      i:'Für jeden Aufstieg bekommst du eine Urkunde. Sie hängt hier an der Wand, die erste gibt es mit dem Aufstieg zum zweiten Rang. Darunter hängen die Schilder und Urkunden für deine Spenden im Rathaus.'}))
     +vBrett();   // seit 16.7.3 das Siegelbrett (Entscheidung 4)
 }
 // Seit 16.7.4 (Bauplan 16.7, Entscheidung 2): Büro-Fenster im Kartenbaustein. Nimmt die Angaben wie fenster() (Inhalt, hin, links, kn, i, buch, leer, zu) und baut daraus
 // eine Karte (sKarte): zu o.kopf (sonst o.links als kleine Zeile), auf die Hilfe-Zeilen, der Inhalt und die Knöpfe, o.unter immer sichtbar, das i wird zum Info-Panel.
+// Seit 17.3.6.1 (Bauplan 17.3.6, Annahme 2, Fenster-Plan "Büro"): Sichtbarkeit je Spielstufe nach SICHT. Liefert null (die Karte zeigen, Aufruf mit ??),
+// '' (ausblenden) oder die graue Karte mit Schloss und "Ab dem Rang …" (wbGrauKopf), r ist der Rang, mit dem das Fenster frei wird.
+function bueroSicht(id,frei,r,titel){const sv=sicht(id,frei); if(sv==='da') return null; if(sv==='aus') return '';
+  ST_PANEL[id]={titel,z:'',k:'',t:wbT(WB_TEXT.gesperrt,{rang:rangN(r)})+'.',buch:'ziel',sym:'🔒'};
+  return wbKarte(id,titel,'',wbGrauKopf(r),'',{iId:id,iName:titel,gesperrt:1,kl:'skarte'})}
 function bKarte(id,titel,inhalt,o={}){
   if(o.zu) return '';
   const kern=Array.isArray(inhalt)?(inhalt.length?`<div class="fzl">${inhalt.join('')}</div>`:`<div class="fleer">${o.leer||'Gerade gibt es hier nichts zu tun.'}</div>`):(inhalt||'');
@@ -1365,7 +1353,7 @@ function bKarte(id,titel,inhalt,o={}){
 function bueroWissen(){
   return bKarte('anleitung','Spielanleitung',`<div class="wbklein">„Aufschlagen“ öffnet das Buch vorn, „Mehr im Buch“ in den Info-Panels schlägt das passende Kapitel auf.</div>`,{sym:'📖',
       kopf:`<div class="wbunter">Alles zum Nachschlagen in ${buchKap().length} kurzen Kapiteln, von der Bedienung bis zum Spielführer.</div>`,unter:kKn(pk('buch','Aufschlagen','')),
-      i:'Das Büro öffnet mit vier Kacheln, ein Tipp öffnet den Bereich, oben wechselst du zwischen ihnen, die Zunge Büro bringt dich zu den Kacheln zurück. <b>Erfolge:</b> dein Rang mit dem Platz in der Rangliste, Ehrungen, Ruf des Hauses, Urkunden und das Siegelbrett. <b>Wissen:</b> Spielanleitung und Weinlexikon. <b>Familie:</b> Mein Weingut, Chronik und Bestenliste. <b>Einstellungen:</b> Ton, Spielführer, dein Spiel mit den Spielständen und deine Idee. Das kleine i erklärt jede Karte kurz, „Mehr im Buch“ schlägt das passende Kapitel auf.'})
+      i:'Das Büro öffnet mit vier Kacheln, ein Tipp öffnet den Bereich, oben wechselst du zwischen ihnen, die Zunge Büro bringt dich zu den Kacheln zurück. <b>Erfolge:</b> die Rangliste, Ehrungen, Ruf des Hauses, Urkunden und das Siegelbrett. <b>Wissen:</b> Spielanleitung und Weinlexikon. <b>Familie:</b> Mein Weingut, Chronik und Bestenliste. <b>Einstellungen:</b> Ton, Spielführer, dein Spiel mit den Spielständen und deine Idee. Das kleine i erklärt jede Karte kurz, „Mehr im Buch“ schlägt das passende Kapitel auf.'})
     +vLexikon();
 }
 // Seit 16.7.4 (Bauplan 16.7, Entscheidungen 6 und 8): Einstellungen als Karten in der Reihenfolge Ton, Spielführer, Dein Spiel, Deine Idee, darunter die Fußnote zu den Bildern.
@@ -1376,9 +1364,11 @@ function bueroEinst(){
     +fuFenster()
     +bKarte('spiel','Dein Spiel',`<div class="kv"><span>Speicherplatz</span><span>Spielstand ${SLOT+1}</span></div><div class="kv"><span>Schwierigkeit</span><span>${DIFF[S.schwer].name}</span></div><div class="wbklein">${DIFF[S.schwer].kurz}</div>`
       // Seit 8.5.1: Knopf "Spiel laden" statt "Spielstände", die Erklärung steht sichtbar beim passenden Knopf.
-      +`<div class="fzl">${fz('Spiel laden','Hier lädst du einen anderen oder älteren Spielstand oder sicherst ihn als Datei.','',pk('menue','Spiel laden','',{sec:1}))}${fz('Neues Spiel','Löscht diesen Spielstand und fängt von vorn an.','',pk('neuFrage','Neues Spiel','',{sec:1}))}</div>`,{sym:'💾',buch:'bedienung',
-      kopf:`<div class="wbunter">Spielstand ${SLOT+1} · ${DIFF[S.schwer].name}</div>`,z:wbKv('Speicherplatz',`Spielstand ${SLOT+1}`)+wbKv('Schwierigkeit',DIFF[S.schwer].name),
-      i:'Gespeichert wird von selbst nach jedem Monat.'})
+      +`<div class="fzl">${fz('Spiel laden','Hier lädst du einen anderen oder älteren Spielstand oder sicherst ihn als Datei.','',pk('menue','Spiel laden','',{sec:1}))}${fz('Neues Spiel','Löscht diesen Spielstand und fängt von vorn an.','',pk('neuFrage','Neues Spiel','',{sec:1}))}</div>`
+      // Seit 17.3.6.1 (Maik 01.12.2026, Entscheidung 6): die Spielzeit aus "Dein Stand" (zeitStand), gesamt, je Spieljahr und bis zu jedem Rang.
+      +zeitStand(),{sym:'💾',buch:'bedienung',
+      kopf:`<div class="wbunter">Spielstand ${SLOT+1} · ${DIFF[S.schwer].name}</div>`,z:wbKv('Speicherplatz',`Spielstand ${SLOT+1}`)+wbKv('Schwierigkeit',DIFF[S.schwer].name)+(S.zeit!=null?wbKv('Spielzeit',zeitTxt(S.zeit)):''),
+      i:'Gespeichert wird von selbst nach jedem Monat. Darunter steht, wie lange du schon spielst, auch je Spieljahr und bis zu jedem Rang.'})
     // Seit 11.0 (Idee A, Maik 19.11.2026): Ideen der Spieler gehen als Text über WhatsApp oder "Teilen" raus, ohne Nummer oder Adresse im Code.
     +bKarte('idee','💡 Deine Idee','<div class="wbklein">Schreib oder sprich deine Idee ins Textfeld, danach schickst du sie über WhatsApp oder „Teilen“ weiter.</div>',{sym:'💡',buch:'buero',
       kopf:'<div class="wbunter">Dir fehlt etwas im Spiel, oder etwas stört dich? Sag es uns.</div>',unter:kKn(pk('idee','Ich gebe meine Idee weiter',''),pk('ausblick','Was geplant ist','',{sec:1})),
@@ -2091,6 +2081,7 @@ function vStadt(){
   // Spielraum bis zur Mahnung als Balken, Knöpfe kredit und tilgen wie bisher. Die zweistufige Auswahl der Laufzeit baut 16.8. Platzhalter, Wortlaut in Meilenstein 17.
   if(SUB==='bank'){
     const T=WB_TEXT.stadt, B=T.bank, k=S.kredit, K=kosten(), ab=S.bericht&&S.bericht.k, kv=(a,x)=>x?`<div class="kv"><span>${a}</span><span>${eur(x)}</span></div>`:'';
+    const kvF=(a,x,c)=>`<div class="kv"><span>${a}</span><span class="${c||''}">${x}</span></div>`;
     const luft=rahmen()-(schulden()-erbRest()), stund=S.stundBis!=null&&monatNr()<S.stundBis;
     const hw=S.mahnung?['rot',wbT(B.mahnung,{n:S.mahnung})]:S.geld<0?['rot',B.minus]:['gruen',B.plus];
     const bal=kBal(B.spielraum,rahmen()?Math.max(0,Math.min(100,luft/rahmen()*100)):0,luft<0?'rot':'',luft<0?wbT(B.ueber,{x:eur(-luft)}):wbT(B.frei,{x:eur(luft),r:eur(rahmen())}));
@@ -2099,15 +2090,18 @@ function vStadt(){
       <div class="kv"><span>Kreditrahmen</span><span>${eur(rahmen())}</span></div>
       <div class="kv"><span>Schulden gesamt</span><span class="${schulden()>rahmen()?'rot':''}">${eur(schulden())}</span></div>
       ${luft<0?`<div class="kv"><span>Über dem Rahmen</span><span class="rot">${eur(-luft)}</span></div>`:`<div class="kv"><span>Bis zur Mahnung</span><span>${eur(luft)}</span></div>`}
-      <div class="kv"><span>${WB_TEXT.betrieb.kosten}</span><span>${eur(K.basis+K.loehne+K.tilgung+K.zins)}</span></div>
       ${S.mahnung?`<div class="rot" style="font-size:14px;margin-top:4px">⚠️ ${S.mahnung}. Mahnung in Folge. Beim dritten Mal kommt der Gerichtsvollzieher.</div>`:''}
       ${stund?`<div style="font-size:14px;margin-top:4px">🕊️ Die Bank stundet noch ${S.stundBis-monatNr()} Monate, so lange mahnt sie nicht.</div>`:''}
       ${ab?`<h4 class="gk">Zum letzten Monatswechsel abgebucht</h4>
       ${kv('Betriebskosten',ab.basis)}${kv('Löhne',ab.loehne)}${kv('Kreditrate',ab.rate)}${kv('Überziehungszinsen',ab.ueberz)}${kv('Steuer auf den Jahresgewinn',ab.steuer)}
-      <div class="kv"><span><b>Zusammen</b></span><span>${eur(ab.basis+ab.loehne+ab.rate+ab.ueberz+ab.steuer)}</span></div>`:''}`,{
+      <div class="kv"><span><b>Zusammen</b></span><span>${eur(ab.basis+ab.loehne+ab.rate+ab.ueberz+ab.steuer)}</span></div>`:''}`
+      // Seit 17.3.6.1 (Maik 01.12.2026, Entscheidung 6): aus "Dein Stand" die Kasse des Jahres und was jeden Monat fällig ist (bis dahin die eine Zeile "Kosten im Monat").
+      // Die Restschuld steht nur in der Karte Kredit darunter (eine Funktion an einer Stelle). Platzhalter, Wortlaut in Meilenstein 17.8.
+      +`<h4 class="gk">${B.jahr}</h4>${kvF('📈 '+B.ein,eur(S.jahrEin),'gruen')}${kvF('📉 '+B.aus,eur(S.jahrAus),'rot')}${kvF('⚖️ '+B.erg,eur(S.jahrEin-S.jahrAus),S.jahrEin>=S.jahrAus?'gruen':'rot')}
+      <h4 class="gk">${B.faellig}</h4>${kvF(B.loehne,eur(K.loehne))}${kvF(B.fest,eur(K.basis))}${k?kvF(B.zins,eur(K.zins))+kvF(B.tilg,eur(K.tilgung)):''}${kvF('<b>'+B.zus+'</b>',eur(K.basis+K.loehne+K.zins+K.tilgung))}`,{
       z:wbKv('Kontostand',eur(S.geld),S.geld<0?'rot':'')+wbKv('Schulden gesamt',eur(schulden()))+wbKv(luft<0?'Über dem Rahmen':'Bis zur Mahnung',eur(Math.abs(luft)),luft<0?'rot':''),
-      k:ab?wbKv('Zuletzt abgebucht',eur(ab.basis+ab.loehne+ab.rate+ab.ueberz+ab.steuer)):'',
-      i:'Hier siehst du Kontostand, Kreditrahmen und was zuletzt abgebucht wurde. Der Kreditrahmen wächst mit deinem Rang. Minus auf dem Konto und Kredit zählen zusammen als Schulden. Der Spielraum zeigt, wie viel bis zum Kreditrahmen noch frei ist. Liegst du beim Monatswechsel darüber, mahnt die Bank, das kostet 6 Ansehen. Beim dritten Mal in Folge kommt der Gerichtsvollzieher.'});
+      k:wbKv(B.faellig,eur(K.basis+K.loehne+K.zins+K.tilgung))+(ab?wbKv('Zuletzt abgebucht',eur(ab.basis+ab.loehne+ab.rate+ab.ueberz+ab.steuer)):''),
+      i:'Hier siehst du Kontostand, Kreditrahmen und was zuletzt abgebucht wurde. Der Kreditrahmen wächst mit deinem Rang. Minus auf dem Konto und Kredit zählen zusammen als Schulden. Der Spielraum zeigt, wie viel bis zum Kreditrahmen noch frei ist. Liegst du beim Monatswechsel darüber, mahnt die Bank, das kostet 6 Ansehen. Beim dritten Mal in Folge kommt der Gerichtsvollzieher. Darunter stehen Einnahmen und Ausgaben dieses Jahres und was jeden Monat von selbst abgebucht wird.'});
     const krI='Einen Kredit gibt es ab 5.000 €, Laufzeit 12 bis 48 Monate, 6 % Zinsen im Jahr auf die Restschuld. Die Rate wird jeden Monat von selbst abgebucht. Vorzeitig ablösen geht jederzeit, ohne Gebühr.';
     h+=k?sKarte('kredit',B.deinKredit,kHin('gelb',wbT(B.rest,{x:eur(k.rest)}))+bal,
       `<div class="kv"><span>Restschuld</span><span>${eur(k.rest)}</span></div>
@@ -2729,18 +2723,7 @@ const AKT={
   // Leiste mit Gesichtern: zeigt nur die Tipps dieses Sprechers, beim neuesten.
   fuFilter(d){FU_FILTER=d.id; FU_POS=fuListe().length-1; fuBlase(); fuKopfStell()},
   fuBuch(d){BUCH=d.id||''; buchZeig()},
-  // Seit 8.0.1 "Dein Stand" statt "Deine Kasse": Kasse, Bis zum nächsten Rang (alle drei Bedingungen mit Balken wie in vRang) und die Rangleiter.
-  geldInfo(){fuGeldGesehen(); const K=kosten(), k=S.kredit, kv=(a,x,c)=>`<div class="kv"><span>${a}</span><span class="${c||''}">${x}</span></div>`, n=RAENGE[S.rang+1];
-    let ziel='';
-    if(n){const v=vermoegen(), bep=flaecheBep(), w=(ist,soll)=>clamp(ist/soll*100,0,100), bar=(ist,soll)=>`<div class="bar ${ist>=soll?'':'g'}"><i style="width:${w(ist,soll)}%"></i></div>`;
-      ziel=`<h4 class="gs">🎯 Bis zum nächsten Rang</h4>${kv('⭐ Ansehen',`${num(S.ansehen)} von ${num(n.ans)}`)}${bar(S.ansehen,n.ans)}${kv('🌱 Bepflanzt',`${bep.toLocaleString('de-DE')} von ${n.ha} ha`)}<div class="bar fl ${bep>=n.ha?'':'g'}"><i class="hell" style="width:${w(S.ha,n.ha)}%"></i><i style="width:${w(bep,n.ha)}%"></i></div>${kv('💰 Vermögen',vonGeld(v,n.verm))}${bar(v,n.verm)}`}
-    // Seit 10.0: Am Ziel steht hier die Stimmung im Verband mit der nächsten Wahl.
-    // Seit 12.7: Das Ansehen steht nicht mehr in der Statusleiste, deshalb hier auch auf dem höchsten Rang.
-    if(!n) ziel=`<h4 class="gs">🏆 Am Ziel</h4>${kv('⭐ Ansehen',num(S.ansehen))}`;
-    if(!n&&S.amt) ziel+=`<h4 class="gs">🗳️ Weinbauverband</h4>${kv('Stimmung im Verband',`${stimmZ()} von 100`)}${amtBalken()}<div class="mut" style="margin-bottom:8px">${amtSatz()}</div>`;
-    openSheet(`<h3>📋 Dein Stand</h3><h4 class="gs">💶 Kasse</h4>${kv('🏦 Kontostand',eur(S.geld),S.geld<0?'rot':'')}<h4 class="gk">Dieses Jahr bisher</h4>${kv('📈 Einnahmen',eur(S.jahrEin),'gruen')}${kv('📉 Ausgaben',eur(S.jahrAus),'rot')}${kv('⚖️ Ergebnis',eur(S.jahrEin-S.jahrAus),S.jahrEin>=S.jahrAus?'gruen':'rot')}
-    <h4 class="gk">Jeden Monat fällig</h4>${kv('Löhne',eur(K.loehne))}${kv('Feste Kosten',eur(K.basis))}${k?kv('Zinsen',eur(K.zins))+kv('Tilgung',eur(K.tilgung))+kv('Kredit offen',eur(k.rest)):''}${kv('Zusammen',eur(K.basis+K.loehne+K.zins+K.tilgung))}${ziel}${rangLeiter()}${zeitStand()}
-    ${mib('geld')}<div class="btns"><button class="sec" data-a="close">Okay</button><button data-a="zurBank">🏦 Zur Bank</button></div>`)},
+  // Seit 17.3.6.1 (Maik 01.12.2026, Entscheidung 6) ist "Dein Stand" (geldInfo, seit 8.0.1) aufgeteilt auf Bank, Rang-Block und Einstellungen, das Fenster und zurBank entfallen.
   // Version 7.6: Wetter oben links als Blatt.
   // Seit 17.3.2.5 (Annahme 7): Tipp aufs Rang-Schild der Kopfzeile führt aufs Klemmbrett, seit 17.3.3.4 klappt es dort den Rang-Block auf.
   // Erst den Ort wechseln (render schließt dabei alle Karten und spielt den Ton des Klemmbretts), dann die Karte öffnen, wie bueroKarte.
@@ -2750,7 +2733,6 @@ const AKT={
   gebietSb(){openSheet(gebietPanel())},
   wetterInfo(){fx('menue'); const kv=(a,x)=>`<div class="kv"><span>${a}</span><span>${x}</span></div>`;
     openSheet(`<h3>🌤️ Wetter</h3>${kv('Gebiet',R().name)}${kv('Heute, '+MON[S.monat],wetterText())}${kv('Vorhersage '+MON[(S.monat+1)%12],progText())}<p class="mut" style="margin:10px 0 0">Die Vorhersage stimmt meistens, aber nicht immer.</p><div class="btns"><button class="sec" data-a="close">Okay</button></div>`)},
-  zurBank(){closeSheet();geh('stadt','bank');render();window.scrollTo(0,0)},
   fi(d,e){const f=e.target.closest('.fen'), b=f.querySelector('.fi'), x=f.querySelector('.finfo'), auf=x.hidden; x.hidden=!auf; b.classList.toggle('an',auf); b.setAttribute('aria-expanded',auf); if(auf) FI_AUF.add(d.id); else FI_AUF.delete(d.id)},
   // Zugeklappter Teil eines Fensters (Steckbrief im Weinberg): auf und zu ohne neues Zeichnen, offen bleibt er bis zum Ortswechsel.
   klapp(d,e){const b=e.target.closest('button'), x=b.closest('.fen').querySelector('.fklapp'), auf=x.hidden; x.hidden=!auf; b.textContent=auf?d.auf:d.zu; if(auf) FI_AUF.add(d.id+'+'); else FI_AUF.delete(d.id+'+')},

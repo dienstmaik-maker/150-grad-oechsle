@@ -1822,7 +1822,8 @@ const WB_TEXT={
       passt1:'Ein Wein passt ins Regal', passtN:'{n} Weine passen ins Regal', keinReif:'Kein verkaufsreifer Wein', imRegal:'{n} Flaschen im Regal', leer:'Das Regal ist leer',
       passend:'Passende Weine', offen:'Weinhandlungen mit Platz', kann:'Weine fürs Regal', flaschen:'Flaschen im Regal', bis:'Verkauft im Monat bis'},
     bank:{plus:'Konto im Plus', minus:'Konto im Minus', mahnung:'{n}. Mahnung', stand:'auf dem Konto', spielraum:'Spielraum', frei:'{x} frei von {r}', ueber:'{x} über dem Rahmen',
-      deinKredit:'Dein Kredit', rest:'Restschuld {x}', moeglich:'Möglich bis {x}'},
+      deinKredit:'Dein Kredit', rest:'Restschuld {x}', moeglich:'Möglich bis {x}',
+      jahr:'Dieses Jahr bisher', ein:'Einnahmen', aus:'Ausgaben', erg:'Ergebnis', faellig:'Jeden Monat fällig', loehne:'Löhne', fest:'Feste Kosten', zins:'Zinsen', tilg:'Tilgung', zus:'Zusammen'},   // seit 17.3.6.1 aus "Dein Stand"
     amt:{loehne:'Ihre Löhne', angestellt:'angestellt', reicht:'Ernteleistung reicht', leistung:'Ernteleistung', genug:'Genug Kellerleute', gebraucht:'Gebraucht',
       koepfe:'Köpfe', imDienst:'{n} von {m} im Dienst', hoechste:'Höchste Stufe erreicht',
       // Seit 17.3.4.3 (Fenster-Plan, Arbeitsamt, Soll für Nr. 1 und 2): Titel ist die Stufe wie im Ort Leute (leuteTitel), darunter wofür. Platzhalter, Wortlaut 17.8.
@@ -1919,7 +1920,7 @@ const WB_TEXT={
 const RANG_TEXT={knopfAria:'Dein Rang {rang}, {n} von 3 Zielen erfüllt, auf- oder zuklappen', knopfAriaTop:'Dein Rang {rang}, auf- oder zuklappen', bildAria:'Hof-Bild groß ansehen',
   platz:'Platz {p} von {n}', vor:'vor dir {name}', fuehrst:'du führst', top:'Höchster Rang erreicht', alles:'Alles erfüllt, {ziel} kommt mit dem nächsten Monat',
   fehlt:'Bis {ziel} fehlen: {was}', ans:'Ansehen', haBep:'Hektar bepflanzt', bAns:'⭐ Ansehen', bFl:'🌱 Fläche', bVerm:'💰 Vermögen', bStimm:'🗳️ Stimmung',
-  flaeche:'Gekauft {ha} Hektar: {lagen}', frei:'Platz für {n} Reben frei', gebiet:'Anbaugebiet {name}, zum Steckbrief', rangliste:'Rangliste', stand:'Kasse, Rangleiter und Spielzeit'};
+  flaeche:'Gekauft {ha} Hektar: {lagen}', frei:'Platz für {n} Reben frei', gebiet:'Anbaugebiet {name}, zum Steckbrief', rangliste:'Rangliste', leiter:'🪜 Rangleiter, Rang {r} von {n}'};   // seit 17.3.6.1 leiter statt stand (Dein Stand entfällt)
 const KB_TEXT={lage:'Lage', aufstieg:'Aufstieg:', aufgestiegen:'Aufgestiegen zum Rang {rang}', gelesen:'gelesen', keine:'keine Trauben', markt:'Markt {lage}:',
   gut:'gut', normal:'normal', schwach:'schwach', preise:'Weinpreise {p}', budget:'Budget des Großhandels: noch {r} von {f} zum vollen Preis', bote:'Winzerbote lesen',
   fuehrer:'{name} hat einen Tipp für dich'};

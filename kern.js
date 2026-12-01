@@ -3123,11 +3123,12 @@ function vBuero(){
 // dann Mein Weingut, Chronik und Bestenliste als Karten. Platzhalter, Wortlaut in Meilenstein 17.
 function bueroFamilie(){
   const L=bestenZeilen(), tafel=`<section class="ntafel" aria-label="Namenstafel: ${esc(S.name)}"><i></i></section>`;
-  if(!famFrei()) return tafel+namenFenster();   // seit 16.9.6 (Fund 1): auf Rang 0 ohne Namen nur Tafel und "Deine Namen"
+  if(!famFrei()) return tafel+namenFenster()+(bueroSicht('meingut',false,1,'Mein Weingut')??'')+(bueroSicht('chronik',false,1,'Generationen-Chronik')??'');   // seit 16.9.6 (Fund 1): auf Rang 0 ohne Namen nur Tafel und "Deine Namen"
+  // seit 17.3.6.1 (Annahme 2): in Gesellenjahren und Meisterprüfung darunter Mein Weingut und Chronik grau mit Schloss (SICHT)
   return tafel
     +namenFenster()
-    +wgFenster()
-    +chronikHtml()
+    +(bueroSicht('meingut',!einZu('meingut'),1,'Mein Weingut')??wgFenster())   // seit 17.3.6.1 nach SICHT (Annahme 2)
+    +(bueroSicht('chronik',!einZu('chronik'),1,'Generationen-Chronik')??chronikHtml())
     +bKarte('besten','Bestenliste',L.length?L.map(bestenZeile).join(''):[],{sym:'🏆',
       kopf:`<div class="wbunter">${L.length?`${L.length} ${L.length===1?'Partie':'Partien'}, vorn ${esc(L[0].name)}`:'Noch leer'}</div>`,leer:'Noch leer.',buch:'ende',i:BESTEN_I});
 }
