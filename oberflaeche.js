@@ -1499,7 +1499,6 @@ function wbFeldI(id){const wm=`Dein ${MGR_BEREICHE.weingut.name}`, mr=aufgabeAkt
 const wbKv=(k,v,kl)=>`<div class="kv"><span>${k}</span><span${kl?` class="${kl}"`:''}>${v}</span></div>`;
 function wbAbschnitt(sym,titel,inhalt){return inhalt?`<section class="iab"><div class="isym">${sym}</div><div><h4>${titel}</h4>${inhalt}</div></section>`:''}
 function wbPanel(iId){
-  if(iId==='duengung') return wbPanelBoden();
   if(iId==='betrieb') return wbPanelBetrieb();   // seit 16.4.2
   if(iId==='leute') return wbPanelLeute();   // seit 16.4.4
   if(/^masch_/.test(iId)) return wbPanelMasch(iId.slice(6));   // seit 16.4.6
@@ -1544,53 +1543,13 @@ function wbFormVergleich(id){const fm=formVon(id), F=FORMEN[fm];
 // Tipps zum Boden, wörtlich aus dem Info-Panel der Karte "Boden und Düngung" (bis 17.3.2, wbPanelBoden).
 const wbBodenTipp=()=>`Jeder Weinberg hat seinen eigenen Boden. Er verliert jeden Monat ${BODEN_MONAT} Punkte, in einem Regenmonat ${BODEN_REGEN}, und mit jeder Lese 4. Einmal Düngen bringt ${DUENG_PLUS}, mit dem Düngerstreuer ${STREU_PLUS} und ${Math.round(STREU_RABATT*100)} % billiger, höchstens ${DUENG_MAX} Mal im Jahr je Weinberg, bezahlt nach seinen Hektar. Ein guter Boden bringt mehr Trauben, bessere Weine und weniger tote Reben: Je besser der Bodenschnitt des Jahres, desto weniger Reben gehen zum Jahreswechsel ein. Deinen Chef-Weinberg düngst du selbst auf seiner Karte, die Weinberge auf Automatik düngen deine Erntehelfer, sobald der Boden auf ${HELFER_DUENG} % fällt, im August schon unter 90 %.`;
 const wbPanelRahmen=(titel,inhalt)=>`<div class="ipanel"><i class="igriff"></i><h3 class="iband">${wbT(WB_TEXT.panel,{titel:esc(titel)})}</h3>${inhalt}<p class="iwisch">${WB_TEXT.wisch}</p><div class="btns"><button class="sec" data-a="close">Zurück</button></div></div>`;
-// Seit 16.1.5 (Entscheidungen 10 und 19, Timos Bilder 18 bis 21): Karte "Boden und Düngung" ganz oben, eine Übersicht je Weinberg. Das Bild wechselt mit der
-// Jahreszeit (Dezember bis Februar Winter, März bis Mai Frühling, Juni bis August Sommer, sonst Herbst). Kein Düngen-Knopf mehr, gedüngt wird auf der Sorten-Karte.
-// Vorläufig dazu Fläche, Platz und Leute aus dem alten Fenster Übersicht, sie ziehen mit der Etappe Betrieb um. Wetter und Vorhersage stehen hier nicht mehr.
-// Boden und Düngen erscheinen erst, wenn das Fenster Düngung bisher frei gewesen wäre (einZu, ruhiger Einstieg). Platzhalter, Wortlaut in Meilenstein 17.
+// Jahreszeit je Monat für die Bilder des einfachen Hangs (bis 17.3.2 das Bild der Karte "Boden und Düngung"): Dezember bis Februar Winter, März bis Mai Frühling,
+// Juni bis August Sommer, sonst Herbst. wbZd ist der Zuwachs beim Düngen je nachdem, wer düngt.
+// Seit 17.3.3.2 (Bauplan 17.3.3, Maik 26.11.2026, Weinbergkarte A): Die Karte "Boden und Düngung" (wbBodenKarte, Info-Panel wbPanelBoden, ⓘ 'duengung') entfällt.
+// Dünger und Boden stehen in jeder Weinbergkarte, die Werte je Weinberg und die Tipps in ihrem Info-Panel, die roten Zeilen zu Erntehelfern und Ernteleistung
+// auf dem Klemmbrett (aufgaben) und auf den Weinbergkarten, Regen und Rebenmarkt auf den Weinbergkarten, die Fläche beim Rang (17.3.3.4).
 const WB_JZ=['winter','winter','fruehling','fruehling','fruehling','sommer','sommer','sommer','herbst','herbst','herbst','winter'];
 const wbZd=id=>zuwachsVon(helferDuengt(id)?'helfer':'chef',1);
-function wbBodenKarte(){
-  const T=WB_TEXT.boden, H=WB_TEXT.hin, DW=weinberge().filter(id=>S.felder[id].reben>0), an=!einZu('duengung'), fp=frostPlus(), WM=`${MGR_BEREICHE.weingut.sym} Dein ${MGR_BEREICHE.weingut.name}`;
-  const ges=S.ha*HA_REBEN, bep=rebenGesamt(), ant=ges?bep/ges*100:0, lf=leuteFehlen().helfer, knapp=leseFaktor()<1, wer=leuteStName('helfer',leuteSt('helfer'));
-  const schnitt=DW.length?Math.round(DW.reduce((a,id)=>a+S.felder[id].boden,0)/DW.length):null, chef=chefWeinberge()[0];
-  const DN=an?DW.filter(id=>!helferDuengt(id)&&duengOffen(id)&&wbDuengNoetig(id)):[], noetig=DN.length>0;
-  const hw=lf?['rot',H.leute]:knapp&&feldHaengt().length&&S.monat>=7?['rot',H.leistung]:noetig?[DN.some(wbDuengRot)?'rot':'gelb',H.duengen]:['gruen',H.fertig];
-  let kopf=`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`;
-  kopf+=an&&DW.length?`<div class="wbal"><b>${T.schnitt}</b>${wbBalken(schnitt,DW.some(wbDuengRot)?'rot':'')}</div><div class="wbunter"><b class="zahl">${schnitt} %</b> · ${bodenText(schnitt)}</div>`
-    :`<div class="wbunter">${rbn(bep)} von ${rbn(ges)} Reben bepflanzt</div>`;
-  // Seit 17.3.2.3 (Grundmuster: zu nur Hinweis und ein Hauptwert): die Zeile, wer düngt, steht oben im aufgeklappten Teil.
-  const chefZ=DW.length?`<div class="wbunter">${T.chef}: ${!helferKann(1)?T.chefKeiner:chef?dot(chef)+esc(SORTEN[chef].name):T.chefAuto}</div>`:'';
-  const I=[], so_=(x,kl)=>I.push(wbInfo(x,'',kl));
-  if(lf) so_(`Es fehlen ${lf} Erntehelfer, ohne sie geht es nicht in den nächsten Monat. Einstellen im Arbeitsamt.`,'rot');
-  if(knapp) so_(`Bei der Lese bleiben ${100-Math.round(leseFaktor()*100)} % hängen, die Ernteleistung reicht nicht.`,'rot');
-  if(an&&S.nass!=null) so_(`🌧️ Der Regen im ${MON[S.nass]} hat den Boden ausgewaschen.`,'rot');
-  if(an&&DW.some(helferDuengt)) I.push(wbInfo(wbT(WB_TEXT.helferDuengen,{wer}),'leute'));
-  if(aufgabeAktiv('helfer')) I.push(wbInfo(`${WM} stellt fehlende Erntehelfer beim Weiterblättern ein.`,'mgr'));
-  if(an&&bonusMasch('duenger')) so_(`🚜 Mit dem Düngerstreuer: ${STREU_PLUS} statt ${DUENG_PLUS} Punkte Boden und ${Math.round(STREU_RABATT*100)} % billiger.`);
-  if(S.monat<=2) so_(`🌱 Rebenmarkt: ${rebenMarktText()}.`);
-  // Je Weinberg: Boden mit Stufe und Punkten, Zustand, gedüngt X von 3, wer düngt, erwartetes Rebensterben (Entscheidung 10).
-  const reihe=id=>{const f=S.felder[id], v=verlustSpanne(bodenSchnitt(id)), lg=lageVon(id), st=wbBoden(id);
-    return `<div class="wbreihe"><div class="wbkv"><b>${dot(id)}${esc(SORTEN[id].name)}</b><span>${BODEN_STUFEN[st]}, ${epT(wbBodenP(id))} von ${BODEN_MAX} Punkten</span></div>${wbBalken(f.boden,wbDuengRot(id)?'rot':'')}
-      <div class="wbunter"><b class="zahl">${f.boden} %</b>, ${bodenText(f.boden)}. <span class="${bodenSchnitt(id)<BODEN_GUT?'rot':''}">${wbT(T.jahr,{n:bodenSchnitt(id)})}</span>, ${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}.
-      ${helferDuengt(id)?`${EINSATZ_TEXT.auto}: ${wer}, ${Math.round(wbZd(id)*100)}\u00a0% Zuwachs`:`${EINSATZ_TEXT.chef}: du selbst`}${istSL(id)?'':`, ${wbT(T.gutJahr,{n:epT(BODEN_PUNKTE[lg]*wbZd(id))})}`}.
-      ${wbT(T.sterben,{von:v[1]+fp,bis:v[2]+fp})}.</div></div>`};
-  // Seit 16.4.3 (Annahme 4.2): Fläche, Bepflanzt, Platz frei und Lagen stehen in der Karte "Dein Betrieb", Leute und Ernteleistung in "Deine Leute".
-  // Die roten Zeilen zu fehlenden Erntehelfern und zur Ernteleistung bleiben hier, weil sie das Weiterblättern sperren beziehungsweise die Lese betreffen.
-  const auf=chefZ+I.join('')+(an&&DW.length?DW.map(reihe).join(''):'');
-  return wbKarte('boden',T.titel,wbT(T.klein,{ha:String(S.ha).replace('.',',')}),kopf,auf,{bild:'jz-'+WB_JZ[S.monat],bildArt:'webp',iId:'duengung',iName:T.titel});
-}
-// Info-Panel der Karte: Zustand mit den Lagen, Kosten des Düngens je Weinberg, Tipps aus den i-Texten der alten Fenster Düngung und Übersicht.
-function wbPanelBoden(){
-  const DW=weinberge().filter(id=>S.felder[id].reben>0), BT=lagenBelegung().T;
-  const z=LAGE_REIHE.filter(lg=>hangHa(lg)>0||lageBodenP(lg)>0).map(lg=>{const st=lageBoden(lg); return wbKv(`${LAGEN[lg].sym} ${LAGEN[lg].kurz}`,`${BODEN_STUFEN[st]}, ${epT(lageBodenP(lg))} von ${BODEN_MAX} Punkten${st<BODEN_STUFEN.length-1?`, ab ${BODEN_SCHWELLE[st+1]} Punkten ${BODEN_STUFEN[st+1]}`:''}${BT[lg]>0?'':', ohne Reben, sammelt nichts'}`)}).join('')
-    +`<p class="mut" style="margin:6px 0 0">Ein Jahresschnitt ab ${BODEN_GUT} % zählt als gutes Bodenjahr. Punkte sammelt nur bepflanztes Land, neu bepflanztes Land verdünnt sie.</p>`;
-  const k=DW.map(id=>wbKv(`Düngen: ${esc(SORTEN[id].name)}`,`${eur(duengKosten(id))}, ${helferDuengt(id)?EINSATZ_TEXT.auto:EINSATZ_TEXT.chef}`)).join('')
-    +(bonusMasch('duenger')?wbKv('Düngerstreuer',`${STREU_PLUS} statt ${DUENG_PLUS} Punkte, ${Math.round(STREU_RABATT*100)} % billiger`):'');
-  const tipp=`<p style="margin:0 0 6px">Jeder Weinberg hat seinen eigenen Boden. Er verliert jeden Monat ${BODEN_MONAT} Punkte, in einem Regenmonat ${BODEN_REGEN}, und mit jeder Lese 4. Einmal Düngen bringt ${DUENG_PLUS}, mit dem Düngerstreuer ${STREU_PLUS} und ${Math.round(STREU_RABATT*100)} % billiger, höchstens ${DUENG_MAX} Mal im Jahr je Weinberg, bezahlt nach seinen Hektar. Ein guter Boden bringt mehr Trauben, bessere Weine und weniger tote Reben: Je besser der Bodenschnitt des Jahres, desto weniger Reben gehen zum Jahreswechsel ein. Deinen Chef-Weinberg düngst du selbst auf seiner Karte, die Weinberge auf Automatik düngen deine Erntehelfer, sobald der Boden auf ${HELFER_DUENG} % fällt, im August schon unter 90 %.</p>`
-    +`<p style="margin:0 0 6px">Für den Aufstieg zählt nur die bepflanzte Fläche. ${helferRegel()}, fehlt einer, geht es nicht in den nächsten Monat. Die Ernteleistung zählt bei der Lese: Reicht sie nicht für alle Reben, bleibt ein Teil der Trauben hängen. Leute stellst du im Arbeitsamt ein, Maschinen kaufst du im Betrieb.</p>${mib('berg')}`;   // seit 16.4.3 im Betrieb statt unter „Maschinen“
-  return wbPanelRahmen(WB_TEXT.boden.titel,wbAbschnitt('<img src="bilder/sym-bodenstufe.webp" alt="">',WB_TEXT.zustand,einZu('duengung')?'':z)+wbAbschnitt('<img src="bilder/sym-duenger.webp" alt="">',WB_TEXT.kosten,einZu('duengung')?'':k)+wbAbschnitt('💡',WB_TEXT.tipps,tipp));
-}
 // Weinberg (seit 7.4 auf dem Fenster-Baustein): je Sorte ein Fenster (seit 4.4 oben), dann Düngung und Übersicht, darunter zugeklappt der Steckbrief des Gebiets.
 // Sorten, die der Rang noch sperrt, sind seit 10.6 ausgeblendet (bis 10.5 zugeklappt mit Schloss unten). Lese-Hinweise und rote Warnungen bleiben sichtbar, die Erklärungen stehen im i.
 function vBerg(){
@@ -1605,7 +1564,11 @@ function vBerg(){
     const titel=S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz):dot(id)+so.name, klein=S.rollen?dot(id)+so.name:lg;
     if(einZu('feld_'+id)) continue;
     // Seit 16.1 (Entscheidung 2): Gesperrte Sorten stehen wieder da, zugeklappt, ausgegraut, mit Timos Schloss, ganz unten (bis 16.0 ausgeblendet).
-    if(!f.reben&&!sorteFrei(id)){zu+=wbKarte(id,titel,klein,wbGrauKopf(sorteAb(id)),'',{gesperrt:1,iName:so.name}); continue}   // seit 17.3.2.2 der graue Zustand des Grundmusters
+    // Seit 17.3.3.2 (Maik 26.11.2026, Fenster-Plan "Betrieb: Weinberg"): je Spielstufe nach SICHT (berg_<Rolle>, die Spitzenlage berg_sl): in den Lehrjahren
+    // aus, bis der Weinberg frei ist, sonst nur der nächste grau (Höhenlage ab Rang 3, Südhang ab Rang 5). Spielstände ohne Rollen bleiben wie bis 17.3.2.
+    const da=!!f.reben||sorteFrei(id), sv=S.rollen?sicht('berg_'+(istSL(id)?'sl':rolleK(id)),da):da?'da':'grau';
+    if(sv==='aus') continue;
+    if(sv==='grau'){zu+=wbKarte(id,titel,klein,wbGrauKopf(sorteAb(id)),'',{gesperrt:1,iName:so.name}); continue}   // seit 17.3.2.2 der graue Zustand des Grundmusters
     const sektOhne=sektSorte(id)&&!S.sektkeller, kannLesen=m>=7&&f.menge>0&&!f.gelesen&&(m<11||f.gefroren||f.edel)&&!sektOhne, pflanz=m<=2&&sorteFrei(id)&&!sektOhne&&!(istSL(id)&&slPlatz()<10), schnitt=schnittOffen(id), haengt=f.reben&&f.menge>0&&!f.gelesen&&m>5&&m<7;
     // Seit 16.1.3 (Entscheidung 8): ein Hinweis je Karte, der wichtigste zuerst. Rot vor Düngen, Schneiden, Sommerarbeit, Pflanzen, Eiswein und Überreif, Lesen, erledigt.
     // Sommerschnitt, Ausdünnen und Pflanzen sind zwischen Schneiden und Überreif eingeordnet (Annahme der Bau-Sitzung 16.1).
@@ -1634,6 +1597,9 @@ function vBerg(){
     if(sektOhne) so_('Die Sekt-Sorte macht nur Sekt, erst den Sektkeller kaufen.');
     if(pflanz&&!platz) so_(istSL(id)?'Auf deinem Land ist kein Platz mehr frei.':LAGE_SATZ.voll.replace('{lage}',LAGE_SATZ.auf[lageVon(id)]));
     if(haengt) so_('Lese ab August.');
+    // Seit 17.3.3.2 aus der Karte "Boden und Düngung": der ausgewaschene Boden auf jeder Karte mit Reben, der Rebenmarkt, wo gepflanzt werden kann.
+    if(f.reben&&!einZu('duengung')&&S.nass!=null) so_(`🌧️ Der Regen im ${MON[S.nass]} hat den Boden ausgewaschen.`,'rot');
+    if(pflanz&&platz) so_(`🌱 Rebenmarkt: ${rebenMarktText()}.`);
     // Knöpfe nur, wenn sie Sinn ergeben (Entscheidung 9). Die Befehle heißen wie bis 16.0, der Test-Spieler ruft sie direkt auf. Fehlt Geld, grau, aber antippbar.
     // Seit 17.3.3.1 (Weinbergkarte A): Lesen, Schneiden und Düngen stehen neben ihrem Balken (wbReihen), Lesen mit Siegel (Stilfibel "Siegel am Hauptknopf"),
     // die übrigen Knöpfe wie bisher unten. Bedingungen und Befehle unverändert.
@@ -1655,7 +1621,7 @@ function vBerg(){
   // Seit 16.1.5 (Entscheidungen 2 und 10): Die Fenster Einsatzplan, Düngung und Übersicht sind weg. Der Einsatzplan steht unter "Mehr" auf der Sorten-Karte
   // und beim Weingut-Manager, Boden, Düngen und die Übersicht in der Karte "Boden und Düngung" ganz oben. Darunter die Sorten, die gesperrten, dann "Dein Gebiet" zu.
   // Seit 16.4.2 steht "Dein Gebiet" zugeklappt in der Karte "Dein Betrieb" (Annahme 4.3).
-  return wbBodenKarte()+h+zu;
+  return h+zu;   // seit 17.3.3.2 ohne die Karte "Boden und Düngung" ganz oben
 }
 // Startansicht des Kellers (seit 7.4 das Muster für den Fenster-Baustein): Keltern und Abfüllen oben, dann Sekt, darunter der Vorrat als kleines Fenster (Maik 17.11.2026).
 // Seit 16.5.1 (Bauplan 16.5, Entscheidung 2): Unter den Arbeiten des Kellers stehen die Fenster der alten Hintertür (vSabotage).
@@ -2319,7 +2285,7 @@ const FU_ZEIG={
   'e1-06':{sel:['#top .geld']},
   'e1-07':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-08':{sel:['#top .wtr']},
-  'e1-09':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id="duengung"]']},
+  'e1-09':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'e1-10':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},   // seit 16.5.6 das i der Karte Fassraum
   'e1-11':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'e1-12':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
@@ -2390,7 +2356,7 @@ const FU_ZEIG={
   'w2':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   'w3':{tab:'stadt',sub:'handel',sel:[fiSel('markt')]},
   'w4':{tab:'stadt',sub:'amt',karte:'anmelden',sel:()=>{const l=S.lots.find(fuReiht); return [l?`[data-a="anmelden"][data-id="${l.id}"]`:'',fiSel('anmelden')]}},
-  'w5':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id="duengung"]']},
+  'w5':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'w6':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(S.lots.find(fuLange)),sel:()=>{const l=S.lots.find(fuLange); return [l?`.bzeile[data-a="buchDetail"][data-id="${l.id}"]`:'','.wkband']}},
   'w7':{tab:'stadt',sub:'bank',sel:[fiSel('kredit')]},
   'w8':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},
