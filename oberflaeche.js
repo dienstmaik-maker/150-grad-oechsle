@@ -733,9 +733,15 @@ function urkHtml(i,m,j,kl,p){
   const z=i===R_MAX&&(S.zeitRang||[]).find(x=>x.r===i), zt=z?`<small class="uzeit">Spielzeit ${zeitTxt(z.s)}${S.zeitAlt?' (seit 8.3)':''}</small>`:'';
   return `<div class="urk ${kl||''}"><div class="utext${zt?' mz':''}"><div class="utitel">Urkunde</div>${wer}<p>zum Rang</p><b class="urang${rn.length>20?' lang':''}">${esc(rn)}</b><small>${MON[m]} ${j} · ${esc(REGIONEN[S.region].name)}</small>${zt}</div><div class="usiegel"></div></div>`;
 }
-// Version 7.7: Kaufvertrag beim Spielstart, im Stil der Urkunde.
+// Seit 17.3.7.2 (Bauplan 17.3.7, Annahme 1): Baustein für die Urkunde im Hochformat auf Timos leerem Blatt (Bild 25, bilder/vertrag-leer.webp).
+// kopf steht im Rahmen unter dem Band (Titel, Anlass, Name), mitte darunter über der Zierlinie (zwei Zeilen), unten unter der Zierlinie (bis drei Zeilen).
+// Das rote Siegel fällt wie bei der alten Urkunde auf das gemalte Siegel. Die übrigen Urkunden ziehen in 17.8 um und nutzen dann diesen Baustein.
+const urkHochHtml=(kopf,mitte,unten,kl)=>`<div class="urk hoch${kl?' '+kl:''}"><div class="utext">${kopf}</div><div class="umitte"><p>${mitte}</p></div><div class="uunten"><p>${unten}</p></div><div class="usiegel"></div></div>`;
+// Version 7.7: Kaufvertrag beim Spielstart, seit 17.3.7.2 auf dem leeren Blatt im Hochformat (urkHochHtml) mit denselben Angaben wie bisher: im Rahmen der Name,
+// darüber das Weingut, Gebiet und Datum, unter der Zierlinie, was gekauft ist. Platzhalter, Wortlaut in Meilenstein 17.8.
 function vertragHtml(){
-  return `<div class="urk vertrag neu"><div class="utext"><div class="utitel">Kaufvertrag</div><p>Verkauft an</p><b class="uname">${esc(S.ich||S.name)}</b><p>${S.ich?esc(S.name)+':<br>':''}drei Hektar Weinberg, ein alter Gewölbekeller<br>und eine Untermieterin im Keller</p><small>Sommer ${START_JAHR-1} · ${esc(REGIONEN[S.region].name)}</small></div><div class="usiegel"></div></div>`;
+  return urkHochHtml(`<div class="utitel">Kaufvertrag</div><p>Verkauft an</p><b class="uname">${esc(S.ich||S.name)}</b>`,
+    `${S.ich?`<b>Weingut ${esc(S.name)}</b><br>`:''}${esc(REGIONEN[S.region].name)} · Sommer ${START_JAHR-1}`,'drei Hektar Weinberg, ein alter Gewölbekeller und eine Untermieterin im Keller','vertrag neu');
 }
 // Seit 10.2: funken = goldene Funken statt bunter Schnipsel, beim Sieg der Weltweinschau.
 function konfetti(n,funken){
