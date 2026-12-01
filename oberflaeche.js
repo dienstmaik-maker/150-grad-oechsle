@@ -1448,10 +1448,10 @@ function wbReife(id){const f=S.felder[id]; if(!f||!f.reben||S.monat<7) return nu
   const z=L.zeilen[L.vor], zo=REIFE_ZONE[STIL_ZONE[z.stil]]||REIFE_ZONE.menge;
   return {L,z,zo,oe:L.oe,sa:L.sa,noch:wbNoch(id,L.oe,zo)}}
 // Annahme 3: Abstand zur nächsten Schwelle der Leiter des Weinbergs (LESE_STIL), die Rang, Rolle und Deckel erlauben; gibt es keine, die Zielzone.
-// Die Sekt-Sorte hat nur ihr Fenster von bis Grad.
+// Die Sekt-Sorte hat nur ihr Fenster von bis Grad, darin die Zielzone, die der Balken zeigt (beim vorausgewählten Tafelwein dessen Zone, Fund im Selbsttest 17.4.4.7).
 const wbZone=zo=>zo.oe[1]>=zo.skala[1]?wbT(WB_TEXT.zoneAb,{a:zo.oe[0]}):wbT(WB_TEXT.zone,{a:zo.oe[0],b:zo.oe[1]});
 function wbNoch(id,oe,zo){const rl=rolleK(id), M=R().min, SK=LESE_STIL.sekt, g=n=>wbT(WB_TEXT.grad,{n});
-  if(rl==='sekt') return oe<SK.von?wbT(WB_TEXT.unter,{n:g(SK.von-oe),next:stilName('sekt')}):oe>SK.bis?wbT(WB_TEXT.keinSekt,{n:SK.bis}):wbZone(REIFE_ZONE.sekt);
+  if(rl==='sekt') return oe<SK.von?wbT(WB_TEXT.unter,{n:g(SK.von-oe),next:stilName('sekt')}):oe>SK.bis?wbT(WB_TEXT.keinSekt,{n:SK.bis}):wbZone(zo);
   const st=(LESE_STIL[rl]||LESE_STIL.menge).find(s=>M[s]>oe&&M[s]<=oeGrenze(id)&&stilDarf(id,s));
   return st?wbT(WB_TEXT.unter,{n:g(M[st]-oe),next:STUFEN[st].name}):wbZone(zo)}
 // Siegel des Weinstils wie im Lese-Fenster, Tafelwein und Sekt mit dem Siegel des Grundweins (Entwurf weinberg.html).
