@@ -1887,6 +1887,11 @@ const WB_TEXT={
     reif:'reif in {n} {mon}', fass:'im Fass', weine:'Weine', flaschen:'Flaschen', imFassL:'Im Fass', wert:'Geschätzter Wert',
     i:'Alle deine Weine im Fass und in der Flasche, je Sorte eine Karte. Was zuerst verdirbt, steht oben. Rot heißt, bald ist es zu spät. Ein Tipp auf einen Wein zeigt alle Angaben und die Knöpfe. Die drei kleinen Siegel zeigen, wie weit der Eintrag auf dem Siegelbrett ist, für den dieser Wein zählt. Wein im Fass, gepanschter Wein und Stufen aus einer anderen Sorte zählen nicht.'}};
 // Seit 17.3.3.3 (Klemmbrett A): Texte der Lage und der Zeile des Spielführers auf dem Klemmbrett. Platzhalter, Wortlaut in Meilenstein 17.8.
+// Seit 17.3.3.4 (Rang-Knopf auf dem Klemmbrett, rang-betrieb.html A). Platzhalter, Wortlaut in Meilenstein 17.8.
+const RANG_TEXT={knopfAria:'Dein Rang {rang}, {n} von 3 Zielen erfüllt, auf- oder zuklappen', knopfAriaTop:'Dein Rang {rang}, auf- oder zuklappen', bildAria:'Hof-Bild groß ansehen',
+  platz:'Platz {p} von {n}', vor:'vor dir {name}', fuehrst:'du führst', top:'Höchster Rang erreicht', alles:'Alles erfüllt, {ziel} kommt mit dem nächsten Monat',
+  fehlt:'Bis {ziel} fehlen: {was}', ans:'Ansehen', haBep:'Hektar bepflanzt', bAns:'⭐ Ansehen', bFl:'🌱 Fläche', bVerm:'💰 Vermögen', bStimm:'🗳️ Stimmung',
+  flaeche:'Gekauft {ha} Hektar: {lagen}', frei:'Platz für {n} Reben frei', gebiet:'Anbaugebiet {name}, zum Steckbrief', rangliste:'Rangliste', stand:'Kasse, Rangleiter und Spielzeit'};
 const KB_TEXT={lage:'Lage', aufstieg:'Aufstieg:', aufgestiegen:'Aufgestiegen zum Rang {rang}', gelesen:'gelesen', keine:'keine Trauben', markt:'Markt {lage}:',
   gut:'gut', normal:'normal', schwach:'schwach', preise:'Weinpreise {p}', budget:'Budget des Großhandels: noch {r} von {f} zum vollen Preis', bote:'Winzerbote lesen',
   fuehrer:'{name} hat einen Tipp für dich'};

@@ -949,46 +949,11 @@ function buchZeig(){
     <div class="bfuss"><button class="sec klein" data-a="buch" data-id="${zur?zur.id:''}" ${zur?'':'disabled'}>◀ Zurück</button>${i<0?'':`<button class="klein" data-a="buch" data-id="">☰ Inhalt</button>`}<button class="klein" data-a="buch" data-id="${i<0?K[0].id:vor?vor.id:''}" ${i<0||vor?'':'disabled'}>Weiter ▶</button></div>`;
   b.className='an'; $('.binnen',b).scrollTop=0;
 }
-// Betrieb (seit 7.4 auf dem Fenster-Baustein, seit 7.5 mit dem Personal): Dein Betrieb, die drei Manager untereinander, Deine Leute, das Fest.
-// Von Juni bis August steht das Fest oben, solange es nicht gefeiert ist. Was der Rang noch sperrt, ist seit 10.6 ausgeblendet (bis 10.5 zugeklappt mit Schloss unten).
-// Der Gebiets-Steckbrief steht seit 7.4 im Weinberg.
-// Seit 16.4.2 (Bild 22, Annahme 4.4): Karte "Dein Betrieb" im Kartenbaustein des Weinbergs (wbKarte), Bild vom Weingut der eigenen Stufe in der Jahreszeit.
-// Zu: Name des Weinguts als Titel, Hinweis-Zeile, Fassraum als Balken, leere Flaschen und Löhne. Auf: Fläche, Bepflanzt, Platz frei, Lagen, Spitzenlage, Kosten, Kredit
-// und zugeklappt "Dein Gebiet" (bis 16.3 im Weinberg). Das i öffnet das Info-Panel mit den Texten des alten Fensters. Platzhalter, Wortlaut in Meilenstein 17.
-// Hinweis: Rot, wenn Leute fehlen (Sperre beim Weiterblättern), Gelb, wenn die Trauben im Kelterhaus nicht in den freien Fassraum passen (wie die rote Zeile beim Keltern).
+// Bis 17.3.3 stand hier die Karte "Dein Betrieb" (wbBetriebKarte, Info-Panel wbPanelBetrieb, seit 16.4.2, ab 17.3.1 unter dem Klemmbrett).
+// Seit 17.3.3.4 (Maik 30.11.2026, Variante a "verteilt nach Aufgabe", Annahme 8) ist sie verteilt: Rang, Ansehen, Fläche, Lagen, Hof-Bild und Gebiet in den Rang-Block
+// auf dem Klemmbrett, Fassraum und leere Flaschen stehen in der Kellerei (Vorrat), die Löhne in der Karte "Deine Leute", Kosten im Monat und Kredit in der Bank,
+// die Maschinen im Ort Maschinen. Ihre Texte stehen wörtlich in _fuehrer entwurf.md unter "Aus 17.3 für 17.8".
 const wbHa=x=>String(x).replace('.',',');
-function wbBetriebKarte(){
-  const T=WB_TEXT.betrieb, ges=S.ha*HA_REBEN, bep=rebenGesamt(), fe=leuteFehlen(), bel=fassBelegt(), frei=Math.max(0,S.fassraum-bel), k=kosten();
-  const tr=S.lots.filter(l=>l.status==='trauben').reduce((a,l)=>a+l.liter,0);
-  const hw=fe.helfer||fe.lagerarb?['rot',T.hin.leute]:tr>frei?['gelb',T.hin.fass]:['gruen',T.hin.fertig];
-  const zl=(sym,k_,v)=>`<div class="wbzl"><span class="em">${sym}</span><span>${k_}</span><b class="zahl">${v}</b></div>`;
-  const kopf=`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div><div class="wbal"><b>${T.fass}</b>${wbBalken(S.fassraum?bel/S.fassraum*100:0)}</div>
-    <div class="wbunter">${wbT(T.fassUnter,{bel:num(bel),ges:num(S.fassraum)})}</div>`, unter=zl('🍾',T.flaschen,num(S.flaschen))+zl('👥',T.loehne,eur(k.loehne));
-  const L=[], add=(k_,v,kl)=>L.push(`<div${kl?` class="${kl}"`:''}><dt>${k_}</dt><dd>${v}</dd></div>`);
-  add(T.flaeche,`${wbHa(S.ha)} Hektar`); add(T.bepflanzt,`${rbn(bep)} Reben, ${Math.round(ges?bep/ges*100:0)} %`); add(T.platz,`${rbn(ges-bep)} Reben`);
-  add(T.kosten,eur(k.basis+k.loehne+k.tilgung+k.zins));
-  if(!einFrei('leute')) add(T.familie,wbT(T.familieW,{ha:ALLEIN_HA}));
-  add(T.lage,hangZeile(),'breit');
-  if(S.spitze) add(T.spitze,`${SPITZE_HA} Hektar Südhang, ${KLIMA_WORT.spitzenlage}`,'breit');
-  if(S.kredit) add(T.kredit,eur(S.kredit.rest),'breit');
-  const G=steckbrief(S.region,{fen:1}), ga=FI_AUF.has('gebiet+');
-  const geb=`<div class="wbgebiet"><div class="wbkv"><b>${T.gebiet}</b></div><div class="gkopf"><img class="gs" src="bilder/gebiet-${S.region}.webp" alt=""><div class="kv"><span>${G.name}</span><span>${G.art}</span></div></div>
-    <div class="sb fklapp"${ga?'':' hidden'}>${G.rumpf}</div><div class="wbkn"><button class="klein sec" data-a="klapp" data-id="gebiet" data-auf="${T.zuklappen}" data-zu="${T.zeigen}">${ga?T.zuklappen:T.zeigen}</button></div></div>`;
-  // Seit 17.3.2.5: Das Rang-Schild der Kopfzeile führt hierher statt in "Dein Stand", deshalb bis 17.3.3 hier der Weg dorthin (Platzhalter, Wortlaut in Meilenstein 17.8).
-  const stand=`<div class="wbkn"><button class="klein sec" data-a="geldInfo">📋 Dein Stand</button></div>`;
-  return wbKarte('betrieb',esc(S.name),wbT(T.klein,{gebiet:R().name}),kopf,`<dl class="wbfakt">${L.join('')}</dl>`+stand+(einZu('gebiet')?'':geb),{bild:wgBild(wgStufe(),JZ[S.monat]),iId:'betrieb',iName:S.name,unter});
-}
-// Info-Panel der Karte "Dein Betrieb": Zustand, Kosten und als Tipps die i-Texte der alten Fenster "Dein Betrieb" und "Dein Gebiet".
-function wbPanelBetrieb(){
-  const T=WB_TEXT.betrieb, k=kosten(), bel=fassBelegt();
-  const z=wbKv(T.fass,`${num(bel)} von ${num(S.fassraum)} l, ${num(Math.max(0,S.fassraum-bel))} l ${T.frei}`)+wbKv(T.flaschen,num(S.flaschen))
-    +wbKv(T.masch,`${S.maschinen.length}${S.maschinen.length?`, ${maschVerteilung().length} ${T.einsatz}`:''}`)+wbKv('Anbaugebiet',R().name);
-  const ko=wbKv(T.loehne,eur(k.loehne))+wbKv(T.basis,eur(k.basis))+(S.kredit?wbKv(T.rate,eur(k.tilgung+k.zins)):'')+wbKv(T.kosten,eur(k.basis+k.loehne+k.tilgung+k.zins))
-    +(S.kredit?wbKv(T.kredit,eur(S.kredit.rest)):'');
-  const tipp=`<p style="margin:0 0 6px">Hier siehst du dein Weingut auf einen Blick: Fläche, Fassraum, Kosten und Kredit. Feste Kosten sind Betriebskosten, Löhne und die Kreditrate, sie gehen jeden Monat von selbst ab. Darunter stehen deine Leute und deine Maschinen. Den Steckbrief deines Gebiets findest du aufgeklappt in dieser Karte.</p>`
-    +`<p style="margin:0 0 6px">Jedes Gebiet hat eine eigene Stärke. In warmen Gebieten gibt es öfter edelsüße Weine, in kühlen öfter Eiswein, in der Mitte mehr Medaillen oder mehr Geld. Der Steckbrief zeigt, welche Sorten hier passen, was sich lohnt und wie du am besten vorgehst.</p>${mib('betrieb')} ${mib('gebiete')}`;
-  return wbPanelRahmen(S.name,wbAbschnitt('🏡',WB_TEXT.zustand,z)+wbAbschnitt('💶',WB_TEXT.kosten,ko)+wbAbschnitt('💡',WB_TEXT.tipps,tipp));
-}
 // Seit 17.3.1 (Bauplan 17.3.1, Annahme 3): Leute und Maschinen sind eigene Orte im Reiter Betrieb und zeigen vorerst die Karten "Deine Leute" und die Maschinen
 // wie bis 16.9 im Ort Betrieb. Ihr neues Aussehen baut 17.3.4. Ohne Köpfe und Leute hat der Ort Leute keinen Inhalt und keine Zunge (Annahme 5).
 function vLeute(){return leuteHtml()}
@@ -1025,7 +990,8 @@ function leuteHtml(){
   const det=(k,name,aufg)=>`<div class="wbreihe"><div class="wbkv"><b>${name}</b><span>${wbT(T.stufe,{st:leuteSt(k),n:3})}</span></div><div class="wbunter">${aufg}</div><div class="wbklein">${leuteStufeText(k)}</div></div>`;
   const WM=`${MGR_BEREICHE.weingut.sym} Dein ${MGR_BEREICHE.weingut.name}`;
   const I=[aufgabeAktiv('helfer')&&`${WM} stellt fehlende Erntehelfer beim Weiterblättern ein.`,aufgabeAktiv('lager')&&`${WM} stellt fehlende Kellerleute beim Weiterblättern ein.`,csChef('leute')].filter(Boolean).map(x=>wbInfo(x,'mgr')).join('');
-  const auf=lz?I+det('helfer',T.draussen+': '+LEUTE_ST.helfer.name,`Fest angestellt, pflegen die Reben und lesen die Trauben. Einer je ${haWort(REBEN_JE_HELFER/HA_REBEN)} Reben${ALLEIN_HA?`, die ersten ${ALLEIN_HA} Hektar schafft deine Familie`:''}${ms?`, deine Erntemaschinen im Einsatz decken ${haWort(ms)} ab`:''}. ${S.rang>=R_STREU?'Sie fahren auch die Maschinen und lesen':'Sie lesen auch'} Edelfäulnis und Eiswein von Hand.`)
+  // Seit 17.3.3.4 (Annahme 8): die Löhne im Monat aus der Karte "Dein Betrieb", derselbe Wert (kosten().loehne).
+  const auf=lz?I+`<div class="wbzl"><span class="em">👥</span><span>${WB_TEXT.betrieb.loehne}</span><b class="zahl">${eur(kosten().loehne)}</b></div>`+det('helfer',T.draussen+': '+LEUTE_ST.helfer.name,`Fest angestellt, pflegen die Reben und lesen die Trauben. Einer je ${haWort(REBEN_JE_HELFER/HA_REBEN)} Reben${ALLEIN_HA?`, die ersten ${ALLEIN_HA} Hektar schafft deine Familie`:''}${ms?`, deine Erntemaschinen im Einsatz decken ${haWort(ms)} ab`:''}. ${S.rang>=R_STREU?'Sie fahren auch die Maschinen und lesen':'Sie lesen auch'} Edelfäulnis und Eiswein von Hand.`)
     +det('lagerarb',T.drinnen+': '+LEUTE_ST.lagerarb.name,`Betreuen Fassraum und leere Flaschen. Einer je ${num(FASS_JE_LAGERARB)} l Fassraum und ${num(flJeLager())} Flaschen${bonusMasch('abfuell')?', mit der Abfüllanlage':''}${ALLEIN_FASS||ALLEIN_FL?`, ${num(ALLEIN_FASS)} l und ${num(ALLEIN_FL)} Flaschen betreust du selbst`:''}.${maschFrei('abfuell')||S.maschinen.some(x=>x.typ==='abfuell')?' Einer bedient auch die Abfüllanlage.':''}`)
     +`<div class="wbkn">${pk('arbeitsamt','Zum Arbeitsamt','',{sec:1})}</div>`:'';
   return wbKarte('leute',T.titel,T.klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`,auf,{iId:'leute',iName:T.titel,unter,gesperrt:!lz,aufbar:!!koepfe});   // seit 17.3.2.1 gesperrt aufklappbar, damit die Köpfe zu sehen bleiben (Stilfibel "Gesperrt")
@@ -1202,8 +1168,36 @@ function kbKnoepfe(an){const fehlt=fehlText();
 function kbUnten(){const u=$('#kbunten'), d=$('#dock'), m=document.querySelector('main'); if(!m) return; if(!u||!d){m.style.paddingBottom=''; return}
   const h=d.getBoundingClientRect().height; u.style.bottom=h+'px'; m.style.paddingBottom=(h+u.getBoundingClientRect().height+12)+'px'}
 addEventListener('resize',()=>{if(typeof S!=='undefined'&&S) kbUnten()});
-// Rang-Knopf und Rang-Block oben rechts auf dem Klemmbrett baut 17.3.3.4.
-const kbRangKnopf=()=>'', kbRangBlock=()=>'';
+// Seit 17.3.3.4 (Maik 30.11.2026, Runde 2, Antwort 3, Vorlage rang-betrieb.html Variante A): Rang-Knopf oben rechts neben dem Monat mit drei Häkchen ✓/○
+// für Ansehen, Fläche und Vermögen. Die Häkchen rechnen wie aufstiegFehlt() in kern.js (Annahme 7), auf dem höchsten Rang gibt es keine.
+// Ein Tipp klappt den Rang-Block auf (FI_AUF 'wb:rang' wie eine Karte, der Knopf heißt deshalb wb_rang, Spielführer-Sprünge können ihn mit karte:'rang' öffnen):
+// Hof-Bild mit Vollbild, Rang und Platz, was bis zur nächsten Stufe fehlt, drei Balken, die Lagen und der Name des Gebiets mit dem Weg zum Steckbrief.
+// Das Rang-Schild der Kopfzeile öffnet ihn von überall (rangSchild). Unten ein leiser Knopf zu "Dein Stand" (geldInfo: Kasse des Jahres, Rangleiter, Spielzeit),
+// sonst gäbe es das nirgends mehr (Annahme im Stand, Büro räumt 17.3.6 auf). Platzhalter, Wortlaut in Meilenstein 17.8.
+function rangHaken(){const n=RAENGE[S.rang+1]; if(!n) return null;
+  return [n.ans-S.ansehen<=0, Math.round((n.ha-flaecheBep())*10)/10<=0, n.verm-vermoegen()<=0]}
+function kbRangKnopf(){const H=rangHaken(), auf=FI_AUF.has('wb:rang'), T=RANG_TEXT, n=H?H.filter(Boolean).length:3;
+  const hk=H?`<small aria-hidden="true">${H.map(x=>`<i class="hk ${x?'ok':'nok'}">${x?'✓':'○'}</i>`).join('')}</small>`:'';
+  return `<button class="kbrang${auf?' an':''}" id="wb_rang" data-a="kbRang" aria-expanded="${auf}" aria-label="${esc(wbT(H?T.knopfAria:T.knopfAriaTop,{rang:duK(),n}))}"><span>${esc(duK())} <i>${auf?'▴':'▾'}</i></span>${hk}</button>`}
+function kbRangBlock(){if(!FI_AUF.has('wb:rang')) return '';
+  const T=RANG_TEXT, r=S.rang, n=RAENGE[r+1], v=vermoegen(), bep=flaecheBep(), L=rangListe(), platz=L.findIndex(x=>x.du)+1, vor=L[platz-2], H=rangHaken();
+  const lang=esc(frau()&&RAENGE[r].w||RAENGE[r].name), bild=`bilder/${wgBild(wgStufe(),JZ[S.monat])}.jpg`, w=(ist,soll)=>soll?clamp(ist/soll*100,0,100):100;
+  const fehlt=!n?T.top:H.every(Boolean)?wbT(T.alles,{ziel:esc(rangN(r+1))}):wbT(T.fehlt,{ziel:esc(rangN(r+1)),was:[!H[0]&&`${num(n.ans-S.ansehen)} ${T.ans}`,!H[1]&&`${(Math.round((n.ha-bep)*10)/10).toLocaleString('de-DE')} ${T.haBep}`,!H[2]&&eur(n.verm-v)].filter(Boolean).join(', ')});
+  const z=(t,bar,zahl)=>`<div class="wbal"><b>${t}</b>${bar}<b class="zahl">${zahl}</b></div>`, bar=(ist,soll)=>wbBalken(w(ist,soll),ist>=soll?'':'gelb');
+  const barF=soll=>`<div class="wbbar fl${bep>=soll?'':' gelb'}"><i class="hell" style="width:${w(S.ha,soll)}%"></i><i style="width:${w(bep,soll)}%"></i></div>`;
+  const balken=n?z(T.bAns,bar(S.ansehen,n.ans),`${num(S.ansehen)} / ${num(n.ans)}`)+z(T.bFl,barF(n.ha),`${bep.toLocaleString('de-DE')} / ${n.ha} ha`)+z(T.bVerm,bar(v,n.verm),geldKurz(v))
+    :z(T.bAns,wbBalken(100),num(S.ansehen))+z(T.bFl,wbBalken(100),`${bep.toLocaleString('de-DE')} ha`)+z(T.bVerm,wbBalken(100),geldKurz(v))+(S.amt?z(T.bStimm,wbBalken(stimmZ(),'gelb'),`${stimmZ()} von 100`):'');
+  const ges=S.ha*HA_REBEN, frei=ges-rebenGesamt();
+  const mehr=`<div class="rgmehr">${wbT(T.flaeche,{ha:wbHa(S.ha),lagen:hangZeile()})}${S.spitze?`, ${SL_NAME} ${SPITZE_HA} ha`:''}${frei>=10?`. ${wbT(T.frei,{n:rbn(frei)})}`:''}</div>`
+    +(einZu('gebiet')?'':`<button class="rggebiet" data-a="gebietSb"><img src="bilder/gebiet-${S.region}.webp" alt=""><span>${wbT(T.gebiet,{name:esc(R().name)})}</span><b>›</b></button>`);
+  return `<div class="rgblock" id="rgblock"><div class="rgkopf"><button class="rgbild" data-a="vollbild" data-bild="${bild}" data-titel="${esc(S.name)}, ${lang}" aria-label="${T.bildAria}" style="background-image:url(${bild})"><i aria-hidden="true">⤢</i></button>
+    <div><b class="rgname">${lang}</b><span>${esc(S.name)} · ${wbT(T.platz,{p:platz,n:L.length})}${vor?`, ${wbT(T.vor,{name:esc(vor.name)})}`:`, ${T.fuehrst}`}</span></div></div>
+    <div class="rgfehlt${!n||H.every(Boolean)?' gruen':''}">${fehlt}</div>${balken}${mehr}
+    <button class="kbmehr" data-a="rangliste">${T.rangliste} <b>›</b></button><button class="leise rgstand" data-a="geldInfo">${T.stand}</button></div>`}
+// Seit 17.3.3.4: Merkt für den Spielführer (e1-06), dass der Spieler seinen Stand gesehen hat, bis 17.3.3 über "Dein Stand", seitdem über den Rang-Knopf.
+const fuGeldGesehen=()=>{if(S.fu&&!S.fu.geld){S.fu.geld=1; save()}};
+// Seit 17.3.3.4: Steckbrief des Gebiets als Info-Panel, der Weg vom Rang-Block (bis 17.3.3 zugeklappt in der Karte "Dein Betrieb").
+function gebietPanel(){const G=steckbrief(S.region,{fen:1}); return wbPanelRahmen(G.name,`<p class="mut" style="margin:0 0 6px">${G.art}</p><div class="sb">${G.rumpf}</div>${mib('gebiete')}`)}
 // Maschinen (seit 7.4 auf dem Fenster-Baustein): "Deine Maschinen" mit einer Zeile je Maschine, darunter je Bauart ein Fenster zum Kaufen.
 // Was der Rang noch sperrt, ist seit 10.6 ausgeblendet (bis 10.5 zugeklappt mit Schloss unten): die kleine Maschine ab Winzermeister, der Vollernter ab Gutsherr.
 // Seit 16.4.6 (Bild 22, Annahmen 1 bis 4): je eigene Maschine eine Karte im Kartenbaustein mit Timos Bild, Hinweis-Zeile und Zustandsbalken, darunter der Knopf
@@ -1512,7 +1506,6 @@ function wbFeldI(id){const wm=`Dein ${MGR_BEREICHE.weingut.name}`, mr=aufgabeAkt
 const wbKv=(k,v,kl)=>`<div class="kv"><span>${k}</span><span${kl?` class="${kl}"`:''}>${v}</span></div>`;
 function wbAbschnitt(sym,titel,inhalt){return inhalt?`<section class="iab"><div class="isym">${sym}</div><div><h4>${titel}</h4>${inhalt}</div></section>`:''}
 function wbPanel(iId){
-  if(iId==='betrieb') return wbPanelBetrieb();   // seit 16.4.2
   if(iId==='leute') return wbPanelLeute();   // seit 16.4.4
   if(/^masch_/.test(iId)) return wbPanelMasch(iId.slice(6));   // seit 16.4.6
   if(/^k_/.test(iId)) return wbPanelKeller(iId.slice(2));   // seit 16.5.2
@@ -2056,6 +2049,7 @@ function vStadt(){
       <div class="kv"><span>Kreditrahmen</span><span>${eur(rahmen())}</span></div>
       <div class="kv"><span>Schulden gesamt</span><span class="${schulden()>rahmen()?'rot':''}">${eur(schulden())}</span></div>
       ${luft<0?`<div class="kv"><span>Über dem Rahmen</span><span class="rot">${eur(-luft)}</span></div>`:`<div class="kv"><span>Bis zur Mahnung</span><span>${eur(luft)}</span></div>`}
+      <div class="kv"><span>${WB_TEXT.betrieb.kosten}</span><span>${eur(K.basis+K.loehne+K.tilgung+K.zins)}</span></div>
       ${S.mahnung?`<div class="rot" style="font-size:14px;margin-top:4px">⚠️ ${S.mahnung}. Mahnung in Folge. Beim dritten Mal kommt der Gerichtsvollzieher.</div>`:''}
       ${stund?`<div style="font-size:14px;margin-top:4px">🕊️ Die Bank stundet noch ${S.stundBis-monatNr()} Monate, so lange mahnt sie nicht.</div>`:''}
       ${ab?`<h4 class="gk">Zum letzten Monatswechsel abgebucht</h4>
@@ -2295,7 +2289,7 @@ const FU_ZEIG={
   'e1-03':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'e1-04':{tab:'gut',sub:'aktuell',sel:['#weiter']},   // seit 16.3.4 sitzt "Nächster Monat" im Klemmbrett
   'e1-05':{tab:'gut',sub:'aktuell',sel:[fiSel('ansteht')]},
-  'e1-06':{sel:['#top .geld']},
+  'e1-06':{tab:'gut',sub:'aktuell',sel:['#wb_rang']},   // seit 17.3.3.4 der Rang-Knopf auf dem Klemmbrett (bis 17.3.3 das Geld oben)
   'e1-07':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-08':{sel:['#top .wtr']},
   'e1-09':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
@@ -2381,7 +2375,7 @@ const FU_ZEIG={
   'k02':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="l_fassraum"]']},
   'k03':{tab:'buero',sub:'erfolge',sel:[fiSel('brett'),'[data-a="buero"][data-id="erfolge"]']},   // seit 16.7.6 die Karte Siegelbrett, das Weinarchiv gibt es nicht mehr
   'k04':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
-  'k05':{tab:'gut',sub:'aktuell',sel:['[data-a="klapp"][data-id="gebiet"]','[data-a="bInfo"][data-id="betrieb"]']},   // seit 16.4.2 in der Karte Dein Betrieb
+  'k05':{tab:'gut',sub:'aktuell',karte:'rang',sel:['[data-a="gebietSb"]','#wb_rang']},   // seit 17.3.3.4 im Rang-Block auf dem Klemmbrett (bis 17.3.3 in der Karte Dein Betrieb)
   'k06':{tab:'gut',sub:'masch',sel:['[data-a="bInfo"][data-id^="masch_"]','[data-a="maschKaufen"]']},
   'k07':{tab:'gut',sub:'leute',karte:'leute',sel:['[data-a="mgr"][data-id="handel"]']},   // seit 16.4.4 die Zeile in "Deine Leute"
   'k08':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_zuckern"]','[data-a="bInfo"][data-id="k_pruefer"]','#subs [data-id="keller"]']},   // seit 16.5.1 im Keller, seit 16.5.4 das i der Karten
@@ -2543,7 +2537,7 @@ function render(){
   if(TAB==='monat'){$('#app').innerHTML=v; zWehen(); return}
   // Seit 12.7 (Maik 21.11.2026): Gebiet und Ansehen fliegen aus der Statusleiste, rechts steht nur noch der Rang, in der Mitte sitzt der Kopf des Spielführers.
   // Seit 17.3.2.5 (Bauplan 17.3.2, Maik 30.11.2026): Unter dem Monat steht das Wetter nur bei Besonderem (wetterBes), sonst der Monat mit ›, ein Tipp öffnet wetterInfo.
-  // Das Rang-Schild rechts (Geld und Rang) führt von überall aufs Klemmbrett (rangSchild), bis 17.3.3 zur Karte "Dein Betrieb" (Annahme 7).
+  // Das Rang-Schild rechts (Geld und Rang) führt von überall aufs Klemmbrett (rangSchild) und klappt dort den Rang-Block auf (seit 17.3.3.4).
   const wb=wetterBes();
   $('#app').innerHTML=`<div id="top"><div class="wtr${wb?'':' still'}" data-a="wetterInfo" role="button" aria-label="${MON[S.monat]} ${S.jahr}, Wetter und Vorhersage"><b>${MON[S.monat]} ${S.jahr}</b>${wb?`<small>${wetterText()}</small>`:''}</div>${fuBereit()?'<button id="tkopf" data-a="fuKopf"></button>':''}<div class="geld" data-a="rangSchild" role="button" aria-label="Dein Rang, ${duK()}"><b>${geldKurz(S.geld)}</b><small>${duK()}</small></div></div>
   <main>${v}</main>
@@ -2647,7 +2641,7 @@ const AKT={
   fuFilter(d){FU_FILTER=d.id; FU_POS=fuListe().length-1; fuBlase(); fuKopfStell()},
   fuBuch(d){BUCH=d.id||''; buchZeig()},
   // Seit 8.0.1 "Dein Stand" statt "Deine Kasse": Kasse, Bis zum nächsten Rang (alle drei Bedingungen mit Balken wie in vRang) und die Rangleiter.
-  geldInfo(){if(S.fu&&!S.fu.geld){S.fu.geld=1; save()} const K=kosten(), k=S.kredit, kv=(a,x,c)=>`<div class="kv"><span>${a}</span><span class="${c||''}">${x}</span></div>`, n=RAENGE[S.rang+1];
+  geldInfo(){fuGeldGesehen(); const K=kosten(), k=S.kredit, kv=(a,x,c)=>`<div class="kv"><span>${a}</span><span class="${c||''}">${x}</span></div>`, n=RAENGE[S.rang+1];
     let ziel='';
     if(n){const v=vermoegen(), bep=flaecheBep(), w=(ist,soll)=>clamp(ist/soll*100,0,100), bar=(ist,soll)=>`<div class="bar ${ist>=soll?'':'g'}"><i style="width:${w(ist,soll)}%"></i></div>`;
       ziel=`<h4 class="gs">🎯 Bis zum nächsten Rang</h4>${kv('⭐ Ansehen',`${num(S.ansehen)} von ${num(n.ans)}`)}${bar(S.ansehen,n.ans)}${kv('🌱 Bepflanzt',`${bep.toLocaleString('de-DE')} von ${n.ha} ha`)}<div class="bar fl ${bep>=n.ha?'':'g'}"><i class="hell" style="width:${w(S.ha,n.ha)}%"></i><i style="width:${w(bep,n.ha)}%"></i></div>${kv('💰 Vermögen',vonGeld(v,n.verm))}${bar(v,n.verm)}`}
@@ -2659,9 +2653,12 @@ const AKT={
     <h4 class="gk">Jeden Monat fällig</h4>${kv('Löhne',eur(K.loehne))}${kv('Feste Kosten',eur(K.basis))}${k?kv('Zinsen',eur(K.zins))+kv('Tilgung',eur(K.tilgung))+kv('Kredit offen',eur(k.rest)):''}${kv('Zusammen',eur(K.basis+K.loehne+K.zins+K.tilgung))}${ziel}${rangLeiter()}${zeitStand()}
     ${mib('geld')}<div class="btns"><button class="sec" data-a="close">Okay</button><button data-a="zurBank">🏦 Zur Bank</button></div>`)},
   // Version 7.6: Wetter oben links als Blatt.
-  // Seit 17.3.2.5 (Annahme 7): Tipp aufs Rang-Schild der Kopfzeile, aufs Klemmbrett und dort "Dein Betrieb" aufgeklappt, bis 17.3.3 den Rang-Knopf baut.
+  // Seit 17.3.2.5 (Annahme 7): Tipp aufs Rang-Schild der Kopfzeile führt aufs Klemmbrett, seit 17.3.3.4 klappt es dort den Rang-Block auf.
   // Erst den Ort wechseln (render schließt dabei alle Karten und spielt den Ton des Klemmbretts), dann die Karte öffnen, wie bueroKarte.
-  rangSchild(){const da=TAB==='gut'&&SUB==='aktuell'; geh('gut','aktuell'); if(da) fx('menue'); render(); FI_AUF.clear(); FI_AUF.add('wb:betrieb'); render(); window.scrollTo(0,0); bueroRoll('betrieb')},
+  rangSchild(){const da=TAB==='gut'&&SUB==='aktuell'; geh('gut','aktuell'); if(da) fx('menue'); render(); FI_AUF.clear(); fuGeldGesehen(); FI_AUF.add('wb:rang'); render(); window.scrollTo(0,0)},
+  // Seit 17.3.3.4: Rang-Knopf auf dem Klemmbrett klappt den Rang-Block auf und zu, wie eine Karte. Er ersetzt "Dein Stand" (geldInfo), deshalb zählt er für e1-06.
+  kbRang(){if(!FI_AUF.has('wb:rang')) fuGeldGesehen(); AKT.karte({id:'rang'})},
+  gebietSb(){openSheet(gebietPanel())},
   wetterInfo(){fx('menue'); const kv=(a,x)=>`<div class="kv"><span>${a}</span><span>${x}</span></div>`;
     openSheet(`<h3>🌤️ Wetter</h3>${kv('Gebiet',R().name)}${kv('Heute, '+MON[S.monat],wetterText())}${kv('Vorhersage '+MON[(S.monat+1)%12],progText())}<p class="mut" style="margin:10px 0 0">Die Vorhersage stimmt meistens, aber nicht immer.</p><div class="btns"><button class="sec" data-a="close">Okay</button></div>`)},
   zurBank(){closeSheet();geh('stadt','bank');render();window.scrollTo(0,0)},

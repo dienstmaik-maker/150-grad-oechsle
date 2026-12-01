@@ -2819,7 +2819,7 @@ function kopf(titel){return ortBild(titel)}
 function vGut(){
   // Seit 17.3.1 (Bauplan 17.3.1, Leiste B): Betrieb mit Weinberg, Kellerei, Leute und Maschinen, alle auf dem Holzbrett ohne Bild oben. Der Ort Betrieb und das Büro als Zunge entfallen,
   // "Dein Betrieb" steht bis 17.3.3 unter dem Klemmbrett (Annahme 4), das Fest im Rathaus.
-  return {berg:vBerg,keller:vKellerei,leute:vLeute,masch:vMaschinen,aktuell:()=>vKlemm()+wbBetriebKarte()}[SUB]();
+  return {berg:vBerg,keller:vKellerei,leute:vLeute,masch:vMaschinen,aktuell:vKlemm}[SUB]();   // seit 17.3.3.4 ohne "Dein Betrieb" darunter
 }
 // Seit 13.3.1 nur noch ein Schild, warm wirkt nicht mehr.
 const gebietArt=r=>r.warm>0?['🔥','Warm']:r.warm<0?['🧊','Kühl']:['⛰️','Mitte'];
