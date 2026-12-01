@@ -1674,7 +1674,9 @@ const stufeText=st=>STUFEN[st].name;
 // Seit 13.4.2: auch gefrorene Trauben liest die Hand, wie früher, als es Eiswein nur mit Edelfäulnis gab.
 // Seit 13.5.5 liest die Hand jedes Feld der Spitzen-Sorte, eine Maschine springt dort nie mehr ein (handFehlt bleibt leer, q.masch kommt nicht mehr vor).
 // Seit 14.2.4 auch jeder Weinberg, dessen Form keine Maschine erlaubt (formMasch).
-const handFeld=f=>!!(f.edel||f.gefroren)||!formMasch(feldId(f));
+// Seit 17.4.3 (Weitergabe 1 aus 17.4.2): nur noch nach der Erziehungsform. Edelfäule hat der Südhang ab Oktober immer, sie ändert die Rechnung nicht
+// (Annahme 5 im Bauplan 17.4.2), gefrorene Trauben gibt es nicht mehr. Bis 17.4.2 stellte der Weingut-Manager dafür jedes Jahr Erntehelfer ein (mgrHandlese).
+const handFeld=f=>!formMasch(feldId(f));
 const handBedarf=f=>Math.max(0,Math.ceil((f.reben-alleinReben())/HAND_REBEN));
 const handFehlt=f=>false;
 const handlese=f=>handFeld(f)&&!handFehlt(f);
@@ -2692,7 +2694,7 @@ function aufgaben(){
   }}
   // Seit 8.2: gelber Punkt im Rathaus im November und Dezember, solange die Spende des Rangs offen ist. Nie rot.
   {const s=spOffen(); if(s&&m>=10) A.push({t:`🤝 Spende für ${SPENDEN[s].z}: ${vonGeld(spBezahlt(),SPENDEN[s].b)}. Vor Silvester gespendet senkt sie die Steuer`,tab:'stadt',sub:'amt'})}
-  if(m>=7&&weinberge().some(id=>{const f=S.felder[id];return f.menge>0&&!f.gelesen&&(m<11||f.gefroren||f.edel)})) A.push({t:'Lese möglich',tab:'gut',sub:'berg',...(m===7?{ruhig:1}:{halt:1})});
+  if(m>=7&&weinberge().some(id=>{const f=S.felder[id];return f.menge>0&&!f.gelesen})) A.push({t:'Lese möglich',tab:'gut',sub:'berg',...(m===7?{ruhig:1}:{halt:1})});
   if(ladenFrei()&&!aufgabeAktiv('regal')&&!regalWeine().length&&S.lots.some(l=>l.status==='flasche'&&preis(l)>0)) A.push({t:'🍷 Das Regal deiner Weinhandlung ist leer',tab:'stadt',sub:'laeden',ruhig:1});
   {const art=festArt(); if(art&&m>=5&&m<=7&&S.festJahr!==S.jahr&&S.geld>=FESTE[art].preis) A.push({t:`🎉 Das Geld reicht für ein ${FESTE[art].name}`,tab:'stadt',sub:'amt',ruhig:1})}
   const vk=S.lots.filter(l=>preis(l)>0&&!l.regal).length;

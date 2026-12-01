@@ -252,13 +252,11 @@ function medHtml(l){return l.med&&l.med.length?`<div class="gold" style="font-si
 function helferFehlen(){const b=rebenGesamt(); let k=0; while(helferReben(S.helfer+k)<b) k++; return k}
 function dot(id){return `<i class="dot ${SORTEN[id].farbe==='weiss'?'weiss':'rotw'}"></i>`}
 
-// Was gefrorenen Trauben für Eiswein fehlt (ohne die Leseart, die wählt man beim Lesen).
-function eisFehlt(f){const g=pruefeQualitaet('eis',feldQ(f,'reif')).filter(x=>!x.startsWith('Leseart')); return g.length?`<b>Kein Eiswein:</b> ${g.join(', ')}`:''}
 // Seit 8.0: Satz zur Handlese für Felder mit Edelfäulnis, vor leer.
 function handText(f,vor){
   if(!handFeld(f)||!(f.menge>0)||f.gelesen) return '';
   // Seit 14.2.4 auch für Weinberge ohne Maschine (Platzhalter, Wortlaut in Meilenstein 17).
-  const n=handBedarf(f), w=f.gefroren?'Gefrorene Trauben':f.edel?'Trauben mit Edelfäulnis':'Diesen Weinberg';
+  const n=handBedarf(f), w='Diesen Weinberg'; // seit 17.4.3 nur noch nach der Erziehungsform (handFeld)
   if(handFehlt(f)) return `${vor}<b>✋ Handlese:</b> <span class="rot">${w} liest man von Hand, dafür brauchst du ${n} Erntehelfer, du hast ${S.helfer}. Liest du so, liest die Maschine, und es gibt höchstens Qualitätswein.</span>`;
   return `${vor}<b>✋ Handlese:</b> ${w} liest man von Hand. ${n?`Dafür brauchst du ${n} Erntehelfer, ${S.helfer>=n?`deine ${S.helfer} reichen`:`du hast ${S.helfer}, mehr Trauben bleiben hängen`}`:'Dieses Feld schafft deine Familie allein'}.`;
 }
@@ -266,27 +264,35 @@ function handText(f,vor){
 // Platzhalter, Wortlaut 17.8. Bis 17.4.2.3 stand hier das alte Wagnis (wagnisHinweis, wagnisKnoepfe).
 function reifeZeile(id){const f=S.felder[id]; if(!(f.menge>0)||f.gelesen||f.sa==null) return '';
   return `<br><b>🍇 Reife:</b> ${Math.round(f.oe)}° Öchsle, ${(Math.round(f.sa*10)/10).toLocaleString('de-DE')} g/l Säure, ${Math.round(f.reif)} % reif, ${Math.round(f.ueber)} % überreif${f.edel?', Edelfäule':''}`}
-// Seit 16.1.7 (Maik 25.11.2026): die beste Weinstufe, die jetzt gelesen werden kann, über die Lesearten, mit besteStufe und pruefeQualitaet wie die Anmeldung (Öchsle, Qualitätspunkte, Rang, Leseart). Lese-Hilfe und Siegel am Öchsle-Balken rechnen damit.
-function besteJetzt(f){let best=null,bla=null;
-  for(const la of ['alles','reif','ueber']){const b=besteStufe(feldQ(f,la)); if(b&&(!best||STUFEN[b].rang>STUFEN[best].rang)){best=b;bla=la}}
-  return {best,bla}}
+// Seit 16.1.7 (Maik 25.11.2026): die beste Weinstufe, die jetzt gelesen werden kann. Seit 17.4.3 der Weinstil aus leseZeilen (am Rang gedeckelt), Lese-Hilfe
+// und Siegel am Öchsle-Balken rechnen damit. Bis 17.4.2 über die drei Lesearten (Weitergabe 2 aus 17.4.2).
+function besteJetzt(f){const z=leseZeilen(feldId(f)); return {best:z?z.zeilen[0].stil:null}}
+// Lese-Hilfe im Info-Panel (seit 17.4.3): was die Lese jetzt brächte, die Zeilen wie im Lese-Fenster, in den Gesellenjahren dazu "noch X Grad bis …",
+// in der Meisterprüfung mit dem Reife-Treffer. Gerechnet mit dem Stand von jetzt, die Lese deckt vorher die restlichen Wochen des Monats auf. Platzhalter, Wortlaut 17.8.
 function leseHilfe(f){
-  if(sektSorte(feldId(f))) return S.sektkeller?`<b>Jetzt möglich:</b> Sekt, ${num(feldLiter(f,'alles'))} Flaschen. Bei der Lese wählst du ${SEKT_REIFE} oder ${HEFE_LANG} Monate auf der Hefe.`:'<b>Ohne Sektkeller kein Sekt.</b> Die Sekt-Sorte macht nur Sekt.';
-  const {best,bla}=besteJetzt(f);
-  let h=best?`<b>Jetzt möglich:</b> ${stufeText(best,feldQ(f,bla).oe)}${STUFEN[best].lese||best==='eis'?'':' (jede Leseart)'}${STUFEN[best].lese?` (Leseart: ${LESE[bla]})`:''}${best==='eis'?' (Leseart: nur reife oder nur überreife Trauben, nicht beides zusammen)':''}`:'<b>Jetzt möglich:</b> noch nichts, der Zucker reicht nicht';
-  if(f.gefroren){const e=best==='eis'?'':eisFehlt(f); return h+(e?'<br>'+e:'')+handText(f,'<br>')}
-  h+=handText(f,'<br>');
-  const rang=best?STUFEN[best].rang:0;
-  // Seit 13.4.2: Beerenauslese, Trockenbeerenauslese und Eiswein stehen hier nicht (seit 17.4.3 mit dem Weinstil).
-  const ziel=['tafel','qba','kab','spat','aus'].find(st=>STUFEN[st].rang>rang&&rolleDarf(feldId(f),st));
-  // Seit 8.0: Liest die Maschine, weil Helfer für die Handlese fehlen, sagt das handText schon, eine "Nächste Stufe" gibt es dann nicht.
-  if(ziel&&!handFehlt(f)){
-    const la=STUFEN[ziel].lese||'alles', g=pruefeQualitaet(ziel,feldQ(f,la)).filter(x=>!x.startsWith('Leseart'));
-    h+=`<br><b>Nächste Stufe:</b> ${STUFEN[ziel].name}`+(g.length?`. Dafür: ${g.join(', ')}`:` mit Leseart „${LESE[la]}“`);
-    if(STUFEN[ziel].lese&&g.length) h+=`, Leseart „${LESE[la]}“`;
-  }
-  return h;
+  const id=feldId(f);
+  if(sektSorte(id)&&!S.sektkeller) return '<b>Ohne Sektkeller kein Sekt.</b> Die Sekt-Sorte liest du erst mit Sektkeller.';
+  const Z=leseZeilen(id); if(!Z) return '';
+  const M=S.schwer==='schwer', z=x=>`${stilName(x.stil)} (${LESE_TRAUBEN[x.la]}), ${num(x.liter)}\u00a0${x.stil==='sekt'?'Flaschen':'l'}${M?`, ${x.rt}\u00a0%`:''}`;
+  let h=`<b>Jetzt möglich:</b> ${Z.zeilen.map(z).join(' oder ')}`;
+  if(S.schwer==='mittel'){const n=leseNoch(id,Z.oe); if(n) h+=`<br><b>Nächste Stufe:</b> ${n}`}
+  return h+handText(f,'<br>');
 }
+// Für das Lese-Fenster (seit 17.4.3): Sterne, Trauben je Leseart, "noch X Grad bis …" (Gesellenjahre) und der Satz des alten Winzers (Lehr- und Gesellenjahre).
+const LESE_TRAUBEN={reif:'nur reife Trauben',ueber:'nur überreife Trauben',alles:'alle Trauben'};
+const sterneH=n=>`<span class="sterne" aria-label="${n} von 5 Sternen">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`;
+const num1=x=>(Math.round(x*10)/10).toLocaleString('de-DE');
+function leseNoch(id,oe){const rl=rolleK(id), M=R().min, S_=LESE_STIL.sekt;
+  if(rl==='sekt') return oe<S_.von?`noch ${S_.von-oe}° bis Sekt`:oe>S_.bis?`über ${S_.bis}° wird es kein Sekt mehr`:'';
+  const st=(LESE_STIL[rl]||LESE_STIL.menge).find(s=>M[s]>oe); return st?`noch ${M[st]-oe}° bis ${STUFEN[st].name}`:''}
+// Die vier Wochen des Monats als Liste mit Symbol und Name (Annahme 13), verdeckte mit Ranke. Die Karten im Holzrahmen baut 17.5.
+function leseWochen(){const m=S.monat, Z=m>=7&&m<=11?jgVon().stapel[m].zug:[], w=S.woche||0;
+  return `<div class="wkl">${[0,1,2,3].map(i=>i<w&&Z[i]?`<div><small>Woche ${i+1}</small><i>${KARTEN[Z[i]][0]}</i><span>${KARTEN[Z[i]][1]}</span></div>`:`<div class="zu"><small>Woche ${i+1}</small><i>❦</i><span>noch verdeckt</span></div>`).join('')}</div>`}
+const STIL_ART={tafel:'Der',sekt:'Der',kab:'Der',spat:'Die',aus:'Die',ba:'Die',tba:'Die',eis:'Der'};
+function leseRat(Z){const a=Z.zeilen[0], n=stilName(a.stil);
+  if(Z.zeilen.length<2) return a.stil==='sekt'?'Ein schöner Grundwein für den Sekt.':'Für einen besseren Wein reicht es noch nicht, hier wird es Tafelwein aus allen Trauben.';
+  if(a.stil==='eis') return Z.vor===0?'Eiswein gibt es nur in dieser Frost-Woche, er bringt ein Vielfaches.':'Der Tafelwein bringt hier mehr Geld als der Eiswein.';
+  return Z.vor===0?`${STIL_ART[a.stil]} ${n} bringt mehr Geld${a.liter<Z.zeilen[1].liter?', obwohl es weniger Liter sind':''}.`:`Der Tafelwein aus allen Trauben bringt hier mehr Geld als ${STIL_ART[a.stil].toLowerCase()} ${n}.`}
 
 // Neues Siegel: Zeile für den nächsten Winzerboten, Album, und die Siegel-Meldung unten im Bild.
 // KOMP_LEISE: Beim Monatswechsel und bei der Arbeit der Manager kommt keine Meldung, dann reicht die Zeile im Winzerboten.
@@ -1450,7 +1456,7 @@ function wbOe(id){const f=S.felder[id], M=R().min, oe=Math.round(f.oe), darf=s=>
   let st=null; for(const s of WB_OE) if(oe>=M[s]&&darf(s)) st=s;
   const next=WB_OE.find(s=>darf(s)&&M[s]>oe&&M[s]<=oeGrenze(id)), g=n=>wbT(WB_TEXT.grad,{n});
   const t=next?(st?wbT(WB_TEXT.bis,{st:STUFEN[st].name,n:g(M[next]-oe),next:STUFEN[next].name}):wbT(WB_TEXT.unter,{n:g(M[next]-oe),next:STUFEN[next].name})):st?wbT(WB_TEXT.top,{st:STUFEN[st].name}):'';
-  const b=besteJetzt(f).best, sg=b&&(b==='eis'||STUFEN[b].rang>=STUFEN.kab.rang)?b:null;
+  const b=besteJetzt(f).best, sg=b&&b!=='sekt'&&(b==='eis'||STUFEN[b].rang>=STUFEN.kab.rang)?b:null;
   return {t,sg,p:Math.min(100,oe/1.5)}}
 // Seit 16.1.7 (Maik 25.11.2026): "Düngen nötig" ab einem Jahresschnitt des Bodens unter der ersten Stufe von VERLUST (darunter steigt das Rebensterben), rot unter DUENG_ROT, statt der eigenen 80 %. Dünger-Balken rot wie der rote Hinweis.
 const wbDuengNoetig=id=>bodenSchnitt(id)<VERLUST[0][0], wbDuengRot=id=>bodenSchnitt(id)<DUENG_ROT;
@@ -1622,7 +1628,7 @@ function vBerg(){
     const da=!!f.reben||sorteFrei(id), sv=S.rollen?sicht('berg_'+(istSL(id)?'sl':rolleK(id)),da):da?'da':'grau';
     if(sv==='aus') continue;
     if(sv==='grau'){zu+=wbKarte(id,titel,klein,wbGrauKopf(sorteAb(id)),'',{gesperrt:1,iName:so.name}); continue}   // seit 17.3.2.2 der graue Zustand des Grundmusters
-    const sektOhne=sektSorte(id)&&!S.sektkeller, kannLesen=m>=7&&f.menge>0&&!f.gelesen&&(m<11||f.gefroren||f.edel)&&!sektOhne, pflanz=m<=2&&sorteFrei(id)&&!sektOhne&&!(istSL(id)&&slPlatz()<10), schnitt=schnittOffen(id), haengt=f.reben&&f.menge>0&&!f.gelesen&&m>5&&m<7;
+    const sektOhne=sektSorte(id)&&!S.sektkeller, kannLesen=m>=7&&f.menge>0&&!f.gelesen&&!sektOhne /* seit 17.4.3 auch im Dezember jeder hängende Weinberg */, pflanz=m<=2&&sorteFrei(id)&&!sektOhne&&!(istSL(id)&&slPlatz()<10), schnitt=schnittOffen(id), haengt=f.reben&&f.menge>0&&!f.gelesen&&m>5&&m<7;
     // Seit 16.1.3 (Entscheidung 8): ein Hinweis je Karte, der wichtigste zuerst. Rot vor Düngen, Schneiden, Sommerarbeit, Pflanzen, Eiswein und Überreif, Lesen, erledigt.
     // Sommerschnitt, Ausdünnen und Pflanzen sind zwischen Schneiden und Überreif eingeordnet (Annahme der Bau-Sitzung 16.1).
     const H=WB_TEXT.hin, platz=platzFuer(id)>=10, chefD=f.reben&&!helferDuengt(id), dueng=f.reben&&duengOffen(id), lf=f.reben&&leuteFehlen().helfer;
@@ -1630,7 +1636,7 @@ function vBerg(){
     const hw=fass?['rot',H.fass]:lf?['rot',H.leute]:knapp?['rot',H.leistung]
       :dueng&&chefD&&wbDuengNoetig(id)?[wbDuengRot(id)?'rot':'gelb',H.duengen]:schnitt&&!helferSchneidet(id)?['gelb',H.schneiden]
       :laubHandOffen(id)&&!autoLaub(id)?['gelb',H.laub]:ausdOffen(id)&&!autoAusd(id)?['gelb',H.ausd]:pflanz&&platz&&!f.reben?['gelb',H.pflanzen]
-      :kannLesen&&f.gefroren?['gelb',eisFehlt(f)?H.gefroren:H.eis]:kannLesen&&f.ueber>0?['gelb',H.ueber]:kannLesen?['gelb',H.lesen]
+      :kannLesen&&f.ueber>0?['gelb',H.ueber]:kannLesen?['gelb',H.lesen]
       :!f.reben?['grau',H.leer]:f.gelesen?['grau',H.gelesen]:['gruen',H.fertig];
     // Graue Info-Zeilen (Entscheidungen 13, 14, 21): Macht jemand anderes die Arbeit, steht statt des Knopfs die Zeile. Platzhalter, Wortlaut in Meilenstein 17.
     const I=[], mg=x=>I.push(wbInfo(x,'mgr')), le=x=>I.push(wbInfo(x,'leute')), so_=(x,kl)=>I.push(wbInfo(x,'',kl)), wer=leuteStName('helfer',leuteSt('helfer'));
@@ -3238,32 +3244,39 @@ const AKT={
       info:n=>`<b>${rbn(n)} Reben</b>kostet ${eur(n*.5)}`,
       ok:n=>{zahle(n*.5);f.reben-=n;if(!f.reben) delete f.form}});
   },
+  // Seit 17.4.3 (Bauplan 17.4.3, 17.4.3.5, Entwurf lese.html Variante A, Fenster-Plan "Neue Fenster aus Konzept 17" Nr. 7): Lese-Fenster von unten.
+  // Der Tipp auf Lesen deckt die restlichen Wochen des Monats auf (leseAufdecken, Annahme 1), das Fenster zeigt die vier Wochen und die Weinstil-Wahl in zwei
+  // Schritten (Zeile wählen, dann "Lesen" mit Siegel), höchstens Weinstil und Tafelwein (Annahme 3), bei der Sekt-Sorte Sekt je Hefelager (Annahme 12).
+  // Je Spielstufe (Annahme 13): Lehrjahre Weinname mit Sternen, Liter und Satz des alten Winzers, Gesellenjahre dazu "noch X Grad bis …", Meisterprüfung
+  // alle Zahlen ohne Rat und ohne Vorauswahl. Bis 17.4.2 wählte man hier die Leseart mit Rückfrage (leseFrage), die Sekt-Sorte nur das Hefelager (sektLeseJa).
   lesen(d){
-    const f=S.felder[d.id], so=SORTEN[d.id];
-    // Seit 13.3.3: Die Sekt-Sorte wählt nur das Hefelager, gelesen wird alles.
-    if(sektSorte(d.id)){
-      const l=feldLiter(f,'alles'), k=Math.round(l*sektKosten());
-      // Seit 14.7.5: Macht der Kellermeister den Sekt (Automatik), gilt die Vorwahl des Spielers, dann steht nur sie hier (Annahme 14).
-      const vw=kellerMacht('sekt'), opt=[[SEKT_REIFE,`${SEKT_REIFE} Monate reifen`],[HEFE_LANG,`${HEFE_LANG} Monate auf der Hefe`]].filter(([h])=>!vw||h===sektVorwahl()).map(([h,t])=>`<button class="wahl" data-a="wahlSetz" data-ziel="sektLeseJa" data-id="${d.id}" data-h="${h}" ${l<=0||!S.sektkeller?'disabled':''}><b>${t}</b><br><span class="mut">${num(l)} Flaschen Sekt${h>SEKT_REIFE?` · +${HEFE_LANG_P} % Preis und Jury-Punkte`:''} · verkaufsreif ${inMonaten(h)}</span></button>`).join('');
-      return frageSheet(`${sbild('sektkeller')}<h3>${so.name} lesen</h3><p class="mut">Die ${ROLLEN.sekt.name} macht nur Sekt. Nach der Lese legst du die Trauben noch diesen Monat in den Sektkeller${kellerMacht('sekt')?', das machen deine Kellerleute':''}. Sektflasche, Korken und Agraffe kosten dann ${eur(k)}. ${vw?CHEFSACHE_TEXT.lese.replace('{wo}',CHEFSACHE_TEXT[csBeiMgr()?'woMgr':'woKeller']):'Hier wählst du nur, wie lange er auf der Hefe liegt.'}</p>${S.sektkeller?'':'<p class="rot">Ohne Sektkeller gibt es keinen Sekt.</p>'}${leseFaktor()<1?`<p class="rot">Deine Ernteleistung reicht nur für ${Math.floor(leseFaktor()*100)}\u00a0%. Den Rest liest keiner, er ist verloren.</p>`:''}${opt}${mib('lese')}<div class="btns"><button class="sec" data-a="close">Abbrechen</button>${wahlKnopf('Lesen')}</div>`);
-    }
-    const opt=['reif','ueber','alles'].map(la=>{const b=besteStufe(feldQ(f,la)),l=feldLiter(f,la);
-      return `<button class="wahl" data-a="leseFrage" data-id="${d.id}" data-la="${la}" ${l<=0?'disabled':''}><b>${LESE[la]}</b><br><span class="mut">${num(l)}\u00a0l mit ${feldQ(f,la).oe}° Öchsle · reicht für: ${b?stufeText(b,feldQ(f,la).oe):'nichts'}${b?`<br>💶 Wert rund ${eur(leseWert(d.id,la,b,l))}<br>${verkaufAb(d.id,b)}`:''}</span></button>`}).join('');
-    frageSheet(`${sbild(f.gefroren?'eiswein':'lese')}<h3>${so.name} lesen</h3><p class="mut">Jedes Feld liest du nur einmal im Jahr. Was die Leseart nicht mitnimmt, ist danach verloren. Die Trauben müssen noch diesen Monat gekeltert werden.</p>${f.gefroren?`<p class="hilfe" style="margin:0 0 10px">${eisFehlt(f)?eisFehlt(f)+'. Es reicht nur für die Stufen oben.':'Eiswein gibt es nur aus reifen oder aus überreifen Trauben, nicht aus beiden zusammen.'}</p>`:wagnisHinweis(d.id)?`<p class="hilfe" style="margin:0 0 10px">${wagnisHinweis(d.id).replace(/^<br>/,'')}</p>`:''}${leseFaktor()<1?`<p class="rot">Deine Ernteleistung reicht nur für ${Math.floor(leseFaktor()*100)}\u00a0%. Den Rest liest keiner, er ist verloren.</p>`:''}${handFeld(f)?`<p class="hilfe" style="margin:0 0 10px">${handText(f,'')}${handFehlt(f)?' Stell vorher beim Arbeitsamt ein, dann liest die Hand.':''}</p>`:''}${opt}${mib('lese')}<div class="btns"><button class="sec" data-a="close">Abbrechen</button></div>`);
+    const id=d.id, f=S.felder[id], so=SORTEN[id]; if(!f||!so) return;
+    if(sektSorte(id)&&!S.sektkeller) return meldung('Ohne Sektkeller kein Sekt',`Die ${ROLLEN.sekt.name} liest du erst, wenn du einen Sektkeller hast.`);
+    leseAufdecken(); save(); render();
+    const L=S.schwer==='einfach', M=S.schwer==='schwer', Z=leseZeilen(id);
+    let h=`<div class="lesefen"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}${M&&Z?` · ${Z.oe}° Öchsle · ${num1(Z.sa)} g/l Säure`:''}</p>${leseWochen()}`;
+    if(!Z){h+=`<p class="rot">${f.faul?'Die Graufäule hat alle Trauben genommen, die noch am Stock hingen.':'Hier hängen keine Trauben mehr.'} Dieses Jahr gibt es hier nichts mehr zu lesen.</p><div class="btns unten"><button class="sec" data-a="close">Schließen</button></div></div>`; return frageSheet(h)}
+    const vz=Z.zeilen[Z.vor], an=M?null:vz.stil, vw=kellerMacht('sekt'), H=[[SEKT_REIFE,`${SEKT_REIFE} Monate auf der Hefe`],[HEFE_LANG,`${HEFE_LANG} Monate auf der Hefe, +${HEFE_LANG_P} % Preis und Jury-Punkte`]].filter(([x])=>!vw||x===sektVorwahl());
+    h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${M?`<span class="tr">${vz.rt} %</span>`:''}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`;
+    if(!L&&!M){const n=leseNoch(id,Z.oe); if(n) h+=`<p class="lzeile">${n}</p>`}
+    if(Z.roh!==Z.zeilen[0].stil&&Z.roh!=='tafel') h+=`<p class="lzeile">Für ${stilName(Z.roh)} reicht dein Rang noch nicht, das geht ab dem Rang ${rangN(stufeFreiAb(Z.roh))}.</p>`;
+    h+=`<p class="mut" style="margin:8px 0">Welcher Wein soll es werden?</p>`;
+    const zeile=(z,hf,ht)=>{const sg=z.stil==='tafel'?'qba':z.stil==='sekt'?null:z.stil, istAn=an===z.stil&&(!hf||hf===H[0][0]);
+      return `<button class="wahl stil${istAn?' an':''}" data-a="wahlSetz" data-ziel="leseJa" data-id="${id}" data-stil="${z.stil}"${hf?` data-h="${hf}"`:''} ${z.liter<=0?'disabled':''}>${sg?`<img src="bilder/siegel-${sg}.webp" alt="">`:'<span class="sgl">🍾</span>'}<div><span class="sn">${stilName(z.stil)}</span><span class="sw">${LESE_TRAUBEN[z.la]}${ht?', '+ht:''}</span><span class="sl">${num(z.liter)} ${z.stil==='sekt'?'Flaschen':'l'} ${sterneH(z.sterne)}${M?` ${z.rt} %`:''}<span class="se"> · Wert rund ${eur(z.wert)}</span></span></div></button>`};
+    h+=Z.zeilen.map(z=>z.stil==='sekt'?H.map(([x,ht])=>zeile(z,x,ht)).join(''):zeile(z)).join('');
+    if(!M) h+=`<div class="tipp"><i>💬</i><span>${leseRat(Z)}</span></div>`;
+    if(leseFaktor(id)<1) h+=`<p class="rot">Deine Ernteleistung reicht nur für ${Math.floor(leseFaktor(id)*100)}\u00a0%. Den Rest liest keiner, er ist verloren.</p>`;
+    if(handFeld(f)) h+=`<p class="hilfe" style="margin:8px 0 0">${handText(f,'')}</p>`;
+    h+=`<p class="mut" style="margin:8px 0 0">Jeden Weinberg liest du einmal im Jahr, ganz. Die Trauben kelterst du noch diesen Monat.${Z.zeilen.some(z=>z.stil==='sekt')?` Den Sekt legst du danach in den Sektkeller${vw?', das machen deine Kellerleute':''}, Flasche, Korken und Agraffe kosten ${eur(Math.round(Z.zeilen[0].liter*sektKosten()))}.`:''}</p>`;
+    const vor=an?{ziel:'leseJa',id,stil:an,...(an==='sekt'?{h:H[0][0]}:{})}:null;
+    frageSheet(h+`${mib('lese')}<div class="btns unten"><button class="sec" data-a="close">Später</button>${wahlKnopf('Lesen',vor)}</div></div>`);
   },
-  // Version 5.1 (Paket 10): Sicherheitsabfrage, bevor gelesen wird. "Zurück" führt wieder zur Wahl der Leseart.
-  leseFrage(d){
-    const f=S.felder[d.id], so=SORTEN[d.id], q=feldQ(f,d.la), l=feldLiter(f,d.la), b=besteStufe(q); if(l<=0) return;
-    frageSheet(`<h3>${so.name} jetzt lesen?</h3><p>Du liest ${LESE[d.la]}${q.masch?' mit der Maschine':handFeld(f)?' von Hand':''}: ${num(l)} l mit ${q.oe}° Öchsle, das reicht für ${b?stufeText(b,q.oe):'nichts'}.${b?` Wert rund ${eur(leseWert(d.id,d.la,b,l))}.`:''}</p>${q.masch?`<p class="rot">Für die Handlese fehlen ${handBedarf(f)-S.helfer} Erntehelfer, deshalb gibt es höchstens Qualitätswein.</p>`:''}<p class="mut">Danach ist das Feld für dieses Jahr gelesen. Das lässt sich nicht rückgängig machen.</p><div class="btns"><button class="sec" data-a="lesen" data-id="${d.id}">Zurück</button><button class="vb" data-a="leseJa" data-id="${d.id}" data-la="${d.la}">Lesen</button></div>`);
-  },
-  // Eine Lese je Feld und Jahr: Die Leseart nimmt das ganze Feld. Alte Spielstände mit angefangener Teil-Lese lesen so den Rest.
-  // Version 4.4: danach im Weinberg bleiben und neu zeichnen, damit der Lesen-Knopf sofort verschwindet.
-  sektLeseJa(d){const f=S.felder[d.id]; closeSheet(); if(!sektSorte(d.id)||feldLiter(f,'alles')<=0) return; const t=TAB,s=SUB,y=window.scrollY, l=lese(d.id,'sekt',+d.h); TAB=t; SUB=s; save(); render(); window.scrollTo(0,y);
-    if(l) meldung('Sekt-Trauben im Keller',`${num(l.liter)} Flaschen ${lotName(l)} warten im Keller. ${kellerMacht('sekt')?'Deine Kellerleute legen sie beim Weiterblättern in den Sektkeller.':'Leg sie noch diesen Monat im Keller in den Sektkeller, sonst verderben sie.'} Nach ${lager(l).min} Monaten auf der Hefe wird abgefüllt.`,'sektkeller')},
+  // Version 4.4: danach im Weinberg bleiben und neu zeichnen, damit der Lesen-Knopf sofort verschwindet. Seit 17.4.3 mit dem Weinstil (und beim Sekt dem Hefelager).
+  leseJa(d){closeSheet(); const t=TAB,s=SUB,y=window.scrollY, l=lese(d.id,d.stil,d.h?+d.h:undefined); TAB=t; SUB=s; save(); render(); window.scrollTo(0,y);
+    if(l&&l.sekt) meldung('Sekt-Trauben im Keller',`${num(l.liter)} Flaschen ${lotName(l)} warten im Keller. ${kellerMacht('sekt')?'Deine Kellerleute legen sie beim Weiterblättern in den Sektkeller.':'Leg sie noch diesen Monat im Keller in den Sektkeller, sonst verderben sie.'} Nach ${lager(l).min} Monaten auf der Hefe wird abgefüllt.`,'sektkeller')},
   // Seit 13.5.8: die zwei Handgriffe beim Sekt, bis Lagerarbeiter Stufe 3.
   sektUmlagern(d){const l=lot(d.id); if(!sektUmlagern(l)) return; save(); render(); meldung('Sekt auf der Hefe',`${num(l.liter)} Flaschen ${lotName(l)} liegen jetzt im Sektkeller, abfüllen kannst du ${inMonaten(lager(l).min)}.${l.ans?` +${l.ans} Ansehen für den ersten Sekt des Jahres.`:''}`,'sektkeller')},
   sektAbfuellen(d){const l=lot(d.id); if(!l||!sektFertig(l)) return; sektAbfuellen(l); save(); render()},
-  leseJa(d){const f=S.felder[d.id]; closeSheet(); if(feldLiter(f,d.la)<=0) return; const t=TAB,s=SUB,y=window.scrollY; lese(d.id,null); TAB=t; SUB=s; save(); render(); window.scrollTo(0,y)},
   /* ---- Hintertür: Panschen ---- */
   zuckern(d){
     const l=lot(d.id), k=d.k, zu=k==='zucker'; if(!l||l.status!=='trauben'||!hinterOffen()) return;
