@@ -24,16 +24,26 @@
 @font-face{font-family:"Urkunde Schreibschrift";font-style:normal;font-weight:400;font-display:swap;src:url(schrift/pinyon.woff2) format("woff2")}
 @font-face{font-family:"Alegreya SC";font-style:normal;font-weight:700;font-display:swap;src:url(schrift/alegreya-sc-fett.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Farben passend zu den Bildern: Weinlaub-Grün fürs Weingut, Pflaster-Ton für die Stadt, dunkles Holz für die Kellerei. --kopf ist die Leiste oben. */
-:root{--bg:#c3d99e;--card:#edf5dc;--ink:#232a1a;--mut:#53613d;--wein:#7b1e3a;--kopf:#7b1e3a;--gruen:#44692a;--blau:#4a4f8f;--line:#a4bf7e;--rot:#b3261e;--gold:#a87908;
+:root{--bg:#c3d99e;--card:#edf5dc;--ink:#232a1a;--mut:#53613d;--wein:var(--f-wein);--kopf:var(--f-wein);--gruen:#44692a;--blau:#4a4f8f;--line:#a4bf7e;--rot:var(--f-rot);--gold:#a87908;
 --schrift:"Alegreya",Georgia,"Times New Roman",serif;--knopf:"Alegreya SC","Alegreya",Georgia,"Times New Roman",serif;
---schild:url(bilder/schild-haupt.webp);--kschrift:#f8e6bf;--kschatten:0 1px 2px #3a0a16}
+--schild:url(bilder/schild-haupt.webp);--kschrift:var(--f-warn-schrift);--kschatten:0 1px 2px #3a0a16}
 html.ort-stadt{--bg:#f2e2d2;--card:#fdf4ea;--ink:#2d2116;--line:#e3c8ae;--mut:#7a6453;--gruen:#58793a}
-html.ort-keller{--bg:#2b1c12;--card:#3b281a;--ink:#f4e7d2;--mut:#bfa888;--wein:#cc607b;--kopf:#4a1526;--gruen:#9cbf74;--blau:#9aa0e0;--line:#5a4029;--rot:#f0766a;--gold:#e4b54a}
+html.ort-keller{--bg:#2b1c12;--card:#3b281a;--ink:#f4e7d2;--mut:#bfa888;--wein:#cc607b;--kopf:var(--f-titel);--gruen:#9cbf74;--blau:#9aa0e0;--line:#5a4029;--rot:#f0766a;--gold:#e4b54a}
 @media (prefers-color-scheme:dark){
 :root{--bg:#13210d;--card:#1f2d17;--ink:#ecf0e2;--mut:#9aa68a;--wein:#c2516f;--kopf:#5c1830;--gruen:#8fb56a;--blau:#8d93d6;--line:#374b29;--rot:#ef6a60;--gold:#e0b84a}
 html.ort-stadt{--bg:#1f1814;--card:#2e2520;--ink:#f1e8dc;--line:#48392f;--mut:#a89a8c}
-html.ort-keller{--bg:#1a110a;--card:#2a1b11;--ink:#f1e8dc;--mut:#a89a8c;--wein:#c2516f;--kopf:#4a1526;--gruen:#8fb56a;--blau:#8d93d6;--line:#4a3422;--rot:#ef6a60;--gold:#e0b84a}
+html.ort-keller{--bg:#1a110a;--card:#2a1b11;--ink:#f1e8dc;--mut:#a89a8c;--wein:#c2516f;--kopf:var(--f-titel);--gruen:#8fb56a;--blau:#8d93d6;--line:#4a3422;--rot:#ef6a60;--gold:#e0b84a}
 }
+/* Seit 17.3.2.6 (Bauplan 17.3.2, Annahme 6, Stilfibel "Farben" und "Für später"): die Farben der Stilfibel an einer Stelle, je Name ein fester Wert.
+   Anders als --ink, --mut und Co. werden sie nie überschrieben, deshalb sieht alles aus wie vorher. Neues nimmt nur diese Farben. Reihenfolge wie in der Fibel:
+   Holz und Pillen, Linien und Messing, Papyrus hervorgehoben, Schrift, Balken, Status (Hinweistext, Punkte, Rot). Das Holz hinter den Karten je Ort darunter. */
+:root{--f-holz-pfeil:#7a4a24;--f-holz-pfeil2:#5a3216;--f-holz-pille:#8a4f28;--f-holz-pille2:#5e3216;--f-zunge-rand:#7a4b22;--f-linie:#b9995a;--f-messing:#d9a845;--f-messing2:#c9973f;--f-messing3:#b88a3a;--f-messing4:#d2a94a;--f-papyrus-an:#fdf3d8;--f-papyrus-an2:#f0dcab;--f-tinte:#2b2118;--f-titel:#4a1526;--f-kopf-tinte:#3a1a0c;--f-leise:#4e3d2a;--f-grau-info:#6b5a45;--f-hell:#f3dfb4;--f-hell2:#fbf0d8;--f-hell3:#f0d9a8;--f-warn-schrift:#f8e6bf;--f-wein:#7b1e3a;--f-balken:#97c25a;--f-balken2:#4f7a26;--f-hinw-orange:#7a400c;--f-hinw-rot:#a0221a;--f-hinw-gruen:#36601f;--f-hinw-grau:#5e4e3a;--f-punkt-gruen:#5c9a35;--f-plus:#3e6a24;--f-punkt-orange:#e08a2c;--f-orange:#cf8a1e;--f-rot:#b3261e}
+/* Balken der Entwürfe auf die nächste Fibel-Farbe gelegt (Abstand im Lab-Farbraum, Annahme 6), für die Kellerei in 17.3.5: Trauben #a77bbd und volle Flaschen #b04a66
+   werden Weinrot, Fässer #c48a4e Messing, leere Flaschen #e6f0e4 helles Papyrus. Die Farbe trägt keine Bedeutung allein, daneben steht immer das Wort. */
+:root{--f-balken-traube:var(--f-wein);--f-balken-fass:var(--f-messing3);--f-balken-flasche:var(--f-wein);--f-balken-flasche-leer:var(--f-hell2)}
+:root{--holz:url(bilder/holz-weingut.jpg);--dunkel:.12}
+html.ort-stadt{--holz:url(bilder/holz-stadt.jpg);--dunkel:.12}
+html.ort-keller{--holz:url(bilder/holz-keller.jpg);--dunkel:0}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);transition:background-color .35s;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 #top{position:sticky;top:0;z-index:5;background-color:#5c3a21;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 1px,transparent 1px 23px),linear-gradient(#6e4729,#4a2e18);border-bottom:2px solid #2b180c;box-shadow:0 3px 6px rgba(0,0,0,.3);color:#f5ebd6;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -51,34 +61,34 @@ h2{font:700 21px/1.2 var(--schrift);margin:6px 0 10px}h3{font:700 18px/1.25 var(
    --schild ist das Bild, --kschrift die Schriftfarbe: Hauptknopf weinrot gebeizt mit Messingrand, zweiter Knopf (.sec) helles Holz mit Weinrot, gewagte Knöpfe (.wag) dunkles Holz mit roter Linie. Überall gleich, auch im Keller. */
 button{font:700 17px/1.15 var(--knopf);font-variant-caps:small-caps;letter-spacing:.04em;color:var(--kschrift);text-shadow:var(--kschatten);background:none;border:0 solid transparent;border-image:var(--schild) 50% 40 fill/50% 12px stretch;padding:12px 22px;min-height:46px;cursor:pointer;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4));transition:transform .08s,filter .08s}
 button:active{transform:translateY(2px);filter:drop-shadow(0 0 0 transparent) brightness(.92)}
-button.sec{--schild:url(bilder/schild-zweit.webp);--kschrift:#4a1526;--kschatten:none;font-weight:700}
+button.sec{--schild:url(bilder/schild-zweit.webp);--kschrift:var(--f-titel);--kschatten:none;font-weight:700}
 button.wag{--schild:url(bilder/schild-wag.webp);--kschrift:#f4e4d4;--kschatten:0 1px 2px #000}
 button.klein{min-height:40px;padding:8px 16px;font-size:15px}
 button:disabled{opacity:.45;filter:grayscale(.7)}
 /* Alles, was kein Schild ist: Auswahlkarten, Aufgaben, Auswahl-Knöpfe, Reiter, Zettel, Zeilen im Kellerbuch. */
 .wahl,.task,.chip,.zettel,.bzeile,#tabs button,#titel .weg{border-image:none;filter:none;font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-caps:normal;letter-spacing:0;text-shadow:none;border-radius:12px;padding:12px 14px}
 /* Version 4.0: Alle Karten sind Pergament, an jedem Ort gleich. Die Ortsfarbe bleibt nur im Hintergrund. */
-.card,.task,.wahl,.bzeile{--ink:#2b2118;--mut:#6b5a45;--line:#d3bf93;--wein:#7b1e3a;--rot:#b3261e;--gruen:#4c7030;--blau:#4a4f8f;--gold:#946b06;--card:#f8f0dc;background:linear-gradient(#fbf5e6,#f3e7cc);color:var(--ink);border:1px solid #cdb68a;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(43,24,12,.2)}
-.card h3{color:#4a1526}.card .card{box-shadow:none}
-.task{border-left:5px solid #4c7030}.task.rot{border-left-color:#b3261e}.wahl.an{border-color:#7b1e3a;box-shadow:0 0 0 2px #7b1e3a inset}
+.card,.task,.wahl,.bzeile{--ink:var(--f-tinte);--mut:var(--f-grau-info);--line:#d3bf93;--wein:var(--f-wein);--rot:var(--f-rot);--gruen:#4c7030;--blau:#4a4f8f;--gold:#946b06;--card:#f8f0dc;background:linear-gradient(#fbf5e6,#f3e7cc);color:var(--ink);border:1px solid #cdb68a;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(43,24,12,.2)}
+.card h3{color:var(--f-titel)}.card .card{box-shadow:none}
+.task{border-left:5px solid #4c7030}.task.rot{border-left-color:var(--f-rot)}.wahl.an{border-color:var(--f-wein);box-shadow:0 0 0 2px var(--f-wein) inset}
 main>h3{font-size:17px;margin:16px 0 8px;padding-left:10px;border-left:4px solid var(--wein)}
 /* Version 4.1: Link ins Buch, Gebiets-Steckbrief, Fußnote im Büro */
-.mib{display:block;width:max-content;margin:7px 0 0;font-size:13px;font-weight:700;color:#7b1e3a;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.mib{display:block;width:max-content;margin:7px 0 0;font-size:13px;font-weight:700;color:var(--f-wein);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .sb h3 small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:2px}
 .sb .sbz{margin:6px 0;font-size:14px;line-height:1.5}
 .sterne{color:#a87908;letter-spacing:1px;white-space:nowrap}.sterne i{font-style:normal;opacity:.28}
-.rolle{display:inline-block;padding:0 7px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.5;background:rgba(123,30,58,.09);color:#4a1526;white-space:nowrap}
-.sb .schild{display:inline-block;margin:2px 0 4px;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;background:rgba(123,30,58,.09);color:#4a1526}
+.rolle{display:inline-block;padding:0 7px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.5;background:rgba(123,30,58,.09);color:var(--f-titel);white-space:nowrap}
+.sb .schild{display:inline-block;margin:2px 0 4px;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;background:rgba(123,30,58,.09);color:var(--f-titel)}
 .sb .schild.leicht{background:rgba(60,130,60,.14);color:#24521f}.sb .schild.riskant{background:rgba(170,40,30,.14);color:#6e1a12}
 .sb .strat{margin:4px 0 0;padding-left:20px}.sb .strat li{margin:2px 0}
-.sb .lohnt{margin-top:8px;padding:6px 10px;border-radius:8px;background:rgba(123,30,58,.09);font-weight:700;color:#4a1526;font-size:14px}
+.sb .lohnt{margin-top:8px;padding:6px 10px;border-radius:8px;background:rgba(123,30,58,.09);font-weight:700;color:var(--f-titel);font-size:14px}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.gchips .wahl{flex:1 1 30%;margin:0;padding:9px 4px;text-align:center;font-weight:600;font-size:14px}.gchips .gs{display:block;width:44px;height:44px;margin:0 auto 4px}
 .fussnote{font-size:12px;color:var(--mut);margin:2px 4px 14px;text-align:center}
 /* Version 11.2: vier Kacheln oben im Büro (Erfolge, Wissen, Familie, Einstellungen), die gewählte hat den weinroten Rand. */
 .bkach{display:flex;gap:6px;margin:0 0 12px}.bkach .wahl{flex:1 1 0;min-width:0;min-height:58px;margin:0;padding:7px 0 6px;text-align:center;font-weight:600;font-size:11px;line-height:1.15;white-space:nowrap}
-.bkach .wahl i{display:block;font-style:normal;font-size:20px;line-height:24px;margin-bottom:2px}.bkach .wahl.an{font-weight:700;color:#7b1e3a}
+.bkach .wahl i{display:block;font-style:normal;font-size:20px;line-height:24px;margin-bottom:2px}.bkach .wahl.an{font-weight:700;color:var(--f-wein)}
 /* Seit der Optik 2.0 (10.5): schmaler Pergament-Rahmen wie beim aktiven Unterreiter, die gewählte Kachel hell mit weinroter Linie, die anderen etwas dunkler. */
-.bkach .wahl{border-image:url(bilder/karte-neu.webp) 56 fill/9px stretch;filter:brightness(.86)}.bkach .wahl.an{filter:none;outline:2px solid #7b1e3a;outline-offset:-4px;border-radius:9px}
+.bkach .wahl{border-image:url(bilder/karte-neu.webp) 56 fill/9px stretch;filter:brightness(.86)}.bkach .wahl.an{filter:none;outline:2px solid var(--f-wein);outline-offset:-4px;border-radius:9px}
 /* Seit 16.7.1 (Bild 09): Das Büro öffnet mit den vier Kacheln groß zwei mal zwei, im Bereich die schmale Leiste mit dem Motiv der Kachel klein. */
 .bgross{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 2px 16px}.bgross .bkg{position:relative;display:block;width:100%;aspect-ratio:360/380;margin:0;padding:0;border:0;border-radius:14px;background:transparent center/100% 100% no-repeat;box-shadow:0 4px 10px rgba(40,20,5,.45)}
 .bgross .bkg:active{transform:translateY(2px);box-shadow:0 2px 5px rgba(40,20,5,.45)}.bgross .bkg .lneu{position:absolute;top:10%;right:9%;margin:0}
@@ -95,35 +105,35 @@ main>h3{font-size:17px;margin:16px 0 8px;padding-left:10px;border-left:4px solid
 .sbfeld.s1 .sbrund{background:radial-gradient(circle at 35% 30%,#e57a63,#a5261c 55%,#661009);box-shadow:0 3px 6px rgba(0,0,0,.55)}
 .sbfeld.s2 .sbrund{background:radial-gradient(circle at 35% 30%,#c08ac2,#6e2c6f 55%,#3e123c);box-shadow:0 3px 6px rgba(0,0,0,.55)}
 .sbfeld.s3 .sbrund{background:radial-gradient(circle at 35% 30%,#fff0b8,#e5a93c 55%,#a87908);box-shadow:0 0 12px rgba(255,214,110,.8),0 3px 6px rgba(0,0,0,.55)}
-.sbfeld small{display:block;max-width:calc(100% + 4px);margin-top:4px;padding:1px 1px 2px;border-radius:4px;background:rgba(43,22,8,.84);color:#f3dfb4;font-size:13px;hyphens:manual;overflow-wrap:break-word}
-.sbfeld.s0:not(.dran) .sbrund{opacity:.55}.sbfeld.dran .sbrund{box-shadow:0 0 0 3px #f3dfb4,0 0 12px 2px rgba(243,223,180,.85)}.sbfeld.s0.dran img,.sbfeld.s0.dran .sbrund i{opacity:.5}
-.sbnext>div+div{margin-top:4px}.sbkarte .fussnote.album{font-size:13px;color:#4e3d2a;text-shadow:none}.sbfeld .ksg3{margin-top:2px}
+.sbfeld small{display:block;max-width:calc(100% + 4px);margin-top:4px;padding:1px 1px 2px;border-radius:4px;background:rgba(43,22,8,.84);color:var(--f-hell);font-size:13px;hyphens:manual;overflow-wrap:break-word}
+.sbfeld.s0:not(.dran) .sbrund{opacity:.55}.sbfeld.dran .sbrund{box-shadow:0 0 0 3px var(--f-hell),0 0 12px 2px rgba(243,223,180,.85)}.sbfeld.s0.dran img,.sbfeld.s0.dran .sbrund i{opacity:.5}
+.sbnext>div+div{margin-top:4px}.sbkarte .fussnote.album{font-size:13px;color:var(--f-leise);text-shadow:none}.sbfeld .ksg3{margin-top:2px}
 .sbnext{margin:9px 2px 12px;padding:6px 8px;border-radius:8px;background:rgba(255,244,220,.9);font:13px/1.3 var(--schrift);color:#4a2c12}
 .wbbar.fl{position:relative}.wbbar.fl>i{position:absolute;left:0;top:0}.wbbar.fl>i.hell{opacity:.35}.wbk .rwert{margin:1px 0 7px}
 /* Das Buch: Vollbild im Papier-Stil wie der Winzerbote */
-#buch{display:none;position:fixed;inset:0;z-index:40;flex-direction:column;background:#f3e7ca url(bilder/papier.jpg) center/cover;color:#2b2118;--ink:#2b2118;--mut:#6b5a45;--line:#d3bf93;--wein:#7b1e3a;--card:#fbf4e1}
+#buch{display:none;position:fixed;inset:0;z-index:40;flex-direction:column;background:#f3e7ca url(bilder/papier.jpg) center/cover;color:var(--f-tinte);--ink:var(--f-tinte);--mut:var(--f-grau-info);--line:#d3bf93;--wein:var(--f-wein);--card:#fbf4e1}
 #buch.an{display:flex}
 #buch .bkopf,#buch .binnen,#buch .bfuss{width:100%;max-width:620px;margin:0 auto}
-#buch .bkopf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid #b9995a}
-#buch .bkopf b{font:26px/1.1 "Winzerbote Fraktur",Georgia,serif;color:#4a1526}
+#buch .bkopf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--f-linie)}
+#buch .bkopf b{font:26px/1.1 "Winzerbote Fraktur",Georgia,serif;color:var(--f-titel)}
 #buch .binnen{flex:1;overflow:auto;padding:14px 18px 22px;font-size:15px;line-height:1.5}
-#buch .bfuss{display:flex;gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #b9995a}
+#buch .bfuss{display:flex;gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--f-linie)}
 #buch .bfuss button{flex:1}
-#buch .bnr{font:700 13px "Alegreya SC",Georgia,serif;color:#7b1e3a;letter-spacing:.5px}
-#buch h2{font:700 23px/1.2 Georgia,serif;color:#4a1526;margin:2px 0 10px}
-#buch .kurz{background:rgba(255,255,255,.5);border-left:4px solid #7b1e3a;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+#buch .bnr{font:700 13px "Alegreya SC",Georgia,serif;color:var(--f-wein);letter-spacing:.5px}
+#buch h2{font:700 23px/1.2 Georgia,serif;color:var(--f-titel);margin:2px 0 10px}
+#buch .kurz{background:rgba(255,255,255,.5);border-left:4px solid var(--f-wein);border-radius:8px;padding:8px 12px;margin:0 0 12px}
 #buch ul,#buch ol{margin:0 0 12px;padding-left:20px}#buch li{margin:0 0 6px}#buch li ul,#buch li ol{margin:6px 0 0}
-#buch details{border-top:1px solid #b9995a;padding-top:8px;margin-top:4px}
-#buch summary{font:700 17px Georgia,serif;color:#4a1526;cursor:pointer;margin-bottom:8px}
-#buch h4{font:700 16px Georgia,serif;color:#4a1526;margin:14px 0 6px}
-#buch .bv{color:#7b1e3a;font-weight:700;text-decoration:underline;cursor:pointer}
-#buch .binh h3{font:700 15px "Alegreya SC",Georgia,serif;color:#7b1e3a;margin:16px 0 2px;letter-spacing:.5px}
-#buch .binh .bz{display:flex;gap:8px;padding:9px 2px;border-bottom:1px dotted #b9995a;font:16px Georgia,serif;cursor:pointer}
-#buch .binh .bz span{color:#7b1e3a;min-width:24px;font-weight:700}
-.chip{background:#f8f0dc;color:#2b2118;border:1px solid #b9995a;font-weight:600}.chip.an{background:#7b1e3a;color:#fff;border-color:#591015}
-h4.gk{font:700 15px/1.2 var(--schrift);margin:12px 0 4px;color:#4a1526}
+#buch details{border-top:1px solid var(--f-linie);padding-top:8px;margin-top:4px}
+#buch summary{font:700 17px Georgia,serif;color:var(--f-titel);cursor:pointer;margin-bottom:8px}
+#buch h4{font:700 16px Georgia,serif;color:var(--f-titel);margin:14px 0 6px}
+#buch .bv{color:var(--f-wein);font-weight:700;text-decoration:underline;cursor:pointer}
+#buch .binh h3{font:700 15px "Alegreya SC",Georgia,serif;color:var(--f-wein);margin:16px 0 2px;letter-spacing:.5px}
+#buch .binh .bz{display:flex;gap:8px;padding:9px 2px;border-bottom:1px dotted var(--f-linie);font:16px Georgia,serif;cursor:pointer}
+#buch .binh .bz span{color:var(--f-wein);min-width:24px;font-weight:700}
+.chip{background:#f8f0dc;color:var(--f-tinte);border:1px solid var(--f-linie);font-weight:600}.chip.an{background:var(--f-wein);color:#fff;border-color:#591015}
+h4.gk{font:700 15px/1.2 var(--schrift);margin:12px 0 4px;color:var(--f-titel)}
 /* 8.0.1 Dein Stand: Abschnitte und Rangleiter */
-h4.gs{font:700 17px/1.2 var(--schrift);margin:16px 0 6px;padding-top:10px;border-top:1px solid var(--line);color:#4a1526}h3+h4.gs{border:0;padding-top:0;margin-top:2px}
+h4.gs{font:700 17px/1.2 var(--schrift);margin:16px 0 6px;padding-top:10px;border-top:1px solid var(--line);color:var(--f-titel)}h3+h4.gs{border:0;padding-top:0;margin-top:2px}
 .rleiter{margin:2px 0 10px}.rgl{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.35;padding:3px 6px;margin:0 -6px;white-space:nowrap;border-radius:8px}.rgl b{flex:none;width:20px;text-align:center;font-size:13px}.rgl span{flex:none}.rgl small{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .rgl.ok b{color:var(--gruen)}.rgl.jetzt{background:rgba(123,30,58,.12);font-weight:700;color:var(--wein)}.rgl.zu{color:var(--mut)}.rgl.zu b{opacity:.6;font-size:11px}
 .pano,.mbild,.kbild{box-shadow:0 0 0 3px #5c3a21,0 0 0 4px #2b180c,0 4px 8px rgba(0,0,0,.35)}.pano,.mbild{margin-top:4px}
@@ -156,12 +166,12 @@ details.stz{margin-top:8px}details.stz summary{cursor:pointer;font-weight:700;op
 #subs button{position:relative;flex:1;min-width:0;min-height:48px;padding:4px 1px 5px;border:0;border-image:none;border-radius:10px 10px 0 0;background:none;color:#6b5236;font:600 10.5px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-caps:normal;letter-spacing:0;text-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background-color .2s,color .2s}
 #subs button>i{font-style:normal;font-size:19px;line-height:22px;transition:transform .2s}#subs button>i img{height:20px;vertical-align:-3px}
 #subs button>b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#subs button.an{background:#f8f0dc;color:#7b1e3a;box-shadow:inset 0 -3px 0 #8b1e24}#subs button.an>i{transform:scale(1.18) translateY(-1px)}#subs button.an>b{font-weight:800}
+#subs button.an{background:#f8f0dc;color:var(--f-wein);box-shadow:inset 0 -3px 0 #8b1e24}#subs button.an>i{transform:scale(1.18) translateY(-1px)}#subs button.an>b{font-weight:800}
 #tabs{display:flex;align-items:stretch;padding:4px 4px env(safe-area-inset-bottom);background-color:#5c3a21;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 1px,transparent 1px 23px),linear-gradient(#6e4729,#4a2e18);border-top:2px solid #2b180c}
 #tabs button{position:relative;flex:1;background:none;color:#ead6ae;border-radius:10px;padding:6px 2px;margin:2px 2px 4px;font-size:11.5px;font-weight:600;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px;text-shadow:0 1px 1px #000;transition:background-color .2s,transform .2s}
-#tabs button span{font-size:21px}#tabs button img{height:25px;display:block;margin:3px 0 1px}#tabs button.an{background:#f5ebd6;color:#7b1e3a;text-shadow:none;font-weight:800;box-shadow:inset 0 0 0 2px #8b1e24,inset 0 0 0 4px #f5ebd6,inset 0 0 0 5px rgba(139,30,36,.45),0 2px 4px rgba(0,0,0,.45);transform:translateY(-3px)}
+#tabs button span{font-size:21px}#tabs button img{height:25px;display:block;margin:3px 0 1px}#tabs button.an{background:#f5ebd6;color:var(--f-wein);text-shadow:none;font-weight:800;box-shadow:inset 0 0 0 2px #8b1e24,inset 0 0 0 4px #f5ebd6,inset 0 0 0 5px rgba(139,30,36,.45),0 2px 4px rgba(0,0,0,.45);transform:translateY(-3px)}
 #tabs #weiter{flex:1.3;margin:6px 8px 6px 2px;border-radius:0;border-image:var(--schild) 50% 40 fill/50% 12px stretch;color:var(--kschrift);text-shadow:var(--kschatten);font:700 13px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;min-height:46px;justify-content:center;padding:5px 18px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
-#tabs #weiter{flex-direction:row;gap:6px;--schild:url(bilder/schild-haupt.webp);--kschrift:#f8e6bf;--kschatten:0 1px 2px #3a0a16;margin:5px 4px 7px 4px}#tabs #weiter span{font-size:14px}
+#tabs #weiter{flex-direction:row;gap:6px;--schild:url(bilder/schild-haupt.webp);--kschrift:var(--f-warn-schrift);--kschatten:0 1px 2px #3a0a16;margin:5px 4px 7px 4px}#tabs #weiter span{font-size:14px}
 #tabs #weiter.zu{filter:grayscale(1) brightness(.9)}
 .badge{position:absolute;top:5px;right:calc(50% - 21px);width:10px;height:10px;border-radius:50%;background:#e5a93c;box-shadow:0 0 0 2px #f5ebd6}.badge.rot{background:#c62828}.badge.gruen{background:#3e8e41;right:auto;left:calc(50% - 21px)}#tabs .badge{top:4px;right:calc(50% - 22px);box-shadow:0 0 0 2px #4a2e18}#tabs button.an .badge{box-shadow:0 0 0 2px #f5ebd6}#tabs .badge.gruen{right:auto;left:calc(50% - 22px)}
 /* Steht nichts mehr an, pulsiert der Knopf sanft. */
@@ -170,8 +180,8 @@ details.stz{margin-top:8px}details.stz summary{cursor:pointer;font-weight:700;op
 /* Fenster: Papier vom Zeitungsblatt mit Zierlinie oben, gleitet weich von unten hoch. Die Farben gelten an jedem Ort gleich. */
 #sheet{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center}
 #sheet.an{display:flex}
-#sheet>div{position:relative;background:#f3e7ca url(bilder/papier.jpg) center/cover;color:#2b2118;--card:#fbf4e1;--bg:#fffaf0;--ink:#2b2118;--mut:#6b5a45;--line:#d3bf93;--wein:#7b1e3a;--rot:#b3261e;--gruen:#4c7030;--blau:#4a4f8f;--gold:#946b06;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border-top:1px solid #b9995a;box-shadow:0 -6px 26px rgba(0,0,0,.5);padding:24px 16px calc(18px + env(safe-area-inset-bottom));animation:hoch .32s cubic-bezier(.2,.8,.3,1)}
-#sheet>div::before{content:'❦';position:absolute;top:4px;left:18px;right:18px;text-align:center;font:14px/16px Georgia,serif;color:#a8843a;background:linear-gradient(#b9995a,#b9995a) left 50%/calc(50% - 16px) 1px no-repeat,linear-gradient(#b9995a,#b9995a) right 50%/calc(50% - 16px) 1px no-repeat}
+#sheet>div{position:relative;background:#f3e7ca url(bilder/papier.jpg) center/cover;color:var(--f-tinte);--card:#fbf4e1;--bg:#fffaf0;--ink:var(--f-tinte);--mut:var(--f-grau-info);--line:#d3bf93;--wein:var(--f-wein);--rot:var(--f-rot);--gruen:#4c7030;--blau:#4a4f8f;--gold:#946b06;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border-top:1px solid var(--f-linie);box-shadow:0 -6px 26px rgba(0,0,0,.5);padding:24px 16px calc(18px + env(safe-area-inset-bottom));animation:hoch .32s cubic-bezier(.2,.8,.3,1)}
+#sheet>div::before{content:'❦';position:absolute;top:4px;left:18px;right:18px;text-align:center;font:14px/16px Georgia,serif;color:#a8843a;background:linear-gradient(var(--f-linie),var(--f-linie)) left 50%/calc(50% - 16px) 1px no-repeat,linear-gradient(var(--f-linie),var(--f-linie)) right 50%/calc(50% - 16px) 1px no-repeat}
 #sheet h3{font-size:21px;margin-bottom:8px}
 /* 7.6: Winzerbote und Weiter in einer Reihe, gleich hoch. */
 .zweikn{display:flex;gap:8px;width:100%}.zweikn button{margin:0;flex:1 1 0;min-height:52px}.zweikn button.sec{flex:0 0 38%}.kz.reihe .kzk:has(.zweikn){flex:1 1 auto}
@@ -179,22 +189,22 @@ details.stz{margin-top:8px}details.stz summary{cursor:pointer;font-weight:700;op
 input[type=range]{width:100%;height:40px;accent-color:var(--wein)}
 input[type=text]{width:100%;font:inherit;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{display:block;width:100%;min-height:150px;resize:none;font:inherit;line-height:1.4;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fffaf0;color:var(--ink)}
-.ausbl{margin:4px 0 6px}.ausbl div{padding:7px 0;border-bottom:1px solid rgba(110,75,40,.25);font-size:14px;line-height:1.35}.ausbl b{display:block;color:#7b1e3a}
+.ausbl{margin:4px 0 6px}.ausbl div{padding:7px 0;border-bottom:1px solid rgba(110,75,40,.25);font-size:14px;line-height:1.35}.ausbl b{display:block;color:var(--f-wein)}
 #titel .tchl h3{margin:12px 0 2px}#titel .tchl h3:first-child{margin-top:0}
 .slval{text-align:center;font-size:15px;margin:8px 0}.slval b{font-size:24px;display:block}
 .wahl{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);margin:0 0 8px;font-weight:500}
 .wahl.an{border-color:var(--wein);box-shadow:0 0 0 2px var(--wein) inset}
 /* Seit 11.4.1 (Maik 20.11.2026): Anrede, Schwierigkeit und Spielführer beim neuen Spiel zeigen die Wahl als rotes Schild mit heller Schrift.
    Seit 11.6 (Maik 20.11.2026): Das Schild ist die gemalte Vorlage knopf-rot.webp, nicht mehr die selbst gebaute rote Fläche. */
-button.wahl.neuwahl.an{background:none;color:#f8e6bf;text-shadow:0 1px 2px #3a0a16;border:0 solid transparent;border-image:url(bilder/knopf-rot.webp) 50% 42 fill/50% 18px stretch;border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
+button.wahl.neuwahl.an{background:none;color:var(--f-warn-schrift);text-shadow:0 1px 2px #3a0a16;border:0 solid transparent;border-image:url(bilder/knopf-rot.webp) 50% 42 fill/50% 18px stretch;border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
 /* Seit 11.6 (Idee Maik 20.11.2026): Stufen-Knopf beim neuen Spiel, drei breite Knöpfe untereinander (Maik wählte am Bild Variante 2).
    Oben das alte Wort etwas größer in Grau, darunter der neue Name etwas kleiner in Dunkel. Auf dem roten Schild werden beide Zeilen hell. */
 .stufk small{display:block;font-size:17px;line-height:1.2;font-weight:600;color:#7a6453}.stufk b{display:block;font-size:15px;line-height:1.3;color:var(--ink);white-space:nowrap}
-.stufk.an small{color:#ecc9a4}.stufk.an b{color:#f8e6bf}
+.stufk.an small{color:#ecc9a4}.stufk.an b{color:var(--f-warn-schrift)}
 .stufk .sperr{display:block;font-style:normal;font-size:12px;line-height:1.25;margin-top:3px;color:var(--mut)}
 .fin .zwei.stufu{flex-direction:column;gap:6px}.fin .zwei.stufu .wahl{padding:8px 6px}
 .mgrportraet{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;background:#f8f0dc center/cover no-repeat;border:3px solid var(--wein);box-shadow:0 3px 8px rgba(0,0,0,.3)}
-.fen .wahl.schalter{padding:8px 11px;font-size:15px;margin:0 0 6px}.fen .wahl.an{box-shadow:0 0 0 1px #7b1e3a inset}
+.fen .wahl.schalter{padding:8px 11px;font-size:15px;margin:0 0 6px}.fen .wahl.an{box-shadow:0 0 0 1px var(--f-wein) inset}
 .pkopf{display:flex;gap:12px;align-items:center;margin:0 0 10px}.pkopf>div:last-child{flex:1}.mgrbild{width:52px;height:52px;flex:none;border-radius:50%;background:#f8f0dc center/cover no-repeat;border:2px solid var(--wein);box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px}
 .chip{flex:none;min-height:40px;padding:6px 12px;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -209,7 +219,7 @@ ul.kl{margin:4px 0 0;padding-left:18px;font-size:14px}
 /* 7.9: Startbildschirm im Fenster-Format, Namen-Felder, Gebietszeichen */
 .feld{display:block;font-weight:600;margin:0 0 8px}.feld input{margin-top:4px;font-weight:400}.fin .zwei .wahl{margin:0;padding:10px 6px}
 .fin .wahl.gwahl{display:flex;align-items:center;gap:12px;margin:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0}.gwahl .gs{width:56px;height:56px;flex:none}.gwahl span{flex:1}.gwahl small{display:block;color:var(--mut);font-weight:400}
-.fen.gan{border-color:#7b1e3a;box-shadow:0 0 0 2px #7b1e3a inset,0 3px 8px rgba(20,10,4,.45)}.fen.gan .gwahl small{color:#7b1e3a;font-weight:700}
+.fen.gan{border-color:var(--f-wein);box-shadow:0 0 0 2px var(--f-wein) inset,0 3px 8px rgba(20,10,4,.45)}.fen.gan .gwahl small{color:var(--f-wein);font-weight:700}
 .fen input[type=text]{background:#fffaf0}.gkopf{display:flex;align-items:center;gap:10px}.gkopf .gs{width:44px;height:44px;flex:none}.gkopf .kv{flex:1}
 .ehrung{background:color-mix(in srgb,var(--gold) 16%,var(--card));border:2px solid var(--gold);border-radius:14px;padding:14px;margin:0 0 12px;text-align:center;animation:ehr .6s ease-out}
 .ehrung span{font-size:40px;display:block}.ehrung b{font-size:17px;display:block}
@@ -271,11 +281,11 @@ img.fass{height:1.1em;vertical-align:-.18em}
 #titel .tchk{position:relative;width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;margin:0;color:#2e2015;text-shadow:none;text-align:left;animation:ehr .25s}
 #titel .tchl{overflow:auto;margin:4px 0 10px;-webkit-overflow-scrolling:touch}
 #titel .tchz1{display:grid;grid-template-columns:auto 1fr auto;gap:0 8px;padding:7px 0;border-bottom:1px solid rgba(110,75,40,.25);font-size:14px;line-height:1.35}
-#titel .tchz1 b{color:#7b1e3a}#titel .tchz1 strong{font-weight:700}#titel .tchz1 small{color:var(--mut);align-self:center;justify-self:end;white-space:nowrap}#titel .tchz1 span{grid-column:1/-1}
+#titel .tchz1 b{color:var(--f-wein)}#titel .tchz1 strong{font-weight:700}#titel .tchz1 small{color:var(--mut);align-self:center;justify-self:end;white-space:nowrap}#titel .tchz1 span{grid-column:1/-1}
 #titel .tchz1 ul,#titel .wnb>ul{grid-column:1/-1;margin:3px 0 0;padding-left:18px}#titel .tchz1 li,#titel .wnb>ul li{margin:1px 0}#titel .tchz1.kurz{padding:4px 0}
 #titel .tchz1[data-a]{cursor:pointer;-webkit-tap-highlight-color:transparent}#titel .tchz1[data-a]>ul{display:none}#titel .tchz1.auf>ul{display:block}
-#titel .tchz1 .wnz{display:inline-block;width:1em;margin-left:4px;font-size:17px;line-height:1;vertical-align:-1px;font-style:normal;color:#7b1e3a;text-align:center}#titel .tchz1 .wnz::before{content:'▸'}#titel .tchz1.auf .wnz::before{content:'▾'}
-#titel .wnk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 2px;padding-bottom:3px;border-bottom:2px solid rgba(123,30,58,.45);font-size:15px}#titel .wnk b{color:#7b1e3a}#titel .wnk small{color:var(--mut);white-space:nowrap}#titel .wnb>ul{font-size:14px;line-height:1.35;padding-bottom:4px}
+#titel .tchz1 .wnz{display:inline-block;width:1em;margin-left:4px;font-size:17px;line-height:1;vertical-align:-1px;font-style:normal;color:var(--f-wein);text-align:center}#titel .tchz1 .wnz::before{content:'▸'}#titel .tchz1.auf .wnz::before{content:'▾'}
+#titel .wnk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 2px;padding-bottom:3px;border-bottom:2px solid rgba(123,30,58,.45);font-size:15px}#titel .wnk b{color:var(--f-wein)}#titel .wnk small{color:var(--mut);white-space:nowrap}#titel .wnb>ul{font-size:14px;line-height:1.35;padding-bottom:4px}
 #titel .tkn .tdatei{width:auto;align-self:center;background:none;border:0;border-image:none;box-shadow:none;color:#fff;font:400 13px/1.3 system-ui,sans-serif;text-decoration:underline;opacity:.85;padding:2px 0;text-shadow:0 1px 4px #000;cursor:pointer}
 #titel .version span{white-space:nowrap}
 #titel .version.alt{font-size:14px;margin:0 0 10px;opacity:.9}
@@ -338,7 +348,7 @@ img.fass{height:1.1em;vertical-align:-.18em}
 #info .zende{aspect-ratio:1200/141;background:url(bilder/zeitung-fuss.webp) center/100% 100% no-repeat;margin-top:-1px}
 #info .ztitel{text-align:center;white-space:nowrap;font:400 clamp(32px,9.4vw,50px)/1.05 "Winzerbote Fraktur",var(--knopf);letter-spacing:.5px;color:#3a1a0e}
 #info .zleiste{display:flex;justify-content:space-between;gap:6px;border-top:2px solid #5a3d22;border-bottom:1px solid #5a3d22;margin:8px 0 12px;padding:3px 0;font-size:12.5px;font-variant-caps:small-caps;letter-spacing:.4px}
-#info .zsonder{text-align:center;background:#7b1e3a;color:#fbeede;font:700 14px/1.6 var(--knopf);letter-spacing:2px;text-transform:uppercase;margin:-4px 0 10px}
+#info .zsonder{text-align:center;background:var(--f-wein);color:#fbeede;font:700 14px/1.6 var(--knopf);letter-spacing:2px;text-transform:uppercase;margin:-4px 0 10px}
 #info .zschlag{font:800 clamp(24px,7vw,32px)/1.12 var(--schrift);margin:0 0 10px;text-align:center;color:#2a1c10;text-shadow:none}
 #info .zfoto{position:relative;aspect-ratio:3/2;background:#8a7356 center/cover;margin:0 0 10px;border-radius:9px 14px 8px 12px/12px 8px 14px 9px;overflow:hidden;filter:sepia(.3) saturate(1.05) contrast(1.04);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 .4L7.1 .2L14.3 .7L21.4 .1L28.6 .6L35.7 .4L42.9 .1L50 .6L57.1 0L64.3 .5L71.4 .1L78.6 .1L85.7 .5L92.9 .9L99.9 0L99.8 10L99.3 20L99 30L99.4 40L99.6 50L98.9 60L99.9 70L99.1 80L99.7 90L100 99.8L92.9 99.9L85.7 99.7L78.6 99.1L71.4 99.8L64.3 99.4L57.1 99.3L50 99.6L42.9 99.4L35.7 99.9L28.6 99.9L21.4 99.8L14.3 99.3L7.1 99.5L.3 100L.6 90L.5 80L.3 70L.9 60L.8 50L.3 40L.6 30L.6 20L1 10Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 .4L7.1 .2L14.3 .7L21.4 .1L28.6 .6L35.7 .4L42.9 .1L50 .6L57.1 0L64.3 .5L71.4 .1L78.6 .1L85.7 .5L92.9 .9L99.9 0L99.8 10L99.3 20L99 30L99.4 40L99.6 50L98.9 60L99.9 70L99.1 80L99.7 90L100 99.8L92.9 99.9L85.7 99.7L78.6 99.1L71.4 99.8L64.3 99.4L57.1 99.3L50 99.6L42.9 99.4L35.7 99.9L28.6 99.9L21.4 99.8L14.3 99.3L7.1 99.5L.3 100L.6 90L.5 80L.3 70L.9 60L.8 50L.3 40L.6 30L.6 20L1 10Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 #info .zfoto::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url(bilder/knitter.webp) center/cover;mix-blend-mode:soft-light;opacity:.95;box-shadow:inset 0 0 14px 2px rgba(70,42,14,.55);pointer-events:none}
@@ -465,10 +475,10 @@ img.fass{height:1.1em;vertical-align:-.18em}
 .urk.neu{animation:urkein .7s cubic-bezier(.2,.9,.3,1.1) .15s both}
 @keyframes urkein{from{transform:translateY(30px) scale(.9) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
 .urk .utext{position:absolute;inset:17% 15% 22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1px}
-.urk .utitel{font:400 clamp(24px,7.6vw,38px)/1 "Urkunde Fraktur",var(--knopf);color:#7b1e3a;margin-bottom:2px}
+.urk .utitel{font:400 clamp(24px,7.6vw,38px)/1 "Urkunde Fraktur",var(--knopf);color:var(--f-wein);margin-bottom:2px}
 .urk p{margin:0;font-size:clamp(10.5px,3vw,14px);line-height:1.2;font-style:italic}
 .urk .uname{font:400 clamp(19px,6.2vw,30px)/1.15 "Urkunde Schreibschrift",var(--schrift);color:#3a2a1a}
-.urk .urang{font:400 clamp(19px,6.2vw,30px)/1.1 "Urkunde Fraktur",var(--schrift);color:#7b1e3a}.urk .urang.lang{font-size:clamp(14px,4.4vw,22px)}
+.urk .urang{font:400 clamp(19px,6.2vw,30px)/1.1 "Urkunde Fraktur",var(--schrift);color:var(--f-wein)}.urk .urang.lang{font-size:clamp(14px,4.4vw,22px)}
 .urk small{font-size:clamp(9.5px,2.6vw,12.5px);opacity:.75;margin-top:2px}
 .urk .utext.mz{gap:0}.urk .mz small{margin-top:0;line-height:1.1}.urk .mz p{line-height:1.12}.urk small.uzeit{font-style:italic}
 .bzs{display:block;text-align:right;font-weight:400;font-size:12px;opacity:.7}
@@ -508,7 +518,7 @@ img.fass{height:1.1em;vertical-align:-.18em}
 .spehre{margin:10px 0}.spbringt{display:grid;gap:4px;margin:8px 0 14px;font-size:15px}
 .spmessing{margin:6px auto 10px;max-width:280px;padding:8px 12px;border-radius:6px;background:linear-gradient(135deg,#f6e3a1,#c9a14a 50%,#f1d98c);color:#3a2a0e;text-align:center;font:italic 14px/1.3 var(--schrift);box-shadow:inset 0 0 0 1px rgba(90,60,10,.5),0 2px 4px rgba(0,0,0,.3)}
 .spbogen{height:200px;border-radius:12px;background:var(--line) center/cover no-repeat;margin:4px 0 8px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.spspruch{text-align:center;font:400 19px/1.2 "Urkunde Fraktur",var(--schrift);color:#7b1e3a;margin:4px 0 8px}.spspruch.hell{color:#f0c75a;margin-top:12px}
+.spspruch{text-align:center;font:400 19px/1.2 "Urkunde Fraktur",var(--schrift);color:var(--f-wein);margin:4px 0 8px}.spspruch.hell{color:#f0c75a;margin-top:12px}
 .sptafel{margin:6px 0 12px;padding:12px 14px;border-radius:8px;background:#5b3a1e url(bilder/brett-dunkel.jpg) center/cover;color:#f3e3c3;font:15px/1.4 var(--schrift);text-align:center;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.4);text-shadow:0 1px 1px rgba(0,0,0,.6)}
 .sptafel b{display:block;font:700 20px/1.2 "Alegreya SC",var(--schrift);letter-spacing:.05em;background:linear-gradient(#fff1b8,#f2c75a 55%,#c8922c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85)) drop-shadow(0 -1px 0 rgba(255,230,170,.25))}
 .sptafel .ranke{color:#e8bd55;font-size:16px;vertical-align:2px;margin:0 5px;text-shadow:0 1px 1px #000;display:inline-block}.sptafel .ranke.r{transform:scaleX(-1)}
@@ -546,13 +556,13 @@ img.fass{height:1.1em;vertical-align:-.18em}
 /* ===== Version 7.1 "Optik": Papier auf Holztisch (Maiks Wahl 16.11.2026) =====
    Hinter den Karten liegt Holz je Ort, leicht abgedunkelt: Weingut hell, Stadt honigbraun, Kellerei dunkel. Die Karten sind Papier mit einer Holzlinie.
    Kopfleiste und Hauptreiter dunkles Brett, Unterreiter honigbraun mit heller Schrift, ums Hauptbild der Bilderrahmen 1.0. Steht am Ende, damit es auch im dunklen Modus gilt. */
-:root{--holz:url(bilder/brett-hell.jpg);--dunkel:.2;--kopf:#3d2719}
-html.ort-stadt{--holz:url(bilder/brett-honig.jpg);--dunkel:.22}
-html.ort-keller{--holz:url(bilder/brett-dunkel.jpg);--dunkel:.05;--kopf:#3d2719}
+/* Das Holz je Ort (bis 17.3.2.6 hier brett-hell, brett-honig, brett-dunkel, längst von Optik 2.0 überschrieben) steht seit 17.3.2.6 oben bei den Farben. */
+:root{--kopf:#3d2719}
+html.ort-keller{--kopf:#3d2719}
 html{background:linear-gradient(rgba(20,10,4,var(--dunkel)),rgba(20,10,4,var(--dunkel))),var(--holz) 0 0/100% auto repeat #4a2e18}
 body{background:none}
 /* Schrift direkt auf dem Holz: hell mit Schatten */
-main>h2,main>h3{color:#fbf0d8;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6)}
+main>h2,main>h3{color:var(--f-hell2);text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6)}
 main>h3{border-left-color:#e8c98a}
 .fussnote{color:#f3e6cc;text-shadow:0 1px 2px #000}
 /* Kopfleiste und Hauptreiter aus dem dunklen Brett */
@@ -562,24 +572,24 @@ main>h3{border-left-color:#e8c98a}
 /* Unterreiter aus dem honigbraunen Brett, helle Schrift, der aktive Reiter weinrot auf hellem Grund */
 #subs{background:url(bilder/brett-honig.jpg) center/cover;border-top:2px solid #3a2414}
 #subs button{color:#fff3dc;text-shadow:0 1px 2px #1e0e04,0 0 5px rgba(30,14,4,.75)}
-#subs button.an{background:rgba(255,248,232,.92);color:#7b1e3a;text-shadow:none}
+#subs button.an{background:rgba(255,248,232,.92);color:var(--f-wein);text-shadow:none}
 /* Karten: zarter Papierton, Holzlinie, die graue Kleinschrift etwas dunkler */
-.card,.wahl,.task,.bzeile{--mut:#4e3d2a;background:#f3e7ca url(bilder/papier.jpg) center/cover;box-shadow:0 3px 8px rgba(20,10,4,.45)}
+.card,.wahl,.task,.bzeile{--mut:var(--f-leise);background:#f3e7ca url(bilder/papier.jpg) center/cover;box-shadow:0 3px 8px rgba(20,10,4,.45)}
 .card,.wahl,.bzeile{border:2px solid #9a6a35;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(20,10,4,.45)}
 .task{border-top:2px solid #9a6a35;border-right:2px solid #9a6a35;border-bottom:2px solid #9a6a35;border-radius:10px}
 .card .card,.card .wahl,.card .bzeile{box-shadow:none}
-.wahl.an{border-color:#7b1e3a;box-shadow:0 0 0 2px #7b1e3a inset}
+.wahl.an{border-color:var(--f-wein);box-shadow:0 0 0 2px var(--f-wein) inset}
 /* Was sonst direkt auf dem Holz liegt, wird auch Papier: Hinweise, Ehrungen und die Auswahl-Knöpfe */
-main>.hilfe,main>.ehrung{--ink:#2b2118;--mut:#4e3d2a;--gold:#946b06;color:#2b2118;background:#f3e7ca url(bilder/papier.jpg) center/cover;border:2px solid #9a6a35;border-radius:10px;box-shadow:0 3px 8px rgba(20,10,4,.45)}
+main>.hilfe,main>.ehrung{--ink:var(--f-tinte);--mut:var(--f-leise);--gold:#946b06;color:var(--f-tinte);background:#f3e7ca url(bilder/papier.jpg) center/cover;border:2px solid #9a6a35;border-radius:10px;box-shadow:0 3px 8px rgba(20,10,4,.45)}
 main>.ehrung{border-color:#a87908}
-.chip{background:#f8f0dc;color:#2b2118;border:1px solid #9a6a35}.chip.an{background:#7b1e3a;color:#fff;border-color:#591015}
+.chip{background:#f8f0dc;color:var(--f-tinte);border:1px solid #9a6a35}.chip.an{background:var(--f-wein);color:#fff;border-color:#591015}
 /* Bilderrahmen 1.0 ums Hauptbild: eckig, das gemalte Holz liegt als Rahmenbild obenauf */
 .pano{border-radius:0;box-shadow:0 4px 10px rgba(0,0,0,.45)}
 .pano::after{content:"";position:absolute;inset:0;pointer-events:none;border:13px solid transparent;border-image:url(bilder/rahmen.webp) 39/13px stretch}
 .pano .ptitel{padding-bottom:17px}
 /* ===== Version 7.4 "Übersicht": ein Baustein für alle Fenster (fenster und fz im Code) =====
    Kopf mit der Überschrift in Schrift und Farbe des Hauptreiters und dem kleinen grauen i oben rechts, darunter Hinweise, Zustand und Zeilen, die Knöpfe unten rechts. */
-:root{--ftitel:#7b1e3a;--fgrau:#857560}
+:root{--ftitel:var(--f-wein);--fgrau:#857560}
 .fen{padding:0;overflow:hidden}
 .fkopf{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 3px 0 14px;background:rgba(123,30,58,.08);border-bottom:1px solid rgba(154,106,53,.5)}
 .fkopf h3{flex:1;min-width:0;margin:0;padding:9px 0 8px;font:700 19px/1.15 var(--knopf);font-variant-caps:small-caps;letter-spacing:.04em;color:var(--ftitel)}
@@ -606,19 +616,19 @@ button.fi.wort{width:auto;padding:0 11px;font:600 13px/1 system-ui,-apple-system
    Ebene 15: über Kopfleiste und Reitern, unter Dialogen (20), Titel (30) und Buch (40). Abgedunkelt wird nur bei langen Tipps. */
 #fdunkel{position:fixed;inset:0;z-index:14;background:rgba(15,9,4,.55)}
 #fuehrer{position:fixed;left:10px;right:10px;top:120px;z-index:15;max-width:540px;margin:0 auto;box-sizing:border-box;
-  border:2.5px solid #d2a94a;border-radius:18px;background:linear-gradient(rgba(255,251,236,.42),rgba(255,251,236,.42)),#f3e7ca url(bilder/papier.jpg) center/cover;
-  box-shadow:0 0 0 1.5px #5d3f18,inset 0 0 0 1px rgba(255,255,255,.55),0 10px 26px rgba(20,10,4,.75);color:#2b2118;padding:14px 16px 16px;
+  border:2.5px solid var(--f-messing4);border-radius:18px;background:linear-gradient(rgba(255,251,236,.42),rgba(255,251,236,.42)),#f3e7ca url(bilder/papier.jpg) center/cover;
+  box-shadow:0 0 0 1.5px #5d3f18,inset 0 0 0 1px rgba(255,255,255,.55),0 10px 26px rgba(20,10,4,.75);color:var(--f-tinte);padding:14px 16px 16px;
   font:18px/1.38 var(--schrift);animation:fplopp .28s cubic-bezier(.3,1.5,.5,1)}
 @keyframes fplopp{from{transform:scale(.8) translateY(-12px);opacity:0}to{transform:none;opacity:1}}
-#fuehrer .fname{display:block;font:700 19px/1.1 "Alegreya SC",var(--schrift);color:#7b1e3a;letter-spacing:.02em}
+#fuehrer .fname{display:block;font:700 19px/1.1 "Alegreya SC",var(--schrift);color:var(--f-wein);letter-spacing:.02em}
 #fuehrer .frolle{display:block;font-size:14px;color:#857560;margin-top:2px}
 #fuehrer p{margin:0 0 8px}#fuehrer p:last-child{margin-bottom:0}
 #fuehrer .ftext{max-height:max(200px,calc(100vh - 300px));overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch}
-#fuehrer .fschatten{height:22px;margin-top:-22px;position:relative;pointer-events:none;background:linear-gradient(rgba(243,231,202,0),rgba(240,228,198,.96));text-align:center;font-size:12px;color:#7b1e3a;line-height:30px}
+#fuehrer .fschatten{height:22px;margin-top:-22px;position:relative;pointer-events:none;background:linear-gradient(rgba(243,231,202,0),rgba(240,228,198,.96));text-align:center;font-size:12px;color:var(--f-wein);line-height:30px}
 #fuehrer .fknopf{display:flex;gap:8px;margin-top:10px}
 #fuehrer .fknopf button{flex:1 1 0;white-space:nowrap}
 @keyframes fkopfwink{0%,80%,100%{transform:none}88%{transform:rotate(-14deg) scale(1.15)}}
-#fuehrer .fbuch{display:block;margin-top:10px;font-size:15px;color:#7b1e3a;text-decoration:underline;text-align:center;cursor:pointer}
+#fuehrer .fbuch{display:block;margin-top:10px;font-size:15px;color:var(--f-wein);text-decoration:underline;text-align:center;cursor:pointer}
 .fleuchte{animation:fleucht 1s ease-in-out 4;border-radius:12px}
 @keyframes fleucht{0%,100%{box-shadow:0 0 0 0 rgba(240,199,90,0)}50%{box-shadow:0 0 0 6px rgba(240,199,90,.95),0 0 22px 8px rgba(240,199,90,.7)}}
 /* ===== Weinkompendium (seit 11.1): Siegel in Bronze, Silber und Gold, Einträge, Siegel-Meldung ===== */
@@ -634,7 +644,7 @@ button.fi.wort{width:auto;padding:0 11px;font:600 13px/1 system-ui,-apple-system
 .kspiel{margin:8px 0 10px}.bzeile .bz1 .kpf{font-weight:400;color:var(--mut)}
 .kbed{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 .kbed .ksg{width:26px;height:26px;margin:2px 0 0}.kbed>div{flex:1}.kbed b{display:block}.kbed span{font-size:14px;color:var(--mut)}.kbed .bar{margin:6px 0 0}
-#ksiegel{position:fixed;left:50%;bottom:calc(138px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,520px);padding:9px 16px 9px 12px;border-radius:14px;border:1px solid #b9995a;background:#f3e7ca url(bilder/papier.jpg) center/cover;color:#2b2118;box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:15px;line-height:1.3;cursor:pointer;opacity:0;pointer-events:none;transform:translate(-50%,24px);transition:opacity .3s,transform .3s}
+#ksiegel{position:fixed;left:50%;bottom:calc(138px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,520px);padding:9px 16px 9px 12px;border-radius:14px;border:1px solid var(--f-linie);background:#f3e7ca url(bilder/papier.jpg) center/cover;color:var(--f-tinte);box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:15px;line-height:1.3;cursor:pointer;opacity:0;pointer-events:none;transform:translate(-50%,24px);transition:opacity .3s,transform .3s}
 #ksiegel.an{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #ksiegel.oben{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
 /* ===== Weinarchiv (seit 11.8): Siegelbrett in Zeilen (B), Ruf des Hauses mit sieben Marken (R1), Lexikon mit "Neu" (L1), Siegel an den Weinen (D1) ===== */
@@ -650,28 +660,25 @@ button.fi.wort{width:auto;padding:0 11px;font:600 13px/1 system-ui,-apple-system
 .lneu{display:inline-block;margin-left:7px;padding:0 6px;border-radius:8px;background:#e5a93c;color:#2b180c;font-size:11px;font-weight:800;line-height:17px;vertical-align:2px}
 .lpunkt{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:#e5a93c;vertical-align:1px}
 .bkach .wahl .lneu{margin-left:4px;font-size:10px;line-height:14px;padding:0 4px}
-#ksiegel .ksg{width:30px;height:30px;margin:0}#ksiegel b{display:block}#ksiegel small{display:block;font-size:13px;color:#6b5a45}
+#ksiegel .ksg{width:30px;height:30px;margin:0}#ksiegel b{display:block}#ksiegel small{display:block;font-size:13px;color:var(--f-grau-info)}
 /* Seit 16.8.2: kurze Meldungen auf demselben Schild, Titel und Text je eine Zeile in Alegreya. #kmess misst unsichtbar, ob es passt. */
-#ksiegel.kurz{font-family:var(--schrift);padding:9px 16px}#ksiegel.kurz small{font-size:14px;color:#4e3d2a}
+#ksiegel.kurz{font-family:var(--schrift);padding:9px 16px}#ksiegel.kurz small{font-size:14px;color:var(--f-leise)}
 #ksiegel.kurz b,#ksiegel.kurz small,#kmess>*{white-space:nowrap}
 #kmess{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;font:15px/1.3 var(--schrift)}#kmess>*{position:absolute;left:0;top:0;width:max-content}#kmess>small{font-size:14px}
-/* Optik 2.0: nur Code, ohne neue Bilder */
-:root{--holz:url(bilder/holz-weingut.jpg);--dunkel:.12}
-html.ort-stadt{--holz:url(bilder/holz-stadt.jpg);--dunkel:.12}
-html.ort-keller{--holz:url(bilder/holz-keller.jpg);--dunkel:0}
+/* Optik 2.0: nur Code, ohne neue Bilder. Das Holz je Ort steht seit 17.3.2.6 oben bei den Farben. */
 #top,#tabs{background:url(bilder/holz-keller.jpg) center/cover}
 #subs{background:url(bilder/holz-stadt.jpg) center/cover}
 .pano::after{border:24px solid transparent;border-image:url(bilder/rahmen-neu.webp) 77/24px stretch}
 /* Knopfbelegung (Maik 19.11.2026): hell = alles, was okay ist (Standard), rot = Stopp, überleg noch mal (.wag), dunkel = leiser Rückweg wie Abbrechen und Zurück (.sec) */
-:root{--schild:url(bilder/knopf-hell.webp);--kschrift:#4a1526;--kschatten:none}
+:root{--schild:url(bilder/knopf-hell.webp);--kschrift:var(--f-titel);--kschatten:none}
 button.sec{--schild:url(bilder/knopf-dunkel.webp);--kschrift:#f4e4d4;--kschatten:0 1px 2px #000}
-button.wag{--schild:url(bilder/knopf-rot.webp);--kschrift:#f8e6bf;--kschatten:0 1px 2px #3a0a16}
+button.wag{--schild:url(bilder/knopf-rot.webp);--kschrift:var(--f-warn-schrift);--kschatten:0 1px 2px #3a0a16}
 button,#tabs #weiter{border-image-slice:50% 42 fill;border-image-width:50% 18px}
 #tabs button.an{background:none;box-shadow:none;border:0 solid transparent;border-image:url(bilder/knopf-aktiv.webp) 48 fill/11px stretch;border-radius:0}
 .card,.wahl,.task,.bzeile{background:none;border:0 solid transparent;border-image:url(bilder/karte-neu.webp) 56 fill/20px stretch;border-radius:16px}
 .card{padding:16px 20px}
 .fkopf{background:none;border-bottom:1px solid rgba(120,70,30,.45)}
-#top>div{border:1.5px solid #c9973f;border-radius:12px;background:linear-gradient(rgba(62,32,14,.6),rgba(24,11,4,.72));box-shadow:inset 0 0 0 1px rgba(255,222,150,.16),inset 0 2px 6px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.5)}
+#top>div{border:1.5px solid var(--f-messing2);border-radius:12px;background:linear-gradient(rgba(62,32,14,.6),rgba(24,11,4,.72));box-shadow:inset 0 0 0 1px rgba(255,222,150,.16),inset 0 2px 6px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.5)}
 #top b{font-size:18px}
 .ptitel{background:linear-gradient(transparent,rgba(20,8,2,.82))}
 .ptitel b{font:700 22px/1.15 "Alegreya SC","Alegreya",Georgia,serif;letter-spacing:.04em;color:#fbecc8;text-shadow:0 2px 4px #000,0 0 12px rgba(0,0,0,.6)}
@@ -684,7 +691,7 @@ button,#tabs #weiter{border-image-slice:50% 42 fill;border-image-width:50% 18px}
 #sheet>div{background:none;border:0 solid transparent;border-image:url(bilder/karte-neu.webp) 56 fill/20px stretch;border-radius:0}
 #sheet .sbild{margin:-14px -6px 14px;border-radius:12px}
 /* Maik 19.11.2026: "Nächster Monat" sieht aus wie der aktive Hauptreiter und ist genauso hoch. Der aktive Unterreiter liegt auf Pergament ohne roten Rahmen, die Leiste bleibt Holz. */
-#tabs #weiter{flex:1.5;flex-direction:column;gap:2px;margin:2px 2px 4px;min-height:56px;padding:6px 2px;border-image:url(bilder/knopf-aktiv.webp) 48 fill/11px stretch;color:#7b1e3a;text-shadow:none;font:800 11.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-caps:normal;letter-spacing:0;white-space:nowrap;filter:none;transform:translateY(-3px)}
+#tabs #weiter{flex:1.5;flex-direction:column;gap:2px;margin:2px 2px 4px;min-height:56px;padding:6px 2px;border-image:url(bilder/knopf-aktiv.webp) 48 fill/11px stretch;color:var(--f-wein);text-shadow:none;font:800 11.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-caps:normal;letter-spacing:0;white-space:nowrap;filter:none;transform:translateY(-3px)}
 #tabs #weiter span{font-size:21px;line-height:1.4}
 #tabs #weiter:active{transform:translateY(-1px)}
 #subs button.an{background:none;box-shadow:none;border:0 solid transparent;border-image:url(bilder/karte-neu.webp) 56 fill/9px stretch;border-radius:0}
@@ -694,29 +701,29 @@ button,#tabs #weiter{border-image-slice:50% 42 fill;border-image-width:50% 18px}
    Die Kästen links und rechts brechen nicht um, fehlt neben dem Kopf Platz, kürzt fuTopMess() den Monat und blendet den Rang aus. */
 #top>div{white-space:nowrap;flex:none}
 #tkopf{position:absolute;left:50%;top:calc(50% + env(safe-area-inset-top)/2);z-index:1;width:46px;height:46px;min-height:0;margin:-23px 0 0 -23px;padding:0;box-sizing:border-box;border-radius:50%;
-  border:2.5px solid #d2a94a;border-image:none;background:#f8f0dc center/cover no-repeat;box-shadow:0 0 0 1.5px #5d3f18,0 2px 5px rgba(0,0,0,.6);filter:none;
+  border:2.5px solid var(--f-messing4);border-image:none;background:#f8f0dc center/cover no-repeat;box-shadow:0 0 0 1.5px #5d3f18,0 2px 5px rgba(0,0,0,.6);filter:none;
   font:22px/40px system-ui,sans-serif;text-align:center;text-shadow:none;letter-spacing:0;cursor:pointer}
 #tkopf.offen{box-shadow:0 0 0 1.5px #5d3f18,0 0 0 4px rgba(242,199,102,.55),0 2px 5px rgba(0,0,0,.6)}
 #top #tkopf b{position:absolute;right:-7px;top:-7px;font-size:16px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));animation:fkopfwink 2.4s ease-in-out infinite}
 body.fuoffen #top{z-index:16}
-.fkreis{position:fixed;z-index:17;box-sizing:border-box;border-radius:50%;border:2px solid #d2a94a;background:#f8efd6;box-shadow:0 0 0 1.5px #5d3f18,0 3px 6px rgba(20,10,4,.6);pointer-events:none;animation:fkreis .2s ease-out both}
+.fkreis{position:fixed;z-index:17;box-sizing:border-box;border-radius:50%;border:2px solid var(--f-messing4);background:#f8efd6;box-shadow:0 0 0 1.5px #5d3f18,0 3px 6px rgba(20,10,4,.6);pointer-events:none;animation:fkreis .2s ease-out both}
 .fkreis.k1{width:8px;height:8px}.fkreis.k2{width:12px;height:12px;animation-delay:.06s}.fkreis.k3{width:17px;height:17px;animation-delay:.12s}
 @keyframes fkreis{from{transform:scale(0)}to{transform:none}}
 #fuehrer{animation-delay:.15s;animation-fill-mode:both}
 #fuehrer .fleiste{display:flex;gap:6px;align-items:center;margin:-4px -6px 10px;padding:0 0 10px;border-bottom:1px solid rgba(154,106,53,.45);overflow-x:auto}
 #fuehrer .fleiste button{flex:none;height:40px;min-width:40px;min-height:0;margin:0;padding:0;box-sizing:border-box;border-radius:20px;border:2px solid #cdb68a;border-image:none;filter:none;
-  background:#f8f0dc center/cover no-repeat;font:700 15px var(--knopf);font-variant-caps:normal;letter-spacing:0;color:#7b1e3a;text-shadow:none;cursor:pointer}
+  background:#f8f0dc center/cover no-repeat;font:700 15px var(--knopf);font-variant-caps:normal;letter-spacing:0;color:var(--f-wein);text-shadow:none;cursor:pointer}
 #fuehrer .fleiste .alle{padding:0 14px}#fuehrer .fleiste .gesicht{width:40px;font-size:20px}
-#fuehrer .fleiste button.an{border-color:#7b1e3a;box-shadow:0 0 0 2px #e5a93c}
-#fuehrer .fleiste .alle.an{background:#7b1e3a;color:#fff}
+#fuehrer .fleiste button.an{border-color:var(--f-wein);box-shadow:0 0 0 2px #e5a93c}
+#fuehrer .fleiste .alle.an{background:var(--f-wein);color:#fff}
 #fuehrer .fnamen{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 #fuehrer .fnamen>div{flex:1;min-width:0}
 #fuehrer .fneu{flex:none;font:700 13px var(--knopf);color:#fff;background:#3e8e41;border-radius:8px;padding:2px 8px}
-#fuehrer .fnix{font-style:italic;color:#6b5a45}
+#fuehrer .fnix{font-style:italic;color:var(--f-grau-info)}
 #fuehrer .fblatt{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(154,106,53,.45)}
 #fuehrer .fblatt button{flex:none;width:56px;height:44px;min-height:44px;margin:0;padding:4px 12px;font-size:22px;line-height:1}
 #fuehrer .fblatt button:disabled{opacity:.35;filter:none}
-#fuehrer .fblatt span{flex:1;text-align:center;font:600 16px var(--knopf);color:#6b5a45;font-variant-numeric:tabular-nums}
+#fuehrer .fblatt span{flex:1;text-align:center;font:600 16px var(--knopf);color:var(--f-grau-info);font-variant-numeric:tabular-nums}
 /* Seit 16.1 (Bauplan 16.1 Weinberg, Timos Bilder 1, 3 und 4): Holzbrett, Zettel mit Pinnnadel, Karten zum Auf- und Zuklappen, Balken mit Symbol,
    Hinweiszeile mit Punkt, graue Info-Zeile und das Info-Panel von unten. Schrift bleibt Alegreya, der Hinweis nur kursiv mit Unterstrich (keine Zierschrift). */
 html.brett,html.brett body{background:#3d2312 url(bilder/holz-weingut.jpg) center top/100% auto repeat-y}
@@ -727,12 +734,12 @@ html.brett main{padding-top:18px}
    rechts Titel und Unterzeile einzeilig mit Auslassung, Hinweis und ein Hauptwert, die Lasche ist ein eigener Knopf 44 x 44 unten in der Mitte. */
 .wbk{--wbk-h:160px}
 .wbkopf{position:relative;display:flex;gap:10px;height:var(--wbk-h);padding:12px 8px 22px 10px}
-.wbbild{position:relative;flex:0 0 36%;height:100%;overflow:hidden;border-radius:6px;background:#6b5a45 center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(90,50,20,.45),0 1px 3px rgba(0,0,0,.35)}
+.wbbild{position:relative;flex:0 0 36%;height:100%;overflow:hidden;border-radius:6px;background:var(--f-grau-info) center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(90,50,20,.45),0 1px 3px rgba(0,0,0,.35)}
 button.wbbild{min-height:0;margin:0;padding:0;border:0;border-image:none;filter:none;text-shadow:none;transform:none;cursor:zoom-in}
-.wblupe{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:rgba(43,24,12,.62);color:#F3DFB4;font:700 15px/24px var(--schrift);font-style:normal;text-align:center}
+.wblupe{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:rgba(43,24,12,.62);color:var(--f-hell);font:700 15px/24px var(--schrift);font-style:normal;text-align:center}
 .wbtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-right:30px;overflow:hidden}
 .wbtext[data-a]{cursor:pointer}
-.wbtext h3{margin:0;font:700 20px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:#4a1526;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtext h3{margin:0;font:700 20px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:var(--f-titel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtext h3 small{display:block;margin-top:2px;font:400 13.5px/1.25 var(--schrift);font-variant-caps:normal;letter-spacing:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
 .wbk .hinw{white-space:nowrap}.wbk .hinw>em{overflow:hidden;text-overflow:ellipsis}
 .wbk .wbauf .hinw{white-space:normal}
@@ -740,23 +747,23 @@ button.wbbild{min-height:0;margin:0;padding:0;border:0;border-image:none;filter:
 .wbk .fi{position:absolute;top:4px;right:2px}
 .wbk .fi.an>i,.wbk .fi>i{background:none}
 .hinw{display:flex;align-items:center;gap:7px;font:italic 600 16px/1.2 var(--schrift);color:#8a4a10}
-.hinw>i{flex:none;width:11px;height:11px;border-radius:50%;background:#e08a2c;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.hinw>i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--f-punkt-orange);box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 .hinw>em{min-width:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .hinw.rot{color:var(--rot)}.hinw.rot>i{background:var(--rot)}
-.hinw.gruen{color:#3e6a24}.hinw.gruen>i{background:#5c9a35}
+.hinw.gruen{color:var(--f-plus)}.hinw.gruen>i{background:var(--f-punkt-gruen)}
 .hinw.grau{color:var(--mut)}.hinw.grau>i{background:#a89676}
 .wbal{display:flex;align-items:center;gap:7px}
 .wbal>b{flex:none;font:700 15px/1.2 var(--schrift)}
 .wbal>.zahl{flex:none;font:700 15px/1.2 var(--schrift);font-variant-numeric:lining-nums tabular-nums}
 .wbunter>.zahl{font-style:normal;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
-.wbunter>.plus{font-style:normal;font-weight:700;color:#3e6a24}
+.wbunter>.plus{font-style:normal;font-weight:700;color:var(--f-plus)}
 .wbal img.siegel{flex:none;width:28px;height:28px;margin:-4px 0}
 .wbbar{flex:1;min-width:40px;height:11px;border-radius:6px;background:rgba(90,60,30,.16);border:1px solid rgba(90,60,30,.5);box-shadow:inset 0 1px 2px rgba(0,0,0,.3);overflow:hidden}
-.wbbar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(#97c25a,#4f7a26)}
+.wbbar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(var(--f-balken),var(--f-balken2))}
 .wbbar.rot>i{background:linear-gradient(#e2775f,#a3261b)}
 .wbunter{font:italic 14px/1.25 var(--schrift);color:var(--mut)}
 button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margin:0 0 0 -22px;min-height:0;padding:0;border:0;border-image:none;background:none;filter:none;text-shadow:none;transform:none;z-index:1;cursor:pointer}
-.wbzu>span{position:absolute;left:0;right:0;bottom:0;height:22px;border-radius:0 0 10px 10px;background:linear-gradient(#7a4a24,#5a3216);color:#f0d9a8;font:13px/20px system-ui,sans-serif;text-align:center;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.wbzu>span{position:absolute;left:0;right:0;bottom:0;height:22px;border-radius:0 0 10px 10px;background:linear-gradient(var(--f-holz-pfeil),var(--f-holz-pfeil2));color:var(--f-hell3);font:13px/20px system-ui,sans-serif;text-align:center;box-shadow:0 2px 3px rgba(0,0,0,.4)}
 .wbauf{padding:0 14px 24px}
 .wbtrenn{text-align:center;color:#6b8a2a;font:16px/1 Georgia,serif;margin:4px 0 2px}
 .wbst{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(120,80,40,.22)}
@@ -769,7 +776,7 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .wbfakt>div{min-width:0}
 .wbfakt dt{font:13px/1.2 var(--schrift);color:var(--mut)}
 .wbfakt dd{margin:1px 0 0;font:600 15px/1.25 var(--schrift);font-variant-numeric:lining-nums tabular-nums;overflow-wrap:anywhere}
-.wbinfo{display:flex;align-items:center;gap:7px;margin:5px 0;font:14px/1.3 var(--schrift);color:#6b5a45}
+.wbinfo{display:flex;align-items:center;gap:7px;margin:5px 0;font:14px/1.3 var(--schrift);color:var(--f-grau-info)}
 .wbinfo>img,.wbinfo>.em{flex:none;width:24px;height:24px;border-radius:50%;font-size:18px;line-height:24px;text-align:center}
 .wbinfo.rot{color:var(--rot)}
 .wbkn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
@@ -802,12 +809,12 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .wbk.gesperrt .lzeile{opacity:1}
 /* Seit 16.4.5: Abschnitte im Fenster der Köpfe, Zeilen von Chefsache und Einsatzplan */
 .mgrab{margin-top:12px;padding-top:8px;border-top:1px solid rgba(120,80,40,.3)}
-.mgrab>h4{margin:0 0 6px;font:700 17px/1.2 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:#4a1526}
+.mgrab>h4{margin:0 0 6px;font:700 17px/1.2 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:var(--f-titel)}
 .mgrab .einsatzSh h3{display:none}
 .wbbar.gelb>i{background:linear-gradient(#f0c35a,#c88a1c)}
 /* Seit 16.4.6: Knopf und Fenster "Maschine kaufen" (Bild 22) */
 .mkauf{display:flex;justify-content:center;margin:4px 0 18px}
-.mkaufkn{min-width:70%;padding:12px 18px;font:700 19px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:#f4e2b8;background:linear-gradient(#7a4a24,#4f2c12);border:2px solid #2e1a0a;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(240,200,130,.35),0 3px 5px rgba(0,0,0,.45)}
+.mkaufkn{min-width:70%;padding:12px 18px;font:700 19px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:#f4e2b8;background:linear-gradient(var(--f-holz-pfeil),#4f2c12);border:2px solid #2e1a0a;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(240,200,130,.35),0 3px 5px rgba(0,0,0,.45)}
 .mkz{display:grid;grid-template-columns:86px 1fr;align-items:start;gap:6px 10px;padding:9px 0;border-top:1px solid rgba(120,80,40,.25)}
 .mkz>img{flex:none;width:86px;height:62px;object-fit:cover;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(90,50,20,.45),0 1px 3px rgba(0,0,0,.35)}
 .mkz>div:nth-child(2){flex:1;min-width:0}.mkz b{display:block;font:700 16px/1.2 var(--schrift)}.mkz span{display:block;font:13.5px/1.3 var(--schrift);color:var(--mut)}
@@ -821,14 +828,14 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 .wbk.gesperrt h3{color:var(--mut)}
 .wbschloss{width:34px;height:34px;margin-top:2px}
 .hinw.wbgrau>img{flex:none;width:22px;height:22px;margin:-3px -2px}   /* seit 17.3.2.2: Schloss im grauen Hinweis */
-.wbk .hinw.wbgrau{white-space:normal}.wbk.gesperrt .hinw.wbgrau{color:#4E3D2A}   /* leise Tinte, damit der Hinweis trotz 82 Prozent Deckkraft über 4,5:1 bleibt */
+.wbk .hinw.wbgrau{white-space:normal}.wbk.gesperrt .hinw.wbgrau{color:var(--f-leise)}   /* leise Tinte, damit der Hinweis trotz 82 Prozent Deckkraft über 4,5:1 bleibt */
 .wbreihe{padding:8px 0;border-top:1px solid rgba(120,80,40,.22)}
 .wbreihe .wbkv{margin-bottom:3px}
 .wbfakt>.breit{grid-column:1/-1}
 .wbmehr{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
 .wbkn>button.pk{min-width:0}
 /* Seit 16.5.3: Name der Abfüllanlage in der Karte "Wein abfüllen" im Keller. */
-.kanl{margin:2px 0 4px;font:700 17px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:#4a1526;text-align:center}
+.kanl{margin:2px 0 4px;font:700 17px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.03em;color:var(--f-titel);text-align:center}
 /* Info-Panel von unten (Bild 3): drei Abschnitte, Wischen nach unten oder ein Tipp auf den Rand schließt es. */
 #sheet .ipanel{touch-action:pan-y}
 /* Seit 16.8.1 (Bauplan 16.8, Entscheidung 1 und 11.1): Fenster von unten in drei Arten. Info und Rückfrage mit Griffstrich statt der Zierlinie oben,
@@ -837,7 +844,7 @@ button.wbzu{position:absolute;left:50%;bottom:-18px;width:44px;height:44px;margi
 #sheet>div{touch-action:pan-y;font-family:var(--schrift);font-variant-numeric:lining-nums}
 #sheet.pflicht{background:rgba(0,0,0,.8)}
 #sheet:is(.info,.frage)>div::before{display:none}
-#sheet>div>:is(h2,h3):first-of-type{margin:0 -4px 12px;padding:7px 12px;text-align:center;font:700 21px/1.15 var(--knopf);font-variant-caps:small-caps;color:#4a1526;background:linear-gradient(90deg,transparent,rgba(185,153,90,.35) 15%,rgba(185,153,90,.35) 85%,transparent)}
+#sheet>div>:is(h2,h3):first-of-type{margin:0 -4px 12px;padding:7px 12px;text-align:center;font:700 21px/1.15 var(--knopf);font-variant-caps:small-caps;color:var(--f-titel);background:linear-gradient(90deg,transparent,rgba(185,153,90,.35) 15%,rgba(185,153,90,.35) 85%,transparent)}
 .hilfe,.finfo{font-family:var(--schrift)}
 #sheet .btns{align-items:center}
 /* Wachssiegel auf verbindlichen Knöpfen (Entscheidung 4): Hauptknopf mit dem Siegel links, die Schrift bleibt stehen. */
@@ -847,21 +854,21 @@ button.vb.klein{padding-left:46px}button.vb.klein::before{width:40px;height:40px
 button.pk.vb{padding-left:60px}
 /* Seit 16.8.5: Auswahlzeilen im Fenster in Alegreya, die gewählte hervorgehoben wie die aktive Registerzunge. */
 #sheet .wahl{position:relative;font-family:var(--schrift)}
-#sheet .wahl.an{box-shadow:0 0 0 3px #7b1e3a;border-radius:6px;padding-right:44px}#sheet .wahl.an::after{content:'✓';position:absolute;right:14px;top:50%;transform:translateY(-50%);font:700 24px/1 var(--schrift);color:#7b1e3a}
+#sheet .wahl.an{box-shadow:0 0 0 3px var(--f-wein);border-radius:6px;padding-right:44px}#sheet .wahl.an::after{content:'✓';position:absolute;right:14px;top:50%;transform:translateY(-50%);font:700 24px/1 var(--schrift);color:var(--f-wein)}
 /* Seit 16.8.4: Die letzte Knopfzeile eines Fensters bleibt unten stehen, auch wenn der Inhalt rollt, damit Abbrechen und der Aktionsknopf ohne Rollen sichtbar sind. */
 #sheet .btns.unten{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:2;margin:10px -16px calc(-18px - env(safe-area-inset-bottom));padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(240,205,140,0),#f0cd8c 12px)}
 /* Warnknopf für Löschen und Neu anfangen (Entscheidung 4.1): rotes Schild ohne Siegel. */
-button.warn{--schild:url(bilder/knopf-rot.webp);--kschrift:#f8e6bf;--kschatten:0 1px 2px #3a0a16}
+button.warn{--schild:url(bilder/knopf-rot.webp);--kschrift:var(--f-warn-schrift);--kschatten:0 1px 2px #3a0a16}
 /* Unauffälliger Knopf für riskante Nebenwege (Entscheidung 4.4): nur Text, kursiv, der sichere Weg ist der auffällige. */
-button.leise{border-image:none;background:none;filter:none;padding:10px 12px;min-height:44px;font:italic 600 16px/1.2 var(--schrift);font-variant-caps:normal;letter-spacing:0;color:#4e3d2a;text-shadow:none;text-decoration:underline;text-underline-offset:3px}
+button.leise{border-image:none;background:none;filter:none;padding:10px 12px;min-height:44px;font:italic 600 16px/1.2 var(--schrift);font-variant-caps:normal;letter-spacing:0;color:var(--f-leise);text-shadow:none;text-decoration:underline;text-underline-offset:3px}
 button.leise:active{transform:translateY(1px);filter:none;opacity:.8}
-.igriff{display:block;width:46px;height:5px;margin:-12px auto 10px;border-radius:3px;background:#b9995a}
-.ipanel .iband{margin:0 0 12px;padding:7px 12px;text-align:center;font:700 21px/1.15 var(--knopf);font-variant-caps:small-caps;color:#4a1526;background:linear-gradient(90deg,transparent,rgba(185,153,90,.35) 15%,rgba(185,153,90,.35) 85%,transparent)}
+.igriff{display:block;width:46px;height:5px;margin:-12px auto 10px;border-radius:3px;background:var(--f-linie)}
+.ipanel .iband{margin:0 0 12px;padding:7px 12px;text-align:center;font:700 21px/1.15 var(--knopf);font-variant-caps:small-caps;color:var(--f-titel);background:linear-gradient(90deg,transparent,rgba(185,153,90,.35) 15%,rgba(185,153,90,.35) 85%,transparent)}
 .iab{display:flex;gap:10px;align-items:flex-start;padding:10px;margin:0 0 10px;border:1px solid rgba(154,106,53,.55);border-radius:10px;background:rgba(255,255,255,.38)}
 .iab>.isym{flex:none;width:50px;height:50px;display:grid;place-items:center;font-size:32px}
 .iab>.isym img{width:50px;height:50px}
 .iab>div{flex:1;min-width:0;font-size:15px}
-.iab h4{display:inline-block;margin:0 0 6px;padding:3px 14px;border-radius:12px;background:linear-gradient(#8a4f28,#5e3216);color:#f8e6bf;font:700 16px/1.2 var(--knopf);font-variant-caps:small-caps;letter-spacing:.04em}
+.iab h4{display:inline-block;margin:0 0 6px;padding:3px 14px;border-radius:12px;background:linear-gradient(var(--f-holz-pille),var(--f-holz-pille2));color:var(--f-warn-schrift);font:700 16px/1.2 var(--knopf);font-variant-caps:small-caps;letter-spacing:.04em}
 .iab .kv{display:block;font-size:15px;padding:3px 0;border-bottom:1px solid rgba(120,80,40,.15)}
 .iab .kv>span{display:block;text-align:left}
 .iab .kv>span:first-child{font-size:13px;color:var(--mut)}
@@ -869,46 +876,46 @@ button.leise:active{transform:translateY(1px);filter:none;opacity:.8}
 .iwisch{margin:4px 0 0;text-align:center;font:italic 13.5px var(--schrift);color:var(--mut)}
 /* Seit 16.2.2 (Bild 06): Leiste aus dunklem Holz mit goldener Kante, Reiter mit Timos Symbolen und dünnen goldenen Trennstrichen, der aktive Reiter liegt auf goldenem Schein.
    Rechts der Reiter Klemmbrett mit Zahl (öffnet bis 16.3 "Aktuelles"), daneben bleibt "Nächster Monat" bis 16.3 in der Leiste (Maik 25.11.2026, 18:18 Uhr). */
-#tabs{gap:0;padding:3px 3px calc(3px + env(safe-area-inset-bottom));background:url(bilder/brett-dunkel.jpg) center/cover;border-top:2px solid #b88a3a;box-shadow:inset 0 2px 0 rgba(0,0,0,.45)}
-#tabs button{flex:1 1 0;min-width:0;margin:2px 0;padding:4px 1px 3px;min-height:58px;border:0;border-image:none;border-radius:12px;background:none;box-shadow:none;transform:none;filter:none;color:#f3dfb4;font:800 14px/1.05 var(--schrift);font-variant-caps:normal;letter-spacing:0;text-shadow:0 1px 0 #2a1305,0 0 3px #1a0a02;gap:2px;justify-content:flex-end}
+#tabs{gap:0;padding:3px 3px calc(3px + env(safe-area-inset-bottom));background:url(bilder/brett-dunkel.jpg) center/cover;border-top:2px solid var(--f-messing3);box-shadow:inset 0 2px 0 rgba(0,0,0,.45)}
+#tabs button{flex:1 1 0;min-width:0;margin:2px 0;padding:4px 1px 3px;min-height:58px;border:0;border-image:none;border-radius:12px;background:none;box-shadow:none;transform:none;filter:none;color:var(--f-hell);font:800 14px/1.05 var(--schrift);font-variant-caps:normal;letter-spacing:0;text-shadow:0 1px 0 #2a1305,0 0 3px #1a0a02;gap:2px;justify-content:flex-end}
 #tabs button>img{height:31px;width:auto;max-width:100%;margin:0;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 #tabs button>b{font-weight:700;white-space:nowrap}
-#tabs>button+button::before{content:'';position:absolute;left:0;top:16%;bottom:16%;width:1.5px;background:linear-gradient(transparent,#c9973f 25%,#c9973f 75%,transparent);opacity:.75}
+#tabs>button+button::before{content:'';position:absolute;left:0;top:16%;bottom:16%;width:1.5px;background:linear-gradient(transparent,var(--f-messing2) 25%,var(--f-messing2) 75%,transparent);opacity:.75}
 #tabs button.an{border:0;border-image:none;border-radius:12px;background:radial-gradient(ellipse 62% 70% at 50% 48%,rgba(255,230,140,.98),rgba(244,182,66,.72) 55%,rgba(214,134,30,0) 100%);color:#4a0f1a;text-shadow:0 0 5px rgba(255,240,200,.95);box-shadow:none;transform:none}
 #tabs button.an::before,#tabs button.an+button::before,#tabs #weiter::before{opacity:0}
 #tabs #klemm{flex:.75 1 0;justify-content:center}
 #tabs #klemm>img{height:42px}
-#tabs .kzahl{position:absolute;top:2px;right:calc(50% - 25px);min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#cf8a1e;border:1.5px solid #f8e6bf;color:#fff;font:800 12px/17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;text-shadow:0 1px 1px rgba(0,0,0,.5);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+#tabs .kzahl{position:absolute;top:2px;right:calc(50% - 25px);min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--f-orange);border:1.5px solid var(--f-warn-schrift);color:#fff;font:800 12px/17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;text-shadow:0 1px 1px rgba(0,0,0,.5);box-shadow:0 1px 3px rgba(0,0,0,.6)}
 #tabs .kzahl.rot{background:#c62828}
 #tabs #weiter{flex:1.4 1 0;margin:4px 1px 5px 3px}
 /* Seit 16.2.3 (Bild 06): Die Unterreiter sind Registerzungen aus Pergament über der Leiste, oben rund, unten offen zur Leiste hin.
    Die aktive Zunge ist heller, goldumrandet und steht etwas höher. Symbol und kurzes Wort bleiben (Grundaufbau), alle 14 Orte bleiben. */
 #subs{gap:3px;padding:6px 5px 0;border:0;border-radius:0;background:linear-gradient(rgba(20,9,3,.15),rgba(20,9,3,.35)),url(bilder/brett-dunkel.jpg) center/cover;box-shadow:none}
-#subs button{align-self:flex-end;min-height:44px;margin:0;padding:4px 1px 4px;border:1.5px solid #7a4b22;border-bottom:0;border-image:none;border-radius:11px 11px 0 0;background:linear-gradient(#e6d0a0,#cfb07a);color:#57301a;text-shadow:0 1px 0 rgba(255,245,220,.55);font:800 11.5px/1.1 var(--schrift);font-variant-caps:normal;letter-spacing:0;box-shadow:inset 0 1px 0 rgba(255,248,225,.6),inset 0 -6px 8px -6px rgba(60,30,10,.35)}
+#subs button{align-self:flex-end;min-height:44px;margin:0;padding:4px 1px 4px;border:1.5px solid var(--f-zunge-rand);border-bottom:0;border-image:none;border-radius:11px 11px 0 0;background:linear-gradient(#e6d0a0,#cfb07a);color:#57301a;text-shadow:0 1px 0 rgba(255,245,220,.55);font:800 11.5px/1.1 var(--schrift);font-variant-caps:normal;letter-spacing:0;box-shadow:inset 0 1px 0 rgba(255,248,225,.6),inset 0 -6px 8px -6px rgba(60,30,10,.35)}
 #subs button>i{font-size:17px;line-height:20px}
 #subs button>b{font-weight:800}
-#subs button.an{min-height:50px;border:1.5px solid #d9a845;border-bottom:0;border-image:none;border-radius:12px 12px 0 0;background:linear-gradient(#fdf3d8,#f0dcab);color:#4a0f1a;text-shadow:none;box-shadow:0 -2px 6px rgba(255,205,100,.45),inset 0 0 0 1px rgba(255,236,180,.7)}
+#subs button.an{min-height:50px;border:1.5px solid var(--f-messing);border-bottom:0;border-image:none;border-radius:12px 12px 0 0;background:linear-gradient(var(--f-papyrus-an),var(--f-papyrus-an2));color:#4a0f1a;text-shadow:none;box-shadow:0 -2px 6px rgba(255,205,100,.45),inset 0 0 0 1px rgba(255,236,180,.7)}
 #subs button.an>i{transform:scale(1.12) translateY(-1px)}
 #subs .badge{top:3px;right:calc(50% - 20px);box-shadow:0 0 0 2px #e6d0a0}
 /* Seit 16.2.4 (Bild 22): Kopfzeile aus dunklem Holz mit zwei Pergament-Schildern, links Timos Kalender mit Monat, Jahr und Wetter, rechts seine Münzen mit Geld und Rang.
    In der Mitte sitzt größer und mit Goldrand die echte Sprecher-Figur aus dem Spiel (fuKopfStell), nicht der Mann aus dem Bild. Alle drei bleiben antippbar wie bisher. */
-#top{min-height:52px;padding:calc(6px + env(safe-area-inset-top)) 6px 7px;background:url(bilder/brett-dunkel.jpg) center/cover;border-bottom:2px solid #b88a3a;box-shadow:0 3px 6px rgba(0,0,0,.4)}
-#top>div{border:1.5px solid #8a5a2b;border-radius:10px;background:linear-gradient(#f6e8c6,#e4ca95);box-shadow:inset 0 0 0 1px rgba(255,248,226,.65),inset 0 -4px 8px -4px rgba(120,70,20,.35),0 2px 4px rgba(0,0,0,.55);color:#3a1a0c;padding:4px 8px 4px 34px;background-repeat:no-repeat}
-#top>div b{color:#3a1a0c;text-shadow:none;font:700 15px/1.15 var(--schrift)}
+#top{min-height:52px;padding:calc(6px + env(safe-area-inset-top)) 6px 7px;background:url(bilder/brett-dunkel.jpg) center/cover;border-bottom:2px solid var(--f-messing3);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+#top>div{border:1.5px solid #8a5a2b;border-radius:10px;background:linear-gradient(#f6e8c6,#e4ca95);box-shadow:inset 0 0 0 1px rgba(255,248,226,.65),inset 0 -4px 8px -4px rgba(120,70,20,.35),0 2px 4px rgba(0,0,0,.55);color:var(--f-kopf-tinte);padding:4px 8px 4px 34px;background-repeat:no-repeat}
+#top>div b{color:var(--f-kopf-tinte);text-shadow:none;font:700 15px/1.15 var(--schrift)}
 #top small{color:#5c3a1c;opacity:1;font:italic 400 12.5px/1.2 var(--schrift)}
 #top .wtr{background:url(bilder/kopf-kalender.webp) 6px 50%/23px auto no-repeat,linear-gradient(#f6e8c6,#e4ca95)}
 #top .geld{padding-left:42px;background:url(bilder/kopf-muenzen.webp) 5px 50%/33px auto no-repeat,linear-gradient(#f6e8c6,#e4ca95)}
-#top .geld b{color:#3a1a0c}
+#top .geld b{color:var(--f-kopf-tinte)}
 #top .geld b::after,#top .wtr small::after{opacity:.55}
 /* Seit 17.3.2.5 (Entwurf Teil 3): ohne Besonderes steht nur der Monat mit ›, das Schild bleibt so hoch wie das Rang-Schild. */
 #top .wtr.still{display:flex;align-items:center;align-self:stretch}
 #top .wtr.still b::after{content:' ›';opacity:.55;font-weight:400}
-#tkopf{width:54px;height:54px;margin:-27px 0 0 -27px;border:3px solid #d9a845;box-shadow:0 0 0 1.5px #4a2a10,0 0 0 3px rgba(255,214,120,.35),0 3px 6px rgba(0,0,0,.65);font:24px/48px system-ui,sans-serif}
+#tkopf{width:54px;height:54px;margin:-27px 0 0 -27px;border:3px solid var(--f-messing);box-shadow:0 0 0 1.5px #4a2a10,0 0 0 3px rgba(255,214,120,.35),0 3px 6px rgba(0,0,0,.65);font:24px/48px system-ui,sans-serif}
 #tkopf.offen{box-shadow:0 0 0 1.5px #4a2a10,0 0 0 5px rgba(242,199,102,.6),0 3px 6px rgba(0,0,0,.65)}
 /* Seit 16.6.1 (Bauplan 16.6, Timos Bild 08): der Stadtplatz auf dem Holzbrett, das Bild über die volle Breite, die Gebäude als unsichtbare Tippflächen
    mit hellem Rand beim Antippen, der Punkt am Schild wie an den Zungen. */
 .stadtplatz{margin:0 0 18px;border:0;border-radius:12px;background:none;box-shadow:0 5px 12px rgba(0,0,0,.55)}
-.spbild{position:relative;aspect-ratio:750/1125;background:#6b5a45 url(bilder/stadtplatz.webp) center/100% 100% no-repeat}
+.spbild{position:relative;aspect-ratio:750/1125;background:var(--f-grau-info) url(bilder/stadtplatz.webp) center/100% 100% no-repeat}
 button.spgeb{position:absolute;min-height:44px;margin:0;padding:0;border:0;border-image:none;border-radius:10px;background:none;filter:none;transition:background-color .1s}
 button.spgeb:active,button.spgeb:focus-visible{transform:none;background:rgba(255,236,190,.22);outline:2px solid rgba(255,236,190,.75);outline-offset:-2px}
 .stadtplatz .spdot{width:16px;height:16px;right:auto;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #f5ebd6,0 1px 3px rgba(0,0,0,.5);pointer-events:none}
@@ -922,7 +929,7 @@ button.spgeb:active,button.spgeb:focus-visible{transform:none;background:rgba(25
 .kbklemme{position:absolute;top:-12px;left:50%;width:118px;height:36px;margin-left:-59px;z-index:2;border-radius:10px 10px 14px 14px;background:linear-gradient(#f4dc93,#c9a04a 45%,#8f6a25);border:1.5px solid #6e4f17;box-shadow:inset 0 2px 0 rgba(255,250,220,.7),0 3px 5px rgba(0,0,0,.5)}
 .kbklemme::before{content:'';position:absolute;top:-13px;left:50%;width:30px;height:20px;margin-left:-15px;border:4px solid #b78d3c;border-bottom:0;border-radius:15px 15px 0 0;box-sizing:border-box}
 .kbklemme::after{content:'';position:absolute;left:12px;right:12px;top:15px;height:3px;border-radius:2px;background:rgba(90,60,15,.45)}
-.kbpapier{position:relative;padding:26px 10px 12px;border-radius:6px;background:#f3e7ca url(bilder/papier.jpg) center/cover;color:#2b2118;--ink:#2b2118;--mut:#5c4a35;box-shadow:inset 0 0 22px rgba(120,80,30,.35),0 1px 2px rgba(0,0,0,.4)}
+.kbpapier{position:relative;padding:26px 10px 12px;border-radius:6px;background:#f3e7ca url(bilder/papier.jpg) center/cover;color:var(--f-tinte);--ink:var(--f-tinte);--mut:#5c4a35;box-shadow:inset 0 0 22px rgba(120,80,30,.35),0 1px 2px rgba(0,0,0,.4)}
 .kbband{position:relative;z-index:1;margin:0 14px -10px;padding:5px 12px 7px;text-align:center;border-radius:4px;background:linear-gradient(#fbf0d2,#e7cf9b);border:1.5px solid #a87a3c;box-shadow:0 2px 3px rgba(80,40,10,.35)}
 .kbband::before,.kbband::after{content:'';position:absolute;top:9px;width:20px;height:100%;z-index:-1;background:#d8b97c;border:1.5px solid #a87a3c}
 .kbband::before{left:-14px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%)}
@@ -932,7 +939,7 @@ button.spgeb:active,button.spgeb:focus-visible{transform:none;background:rgba(25
 .kbkopf{display:flex;align-items:center;gap:2px;margin:4px 0 4px}
 .kbkopf .kbtitel{flex:1;padding-left:40px}
 .kbtitel{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
-.kbtitel h3{margin:0;padding:3px 14px 4px;border-radius:9px;background:linear-gradient(#8a4f28,#5e3216);border:1.5px solid #c9973f;color:#f8e6bf;font:700 19px/1.2 var(--knopf);letter-spacing:.03em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,230,170,.35),0 2px 3px rgba(0,0,0,.3)}
+.kbtitel h3{margin:0;padding:3px 14px 4px;border-radius:9px;background:linear-gradient(var(--f-holz-pille),var(--f-holz-pille2));border:1.5px solid var(--f-messing2);color:var(--f-warn-schrift);font:700 19px/1.2 var(--knopf);letter-spacing:.03em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,230,170,.35),0 2px 3px rgba(0,0,0,.3)}
 .kbranke{color:#6b8a2a;font:20px/1 Georgia,serif}.kbranke.r{transform:scaleX(-1)}
 .kbkopf .fi{margin-right:-4px}
 .klemmbrett .finfo{margin:0 0 6px;border-radius:8px;border:1px solid rgba(154,106,53,.4)}
@@ -940,7 +947,7 @@ button.spgeb:active,button.spgeb:focus-visible{transform:none;background:rgba(25
 .kbz{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:0;padding:6px 2px 6px 0;border:0;border-image:none;border-bottom:1px solid rgba(120,80,40,.3);border-radius:0;background:none;box-shadow:none;filter:none;text-shadow:none;transform:none;color:var(--ink);text-align:left;font:600 15.5px/1.25 var(--schrift);font-variant-caps:normal;letter-spacing:0}
 .kbz:active{background:rgba(185,153,90,.18)}
 .kbz>img{flex:none;width:42px;height:42px;filter:drop-shadow(0 1px 1px rgba(60,30,5,.4))}
-.kbz>i{flex:none;width:10px;height:10px;border-radius:50%;background:#e08a2c;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.kbz>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--f-punkt-orange);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
 .kbz>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .kbz>b{flex:none;width:18px;color:#8a4a1c;font:700 24px/1 var(--schrift);text-align:center}
 .kbz.rot{color:var(--rot)}.kbz.rot>i{background:var(--rot)}
@@ -954,7 +961,7 @@ button.spgeb:active,button.spgeb:focus-visible{transform:none;background:rgba(25
 .kbn{display:flex;align-items:center;gap:10px;min-height:46px;padding:5px 2px;border-bottom:1px solid rgba(120,80,40,.3);font:15px/1.25 var(--schrift)}
 .kbn>.kbsym{flex:none;width:42px;text-align:center;font-size:28px;line-height:1;filter:drop-shadow(0 1px 1px rgba(60,30,5,.35))}
 .kbn>div{flex:1;min-width:0;overflow-wrap:anywhere}
-.kbn b{font-weight:700;color:#3a1a0c}
+.kbn b{font-weight:700;color:var(--f-kopf-tinte)}
 .kbn em{font-style:italic}
 .kbn small{display:block;margin-top:2px;font:italic 13.5px/1.25 var(--schrift);color:var(--mut)}
 .kbn.gold b,.kbn.gold em{color:#8a5a06}
@@ -974,7 +981,7 @@ button.spgeb:active,button.spgeb:focus-visible{transform:none;background:rgba(25
 /* Seit 16.8.9 (Bauplan 16.8, Entscheidung 11.2 bis 11.4): Bedienung nach der Stilfibel. Zahl am Klemmbrett dunkel auf Orange (5,5:1, auf Rot hell 5:1),
    Preisknopf ohne genug Geld grau, aber voll lesbar, Rangknöpfe in "Mein Weingut" und "Mehr im Buch" mit Tippflächen ab 44 x 44, Text ab 13 Pixel
    (Unterreiter, Büro-Leiste, "Neu", Preiszeile im Knopf, Reife und Haltbarkeit), Hinweistexte mit etwas dunklerem Farbton auf mindestens 4,5:1. */
-#tabs .kzahl{min-width:22px;height:22px;font-size:13px;line-height:19px;color:#2b2118}#tabs .kzahl.rot{color:#fbf0d8}
+#tabs .kzahl{min-width:22px;height:22px;font-size:13px;line-height:19px;color:var(--f-tinte)}#tabs .kzahl.rot{color:var(--f-hell2)}
 button.pk.arm{filter:grayscale(1) brightness(.94)}
 .wgst{flex-wrap:wrap;gap:6px}.wgst button{flex:0 0 44px;width:44px;min-width:44px;min-height:44px;padding:0}
 .mib{line-height:18px;padding:13px 12px 13px 0;margin:-6px 0 -13px}
@@ -982,15 +989,15 @@ button.pk.arm{filter:grayscale(1) brightness(.94)}
 .bkach .wahl{font-size:13px}.lneu,.bkach .wahl .lneu{font-size:13px;line-height:17px}
 button.pk>small{font-size:13px}
 .bzeile .bz3{font-size:13px}
-.hinw{color:#7a400c}.hinw.rot{color:#a0221a}.hinw.gruen{color:#36601f}.hinw.grau{color:#5e4e3a}
+.hinw{color:var(--f-hinw-orange)}.hinw.rot{color:var(--f-hinw-rot)}.hinw.gruen{color:var(--f-hinw-gruen)}.hinw.grau{color:var(--f-hinw-grau)}
 /* "Zu wenig Geld" als Kurzmeldung, auch mit längerem Text (dann bis zu zwei Zeilen). */
 #ksiegel.kurz.lang{width:min(92vw,520px)}#ksiegel.kurz.lang small{white-space:normal}
 /* Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 4, Vorlage entwurf.css): Vollbild eines Kartenbilds über allem, ein Tipp oder Wischen schließt. Bei "Bewegung reduzieren" ohne Übergang. */
 .vollbild{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 12px 24px;background:rgba(0,0,0,.86);opacity:0;transition:opacity .2s;cursor:zoom-out}
 .vollbild.an{opacity:1}.vollbild[hidden]{display:none}
-.vollbild img{max-width:100%;max-height:calc(100% - 60px);border-radius:6px;box-shadow:0 0 0 2px #D9A845,0 6px 18px rgba(0,0,0,.6)}
-.vollbild p{margin:0;font:italic 600 16px/1.3 var(--schrift);color:#F3DFB4;text-align:center}
-.vollbild .vzu{position:absolute;top:calc(6px + env(safe-area-inset-top));right:6px;width:44px;height:44px;color:#F3DFB4;font:700 26px/44px var(--schrift);text-align:center;text-shadow:0 1px 2px #000}
+.vollbild img{max-width:100%;max-height:calc(100% - 60px);border-radius:6px;box-shadow:0 0 0 2px var(--f-messing),0 6px 18px rgba(0,0,0,.6)}
+.vollbild p{margin:0;font:italic 600 16px/1.3 var(--schrift);color:var(--f-hell);text-align:center}
+.vollbild .vzu{position:absolute;top:calc(6px + env(safe-area-inset-top));right:6px;width:44px;height:44px;color:var(--f-hell);font:700 26px/44px var(--schrift);text-align:center;text-shadow:0 1px 2px #000}
 @media (prefers-reduced-motion:reduce){.vollbild{transition:none}}
 </style>
 </head>
