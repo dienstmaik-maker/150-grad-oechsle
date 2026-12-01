@@ -46,7 +46,7 @@ const MIN_NORMAL={tafel:0,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
 // und das Feld warm sind weg, es gilt nur noch die Klimagruppe (klima) nach Konzept 17. ertragF 1,1 trägt jetzt Rheinhessen (+10 % Menge), die Mosel bekommt +10 % Ansehen in 17.6.4.
 // Texte sind Platzhalter, Wortlaut 17.8. Seit 17.4.1.2: klima ist die Klimagruppe nach Konzept 17 Teil 1 Abschnitt 6 (Maik 01.12.2026, Frage 2 im Bauplan 17.4.1): warm, mittel oder kuehl.
 const REGIONEN={
-  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],klima:'mittel',text:'Steile Schieferhänge, Riesling-Land, mittleres Klima. Jeder Wein bringt hier 10 % mehr Ansehen.',min:MIN_NORMAL},
+  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],klima:'mittel',text:'Steile Schieferhänge, Riesling-Land, mittleres Klima. Alles Ansehen ist hier 10 % mehr wert.',min:MIN_NORMAL},
   rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],klima:'warm',text:'Berühmtes Riesling-Land mit warmem Klima.',min:MIN_NORMAL},
   rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],klima:'mittel',ertragF:1.1,text:'Silvaner-Land mit mittlerem Klima: Die Reben tragen 10 % mehr.',min:MIN_NORMAL},
   pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],klima:'warm',text:'Warmes Riesling-Land mit milden Wintern.',min:MIN_NORMAL},
@@ -62,10 +62,10 @@ const REGIONEN={
 // Seit 17.4.5 ohne die Sätze zu Wegen, Edelfäulnis und Eiswein je Gebiet, Platzhalter, Wortlaut 17.8 (alter Wortlaut in _geschichte entwurf.md).
 // Seit 17.4.1.6: spiel, lohnt und strat nennen statt der alten Boni die Klimagruppe, bei Mosel und Rheinhessen ihre 10 % (Platzhalter, Wortlaut 17.8).
 // Plus der mittleren Gebiete als Satz für den Steckbrief (GEBIET_PLUS), die 10 % Ansehen der Mosel rechnet das Spiel erst ab 17.6.4.
-const GEBIET_PLUS={mosel:['10 % mehr Ansehen','Jeder Wein bringt 10 % mehr Ansehen.'],rheinhessen:['10 % mehr Menge','Die Reben tragen 10 % mehr.']};
+const GEBIET_PLUS={mosel:['10 % mehr Ansehen','Alles Ansehen ist hier 10 % mehr wert.'],rheinhessen:['10 % mehr Menge','Die Reben tragen 10 % mehr.']};
 const GEBIET_TEXT={
   mosel:{spiel:'Mittleres Klima, 10 % mehr Ansehen',sekt:3,lohnt:'Auf Riesling-Auslese setzen, Sekt in kühlen Jahren',
-    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer bringt im Herbst schnelles Geld für den Notfall.','Mittleres Klima: Die Trauben reifen normal, dafür bringt jeder Wein 10 % mehr Ansehen.','Ab Winzer Sekt aus Riesling machen, er ist ein Sekt-Star.']},
+    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer bringt im Herbst schnelles Geld für den Notfall.','Mittleres Klima: Die Trauben reifen normal, dafür ist alles Ansehen hier 10 % mehr wert.','Ab Winzer Sekt aus Riesling machen, er ist ein Sekt-Star.']},
   rheingau:{spiel:'Warmes Klima',sekt:3,lohnt:'Riesling darf lange reifen',
     strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Nicht zu viel Land auf einmal kaufen.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Spätburgunder kommt schon als Jungwinzer, mit dem Riesling hast du zwei Sekt-Stars.']},
   rheinhessen:{spiel:'Mittleres Klima, 10 % mehr Menge',sekt:1,lohnt:'Auf große Mengen setzen',
@@ -81,7 +81,7 @@ const GEBIET_TEXT={
 // REGIONEN_ROLLEN erbt alles andere vom Gebiet, eine umgestellte Zahl in REGIONEN gilt also für beide.
 const GEBIET_ROLLEN={
   mosel:{sorten:['me_mueller','se_elbling','sp_riesling'],lohnt:'Auf Ansehen setzen',
-    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Mittleres Klima: Die Trauben reifen normal, dafür bringt jeder Wein 10 % mehr Ansehen.','Der Elbling kommt als Weingutsbesitzer für den Sekt, der Riesling als Gutsherr auf den Südhang.']},
+    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Mittleres Klima: Die Trauben reifen normal, dafür ist alles Ansehen hier 10 % mehr wert.','Der Elbling kommt als Weingutsbesitzer für den Sekt, der Riesling als Gutsherr auf den Südhang.']},
   rheingau:{sorten:['me_weissb','se_riesling','sp_spaetb'],lohnt:'Das warme Klima nutzen, die Trauben reifen schnell',
     strat:['Weißburgunder trägt viel und ist nach 6 Monaten verkaufsreif, der Start ist entspannt.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Riesling kommt als Weingutsbesitzer für den Sekt, der Spätburgunder als Gutsherr auf den Südhang.']},
   rheinhessen:{sorten:['me_silvaner','se_graub','sp_scheu'],lohnt:'Viel ernten, die Reben tragen 10 % mehr',
@@ -1874,7 +1874,7 @@ const WB_TEXT={
     zumAnm:'Zum Anmelden ›', zumGh:'Zum Großhandel ›', soOrd:'So ordnest du', reifeT:'Flaschenreife',
     ordText:'📌 Verkaufen steht oben, auch im Großhandel. Behalten bleibt in der Mitte. ⏳ Reifen rutscht nach unten, bis der Wein nur noch ein Jahr hält. Was bald verdirbt, steht immer rot ganz oben. Die Ordnung ändert keinen Preis.',
     reifeText:'Je länger ein Wein in der Flasche lagert, desto mehr ist er wert. Grau: noch nicht verkaufsfertig. Grün: Jedes Jahr kommt Bonus dazu, wie viel, hängt an der Sorte und am Kellerausbau. Rot: Im letzten Jahr, bevor er verdirbt, solltest du ihn verkaufen.',
-    iMgr:'Deine Handels-Managerin und die Daueraufträge verkaufen nur Weine auf 📌 Verkaufen und alles, was bald verdirbt. Behalten und Reifen bleiben liegen, die verkaufst du selbst.',   // seit 17.6.3.4, Platzhalter, Wortlaut 17.8
+    iMgr:'Deine Handels-Managerin und die Daueraufträge verkaufen nur Weine auf 📌 Verkaufen und alles, was bald verdirbt. Behalten bleibt liegen, Reifen, bis er nur noch ein Jahr hält, wie im Kellerbuch, den Rest verkaufst du selbst.',   // seit 17.6.3.4, seit 17.6.7.5 mit Reifen wie im Kellerbuch (Fund der Stichprobe), Platzhalter, Wortlaut 17.8
     fassAn:'Im Fass, angemeldet, {h}', fassNicht:'Im Fass, noch nicht angemeldet, {h}', reiftIn:'Verkaufsfertig in {n} {mon}, dann +{r} % je Jahr',
     reifeB:'Flaschenreife +{b} %, je Jahr +{r} %, {h}', baldT:'Hält nur noch {n} {mon}, jetzt verkaufen', leer:'Noch keine Einträge. Hier stehen später alle deine Weine im Fass und in der Flasche.',
     bald:'Ein Wein verdirbt bald', baldN:'{n} Weine verderben bald', fassL:'dazu {l} l im Fass', sekt:'Sekt', wein:'Wein', nichtAn:'nicht angemeldet',
