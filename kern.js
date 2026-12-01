@@ -1226,6 +1226,13 @@ function kritikerWein(l){return l.status==='flasche'&&l.stufe&&STUFEN[l.stufe].r
 function monatNr(){return (S.jahr-START_JAHR)*12+S.monat}
 function variante(k){S.vz=S.vz||{}; const V=VARIANTEN[k], i=(S.vz[k]=(S.vz[k]||0)+1)-1; return V[i%V.length]}
 // S.erIn zählt die Monate bis zum nächsten Ereignis. Passt es gerade nicht, wartet es auf den nächsten ruhigen Monat.
+// Seit 17.4.1.5 (Annahme 5 im Bauplan 17.4.1): Der Hagel steht am 1. Januar fest (S.jg.hagel, Konzept 17 Teil 3) statt als Ereignis. Im gezogenen Monat
+// (im Code 5 Juni bis 8 September) trifft er alle Weinberge, deren Trauben noch hängen, mit der gezogenen Stärke auf die Menge. Angekündigt wird er nicht.
+function hagelMonat(){
+  const h=S.jg&&S.jg.j===S.jahr&&S.jg.hagel; if(!h||S.monat!==h.mon) return; const F=feldHaengt(); if(!F.length) return;
+  for(const id of F){const f=S.felder[id]; f.menge=Math.round(f.menge*(1-h.staerke))}
+  schlag(80,`Hagel ${WO[S.region]}`,`Ein Unwetter mit Hagelkörnern so groß wie Murmeln ist über deine Weinberge gezogen. Rund ${Math.round(h.staerke*100)} % der Trauben sind hin.`,'hagel',{du:1});
+}
 function ereignisMonat(){
   if(S.erIn==null) S.erIn=rint(4,8);
   if(--S.erIn>0) return;
@@ -1431,9 +1438,14 @@ function wuerfelWetter(m,u){
   let s=0; for(const [w,p] of t){s+=p; if(r<s) return w}
   return 'mild';
 }
+// Seit 17.4.1.5 (Annahme 8 im Bauplan 17.4.1): Von August bis Dezember (im Code Monat 7 bis 11) kommt das Monatswetter aus den vier Wochenkarten des Jahrgangs,
+// damit Kopfzeile und Karten nicht widersprechen. Nachtfrost ergibt Frost, sonst ab KARTEN_WETTER.regen Regen Regen, sonst ab .sonnig Sonne oder Goldenem Herbst sonnig,
+// sonst ab .kalt Kühlen Nächten kalt, sonst mild. Januar bis Juli bleibt der Wurf aus der Startzahl (Thema 1).
+function kartenWetter(Z){const n=k=>Z.filter(x=>x===k).length; return n('frost')?'frost':n('regen')>=KARTEN_WETTER.regen?'regen':n('sonne')+n('gold')>=KARTEN_WETTER.sonnig?'sonnig':n('kuehl')>=KARTEN_WETTER.kalt?'kalt':'mild'}
+const wetterFuer=(n,j)=>n>=7&&n<=11?kartenWetter(jgVon(j).stapel[n].zug):wuerfelWetter(n,fest(1,0,j,n));
 function neuePrognose(){
   // Seit 11.6: alles aus der Startzahl, gerechnet auf den Monat, für den es gilt (jn, n).
-  const n=(S.monat+1)%12, jn=n===0?S.jahr+1:S.jahr; S.wetterNext=wuerfelWetter(n,fest(1,0,jn,n));
+  const n=(S.monat+1)%12, jn=n===0?S.jahr+1:S.jahr; S.wetterNext=wetterFuer(n,jn);
   S.prognose=fest(3,0,jn,n)<.75?S.wetterNext:wuerfelWetter(n,fest(3,2,jn,n));
 }
 // Vorhersage als Text. Seit 13.4.2 gibt es den Kälteeinbruch als eigene Vorhersage nicht mehr.
@@ -1560,7 +1572,7 @@ function wegGrund(w,r=S.region,j=S.jahr){
 // Seit 13.7.1: Verschiebung des Jahres j in Prozentpunkten, fest je Partie (Thema 13), in der Spanne der Spielstufe (WAG_SPANNE).
 const wagSpanne=()=>WAG_SPANNE[S.schwer]||[0,0];
 // Seit 13.7.2: aus den Zeichen (WAG_TEILE): Sommerwetter, Schädlingsjahr und kleiner Rest-Zufall.
-function sommerPunkte(j=S.jahr){let s=0; for(let n=SOMMER_MON[0];n<=SOMMER_MON[1];n++) s+=SOMMER_W[wuerfelWetter(n,fest(1,0,j,n))]||0; return clamp(s,SOMMER_SPANNE[0],SOMMER_SPANNE[1])}
+function sommerPunkte(j=S.jahr){let s=0; for(let n=SOMMER_MON[0];n<=SOMMER_MON[1];n++) s+=SOMMER_W[wetterFuer(n,j)]||0; /* seit 17.4.1.5 wie das echte Wetter */ return clamp(s,SOMMER_SPANNE[0],SOMMER_SPANNE[1])}
 function wagTeile(j=S.jahr){const T=WAG_TEILE[S.schwer]||[]; return {sommer:T.includes('sommer')?sommerPunkte(j):0,schaed:T.includes('schaed')&&schaedJahr(j)?-SCHAEDJ_MINUS:0,rest:T.includes('rest')?festR(-WAG_REST,WAG_REST,fest(13,0,j,0)):0}}
 function wagRoh(j){const t=wagTeile(j); return t.sommer+t.schaed+t.rest}
 // Der Satz der Alten im September (WAG_SATZ) zur Verschiebung des Jahres.
@@ -2546,6 +2558,7 @@ function etappe3Monat(Z){
   S.exLage.ex=clamp(S.exLage.ex+rnd(-.05,.05),.9,1.12);
   // Seit 10.0: Stimmung, Umfrage und die Wahl selbst, nach allem, was in diesem Monat Ansehen gebracht oder gekostet hat.
   amtMonat();
+  hagelMonat();
   ereignisMonat();
 }
 /* ---- Weinkontrolle: unangekündigt, im Schnitt alle drei Jahre, spätestens nach vier. Nach einem Fund fünf Jahre lang jedes Jahr ---- */
