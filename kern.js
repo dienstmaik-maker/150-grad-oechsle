@@ -608,7 +608,7 @@ function roh(i){try{const o=JSON.parse(localStorage.getItem(KEYS[i])||'null');re
 function lies(i){const o=roh(i);return o&&o.v174?o:null}
 function liesAlt(i){const o=roh(i);return o&&!o.v174?o:null}
 // Übernimmt einen gelesenen Spielstand und bringt alte Stände auf den heutigen Stand.
-function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null;if(S.gaestehaus==null) S.gaestehaus=0;if(S.trupp===undefined) S.trupp=null; altSchau(); altHang()}   // seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen; seit 17.5.4 Gästehaus (S.gaestehaus 0) und Lesetrupps (S.trupp null, alle frei) in Ständen bis 17.5.3
+function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null;if(S.gaestehaus==null) S.gaestehaus=0;if(S.trupp===undefined) S.trupp=null; altSchau(); altHang(); altPresse()}   // seit 17.6.2.1: Presse (S.presseJ) und Durchfallen (l.durch) still weg; seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen; seit 17.5.4 Gästehaus (S.gaestehaus 0) und Lesetrupps (S.trupp null, alle frei) in Ständen bis 17.5.3
 // Seit 8.3: Spielstände ohne Uhr fangen bei 0 an und merken sich, dass sie erst seit 8.3 zählen.
 // Seit 8.5: Kellermeister Stufe 1 keltert statt abzufüllen. Hatte ein alter Spielstand auf Stufe 1 das Abfüllen an, ist jetzt das Keltern an.
 // Version 12.1 (Maik 20.11.2026): Alte Spielstände ab Winzer bekommen den Sektkeller geschenkt (Bestandsschutz), mit einer Zeile im Winzerboten (sektBote).
@@ -843,6 +843,9 @@ function lageKeinSatz(id){const lg=lageVon(id); return LAGE_SATZ.kein.replace('{
 const lageNurSatz=id=>LAGE_SATZ.nur.replace('{lage}',LAGE_SATZ.auf[lageVon(id)]);
 // Stände vor 13.4.9: Ihr Land zählt als einfacher Hang. Die Spitzenlage zählt als Südhang, dazu so viel Land, wie Spitzen-Reben darauf stehen (aufgerundet, zusammen höchstens SUED_MAX).
 // Stehen mehr Spitzen-Reben, bleiben sie stehen, nachgepflanzt wird nur auf freiem Südhang. Kam die Spitzenlage schon unter den Hammer, kommt sie nicht noch einmal.
+// Seit 17.6.2.1 (Annahme 4, Regel 9): Das Wagnis beim Weinprüfer und die Presse gibt es nicht mehr. Stände bis 17.6.1 verlieren still S.presseJ,
+// ein durchgefallener Wein (l.durch) gilt als normal angemeldet mit seiner Stufe nach dem Urteil.
+function altPresse(){delete S.presseJ; for(const l of S.lots||[]) delete l.durch}
 function altHang(){if(S.hang) return; const sued=Math.min(SUED_MAX-(S.spitze||S.spitzeVers?0:SPITZE_HA),S.ha,Math.max(S.spitze?SPITZE_HA:0,Math.ceil(handReben()/HA_REBEN)));
   S.hang={einfach:Math.round((S.ha-sued)*10)/10,hoehe:0,sued}; S.suedMax=sued; if(S.spitze||S.spitzeVers) S.spitzeAuk=S.spitzeVers||S.jahr}
 const verlustSpanne=b=>VERLUST.find(v=>b>=v[0]);
@@ -951,7 +954,7 @@ function leseFassKauf(F){if(!F||!F.mgr) return false; const L=[];
 const weinZusatz=l=>`${(l.pfl||0)>=NAME_PFLEGE_AB?' '+PFLEGE_STUFEN[l.pfl]:''}${(l.bst||0)>=NAME_BODEN_AB?' vom '+BODEN_STUFEN[l.bst]:''}`;
 // Seit 13.6.2: Ein Jahrhundertwein ist eine Trockenbeerenauslese oder ein Eiswein aus dem gelungenen Wagnis im Jahrhundertjahr (l.jh), der Name steht auf dem Etikett.
 const jhWein=l=>!!(l&&l.jh&&!l.sekt&&(l.stufe==='tba'||l.stufe==='eis'));
-function lotName(l){return `${l.jahrgang} ${SORTEN[l.sorte].name}${l.stufe&&!l.sekt?' '+STUFEN[l.stufe].name:''}${jhWein(l)?' Jahrhundertwein':''}${l.sekt?'-Sekt':''}${weinZusatz(l)}${l.durch?DURCH_NAME:''}${l.sekt&&hefeLang(l)?` (${l.hefe} Monate Hefelager)`:''}`}
+function lotName(l){return `${l.jahrgang} ${SORTEN[l.sorte].name}${l.stufe&&!l.sekt?' '+STUFEN[l.stufe].name:''}${jhWein(l)?' Jahrhundertwein':''}${l.sekt?'-Sekt':''}${weinZusatz(l)}${l.sekt&&hefeLang(l)?` (${l.hefe} Monate Hefelager)`:''}`}
 function rahmen(){return RAENGE[S.rang].rahmen}
 // Für Anzeigen (seit Teil D): ein Tabellenwert mit dem Faktor seiner Quelle, so wie ihn ruhm auf Stufe mittel gutschreibt.
 function ansQ(n,q){return Math.max(1,Math.round(n*(ANS_F[q]||1)))}
@@ -1719,39 +1722,13 @@ function besteStufe(q){let b=null; for(const st of REIHE) if(!pruefeQualitaet(st
 // pruefeQualitaet nennt zuerst den Rang, dann die Öchsle, dann die Punkte (Annahme 16).
 const kannWerden=(q,st)=>rolleDarf(q.sorte,st)&&unterStil(q,st); // seit 17.4.3 mit dem Weinstil als Deckel (bis dahin gefrorene Trauben und Edelfäulnis)
 function prueferNaechste(q){const b=besteStufe(q), st=REIHE.slice(b?REIHE.indexOf(b)+1:0).find(st=>kannWerden(q,st)); return st?{st,g:pruefeQualitaet(st,q)}:null}
-/* ---- Wagnis beim Weinprüfer, Herabstufen und Presse (seit 14.5.6, Entscheidungen 20, 25, 26, 28 und 50, Annahmen 15 bis 22) ---- */
-// Ab dem Akt WAGNIS_AB_AKT (nach dem Rang, RANG_AKT) darf über der Qualität angemeldet werden. Gewagt wird nur, wenn allein die Punkte fehlen (Annahme 16),
-// höchstens WAGNIS_MAX_FEHLT, nicht mit gepanschtem Wein und nicht mit Sekt. pruefFehlt gibt die fehlenden Punkte, sonst 0.
-const aktJetzt=()=>RANG_AKT[S.rang]||1, pruefWagAkt=()=>aktJetzt()>=WAGNIS_AB_AKT;
-function pruefFehlt(l,st){if(!pruefWagAkt()||!l||l.sekt||mani(l)||st==='feder'||!(st in ANSPRUCH)) return 0; const n=anspruchFehlt(st,l.qp);
-  if(n<1||n>WAGNIS_MAX_FEHLT) return 0; return pruefeAnmeldung(Object.assign({},l,{qp:ANSPRUCH[st]}),st).length?0:n}
-// Chance: jeder fehlende Punkt kostet WAGNIS_JE_PUNKT (Entscheidung 20), auf ganze Prozent gerundet.
-const pruefChance=n=>n>0?Math.max(0,Math.round((1-n*WAGNIS_JE_PUNKT)*100)/100):1;
-// Das Urteil, fest je Weinberg, Jahrgang und Stufe (Annahme 22): bestanden, wenn der Wurf unter der Chance liegt. Neu laden ändert nichts.
-const urteilNr=(l,st)=>Math.max(0,weinberge().indexOf(l.sorte))*20+REIHE.indexOf(st);
-const urteil=(l,st,p)=>fest(URTEIL_THEMA,urteilNr(l,st),l.jahrgang,0)<p;
-// Herabstufen (Annahme 17): die höchste Stufe unter der angemeldeten, die Öchsle und Qualität sicher hergeben, Leseart, Edelfäulnis und gefrorene Trauben außen vor.
-// Bei höchstens 9 fehlenden Punkten genau eine Stufe tiefer, Beerenauslese und Eiswein werden Auslese, die Trockenbeerenauslese wird Beerenauslese.
-const HERAB_REIHE=['tafel','kab','spat','aus','ba','tba']; // seit 17.4.3 ohne Qualitätswein
-function herabStufe(l,st){const top=st==='eis'?HERAB_REIHE.indexOf('aus')+1:HERAB_REIHE.indexOf(st);
-  for(let i=top-1;i>=0;i--){const s=HERAB_REIHE[i]; if(rolleDarf(l.sorte,s)&&(l.oe||0)>=mindest(s)&&!anspruchFehlt(s,l.qp)) return s} return 'tafel'}
-// Ansehen bei der Anmeldung (Entscheidung 25): Grundwert der Weinstufe plus ansZuschlag, mit Presse PRESSE_ERFOLG mal der Grundwert (Annahme 19).
-// Durchgefallen (Annahmen 18 und 20): kein Ansehen, ab dem Akt DURCH_ANS_AB_AKT minus DURCH_ANS mal der Grundwert der angemeldeten Stufe, mit Presse PRESSE_DURCH mal.
-const ansErfolg=(l,st,presse)=>STUFEN[st].ans*(presse?PRESSE_ERFOLG:1)+ansZuschlag(l);
-const ansDurch=(st,presse)=>presse?PRESSE_DURCH*STUFEN[st].ans:aktJetzt()>=DURCH_ANS_AB_AKT?Math.round(DURCH_ANS*STUFEN[st].ans):0;
+/* ---- Ansehen bei der Anmeldung (seit 14.5.6, Entscheidung 25) ---- */
+// Seit 17.6.2.1 (Bauplan 17.6.2, Annahmen 4 und 5): Wagnis, Urteil, Herabstufen, Durchfallen und Presse sind weg (aktJetzt, pruefWagAkt, pruefFehlt,
+// pruefChance, urteil, urteilNr, herabStufe, HERAB_REIHE, ansDurch, presseRecht, presseFrei, presseGeht, pruefRat, presseRat). Der Weinprüfer bestätigt nur.
+// Ansehen: Grundwert der Weinstufe plus ansZuschlag, ohne Presse-Faktor (bis dahin PRESSE_ERFOLG 2). Die Tabelle aus Konzept Teil 2 baut 17.6.4.
+const ansErfolg=(l,st)=>STUFEN[st].ans+ansZuschlag(l);
 // Ansehen gibt es je Weinberg, Jahrgang und Stufe nur einmal (S.ansGeb, wie bisher), ansNeu sagt, ob es noch offen ist.
 const ansKey=(l,st)=>l.sorte+'|'+l.jahrgang+'|'+st, ansNeu=(l,st)=>!(S.ansGeb||[]).includes(ansKey(l,st));
-// Die Presse (Annahme 19): Recht des Präsidenten (FREI.presse), PRESSE_JE_JAHR Einsatz je Kalenderjahr (S.presseJ zählt), nicht für Sekt und gepanschten Wein,
-// nur wenn die Anmeldung noch Ansehen bringt. Vorher nennt sie kein Fenster und kein Rat.
-const presseRecht=()=>frei('presse'), presseFrei=()=>presseRecht()&&!(S.presseJ&&S.presseJ.j===S.jahr&&S.presseJ.n>=PRESSE_JE_JAHR);
-const presseGeht=(l,st)=>presseFrei()&&!l.sekt&&!mani(l)&&STUFEN[st].ans>0&&ansNeu(l,st);
-// Rat des alten Winzers in den Lehrjahren (Annahme 21): wagen, wenn es sich im Schnitt in Geld lohnt (echte Preise, Gebühr eingerechnet), ab dem Akt
-// DURCH_ANS_AB_AKT nur, wenn auch das Ansehen im Schnitt nicht sinkt. Verglichen wird mit der besten sicheren Stufe. Presse ab PRESSE_RAT_AB Chance.
-function pruefRat(l,st,n){const p=pruefChance(n), t=herabStufe(l,st), s=besteStufe(l), W=x=>x?weinWert(x,l)*l.liter:0, G=x=>x?STUFEN[x].geb:0;
-  const geld=p*W(st)+(1-p)*W(t)*(1-DURCH_PREIS)-G(st), sicher=W(s)-G(s);
-  if(geld<sicher) return false; if(aktJetzt()<DURCH_ANS_AB_AKT) return true;
-  return p*ansErfolg(l,st)-(1-p)*ansDurch(st)>=(s&&ansNeu(l,s)?ansErfolg(l,s):0)}
-const presseRat=p=>p>=PRESSE_RAT_AB;
 // Name der Stufe für die Lese-Hilfe (bis 14.5.3 beim Eiswein mit seiner Wertstufe nach den Öchsle).
 const stufeText=st=>STUFEN[st].name;
 // Seit 13.4.2: auch gefrorene Trauben liest die Hand, wie früher, als es Eiswein nur mit Edelfäulnis gab.
@@ -1903,10 +1880,10 @@ const oeSchwelle=st=>st==='feder'||!st?null:R().min[st];
 const oeTraube=w=>w.oeT!=null?Math.min(w.oe||0,w.oeT):(w.oe||0);
 const oeUeber=(st,w)=>{const s=w.sekt?null:oeSchwelle(st); return s==null?0:Math.max(0,Math.round(oeTraube(w))-s)};
 const oePreisF=(st,w)=>1+Math.min(OE_PREIS_MAX,OE_PREIS_JE*oeUeber(st,w));
-// Seit 14.5.6: durchgefallen beim Weinprüfer (w.durch) DURCH_PREIS weniger, auch im Vermögen (lotWert).
+// Von 14.5.6 bis 17.6.2.1: durchgefallen beim Weinprüfer (w.durch) DURCH_PREIS (0,25) weniger, das Durchfallen gibt es nicht mehr.
 // Seit 14.5.7: Punkte eigen am Wein (Medaillen w.medP, Sekt w.sektP) mit PUNKT_PREIS je Punkt, der Jahrhundertwein JH_PREIS mehr (Maik 25.11.2026, Frage 3).
 const jhPreisF=(st,w)=>w.jh&&!w.sekt&&(st==='tba'||st==='eis')?1+JH_PREIS:1;
-function weinWert(st,w){return STUFEN[st].preis*sortePreisF(w.sorte)*qualPreisF(w.qp)*(1+pflegePreis(w.pfl))*oePreisF(st,w)*sternF(w.sorte)*(w.durch?1-DURCH_PREIS:1)
+function weinWert(st,w){return STUFEN[st].preis*sortePreisF(w.sorte)*qualPreisF(w.qp)*(1+pflegePreis(w.pfl))*oePreisF(st,w)*sternF(w.sorte)
   *(1+((w.medP||0)+(w.sektP||0))*PUNKT_PREIS)*jhPreisF(st,w)}
 // Seit 14.7.6 (Annahme 24): preisBei rechnet mit dem Tagespreis m, preis mit S.markt wie bisher, listenPreis ohne Tagespreis (m=1).
 function preisBei(l,m){

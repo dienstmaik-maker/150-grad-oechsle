@@ -138,13 +138,13 @@ const LADEN_AB=3, LADEN_BIS=7, EXPORT_SPAET=5, AUK_ERST_AB=2;
 // Beim Export gibt es zwei Zeilen: bote mit der Medaille, boteEv als Ereignis. Neue Zeilen sind Platzhalter, Wortlaut in Meilenstein 17.
 // Beerenauslese und Eiswein kommen nur über den Weg des Gebiets im Herbst (weg_eigen), die Trockenbeerenauslese nur über das Wagnis (weg_tba), dazu der fremde Weg (weg_fremd).
 // Feder-, Tafel- und Qualitätswein gelten für jede Rolle, die sie machen darf. laub_hand ist der Sommerschnitt von Hand, masch_laub nur noch die Maschine.
-// hintertuer (gebaut in 14.4.6) und presse (gebaut in 14.5) sind schon angelegt. ausduennen seit dem Nachtrag zu 14.5.2 am Gutsherrn (Annahme 32).
+// hintertuer ist seit 14.4.6 gebaut, presse (Rang 9, seit 14.5) ist seit 17.6.2.1 weg (Annahme 4). ausduennen seit dem Nachtrag zu 14.5.2 am Gutsherrn (Annahme 32).
 // Seit 17.4.3 (Annahme 9 im Bauplan 17.4.3): Die Wege des Gebiets sind Weinstufen am Rang, an denselben Rängen wie bisher: Beerenauslese und Eiswein mit dem
 // Verbandsvorstand (bis dahin eigener Weg, Rang 7), Trockenbeerenauslese mit dem Vizepräsidenten (bis dahin Wagnis, Rang 8). Der fremde Weg (Rang 8) fällt weg,
 // der Qualitätswein (Rang 1) auch. Die Kellerhelfer kommen mit dem ersten angemeldeten Wein als Jungwinzer (Tat wein1, Frage 3, Antwort A).
 const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_kab:{r:2},wein_spat:{r:3},wein_aus:{r:7},wein_ba:{r:7},wein_eis:{r:7},wein_tba:{r:8},
   makler:{r:1},auktion:{r:1},spende:{r:2},auktion_oft:{r:2},land:{r:3},laub_hand:{r:3},
-  sorte_sekt:{r:4},sektkeller:{r:4},weinfest:{r:4},hintertuer:{r:4},ausduennen:{r:5},sorte_spitze:{r:6},botschafter:{r:6},bund:{r:7},hoffest:{r:7},kontrolle:{r:8},presse:{r:9},
+  sorte_sekt:{r:4},sektkeller:{r:4},weinfest:{r:4},hintertuer:{r:4},ausduennen:{r:5},sorte_spitze:{r:6},botschafter:{r:6},bund:{r:7},hoffest:{r:7},kontrolle:{r:8},
   // Stufen der Leute: Erntehelfer am Rang, Lagerarbeiter Stufe 2 am Rang (Annahme 26), Stufe 1 und 3 verdient. Eine höhere Stufe bringt die fehlenden mit,
   // Leute fallen nie zurück (S.leuteSt). Namen und Arbeiten bleiben bis zur Etappe für Köpfe und Helfer, wie sie sind.
   helfer1:{r:1},helfer2:{r:3},helfer3:{r:5},lagerarb1:{tat:'wein1'},lagerarb2:{r:2},lagerarb3:{tat:'sekt'},
@@ -338,7 +338,7 @@ const RAENGE=[
   {name:'Weinbaurat',kurz:'Weinbaurat',w:'Weinbaurätin',kw:'Weinbaurätin',ans:1500,ha:24,verm:6000000,rahmen:300000,haAlt:10,deckel:50,neu:['{sorte} für den steilen Südhang mit Südhang bei den Auktionen','das Amt des Weinbotschafters','deine Handels-Managerin verkauft im eigenen Laden'],kauf:['der Ausbau der Abfüllanlage']},
   {name:'Verbandsvorstand',kurz:'Vorstand',w:'Verbandsvorständin',kw:'Vorständin',ans:4000,ha:28,verm:12000000,rahmen:300000,haAlt:13,deckel:50,neu:['Auslese sowie Beerenauslese und Eiswein','das Hoffest','der Bundeswettbewerb'],kauf:['der Laubschneider','mit der ersten Auslese der Barrique-Keller']},
   {name:'Vizepräsident',kurz:'Vizepräsident',w:'Vizepräsidentin',kw:'Vizepräsidentin',ans:6000,ha:28,verm:16000000,rahmen:300000,haAlt:16,deckel:50,neu:['Trockenbeerenauslese','du kannst Kontrollen anregen'],kauf:[]},
-  {name:'Präsident des Weinbauverbands',kurz:'Präsident',w:'Präsidentin des Weinbauverbands',kw:'Präsidentin',ans:8500,ha:28,verm:30000000,rahmen:300000,haAlt:20,deckel:50,neu:['der Stuhl im Festsaal','das Amt an der Spitze des Verbands','der Weg zur Weltweinschau','die Presse, einmal im Jahr für einen deiner Weine'],kauf:[]}
+  {name:'Präsident des Weinbauverbands',kurz:'Präsident',w:'Präsidentin des Weinbauverbands',kw:'Präsidentin',ans:8500,ha:28,verm:30000000,rahmen:300000,haAlt:20,deckel:50,neu:['der Stuhl im Festsaal','das Amt an der Spitze des Verbands','der Weg zur Weltweinschau'],kauf:[]}
 ];
 // Seit 11.5 (Teil B): Fläche neu. Die Hürden (ha, bepflanzt) gehen bis 40 Hektar statt bis 20, haAlt sind die Werte bis 11.4.
 // deckel ist der höchste Besitz je Rang, seit 13.3.8 nach Nachtrag 3 (bis 13.3.7: ein Viertel mehr, als der nächste Rang verlangt), für niemanden mehr als 50 (Maik 20.11.2026).
@@ -1654,26 +1654,11 @@ const KLIMA_WORT={einfach:'in Ordnung',hoehe:'etwas kühler',sued:'etwas wärmer
   KLIMA_SORTE_WORT={menge:'die Sorte bildet weniger Zucker, weil sie viel trägt',sekt:'',spitze:'die Sorte reift spät'},
   KLIMA_GEBIET_WORT={kuehl:'das Gebiet ist kühl',mittel:'',warm:'das Gebiet ist warm'},
   KLIMA_KOMP='Jeder Weinberg hat sein eigenes Klima, die Öchsle hängen an Lage und Sorte. Der einfache Hang ist {einfach}, die kühle Höhenlage {hoehe}, der steile Südhang {sued} und die Spitzenlage {spitzenlage}. Die Menge-Sorte bildet weniger Zucker, weil sie viel trägt, die Spitzen-Sorte reift spät. Wie hoch die Öchsle steigen können, bestimmt weiter die Sorte.';
-// Wagnis beim Weinprüfer (Entscheidungen 20, 26 und 28), nicht zu verwechseln mit WAGNIS und WAGNIS_AUS (Wagnis bei der Lese):
-// ab dem Akt WAGNIS_AB_AKT, je fehlendem Punkt WAGNIS_JE_PUNKT weniger Chance, durchgefallen DURCH_PREIS Abschlag,
-// ab dem Akt DURCH_ANS_AB_AKT kostet Durchfallen DURCH_ANS mal den Grundwert der Weinstufe. Anzeige je Spielstufe nach dem Muster CHANCE_ZEIGE.
-const WAGNIS_AB_AKT=2, WAGNIS_JE_PUNKT=.1, DURCH_PREIS=.25, DURCH_ANS_AB_AKT=3, DURCH_ANS=.5;
-const PRUEFER_ZEIGE={einfach:'chance',mittel:'punkte',schwer:''}, PRESSE_RAT_AB=.8;
-// Seit 14.5.5: Der Weinprüfer im Fenster der Anmeldung nennt in allen Spielstufen, welcher Schlüssel zur nächsten Stufe fehlt. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 14.5.5: Der Weinprüfer im Fenster der Anmeldung nennt, welcher Schlüssel zur nächsten Stufe fehlt. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 17.6.2.1 (Bauplan 17.6.2, Annahme 4): Wagnis beim Weinprüfer, Urteil, Herabstufen und Presse sind weg, mit ihnen WAGNIS_AB_AKT (2), WAGNIS_JE_PUNKT (0,1),
+// DURCH_PREIS (0,25), DURCH_ANS_AB_AKT (3), DURCH_ANS (0,5), PRUEFER_ZEIGE, PRESSE_RAT_AB (0,8), PRESSE_ERFOLG (2), PRESSE_DURCH (3), PRESSE_JE_JAHR (1),
+// URTEIL_THEMA (15), WAGNIS_MAX_FEHLT (9) und alle Texte (wörtlich in _fuehrer entwurf.md unter "Aus 17.6 für 17.8").
 const PRUEFER_NAECHSTE='🔍 Weinprüfer, zur nächsten Stufe ({stufe}): {fehlt}.', PANSCH_OHNE_ANS=' Gezuckerter oder gewässerter Wein bringt kein Ansehen.';
-// Presse beim Präsidenten (FREI.presse): Erfolg PRESSE_ERFOLG mal, Durchfallen PRESSE_DURCH mal der Grundwert, PRESSE_JE_JAHR Einsatz im Jahr.
-const PRESSE_ERFOLG=2, PRESSE_DURCH=3, PRESSE_JE_JAHR=1;
-// Seit 14.5.6: das Urteil des Weinprüfers, fest aus der Startzahl (fest mit Thema URTEIL_THEMA, Weinberg und Stufe als Zahl, Jahrgang), neu laden ändert nichts.
-// Gewagt wird bis WAGNIS_MAX_FEHLT fehlende Punkte (Annahme 15, darüber wäre die Chance 0). Texte je Spielstufe nach PRUEFER_ZEIGE, Platzhalter, Wortlaut in Meilenstein 17.
-const URTEIL_THEMA=15, WAGNIS_MAX_FEHLT=9;
-const WAGNIS_KOPF='⚖️ Wagnis beim Weinprüfer', WAGNIS_KNOPF='Wagen', PRESSE_KNOPF='📰 Mit Presse',
-  WAGNIS_INFO={chance:'Chance {p}. Fällt er durch, wird er {tiefer} mit {abschlag} weniger Preis{ans}.',punkte:'{fehlt}. Fällt er durch, wird er {tiefer} mit {abschlag} weniger Preis{ans}.',
-    '':'Der Weinprüfer entscheidet.'},
-  WAGNIS_ANS=' und kostet {n} Ansehen', WAGNIS_RAT_JA='Der alte Winzer rät: Wag es, im Schnitt bringt es mehr.', WAGNIS_RAT_NEIN='Der alte Winzer rät ab, im Schnitt bringt die sichere Stufe mehr.',
-  PRESSE_INFO='📰 Die Presse ist dein Recht als Präsident, einmal im Jahr für einen Wein: Bestanden bringt doppeltes Ansehen für die Weinstufe, durchgefallen kostet das Dreifache.',
-  PRESSE_RAT='Der alte Winzer rät zur Presse.', PRESSE_SCHON='📰 Die Presse war dieses Jahr schon da.',
-  URTEIL_JA='⚖️ Bestanden: Der Weinprüfer bestätigt {stufe}.', URTEIL_NEIN='⚖️ Der Weinprüfer stuft ihn herab, er wird {tiefer}, mit Kennzeichen und {abschlag} weniger Preis.',
-  URTEIL_ANS_MINUS=' {n} Ansehen.', PRESSE_JA=' 📰 Die Presse feiert den Wein.', PRESSE_NEIN=' 📰 Die Presse schreibt über die Pleite.', DURCH_NAME=' (herabgestuft)';
 // Jury (Entscheidung 36, Maik 25.11.2026): Jahrhundertwein JH_JURY mehr, Sekt mit dem Wert SEKT_JURY, die Felder WETT_FELD_PLUS höher.
 const JH_JURY=15, SEKT_JURY=11, WETT_FELD_PLUS=40;
 // Sekt (Maik 25.11.2026, Frage 2): langes Hefelager HEFE_LANG_P Punkte, seit 14.5.7 beim Sektkeller (HEFE_LANG), weil Texte dort beim Laden schon gebaut werden.
