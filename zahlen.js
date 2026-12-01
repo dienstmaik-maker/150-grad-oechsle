@@ -30,7 +30,10 @@ const SORTEN_ROLLEN={
 const ROLLEN_NEU=1;
 // Seit 13.3.1 (Bauplan 13.3, Maik 21.11.2026): eine Öchsle-Tabelle für alle sechs Gebiete. Der feste Wärme-Zuschlag warm wirkt nicht mehr,
 // weder auf das Öchsle im Juni noch auf die Temperatur. warm bleibt nur als Schild (gebietArt: Warm, Mitte, Kühl). Das Wetter von Jahr zu Jahr bleibt.
-const MIN_NORMAL={tafel:50,qba:60,kab:75,spat:85,aus:95,ba:125,tba:150};
+// Seit 17.4.3 (Annahme 10 im Bauplan 17.4.3): die Schwellen aus Konzept 17 Teil 3 Abschnitt 3 (Kabinett 73, Spätlese 85, Auslese 105, Beerenauslese 125,
+// Trockenbeerenauslese 150, Eiswein 125), der Tafelwein ohne Schwelle, EIS_OE_SCHWELLE (110) geht darin auf. Bis 17.4.2: tafel 50, kab 75, aus 95, Eiswein ab tafel.
+// qba (60) bleibt nur bis 17.4.3.4, dann ist der Qualitätswein raus.
+const MIN_NORMAL={tafel:0,qba:60,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
 // Boni je Gebiet, ohne Eintrag gilt 1 oder 0: preisF (Faktor auf jeden Preis), wettPlus (Punkte bei Wettbewerben),
 // seit 6.0 (Schritt 3) ertragF (Faktor auf die Lese-Menge) und sektPreisF (Faktor auf den Sekt-Preis). Steckbrief und Gegner rechnen sie mit (regionF).
 // Seit 13.4.1 (Bauplan 13.4, Maik 21.11.2026): jedes Gebiet hat einen Weg und genau eine Stärke und ein Problem. edelF, edelSpatF, edelAus und frost sind weg.
@@ -1625,8 +1628,8 @@ const AUSD_MELDUNG='Der {sorte} ist für {kosten} ausgedünnt: Die Lese {jahr} b
 // Seit 14.5.4 in preis, lotWert, leseWert und schmier (qualPreisF, sortePreisF in kern.js). JH_PREIS seit 14.5.7 (jhPreisF).
 const QUAL_PREIS_AB=.5, QUAL_PREIS_JE=.01, SORTE_PREIS={menge:1,sekt:1,spitze:1.05}, JH_PREIS=.1;
 // Öchsle-Nachtrag (Maik 25.11.2026, Annahmen 35 bis 38 im Bauplan 14.5), seit 14.5.4. Preis: OE_PREIS_JE je Grad über der Schwelle der Weinstufe
-// (R().min, beim Eiswein EIS_OE_SCHWELLE), höchstens OE_PREIS_MAX, nicht in der Qualität. Jury: derselbe Überschuss, höchstens OE_JURY_MAX Punkte (ab 14.5.7).
-const OE_PREIS_JE=.01, OE_PREIS_MAX=.1, OE_JURY_MAX=10, EIS_OE_SCHWELLE=110, OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
+// (R().min, seit 17.4.3 auch beim Eiswein, bis dahin EIS_OE_SCHWELLE 110), höchstens OE_PREIS_MAX, nicht in der Qualität. Jury: derselbe Überschuss, höchstens OE_JURY_MAX Punkte (ab 14.5.7).
+const OE_PREIS_JE=.01, OE_PREIS_MAX=.1, OE_JURY_MAX=10, OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
 // Klima je Weinberg: Seit 17.4.2 rechnen Hang, Klimagruppe und Klimafaktor nach Konzept 17 (Abschnitt Konzept 17). Die festen Grad je Lage, Sorte und Gebiet
 // (KLIMA_LAGE, KLIMA_SORTE, KLIMA_GEBIET) und DECKEL_BASIS sind weg, der Deckel steht in DECKEL17. Die Worte bleiben als Platzhalter bis 17.8.
 // Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz. Platzhalter, Wortlaut in Meilenstein 17.
@@ -1988,6 +1991,27 @@ const KARTE_WIRKUNG={
 const SUED_NOV_DEZ={10:{sonne:10,kuehl:9,regen:1,frost:11,gold:15},11:{sonne:12,kuehl:11,regen:2,frost:11,gold:18}};
 // Edelfäule: Der Südhang hat sie ab Oktober (Monat im Code 9) immer (Teil 1 Abschnitt 3), sie ändert die Rechnung nicht (Annahme 5 im Bauplan 17.4.2).
 const EDEL_AB=9;
-// Liter bei der Lese (Teil 3 Abschnitt 3, berechne_lese_ergebnis): überreife Trauben für Beerenauslese, Trockenbeerenauslese und Eiswein geben LITER_UEBER,
-// alle Trauben zusammen (Tafelwein, minderwertiger Wein) reif plus überreif mal LITER_MISCH.
-const LITER_UEBER=.35, LITER_MISCH=.7;
+// --- Lese und Weinstil (seit 17.4.3, Bauplan 17.4.3 Lese und Weinstil) ---
+// Weinstil bei der Lese (Teil 3 Abschnitt 3, berechne_lese_ergebnis, mit Maiks Leiter Federweißer, Tafelwein, Kabinett, Spätlese, Annahme 2 im Bauplan 17.4.3).
+// Die Schwellen stehen in MIN_NORMAL (Annahme 10), hier nur, welche Rolle welche Leiter hat. sekt: Sekt nur von bis Grad, sonst Tafelwein.
+// menge und spitze: der höchste Weinstil, dessen Schwelle erreicht ist, darunter Tafelwein (wo Teil 3 "MINDERWERTIG" sagt). Die Spitzen-Sorte hat unter der
+// Auslese die Leiter der Menge-Sorte (Frage 1 im Bauplan 17.4.3, Antwort A). eis: Eiswein nur in der Frost-Woche, ab MIN_NORMAL.eis.
+const LESE_STIL={sekt:{von:60,bis:72},menge:['kab','spat'],spitze:['kab','spat','aus','ba','tba']};
+// Welche Trauben ein Weinstil nimmt (Teil 3 Abschnitt 3, Teil 1 Abschnitt 4, Annahme 4 und 6 im Bauplan 17.4.3), als Leseart am Fass:
+// reif nur reife Trauben, ueber nur überreife mal SCHRUMPF, alles reif plus überreif mal MISCH_UEBER.
+const STIL_TRAUBEN={sekt:'reif',tafel:'alles',kab:'reif',spat:'reif',aus:'reif',ba:'ueber',tba:'ueber',eis:'ueber'};
+// Liter (Teil 1 Abschnitt 4, Teil 3 Abschnitt 3): SCHRUMPF für die eingetrockneten oder gefrorenen überreifen Trauben (Beerenauslese, Trockenbeerenauslese, Eiswein),
+// MISCH_UEBER für die überreifen im Tafelwein aus allen Trauben. Bis 17.4.2 hießen sie LITER_UEBER und LITER_MISCH.
+const SCHRUMPF=.35, MISCH_UEBER=.7;
+// Deckel beim Anmelden (Annahme 7 im Bauplan 17.4.3) und beim Deckeln am Rang: Höhe je Weinstil. Ein Fass kann höchstens als sein Weinstil angemeldet werden,
+// darunter jede Stufe mit kleinerer Höhe. Der Eiswein steht neben der Beerenauslese, gedeckelt wird er wie bisher zur Auslese (HERAB_REIHE).
+const STIL_HOEHE={feder:0,tafel:1,sekt:1,kab:2,spat:3,aus:4,ba:5,eis:5,tba:6};
+// Reife-Treffer (Teil 1 Abschnitt 5, Teil 3 Abschnitt 3): Zeile je Weinstil (STIL_ZONE), Skala der Öchsle, Zielzone Öchsle und Säure, Gewicht Öchsle und Säure.
+// Innerhalb der Zielzone 100 Punkte, daneben linear bis 0 Punkte nach einem Viertel der Skalenbreite (Öchsle) oder SA_BREITE g/l (Säure).
+// Die Zielzone "ab 105" der Spitzenweine reicht bis zum Ende der Skala (Annahme 5 im Bauplan 17.4.3). Ein Stern je volle STERN_JE Prozent.
+const REIFE_ZONE={
+  sekt:{skala:[40,80],oe:[60,72],sa:[10,12],g:[.4,.6]},
+  menge:{skala:[55,105],oe:[65,95],sa:[6,9],g:[.7,.3]},
+  spitze:{skala:[75,175],oe:[105,175],sa:[8,11],g:[.6,.4]}};
+const STIL_ZONE={sekt:'sekt',tafel:'menge',kab:'menge',spat:'menge',aus:'spitze',ba:'spitze',tba:'spitze',eis:'spitze'};
+const SA_BREITE=3, STERN_JE=20;

@@ -1595,7 +1595,7 @@ function feldReset(f){Object.assign(f,{oe:0,oeM:0,plus:0,menge:0,unreif:0,reif:0
 function altSchaed(){const w=(S.manager||{}).weingut; if(w&&w.an) delete w.an.spritzen; for(const x of ['schaed','schaedNext','schaedLetzt','spritzN','schaedAb']) delete S[x]}
 
 /* ================= Weinstufen ================= */
-function mindest(st){const m=R().min; return (st==='feder'||st==='eis')?m.tafel:m[st]}
+function mindest(st){const m=R().min; return st==='feder'?m.tafel:m[st]} // seit 17.4.3 der Eiswein mit eigener Schwelle (MIN_NORMAL.eis)
 // q = {oe, leseart, edel, eis}
 function pruefeQualitaet(st,q){
   const g=[], d=STUFEN[st], min=mindest(st);
@@ -1699,8 +1699,8 @@ function maschAbnutzung(reben,M){
 function leseWert(id,la,st,liter){const q=feldQ(S.felder[id],la);
   return Math.round(liter*weinWert(st,{qp:qualWb(id),oe:q.oe,sorte:id,pfl:S.felder[id].pflSt||0,sekt:sektSorte(id)})/100)*100}
 // Seit 17.4.2 (Annahme 13 im Bauplan 17.4.2, Teil 3 Abschnitt 3): reif und überreif sind Anteile aller Trauben vom 1. August. Nur reife Trauben die reifen,
-// nur überreife die überreifen mal LITER_UEBER (edelsüß, eingetrocknet), alle Trauben reif plus überreif mal LITER_MISCH. Bis 17.4.3 mit den alten Lesearten.
-function feldLiter(f,la){const r=f.reif/100,u=f.ueber/100; return Math.round(f.menge*(la==='reif'?r:la==='ueber'?u*LITER_UEBER:r+u*LITER_MISCH)*leseFaktor(feldId(f)))}
+// nur überreife die überreifen mal SCHRUMPF (edelsüß, eingetrocknet), alle Trauben reif plus überreif mal MISCH_UEBER. Seit 17.4.3 folgt la aus dem Weinstil (STIL_TRAUBEN).
+function feldLiter(f,la){const r=f.reif/100,u=f.ueber/100; return Math.round(f.menge*(la==='reif'?r:la==='ueber'?u*SCHRUMPF:r+u*MISCH_UEBER)*leseFaktor(feldId(f)))}
 // Ab wann ein Wein frühestens verkauft werden darf, wenn er jetzt gelesen wird.
 // Gekeltert wird im Lesemonat, nach einem Monat im Fass darf er angemeldet und abgefüllt werden, ab Kabinett und beim Eiswein erst im Januar.
 // Danach muss er die Mindestzeit aus lagerBasis in der Flasche liegen. n zählt die Monate ab jetzt.
@@ -1730,8 +1730,8 @@ function lageF(l){const g=S.lage; return !g?1:g.typ==='mode'?(stamm(l.sorte)===g
 // w braucht qp, oe, sorte, pfl und sekt, also einen Posten oder die Werte eines Weinbergs (leseWert).
 const qualPreisF=qp=>QUAL_PREIS_AB+QUAL_PREIS_JE*(qp||0);
 const sortePreisF=id=>SORTE_PREIS[rolleK(id)]||1;
-// Schwelle der Weinstufe für den Öchsle-Zuschlag: die Tabelle R().min, beim Eiswein EIS_OE_SCHWELLE (Annahme 37). Federweißer und Sekt haben keine (Annahme der Bau-Sitzung).
-const oeSchwelle=st=>st==='eis'?EIS_OE_SCHWELLE:st==='feder'||!st?null:R().min[st];
+// Schwelle der Weinstufe für den Öchsle-Zuschlag: die Tabelle R().min, seit 17.4.3 auch beim Eiswein (bis dahin EIS_OE_SCHWELLE, Annahme 37). Federweißer und Sekt haben keine (Annahme der Bau-Sitzung).
+const oeSchwelle=st=>st==='feder'||!st?null:R().min[st];
 // Grad über der Schwelle, ohne Deckel (die Jury nimmt ihn ab 14.5.7 mit OE_JURY_MAX), beim Sekt 0.
 // Seit dem Nachtrag zu 14.7.1 (Maik 25.11.2026, "Zucker hebt den Preis nicht"): Es zählen nur die Öchsle der Trauben vor dem Zuckern (oeTraube),
 // im Preis (oePreisF) und bei der Jury (juryTeile). Grund (Maik): Reife kommt aus dem Wetter, Zuckern darf sich nicht lohnen.
@@ -1825,7 +1825,7 @@ function kompStufeText(st){
   const m=R().min, d=STUFEN[st];
   if(st==='feder') return `Ab ${m.tafel}° Öchsle, jede Leseart. Nur im Monat nach der Lese anmelden und abfüllen, gleich verkaufbar, hält 3 Monate. Der Weinhändler nimmt ihn in jeder Menge zum vollen Preis, schnelles Geld für den Notfall. Reich wird damit keiner.`;
   // Seit 14.5.4 ein Eiswein, ein Preis (bis 14.5.3 drei Wertstufen nach den Öchsle), seit 14.5.5 mit dem Anspruch an die Qualität. Platzhalter, Wortlaut in Meilenstein 17.
-  if(st==='eis') return `Ab ${m.tafel}° Öchsle und ${ANSPRUCH.eis} Punkten Qualität, nur gefrorene Trauben der Dezember-Lese, ${LESE.reif} oder ${LESE.ueber}, nicht gemischt. Nur im Januar anmelden. Ab ${EIS_OE_SCHWELLE}° bringt jeder Grad mehr Preis.`;
+  if(st==='eis') return `Ab ${m.eis}° Öchsle und ${ANSPRUCH.eis} Punkten Qualität, nur aus überreifen Trauben, gelesen in einer Woche mit Nachtfrost im Dezember. Nur im Januar anmelden. Ab ${m.eis}° bringt jeder Grad mehr Preis.`; // seit 17.4.3, Platzhalter
   return `Ab ${mindest(st)}° Öchsle${ANSPRUCH[st]?` und ${ANSPRUCH[st]} Punkten Qualität`:''}, ${d.lese?LESE[d.lese]:'jede Leseart'}${d.edel===true?', mit Edelfäulnis':d.edel===false?', ohne Edelfäulnis':''}.`;
 }
 // Die zehn Einträge mit Siegeln je Kapitel: der Sekt bei den Sorten, die neun Stufen bei den Stufen. Nur sie zählen.
