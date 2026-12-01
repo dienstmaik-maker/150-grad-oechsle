@@ -32,7 +32,7 @@ const ROLLEN_NEU=1;
 // weder auf das Öchsle im Juni noch auf die Temperatur. warm bleibt nur als Schild (gebietArt: Warm, Mitte, Kühl). Das Wetter von Jahr zu Jahr bleibt.
 // Seit 17.4.3 (Annahme 10 im Bauplan 17.4.3): die Schwellen aus Konzept 17 Teil 3 Abschnitt 3 (Kabinett 73, Spätlese 85, Auslese 105, Beerenauslese 125,
 // Trockenbeerenauslese 150, Eiswein 125), der Tafelwein ohne Schwelle, EIS_OE_SCHWELLE (110) geht darin auf. Bis 17.4.2: tafel 50, kab 75, aus 95, Eiswein ab tafel.
-// Der Qualitätswein (qba, 60) ist seit 17.4.3.4 raus.
+// Der Qualitätswein (qba, 60) ist seit 17.4.3.4 raus.
 const MIN_NORMAL={tafel:0,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
 // Boni je Gebiet, ohne Eintrag gilt 1 oder 0: preisF (Faktor auf jeden Preis), wettPlus (Punkte bei Wettbewerben),
 // seit 6.0 (Schritt 3) ertragF (Faktor auf die Lese-Menge) und sektPreisF (Faktor auf den Sekt-Preis). Steckbrief und Gegner rechnen sie mit (regionF).
@@ -168,7 +168,7 @@ const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_kab:{r:2},wein_spat:{r:3},wei
 // Bis 17.4.2 (seit 14.6.2, Prüfregel A2, Maik 25.11.2026): Weine ohne eigenen Eintrag in FREI hingen am Rang ihres Wegs, so wie es oben steht: Beerenauslese und Eiswein
 // am eigenen Weg des Gebiets oder am fremden Weg, die Trockenbeerenauslese an weg_tba. Bis 14.6.1 fragte die Anmeldung nach wein_ba, wein_eis und wein_tba,
 // die es nicht gibt, und bekam "frei". Ein Schlüssel ohne Eintrag ist seit 14.6.2 gesperrt (frei in kern.js).
-// STUFE_WEG ist seit 17.4.3 weg, jede Weinstufe hat ihren Schlüssel wein_ in FREI.
+// STUFE_WEG ist seit 17.4.3 weg, jede Weinstufe hat ihren Schlüssel wein_ in FREI.
 // Wann etwas Verdientes oder ein Ereignis kommt, für freiText (Platzhalter, Wortlaut in Meilenstein 17).
 const TAT_TEXT={wein1:'mit deinem ersten angemeldeten Wein als Jungwinzer',medaille:'mit deiner ersten Medaille bei der Landesprämierung',sekt:'mit deinem ersten eigenen Sekt'};
 const EV_TEXT={export:'mit deiner ersten Medaille bei der Landesprämierung, sonst irgendwann ab dem Rang {rang}',laden:'irgendwann ab dem Rang {rang}, wenn in der Stadt ein Laden frei wird',spitzenlage:'irgendwann ab dem Rang {rang}'};
