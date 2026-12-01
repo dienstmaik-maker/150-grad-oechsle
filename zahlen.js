@@ -955,6 +955,8 @@ const KOMP_ST=['','Bronze','Silber','Gold'], KOMP_ST_WORT=['','entdeckt','gemeis
 const KOMP_GOLDMED='eine Goldmedaille (Platz 1 bei einem Wettbewerb)', KOMP_GOLDMED_SEKT='eine Goldmedaille (Platz 1 beim Bundeswettbewerb oder bei der Weltweinschau)';
 // Kapitel: Kennung, Zeichen, kurzer Name für den Knopf, voller Name.
 const KOMP_KAP=[['sorte','🍇','Sorten','Rebsorten'],['stufe','🍷','Stufen','Stufen'],['gebiet','⛰️','Gebiet','Gebiet und Lagen'],['gefahr','⛈️','Gefahren','Gefahren']];
+// Seit 17.4.5: Kopf für Seiten aus dem Kapitel "technik", das seit 17.3.5.6 nicht mehr in KOMP_KAP steht (nur im Weinlexikon).
+const KOMP_KAP_TECHNIK=['technik','🔧','Technik','Technik'];
 // Die Geschichten (seit 11.3): Weinwissen in höchstens vier Sätzen, ohne Zahlen des Spiels. Die Zahlen stehen je Eintrag in der Zeile "Im Spiel" und kommen aus dem Code.
 // Quelle und Faktencheck: Vault-Notiz "Weinbau-Spiel Weinkompendium Texte". Seit 11.4 dazu die zehn neuen Sorten und je Gebiet der Regional-Sekt (sekt_<Sorte>).
 const KOMP_TEXT={
