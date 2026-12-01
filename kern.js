@@ -944,11 +944,40 @@ const taktAn=()=>!window.TAKT_AUS;
 const zJetzt=()=>S.jahr*12+S.monat;
 const gaert=l=>taktAn()&&!!l&&l.gaerBis!=null&&zJetzt()<=l.gaerBis;
 const gaerMon=l=>MON[l.gaerBis%12];
-function fassBelegt(){return S.lots.filter(l=>l.status==='fass'||(l.status==='sektTr'&&taktAn())).reduce((a,l)=>a+l.liter,0)}
-function fassFrei(){return S.fassraum-fassBelegt()-(taktAn()?S.lots.filter(l=>l.status==='trauben').reduce((a,l)=>a+l.liter,0):0)}
-function leseFass(liter){if(!taktAn()) return null; const fehlt=Math.ceil(liter-fassFrei()); if(fehlt<=0) return null;
+// Seit 17.6.5.2 (Bauplan 17.6.5 Annahme 2): Ab Kellerausbau Stufe 1 gibt es den Edelstahltank, tankRaum ist KELLER17.EDELSTAHL_F mal der Fassraum und wächst mit
+// jedem Fasskauf mit. Ihn nutzen nur Lesen der Sekt- und Menge-Sorte (tankLos). Wo ein Wein liegt, wird gerechnet, nicht am Los gemerkt: Sekt und Menge-Sorte
+// belegen zuerst den Tank, der Rest den Fassraum, und bleiben dort bis zum Abfüllen oder Umlagern. Ein Wein im Barrique (l.barr, seit 17.6.5.4) belegt nur den
+// Barrique-Raum. kellerBel(mitTr) gibt {fass,tank,barr,T}, mitTr zählt die Trauben dieses Monats mit (Prüfung vor der Lese wie bis 17.6.5 fassFrei).
+// fassBelegt ist weiter der belegte Fassraum, raumFuer(l) der Platz für eine Partie Trauben beim Keltern (Fass und, für Sekt und Menge-Sorte, Tank).
+const tankRaum=()=>(S.keller||0)>=1?Math.round(S.fassraum*KELLER17.EDELSTAHL_F):0;
+const barrRaum=()=>(S.keller||0)>=3?KELLER17.BARRIQUE_L:0;
+const tankLos=l=>rolleK(l.sorte)!=='spitze';
+const imKeller=(l,mitTr)=>l.status==='fass'||(l.status==='sektTr'&&taktAn())||(!!mitTr&&l.status==='trauben');
+function kellerBel(mitTr){let sm=0, sp=0, ba=0; for(const l of S.lots) if(imKeller(l,mitTr)){if(l.barr) ba+=l.liter; else if(tankLos(l)) sm+=l.liter; else sp+=l.liter}
+  const T=tankRaum(), tank=Math.min(T,sm); return {fass:sp+sm-tank,tank,barr:ba,T}}
+function fassBelegt(){return kellerBel(false).fass}
+function raumFuer(l){if(l.barr) return Infinity; const B=kellerBel(false); return S.fassraum-B.fass+(tankLos(l)?B.T-B.tank:0)}
+// Raum der Reihe nach für mehrere Partien (kellerTeil, Kauf des Weingut-Managers): frei(l), nimm(l,n) belegt n Liter (Tank zuerst), mehr(n) nach einem Fasskauf.
+function raumPlan(){const B=kellerBel(false); let f=S.fassraum-B.fass, t=B.T-B.tank;
+  return {frei:l=>l.barr?Infinity:f+(tankLos(l)?t:0), nimm(l,n){if(l.barr) return; if(tankLos(l)){const x=Math.min(n,t); t-=x; n-=x} f-=n},
+    mehr(n){f+=n; if((S.keller||0)>=1) t+=Math.round(n*KELLER17.EDELSTAHL_F)}}}
+// Fasskauf, der eine Lücke von fehlt Litern schließt: Für Sekt und Menge-Sorte wächst der Tank mit, jeder gekaufte Liter bringt dann 1 plus EDELSTAHL_F Liter.
+const fassKaufFuer=(fehlt,tank)=>Math.ceil(fehlt/(tank&&tankRaum()?1+KELLER17.EDELSTAHL_F:1)/500)*500;
+// Freier Raum vor der Lese einer Partie der Sorte id (ohne id wie bis 17.6.5: nur Fassraum), mit den Trauben dieses Monats.
+function fassFrei(id){const B=kellerBel(taktAn()); return S.fassraum-B.fass+(id&&tankLos({sorte:id})?B.T-B.tank:0)}
+// Seit 17.6.5.4 (Annahme 8): Barrique-Keller (Stufe 3). Eine Lese der Spitzen-Sorte ab Auslese liegt im Barrique, wenn sie ganz in den freien Barrique-Raum passt
+// (geteilt wird nicht). Eine Lese mit höherem Weinstil (bei Gleichstand mit mehr Litern) verdrängt schwächere Barrique-Lesen desselben Monats ins Fass, wenn sie dort
+// Platz haben. barrPlan gibt {raus:[…]} oder null, l.barr ist der Monat der Lese (zJetzt), er bleibt am Wein für Preis und Ansehen.
+const stilRang=st=>(STUFEN[st]||{rang:-1}).rang;
+const barrStil=(id,st)=>barrRaum()>0&&rolleK(id)==='spitze'&&st!=='sekt'&&stilRang(st)>=STUFEN.aus.rang;
+function barrPlan(liter,id,st){if(!barrStil(id,st)) return null; const B=kellerBel(true); let f=barrRaum()-B.barr; if(liter<=f) return {raus:[]};
+  const r=stilRang(st), Z=zJetzt(), schw=S.lots.filter(l=>l.barr===Z&&imKeller(l,true)&&(stilRang(l.stil)<r||stilRang(l.stil)===r&&l.liter<liter))
+    .sort((a,b)=>stilRang(a.stil)-stilRang(b.stil)||a.liter-b.liter);
+  const raus=[]; let fass=S.fassraum-B.fass; for(const l of schw){if(f>=liter) break; raus.push(l); f+=l.liter; fass-=l.liter}
+  return f>=liter&&fass>=0?{raus}:null}
+function leseFass(liter,id,st){if(!taktAn()) return null; if(id&&barrPlan(liter,id,st)) return null; const fehlt=Math.ceil(liter-fassFrei(id)); if(fehlt<=0) return null;
   if(!aufgabeAktiv('fass')) return {fehlt};
-  const n=Math.ceil(fehlt/500)*500, kost=Math.round(n*fassPreis()*100)/100, la=Math.max(0,Math.ceil((S.fassraum+n-fassKap())/FASS_JE_LAGERARB));
+  const n=fassKaufFuer(fehlt,id&&tankLos({sorte:id})), kost=Math.round(n*fassPreis()*100)/100, la=Math.max(0,Math.ceil((S.fassraum+n-fassKap())/FASS_JE_LAGERARB));
   if(la>0&&!aufgabeAktiv('lager')) return {fehlt,n,grund:'leute'};
   if(S.geld-mgrPuffer('weingut')<kost+la*VERMITTLUNG) return {fehlt,n,grund:'geld'};
   return {fehlt,n,kost,la,mgr:1}}
@@ -971,7 +1000,7 @@ function rahmen(){return RAENGE[S.rang].rahmen}
 const ansRegF=()=>S.region==='mosel'?1+ANSEHEN17.mosel:1;
 function ruhmWert(n,q,end){return n>0?Math.max(1,Math.round(n*DIFF[S.schwer].ans*(end?1:(ANS_F[q]||1))*ansRegF())):n}
 function ruhm(n,still,q,end){n=ruhmWert(n,q,end);S.ansehen=Math.max(0,S.ansehen+n);if(S.amt&&n&&!still)stimmung(n>0?n*STIMM_PLUS:n*STIMM_MINUS);return n}
-function reifeFaktor(l){const L=lager(l);return l.status==='flasche'?Math.min(4,1+Math.max(0,l.flMonate-L.min)/12*L.rate):1}
+function reifeFaktor(l){const L=lager(l);return l.status==='flasche'||l.status==='schatz'?   /* seit 17.6.5.3 auch in der Schatzkammer */Math.min(4,1+Math.max(0,l.flMonate-L.min)/12*L.rate):1}
 // Seit 14.5.4: dieselbe Formel wie preis (weinWert), mit Flaschenreife und dem Abschlag im Fass, ohne Markt, Lage und Gebiet.
 function lotWert(l){
   if(l.status==='trauben') return 0;
@@ -1034,7 +1063,7 @@ function wettRang(){const t=S.wett&&S.wett.typ; return t==='bund'?R_BUND:R_LAND}
 function reifeBonus(l){if(jhWein(l)) return 0; return Math.min(12,Math.round((reifeFaktor(l)-1)*8))}
 function wettFaehig(l){
   const w=S.wett; if(!w||!l||!l.stufe||l.pansch) return false;
-  if(w.typ==='land') return !l.sekt&&STUFEN[l.stufe].rang>=3&&l.jahrgang===S.jahr-1&&l.status!=='trauben';
+  if(w.typ==='land') return !l.sekt&&STUFEN[l.stufe].rang>=3&&l.jahrgang===S.jahr-1&&l.status!=='trauben'&&l.status!=='schatz';   // seit 17.6.5.3 nicht aus der Schatzkammer
   // Seit 10.1: Bei der Weltweinschau dürfen auch Weine mit Bundes-Medaille antreten, derselbe Wein jedes Jahr wieder (Variante 3).
   return l.status==='flasche'&&!(w.typ!=='welt'&&l.bund)&&(l.sekt||STUFEN[l.stufe].rang>=3)&&l.flMonate>=lager(l).min;
 }
@@ -1829,7 +1858,7 @@ const jhStil=st=>(st==='tba'||st==='eis')&&jgArt()==='jh';
 // vor ist die Zeile mit mehr Geld (bei Gleichstand der Weinstil), oe und sa die gerundeten Werte des Weinbergs.
 function leseZeilen(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) return null;
   const oe=feldQ(f).oe, sa=Math.round((f.sa||0)*10)/10, roh=stilRoh(id,oe,frostWoche(f)), st=stilDeckel(id,roh,oe);
-  const zeile=s=>{const la=STIL_TRAUBEN[s], liter=feldLiter(f,la), rt=reifeTreffer(s,oe,sa); return {stil:s,la,liter,rt,sterne:sterneVon(rt),wert:liter>0?leseWert(id,s,liter,rt):0}};
+  const zeile=s=>{const la=STIL_TRAUBEN[s], liter=feldLiter(f,la), rt=reifeTreffer(s,oe,sa); return {stil:s,la,liter,rt,sterne:sterneVon(rt),wert:liter>0?leseWert(id,s,liter,rt)*(barrPlan(liter,id,s)?1+KELLER17.BARRIQUE_PREIS:1):0}};   /* seit 17.6.5.4 mit dem Barrique-Zuschlag, wenn die Lese ins Barrique käme */
   const Z=[zeile(st)]; if(st!=='tafel') Z.push(zeile('tafel'));
   const vor=Z.reduce((a,z,i)=>z.wert>Z[a].wert?i:a,0);
   return {id,oe,sa,roh,zeilen:Z,vor,frost:frostWoche(f)}}
@@ -1890,7 +1919,8 @@ function verkaufAb(sorte,st){
 }
 /* ================= Lagerung und Preis ================= */
 // Seit 12.1: Sekt mit langem Hefelager ruht länger und hält um genauso viele Monate länger.
-function lager(l){const b=lagerBasis(l), h=l.hefe||SEKT_REIFE;return l.sekt?{min:h,max:b.max+h-SEKT_REIFE,rate:b.rate}:b}
+// Seit 17.6.5.3: Die Monate in der Schatzkammer (l.schatzM) verlängern die Haltbarkeit, dort verdirbt nichts (Annahme 5).
+function lager(l){const b=lagerBasis(l), h=l.hefe||SEKT_REIFE, s=l.schatzM||0;return l.sekt?{min:h,max:b.max+h-SEKT_REIFE+s,rate:b.rate}:s?{...b,max:b.max+s}:b}
 function lagerBasis(l){
   // Bis 14.7.1 zählte der Kellermeister als Kopf auf Stufe 3 wie ein Stück Kellerausbau dazu (mgrReife), seit 14.7.2 ist er kein Kopf mehr.
   const so=SORTEN[l.sorte], K=S.keller||0, rf=so.reife*(1+KELLER_REIFE*(S.keller||0));
@@ -1913,8 +1943,11 @@ const reifePreisF=w=>PREIS17.reifeAb+(1-PREIS17.reifeAb)*(w.rt==null?100:w.rt)/1
 const qualPreisF=w=>Math.min(PREIS17.qual.max,(PREIS17.qual.ab+PREIS17.qual.je*(w.qp||0))*(w.anQ||1));
 // Seit 14.5.7: Punkte eigen am Wein (Medaillen w.medP, Sekt w.sektP) mit PUNKT_PREIS je Punkt, der Jahrhundertwein JH_PREIS mehr (Maik 25.11.2026, Frage 3).
 const jhPreisF=(st,w)=>w.jh&&!w.sekt&&(st==='tba'||st==='eis')?1+JH_PREIS:1;
+// Seit 17.6.5 zwei eigene Faktoren (Bauplan 17.6.5 Annahmen 5 und 8): Barrique (w.barr) KELLER17.BARRIQUE_PREIS mehr, Schatzkammer je volles Lagerjahr
+// KELLER17.SCHATZ_JE_JAHR mehr (schatzPreisF, drinnen aus l.schatzAb, danach l.schatzJ).
+const barrPreisF=w=>w.barr?1+KELLER17.BARRIQUE_PREIS:1;
 function weinWert(st,w){return flaschenPreis(st,w)*reifePreisF(w)*qualPreisF(w)*sortePreisF(w.sorte)*sternF(w.sorte)
-  *(1+((w.medP||0)+(w.sektP||0))*PUNKT_PREIS)*jhPreisF(st,w)}
+  *(1+((w.medP||0)+(w.sektP||0))*PUNKT_PREIS)*jhPreisF(st,w)*barrPreisF(w)*schatzPreisF(w)}
 // Seit 14.7.6 (Annahme 24): preisBei rechnet mit dem Tagespreis m, preis mit S.markt wie bisher, listenPreis ohne Tagespreis (m=1).
 function preisBei(l,m){
   if(l.status!=='flasche') return 0;
@@ -2408,7 +2441,8 @@ function monatLauf(){
   kellerTeilKeltern();   // seit 15.6.4, vor dem Verderben
   if(weg.length){Z.push('Verdorben: '+weg.join('; ')+'.')}
   S.lots=S.lots.filter(l=>!(l.status==='trauben'||(l.status==='sektTr'&&!gaert(l))||   /* seit 17.5.5: Sekt-Trauben verderben erst im Monat nach der Gärzeit */(l.status==='fass'&&(l.stufe==='feder'||l.fassMonate>=7))||(l.status==='flasche'&&l.flMonate>=lager(l).max)));
-  for(const l of S.lots){if(l.status==='fass')l.fassMonate++; else if(l.status==='flasche'||l.status==='hefe')l.flMonate++}
+  for(const l of S.lots){if(l.status==='fass')l.fassMonate++; else if(l.status==='flasche'||l.status==='hefe'||l.status==='schatz')l.flMonate++}   // seit 17.6.5.3 reift er auch in der Schatzkammer weiter
+  schatzMonat(Z);   // seit 17.6.5.3: nach SCHATZ_JAHRE Jahren kommt ein Wein von selbst aus der Schatzkammer
   const K=kosten(); zahle(K.basis+K.loehne+K.zins); S.geld-=K.tilgung;
   if(S.kredit){S.kredit.rest-=K.tilgung; if(S.kredit.erb) S.kredit.erb=Math.max(0,S.kredit.erb-K.tilgung); if(S.kredit.rest<=0){S.kredit=null; Z.push('Dein Kredit ist abbezahlt.')}}
   if(S.geld<0){uz=Math.round(-S.geld*.01); zahle(uz)}
@@ -2818,7 +2852,7 @@ function aufgaben(){
   if(maschOhneFahrer().some(x=>mTyp(x).leute==='lagerarb')) A.push({t:'🍾 Die Abfüllanlage steht still, es fehlt ein Kellermensch',tab:'stadt',sub:'arbeit'});
   if(of&&!fehlText()) A.push({t:`🚜 ${of===1?'Eine Maschine steht':of+' Maschinen stehen'} still, es ${fahrerFehlen()===1?'fehlt ein Fahrer':'fehlen '+fahrerFehlen()+' Fahrer'}`,tab:'stadt',sub:'arbeit'});
   for(const id of weinberge()){const f=S.felder[id]; if(f.menge>0&&!f.gelesen&&handFehlt(f)) A.push({t:`✋ ${SORTEN[id].name}: für die Handlese fehlen ${handBedarf(f)-S.helfer} Erntehelfer, sonst nur Tafelwein`,tab:'stadt',sub:'arbeit'})}}
-  for(const l of S.lots) if(l.status==='trauben') A.push(kellerMacht('keltern')&&l.liter<=S.fassraum-fassBelegt()+(aufgabeAktiv('fass')?Infinity:0)?{t:`${SORTEN[l.sorte].name}-Trauben: deine Kellerleute keltern beim Weiterblättern`,tab:'gut',sub:'keller',ruhig:1}:kellerTeil().has(l.id)?{t:`${SORTEN[l.sorte].name}-Trauben: der Fassraum reicht nicht, deine Kellerleute keltern beim Weiterblättern nur, was passt`,rot:1,tab:'gut',sub:'keller'}:{t:`${SORTEN[l.sorte].name}-Trauben müssen diesen Monat gekeltert werden`,rot:1,tab:'gut',sub:'keller'});
+  for(const l of S.lots) if(l.status==='trauben') A.push(kellerMacht('keltern')&&l.liter<=raumFuer(l)+(aufgabeAktiv('fass')?Infinity:0)?{t:`${SORTEN[l.sorte].name}-Trauben: deine Kellerleute keltern beim Weiterblättern`,tab:'gut',sub:'keller',ruhig:1}:kellerTeil().has(l.id)?{t:`${SORTEN[l.sorte].name}-Trauben: der Fassraum reicht nicht, deine Kellerleute keltern beim Weiterblättern nur, was passt`,rot:1,tab:'gut',sub:'keller'}:{t:`${SORTEN[l.sorte].name}-Trauben müssen diesen Monat gekeltert werden`,rot:1,tab:'gut',sub:'keller'});
   // Seit 13.5.8: Sekt von Hand, bis Lagerarbeiter Stufe 3.
   // Seit 17.5.5 (Annahme 5): Sekt in der Gärzeit steht nicht auf dem Klemmbrett, die Kellerleute legen ihn am Ende des letzten Gärmonats in den Sektkeller.
   for(const l of S.lots) if(l.status==='sektTr'&&(kellerMacht('sekt')?!(gaert(l)&&zJetzt()<l.gaerBis):!gaert(l))) A.push(kellerMacht('sekt')?{t:`${SORTEN[l.sorte].name}-Sekt: deine Kellerleute legen ihn beim Weiterblättern in den Sektkeller`,tab:'gut',sub:'keller',ruhig:1}:{t:`${SORTEN[l.sorte].name}-Sekt muss diesen Monat in den Sektkeller`,rot:1,tab:'gut',sub:'keller'});
@@ -2983,8 +3017,26 @@ function sternPreisText(){
 // Seit 17.6.3.4 (Bauplan 17.6.3 Annahmen 8 und 10, Maiks Entscheidung 4 vom 01.12.2026): "Behalten" ist eine Regel. Handels-Managerin, ihr Laden-Regal und die
 // Daueraufträge nehmen nur, was im Kellerbuch unter Verkaufen steht (wie wkLage): l.ord 'v', "Reifen" erst, wenn der Wein nur noch zwölf Monate hält, dazu jeden Wein,
 // der bald verdirbt (lotRest höchstens 2) und den Federweißen, der nur drei Monate hält (Annahme von Claude 17.6.3.4). Ohne Eintrag gilt Behalten. Nie etwas aus
-// der Schatzkammer (inSchatzkammer, gebaut in 17.6.5 mit l.schatzJ, dort verdirbt nichts). Der Chef selbst darf jeden Wein verkaufen.
-const inSchatzkammer=l=>l.schatzJ!=null;
+// der Schatzkammer (inSchatzkammer, seit 17.6.5.3 der Status 'schatz', dort verdirbt nichts). Der Chef selbst darf jeden Wein verkaufen.
+// Seit 17.6.5.3 (Bauplan 17.6.5 Annahmen 4 bis 6, Maiks Entscheidungen 3 und 4): Schatzkammer ab Kellerausbau Stufe 2. Hinein darf jeder fertige Flaschenwein ab
+// Kabinett und jeder Sekt, einer je Jahrgang (S.schatzJg, belegt, sobald ein Teil drin war, Annahme von Claude 17.6.5.3), in einer gewählten Menge Flaschen, der Rest
+// bleibt im Kellerbuch (schatzEin teilt wie regalStellen). Drinnen hat der Wein den Status 'schatz' (kein Verkauf, kein Regal, keine Managerin), l.schatzAb ist der
+// Monat des Einlagerns. Die Flaschenreife läuft weiter, er verdirbt dort nicht: Beim Holen wandern die Monate drinnen nach l.schatzM und verlängern seine Haltbarkeit
+// (lager), so hält er danach noch so lange wie beim Einlagern. Je volles Jahr drinnen KELLER17.SCHATZ_JE_JAHR mehr Preis, höchstens SCHATZ_JAHRE (schatzJahre, nach
+// dem Holen fest in l.schatzJ). Holen geht jederzeit (schatzHolen, mit "Verkaufen"), nach SCHATZ_JAHRE Jahren kommt er von selbst (schatzMonat, mit Meldung).
+const inSchatzkammer=l=>l.status==='schatz';
+const schatzFrei=()=>(S.keller||0)>=2;
+const schatzWeine=()=>S.lots.filter(inSchatzkammer);
+const schatzJahre=w=>w.status==='schatz'?Math.min(KELLER17.SCHATZ_JAHRE,Math.floor((zJetzt()-w.schatzAb)/12)):(w.schatzJ||0);
+const schatzPreisF=w=>1+KELLER17.SCHATZ_JE_JAHR*schatzJahre(w);
+const schatzJgFrei=jg=>!(S.schatzJg||[]).includes(jg);
+const schatzDarf=l=>schatzFrei()&&!!l&&l.status==='flasche'&&!l.regal&&!l.schatzJ&&(!!l.sekt||stilRang(l.stufe)>=STUFEN.kab.rang)&&schatzJgFrei(l.jahrgang);
+function schatzEin(l,n){if(!schatzDarf(l)) return null; n=Math.max(1,Math.min(l.liter,Math.floor(n))); let r=l;
+  if(n<l.liter){r={...l,id:S.nextId++,liter:n,med:(l.med||[]).slice()}; S.lots.push(r); l.liter-=n}
+  r.status='schatz'; r.schatzAb=zJetzt(); (S.schatzJg=S.schatzJg||[]).push(l.jahrgang); return r}
+function schatzHolen(l){if(!inSchatzkammer(l)) return null; const j=schatzJahre(l); l.schatzM=(l.schatzM||0)+Math.max(0,zJetzt()-l.schatzAb);
+  l.status='flasche'; delete l.schatzAb; if(j>0) l.schatzJ=j; l.ord='v'; return l}
+function schatzMonat(Z){for(const l of schatzWeine()) if(schatzJahre(l)>=KELLER17.SCHATZ_JAHRE){schatzHolen(l); Z.push(wbT(KELLER17_TEXT.schatz.vonSelbst,{name:lotName(l),n:num(l.liter),p:Math.round((schatzPreisF(l)-1)*100)}))}}
 const mgrDarf=l=>{if(inSchatzkammer(l)) return false; const r=lotRest(l); return r<=2||l.stufe==='feder'||l.ord==='v'||l.ord==='r'&&r<=12};
 function dauerAuftrag(){
   const d=S.dauer||{}, aL=aufgabeAktiv('laeden'), aH=aufgabeAktiv('handel'); if(!aL&&!aH) return;
@@ -3058,17 +3110,17 @@ function mgrBetrieb(){
   // und die "Letzte Warnung" nennt den Grund (l.mgrNot). Mit Verlust keltern ("Trotzdem keltern") entscheidet nur der Spieler.
   // Seit 13.5.4: Stufe 1 kauft nur noch den Fassraum (fass), gekeltert wird danach von den Lagerarbeitern (leuteArbeit).
   if(aufgabeAktiv('fass')){
-    const fp=fassPreis(); let kauf=0, rest=S.fassraum-fassBelegt();
+    const fp=fassPreis(), R=raumPlan(); let kauf=0;   // seit 17.6.5.2 mit Tank (raumPlan, fassKaufFuer)
     for(const l of S.lots.filter(l=>l.status==='trauben')){
-      const fehlt=l.liter-rest;
+      const fehlt=l.liter-R.frei(l);
       if(fehlt>0){
-        const n=Math.ceil(fehlt/500)*500, kost=Math.round(n*fp*100)/100;
+        const n=fassKaufFuer(fehlt,tankLos(l)), kost=Math.round(n*fp*100)/100;
         if(la){let i=0; while(fassKap()<S.fassraum+n&&S.geld-pu>=VERMITTLUNG+kost&&i++<20) stell('lagerarb')}
         if(fassKap()<S.fassraum+n){l.mgrNot='leute'; continue}
         if(S.geld-pu<kost){l.mgrNot='geld'; continue}
-        zahle(kost); S.fassraum+=n; kauf+=n; rest+=n;
+        zahle(kost); S.fassraum+=n; kauf+=n; R.mehr(n);
       }
-      delete l.mgrNot; rest-=l.liter;
+      delete l.mgrNot; R.nimm(l,l.liter);
     }
     if(kauf) LK.push(`${num(kauf)}\u00a0l Fassraum gekauft`);
   }
@@ -3196,7 +3248,7 @@ function helferArbeit(L){
 // die Wahl 9 oder 24 Monate trifft weiter der Spieler. Was angemeldet wird, entscheidet nur er, deshalb füllen sie nur Angemeldetes ab.
 function lagerArbeit(L){
   if(!S.lagerarb) return; const st=leuteSt('lagerarb');
-  if(st>=1&&abgabe('keltern')&&kellerMacht('keltern')) for(const l of S.lots.filter(l=>l.status==='trauben')) if(l.liter<=S.fassraum-fassBelegt()){delete l.mgrNot; l.status='fass'; l.fassMonate=0; L.push(`${num(l.liter)}\u00a0l ${SORTEN[l.sorte].name} gekeltert`)}
+  if(st>=1&&abgabe('keltern')&&kellerMacht('keltern')) for(const l of S.lots.filter(l=>l.status==='trauben')) if(l.liter<=raumFuer(l)){delete l.mgrNot;   /* seit 17.6.5.2 mit Tank */ l.status='fass'; l.fassMonate=0; L.push(`${num(l.liter)}\u00a0l ${SORTEN[l.sorte].name} gekeltert`)}
   if(st>=2&&abgabe('abfuellen')&&kellerMacht('abfuellen')) for(const l of S.lots.filter(l=>l.status==='fass'&&l.stufe)) if(S.flaschen>=abfFl(l)){const an=bonusMasch('abfuell'); fuelleAb(l); L.push(`${lotName(l)} abgefüllt${an?' mit der Abfüllanlage':''}`)}
   // Seit 13.5.8 (Entscheidung 6): Stufe 3 legt den Sekt in den Sektkeller und füllt ihn ab, wenn die vom Spieler gewählte Hefezeit um ist. Abgefüllt wird am Ende
   // des Monats, in dem sie endet (beim Weiterblättern vor dem Monatswechsel), so ist er im selben Monat verkäuflich wie beim Spieler, der am Monatsanfang abfüllt.
@@ -3208,7 +3260,7 @@ const lagerKann=n=>!!S.lagerarb&&leuteSt('lagerarb')>=n;
 // was noch passt, nur der Rest verdirbt wie bisher. Erst beim Monatswechsel, damit die "Letzte Warnung" bleibt und der Spieler vorher Fassraum kaufen kann.
 // kellerTeil() gibt je Partie die Liter, die so gekeltert werden (der freie Fassraum reicht der Reihe nach), ohne Kellerleute oder auf Chefsache leer.
 function kellerTeil(){const M=new Map(); if(!S.lagerarb||leuteSt('lagerarb')<1||!abgabe('keltern')||!kellerMacht('keltern')) return M;
-  let frei=S.fassraum-fassBelegt(); for(const l of S.lots.filter(l=>l.status==='trauben')){if(frei<=0) break; const n=Math.min(l.liter,frei); if(n>0){M.set(l.id,n); frei-=n}} return M}
+  const R=raumPlan(); for(const l of S.lots.filter(l=>l.status==='trauben')){const n=Math.min(l.liter,R.frei(l)); if(n>0){M.set(l.id,n); R.nimm(l,n)}} return M}   // seit 17.6.5.2 mit Tank (raumPlan)
 function kellerTeilKeltern(){const M=kellerTeil(); for(const l of S.lots) if(M.has(l.id)){l.liter=M.get(l.id); delete l.mgrNot; l.status='fass'; l.fassMonate=0}}
 // Seit 14.7.3 (Annahme 21): Die Kellerhelfer warten die Maschinen, sobald einer angestellt ist, nach der Regel des Weingut-Managers bis 14.7.2: nach der Lese
 // (vor August oder wenn kein Feld mehr hängt) jede Maschine unter MGR_WART_AB auf 100 %, eine ausgefallene Erntemaschine (unter MASCH_ROT) sofort, auch mitten in der Lese.
@@ -3539,7 +3591,8 @@ function lese(id,st,hefe,jetzt){
   const f=S.felder[id], Z=leseZeilen(id); if(!Z) return;
   const z=Z.zeilen.find(x=>x.stil===st)||Z.zeilen[Z.vor], l=z.liter; st=z.stil; if(l<=0) return;
   // Seit 17.5.5 (Annahme 4, Maiks Entscheidung 4): Passt die Zeile nicht in den freien Fassraum, liest sie nicht, außer der Weingut-Manager kauft die Lücke jetzt.
-  {const F=leseFass(l); if(F&&!F.mgr) return; leseFassKauf(F)}
+  // Seit 17.6.5.2 mit Sorte und Weinstil: Sekt und Menge-Sorte zählen den Tank mit, eine Barrique-Lese braucht keinen Fassraum (17.6.5.4).
+  {const F=leseFass(l,id,st); if(F&&!F.mgr) return; leseFassKauf(F)}
   const M=maschLeistung();
   if(M>0&&maschDarf(id)) maschAbnutzung(f.reben*Math.min(1,M/Math.max(1,rebenGesamt()-handLeseReben())),M);
   const q=feldQ(f,z.la);
@@ -3553,6 +3606,8 @@ function lese(id,st,hefe,jetzt){
     // Seit 14.5.7 (Maik 25.11.2026, Frage 2): das lange Hefelager (HEFE_LANG_P) als Punkte am Sekt (l.sektP), die Qualität bleibt die des Weinbergs.
     // Der Abzug vom einfachen Hang (13.4.9 bis 14.5.7) ist mit dem Nachtrag zu 14.5 weg, der Sekt steht immer auf der Höhenlage.
     if(h>SEKT_REIFE) neu.sektP=HEFE_LANG_P}
+  // Seit 17.6.5.4 (Annahme 8): Spitzen-Sorte ab Auslese ins Barrique, wenn sie ganz passt, schwächere Barrique-Lesen dieses Monats gehen dafür ins Fass.
+  {const P=barrPlan(l,id,st); if(P){for(const x of P.raus) delete x.barr; neu.barr=zJetzt()}}
   if(taktAn()) neu.gaerBis=zJetzt()+GAERZEIT;   // seit 17.5.5 (Annahmen 1 und 5): auch die Sekt-Trauben gären erst im Fass
   // Seit 13.4.6: Erlös der Lese für die Warnung des Weingut-Managers, seit 17.4.3 der Wert der gelesenen Zeile.
   f.leseW=(f.leseW||0)+z.wert;

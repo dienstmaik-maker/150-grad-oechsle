@@ -2382,7 +2382,7 @@ const WK_BILD={menge:'weinkarte-menge',sekt:'weinkarte-sekt',spitze:'weinkarte-s
 const wkBild=(id,ls)=>WK_BILD[(SORTEN[id]||{}).rolle]||(ls.some(l=>l.sekt)?WK_BILD.sekt:SORTEN[id].farbe==='rot'?WK_BILD.spitze:WK_BILD.menge);
 const wkSg=st=>st&&STUFEN[st]&&(st==='eis'||STUFEN[st].rang>=STUFEN.kab.rang)?st:null; // seit 17.4.3 ab Kabinett, gleich wie vorher ab Qualitätswein
 const wkSiegel=(st,kl)=>wkSg(st)?`<img class="${kl||'wksg'}" src="bilder/siegel-${st}.webp" alt="${STUFEN[st].name}">`:'';
-const weinLager=()=>S.lots.filter(l=>l.status!=='trauben').slice().sort(BSORT_F.dringend);
+const weinLager=()=>S.lots.filter(l=>l.status!=='trauben'&&l.status!=='schatz').slice().sort(BSORT_F.dringend);   // seit 17.6.5.3 ohne die Schatzkammer
 const wkGruppen=ls=>{const G=new Map(); for(const l of ls){if(!G.has(l.sorte)) G.set(l.sorte,[]); G.get(l.sorte).push(l)} return [...G]};
 function wkZeile(l,o){
   const T=WB_TEXT.wein, fl=l.status==='flasche', L=l.stufe?lager(l):null, p=preis(l), H=haltText(l), kid=kompLotId(l);
@@ -2420,9 +2420,11 @@ function wkReife(l){const T=WB_TEXT.wein, H=haltText(l), fl=l.status==='flasche'
 // Knopf je Wein im Kellerbuch: Ordnung weiterschalten (Behalten, Verkaufen, Reifen) oder beim Wein im Fass "Zum Anmelden ›" ins Rathaus. Noch nicht verkaufsfertige Weine ohne Knopf.
 function kbKnopf(l){const T=WB_TEXT.wein;
   if(l.status!=='flasche') return l.stufe?'':`<div class="wgkn"><button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${T.zumAnm}</button></div>`;
-  if(wkLage(l)==='reift') return '';
+  // Seit 17.6.5.3 (Bauplan 17.6.5 Annahme 4): "Einlagern" in die Schatzkammer bei jedem Wein, der nach schatzDarf hinein darf, auch vor der Mindestreife.
+  const sz=schatzDarf(l)?`<button class="klein sec" data-a="schatzEin" data-id="${l.id}">${KELLER17_TEXT.schatz.knopf}</button>`:'';
+  if(wkLage(l)==='reift') return sz?`<div class="wgkn">${sz}</div>`:'';
   const o=l.ord||'b';
-  return `<div class="wgkn"><button class="klein sec ordn${o==='v'?' mv':''}" data-a="ordnung" data-id="${l.id}" aria-label="${T.ordAria}">${o==='v'?T.ordV:o==='r'?T.ordR:T.ordB}</button></div>`}
+  return `<div class="wgkn">${sz}<button class="klein sec ordn${o==='v'?' mv':''}" data-a="ordnung" data-id="${l.id}" aria-label="${T.ordAria}">${o==='v'?T.ordV:o==='r'?T.ordR:T.ordB}</button></div>`}
 // Seit 16.6.4: Kopf und Zeile der Weinkarten im Großhandel (weinKarten mit o.kopf und o.zeile). Zu: verkaufsreife Flaschen und bester Preis der Sorte, Rot, wenn ein Wein
 // bald verdirbt (dieselbe Grenze wie im Lager). Zeile wie bis 16.6.3 die Liste im Großhandel, ein Tipp öffnet buchDetail, Verkaufen darunter (nicht bei "reif in …").
 function ghKopf(id,L){
@@ -2531,7 +2533,7 @@ Object.assign(FU_WANN,{
   'w5':()=>S.monat===4&&(monatNr()>=12||!!S.ein)&&bodenMin()<80,
   'w6':()=>S.lots.some(fuLange),
   'w7':()=>S.geld<0,
-  'w8':()=>S.monat===5&&monatNr()>=12&&weinberge().reduce((a,id)=>a+(S.felder[id].reben?S.felder[id].menge||0:0),0)>S.fassraum-fassBelegt(),
+  'w8':()=>S.monat===5&&monatNr()>=12&&weinberge().reduce((a,id)=>a+(S.felder[id].reben?S.felder[id].menge||0:0),0)>S.fassraum-fassBelegt()+tankRaum()-kellerBel(false).tank,
   // Seit 13.4.6: w9 warnt nach Maiks Regel, seit 17.4.2 im November und Dezember vor der Graufäule (mgrWarnung). h1 erklärte das alte Wagnis,
   // seit 17.4.2 aus, bis das Minispiel in 17.5 kommt (Text bleibt bis 17.8).
   'w9':()=>!!mgrWarnung(),
@@ -3327,6 +3329,14 @@ const AKT={
       info:n=>`<b>${num(n)} Flaschen</b>bringt im Regal rund ${eur(n*p*LADEN_EIGEN_F)}`,
       ok:n=>{fx('korken'); regalStellen(l,n)}});
   },
+  // Seit 17.6.5.3 (Maiks Entscheidung 4, Annahme 4): Einlagern mit gewählter Menge Flaschen (mengeSheet wie das Regal), vorgewählt die Hälfte, der Rest bleibt im Kellerbuch.
+  schatzEin(d){const l=lot(d.id); if(!schatzDarf(l)) return; const T=KELLER17_TEXT.schatz, K=KELLER17;
+    mengeSheet({titel:wbT(T.mengeTitel,{name:lotName(l)}),bild:'panorama-keller-teil-4',text:wbT(T.mengeText,{jahre:K.SCHATZ_JAHRE,je:Math.round(K.SCHATZ_JE_JAHR*100),jg:l.jahrgang}),
+      min:1,max:l.liter,rangeStep:1,step:l.liter>2000?100:l.liter>200?10:1,start:Math.max(1,Math.round(l.liter/2)),okText:T.mengeOk,
+      info:n=>wbT(T.mengeInfo,{n:num(n),rest:num(l.liter-n)}),
+      ok:n=>{fx('korken'); schatzEin(l,n)}})},
+  schatzHolen(d){const l=lot(d.id); if(!inSchatzkammer(l)) return; schatzHolen(l); fx('korken'); save(); render();
+    meldung(KELLER17_TEXT.schatz.titel,wbT(KELLER17_TEXT.schatz.geholt,{name:lotName(l),n:num(l.liter),p:Math.round((schatzPreisF(l)-1)*100)}),'panorama-keller-teil-4')},
   regalRaus(d){const l=lot(d.id); if(!l) return; l.regal=false; weinZusammen(l); closeSheet(); save(); render()},
   // Seit 14.7.4 je Weinberg (d.id).
   duengen(d){
@@ -3462,7 +3472,7 @@ const AKT={
     // Ist die vorausgewählte Zeile grau, ist die nächste freie vorausgewählt, sonst keine.
     // Seit 17.6.3.3 (Bauplan 17.6.3 Annahme 7): Jede Zeile nennt den Erlös der Lese (leseWert, Preis aus Teil 2, ein Liter je Flasche wie beim Abfüllen), auch gesperrte,
     // in allen Spielstufen. Vorausgewählt ist die Zeile mit mehr Erlös, in der Meisterprüfung keine, "Lesen" bleibt dort grau, bis eine Zeile gewählt ist (wahlKnopf).
-    const FZ=z=>leseFass(z.liter), zu=z=>{const F=FZ(z); return !!F&&!F.mgr}, vz0=Z.zeilen[Z.vor], vz=zu(vz0)?Z.zeilen.find(z=>!zu(z))||vz0:vz0, KM=MGR_BEREICHE.weingut.name;
+    const FZ=z=>leseFass(z.liter,Z.id,z.stil), zu=z=>{const F=FZ(z); return !!F&&!F.mgr}, vz0=Z.zeilen[Z.vor], vz=zu(vz0)?Z.zeilen.find(z=>!zu(z))||vz0:vz0, KM=MGR_BEREICHE.weingut.name;
     const fzT=F=>F?wbT(F.mgr?TAKT_TEXT.mgr:F.grund==='geld'?TAKT_TEXT.mgrGeld:F.grund==='leute'?TAKT_TEXT.mgrLeute:TAKT_TEXT.fehlt,{l:num(F.mgr?F.n:F.fehlt),mgr:KM}):'';
     const an=M||zu(vz)?null:vz.stil, vw=kellerMacht('sekt'), H=[[SEKT_REIFE,`${SEKT_REIFE} Monate auf der Hefe`],[HEFE_LANG,`${HEFE_LANG} Monate auf der Hefe, +${HEFE_LANG_P} % Preis und Jury-Punkte`]].filter(([x])=>!vw||x===sektVorwahl());
     h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${M?`<span class="tr">${vz.rt} %</span>`:''}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`;
@@ -3531,12 +3541,12 @@ const AKT={
   // Tipp ins Bild öffnet den Ort des Motivs.
   bild(d,e){const s=panoTipp(e); if(s&&s!==SUB){SUB=s;render()}},
   keltern(d){
-    const l=lot(d.id), frei=S.fassraum-fassBelegt();
+    const l=lot(d.id), frei=raumFuer(l);   // seit 17.6.5.2 mit Tank
     if(frei<=0) return meldung('Kein Fassraum frei','Kauf erst Fassraum dazu, sonst kannst du nicht keltern.','fassgang');
     if(l.liter>frei) return frageSheet(`${sbild('fassgang')}<h3>Fassraum reicht nicht</h3><p>Frei sind ${num(frei)}\u00a0l, du hast ${num(l.liter)}\u00a0l Trauben. Wenn du jetzt kelterst, gehen ${num(l.liter-frei)}\u00a0l verloren.</p><div class="btns"><button data-a="close">Erst Fassraum kaufen</button><button class="leise" data-a="kelternJa" data-id="${l.id}">Trotzdem keltern</button></div>`);
     AKT.kelternJa(d);
   },
-  kelternJa(d){const l=lot(d.id);closeSheet();l.liter=Math.min(l.liter,S.fassraum-fassBelegt());l.status='fass';l.fassMonate=0;save();render()},
+  kelternJa(d){const l=lot(d.id);closeSheet();l.liter=Math.min(l.liter,raumFuer(l));l.status='fass';l.fassMonate=0;save();render()},
   kaufFass(){
     const kap=fassKap()-S.fassraum, max=Math.min(20000,kap,Math.floor(S.geld/fassPreis()/500)*500);
     if(kap<500) return leuteSheet('Zu wenige Kellerleute',`<p>${lagerRegel()}. Betreut werden so ${num(fassKap())}\u00a0l, du hast schon ${num(S.fassraum)}\u00a0l.</p><p class="mut">Für mehr Fassraum stell erst beim Arbeitsamt ein.</p>`);

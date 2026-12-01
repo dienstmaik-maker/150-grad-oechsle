@@ -337,7 +337,7 @@ const RAENGE=[
   {name:'Winzer',kurz:'Winzer',w:'Winzerin',kw:'Winzerin',ans:0,ha:7,verm:250000,rahmen:80000,haAlt:4,deckel:17,neu:['Kabinett','Spenden fürs Dorf','dein Kellergeselle füllt ab und klebt die Etiketten','die Handels-Managerin verkauft an die Weinhandlungen'],kauf:['der Düngerstreuer']},
   {name:'Winzermeister',kurz:'Winzermeister',w:'Winzermeisterin',kw:'Winzermeisterin',ans:0,ansW:0,ha:14,verm:600000,rahmen:160000,haAlt:5,deckel:32,neu:['Spätlese','die Landesprämierung','Winzergesellen mit dem Laubschnitt von Hand','der Weingut-Manager schreibt den Einsatzplan fürs Düngen und Schneiden'],kauf:['die Erntemaschine','die Abfüllanlage','mit der ersten Spätlese der Edelstahltank im Keller']},
   {name:'Weingutsbesitzer',kurz:'Gutsbesitzer',w:'Weingutsbesitzerin',kw:'Gutsbesitzerin',ans:600,ha:18,verm:1500000,rahmen:300000,haAlt:6,deckel:42,neu:['{sorte} für den Sekt','das Weinfest','kühle Höhenlagen bei den Auktionen','deine Handels-Managerin verkauft an Großhandel und Export, dein Weingut-Manager kauft Fassraum und Flaschen'],kauf:['der Sektkeller']},
-  {name:'Gutsherr',kurz:'Gutsherr',w:'Gutsherrin',kw:'Gutsherrin',ans:1000,ha:24,verm:3500000,rahmen:300000,haAlt:8,deckel:47,neu:['Rebmeister','das Ausdünnen im August','dein Weingut-Manager stellt die Leute ein'],kauf:['die Schatzkammer mit dem Großen Holzfass im Keller','der große Vollernter']},
+  {name:'Gutsherr',kurz:'Gutsherr',w:'Gutsherrin',kw:'Gutsherrin',ans:1000,ha:24,verm:3500000,rahmen:300000,haAlt:8,deckel:47,neu:['Rebmeister','das Ausdünnen im August','dein Weingut-Manager stellt die Leute ein'],kauf:['die Schatzkammer im Keller','der große Vollernter']},
   {name:'Weinbaurat',kurz:'Weinbaurat',w:'Weinbaurätin',kw:'Weinbaurätin',ans:1500,ha:24,verm:6000000,rahmen:300000,haAlt:10,deckel:50,neu:['{sorte} für den steilen Südhang mit Südhang bei den Auktionen','das Amt des Weinbotschafters','deine Handels-Managerin verkauft im eigenen Laden'],kauf:['der Ausbau der Abfüllanlage']},
   {name:'Verbandsvorstand',kurz:'Vorstand',w:'Verbandsvorständin',kw:'Vorständin',ans:4000,ha:28,verm:12000000,rahmen:300000,haAlt:13,deckel:50,neu:['Auslese sowie Beerenauslese und Eiswein','das Hoffest','der Bundeswettbewerb'],kauf:['der Laubschneider','mit der ersten Auslese der Barrique-Keller']},
   {name:'Vizepräsident',kurz:'Vizepräsident',w:'Vizepräsidentin',kw:'Vizepräsidentin',ans:6000,ha:28,verm:16000000,rahmen:300000,haAlt:16,deckel:50,neu:['Trockenbeerenauslese','du kannst Kontrollen anregen'],kauf:[]},
@@ -550,8 +550,8 @@ const ANREG_ANS=150, ANREG_FEHL=50, PANSCH={zocker:.4,vorsicht:.08,qualitaet:.04
 // Seit 11.6: KELLER_NAMEN gibt den drei Stufen im Kellerausbau Namen, nur für die Anzeige. S.keller bleibt die Zahl der Stufen.
 // Seit 13.5.8 (Maik 22.11.2026, Entscheidung 9): Die Freigabe hängt nicht mehr am Rang (KELLER_RANG ist weg), sondern am ersten angemeldeten Wein der Stufe in KELLER_WEIN:
 // Stufe 1 mit dem ersten Kabinett, Stufe 2 mit der ersten Spätlese, Stufe 3 mit der ersten Auslese. Ein höherer Wein gibt die Stufen darunter mit frei. Die Wirkung bleibt.
-const MAKLER_PREIS=45000, MAKLER_HA=[0,1,1,1,2,2,2,3,3,3], WEINFEST_PREIS=30000, WEINFEST_ANS=10, KELLER_PREISE=[50000,120000,250000], KELLER_NAMEN=['Edelstahltank','Großes Holzfass','Barrique-Keller'], KELLER_REIFE=.1, KELLER_WEIN=['spat',null,'aus'], R_WEINFEST=FREI.weinfest.r;
-// Seit 14.4.2 (Grundsatz der drei Sorten): Stufe 1 (Edelstahltank) mit der ersten Spätlese, Stufe 2 (Großes Holzfass) am Rang KELLER_RANG (Gutsherr),
+const MAKLER_PREIS=45000, MAKLER_HA=[0,1,1,1,2,2,2,3,3,3], WEINFEST_PREIS=30000, WEINFEST_ANS=10, KELLER_PREISE=[50000,120000,250000], KELLER_NAMEN=['Edelstahltank','Schatzkammer','Barrique-Keller'], KELLER_REIFE=.1, KELLER_WEIN=['spat',null,'aus'], R_WEINFEST=FREI.weinfest.r;
+// Seit 14.4.2 (Grundsatz der drei Sorten): Stufe 1 (Edelstahltank) mit der ersten Spätlese, Stufe 2 (bis 17.6.5.1 Großes Holzfass, seitdem Schatzkammer) am Rang KELLER_RANG (Gutsherr),
 // Stufe 3 (Barrique-Keller) mit der ersten Auslese. Je Stufe gilt entweder der Wein in KELLER_WEIN oder der Rang in KELLER_RANG.
 // KELLER_ROLLE ist weg (13.3.7 bis 14.2: Stufe 2 mit der ersten Spätlese der Spitzen-Sorte), es zählt jede Sorte.
 const KELLER_RANG=[null,5,null];
@@ -1002,7 +1002,7 @@ const KOMP_TEXT={
   gebiet_wuerttemberg:'Am Neckar und seinen Nebenflüssen wächst mehr Rotwein als Weißwein, oft auf alten Terrassen mit Trockenmauern. Die Württemberger trinken ihren Wein am liebsten selbst, kaum etwas verlässt das Land. Ausgeschenkt wird in der Besenwirtschaft. Hängt ein Besen an der Tür, hat der Winzer geöffnet.',
   spitze:'Jedes Gebiet hat diesen einen Hang, über den alle reden: steil, steinig und von morgens bis abends in der Sonne. Die Trauben werden dort reifer als irgendwo sonst. Solche Lagen bleiben über Generationen in einer Familie. Kommt eine unter den Hammer, bietet das halbe Tal mit.',
   keller1:'Der erste Schritt in die Moderne sind Tanks aus Edelstahl mit Kühlung. Darin gärt der Most langsam und sauber bei der Temperatur, die du willst. Die frischen Fruchtaromen bleiben im Wein, statt mit der Wärme zu verfliegen.',
-  keller2:'Große Fässer aus Eiche, an der Mosel das Fuder mit 1.000 Litern, am Rhein das Stückfass mit 1.200. Sie geben kaum Holzgeschmack ab, lassen den Wein aber durch die Poren atmen. So wird er runder, ruhiger und haltbarer.',
+  keller2:'Ein kühles Gewölbe hinter einer schweren Tür. Hier ruht dein bester Wein eines Jahrgangs bis zu fünf Jahre, ganz ohne Eile. Mit jedem Jahr steigt sein Wert.',   // seit 17.6.5.1 Schatzkammer, Platzhalter, Wortlaut 17.8, der Text zum Großen Holzfass steht in _fuehrer entwurf.md
   keller3:'Ein Gewölbe voller kleiner Eichenfässer mit je 225 Litern, innen über dem Feuer geröstet. Sie geben dem Wein Noten von Vanille, Rauch und Schokolade mit. Nach drei Füllungen ist ein Barrique ausgelaugt und muss ersetzt werden. Teurer geht Ausbau kaum, feiner auch nicht.',
   sektkeller:'Für Sekt bekommt der fertige Grundwein in der Flasche Zucker und Hefe, das heißt Tirage. Die Hefe gärt ein zweites Mal, und weil die Flasche zu ist, bleibt die Kohlensäure im Wein. Danach liegt er auf der Hefe, in Deutschland mindestens neun Monate, gute Sekte oft zwei Jahre und länger. Auf Rüttelpulten wird jede Flasche gedreht, bis die Hefe im Hals sitzt. Beim Degorgieren friert man den Hals ein und lässt den Pfropfen herausschießen, ein Schuss Dosage macht den Sekt trocken oder milder. Zum Schluss kommen Korken und Agraffe drauf, das Drahtkörbchen, das den Druck hält.',
   reife:'Mit dem Abfüllen ist ein Wein nicht fertig. In der Flasche runden sich Säure und Frucht, aus jungen, lauten Aromen werden reife. Am besten liegt er dunkel, kühl und ruhig. Einfache Sorten trinkt man trotzdem jung, ein großer Riesling hält Jahrzehnte.',
@@ -2257,4 +2257,35 @@ const ANSEHEN17_TEXT={
     schon:'Für diesen Sekt-Jahrgang hast du das Ansehen schon.'},
   alteReben:'Alte Reben: Deine Grand-Cru-Weinberge auf Terroir bringen ab jetzt jedes Jahr Ansehen, diesmal +{ans}.',
   faul:' {ans} Ansehen.'
+};
+// --- Kellerausbau (seit 17.6.5.1, Teil 1 Abschnitt 8, Teil 3 Abschnitt 4, Bauplan 17.6.5 Annahmen 1 bis 11) ---
+// Die drei Stufen bleiben in KELLER_PREISE, KELLER_NAMEN, KELLER_WEIN und KELLER_RANG (oben), Stufe 2 heißt seit 17.6.5.1 Schatzkammer statt Großes Holzfass.
+// EDELSTAHL_F: Ab Stufe 1 gibt es einen Tankraum so groß wie EDELSTAHL_F mal der Fassraum, nur für Lesen der Sekt- und Menge-Sorte (Teil 1 "verdoppelt die
+//   normale Gärkapazität", Annahme 2). Er wächst mit jedem Fasskauf mit. Die Flaschenreife der Prädikatsweine kürzt weiter S.keller (lagerBasis, Annahme 3).
+// SCHATZ_JE_JAHR, SCHATZ_JAHRE: je volles Lagerjahr in der Schatzkammer +15 % Preis, höchstens 5 Jahre, also +75 % (Teil 1, Annahmen 5 und 6).
+// BARRIQUE_L: Barrique-Raum in Litern, so viel wie 2 Hektar (SPITZE_HA) der Spitzen-Sorte im Grand Cru tragen (Teil 1 "für ca. 1 Spitzenwein-Hang", Annahme 7):
+//   2 ha mal 1.000 Reben (HA_REBEN) mal 0,9 (STUFE_MENGE Grand Cru) mal 4,44 l (Spitzen-Sorte) mal 1,1 (bestes Gebiet, ertragF) mal 1,15 (Terroir, BODEN_ST_MENGE)
+//   gibt rund 10.100 l, gerundet 10.000 l, ohne Zufall des Jahres, Anschnitt und Laubschnitt. Stellschraube.
+// BARRIQUE_PREIS: +15 % Preis für Wein aus dem Barrique (Teil 1, Teil 3 "Barrique-Priorität"), das Ansehen +3 steht in ANSEHEN17.barrique.
+// Neue Werte, das Große Holzfass hatte keine eigene Wirkung außer KELLER_REIFE und der Mindestreife, die bleiben.
+const KELLER17={
+  EDELSTAHL_F:1,
+  SCHATZ_JE_JAHR:.15, SCHATZ_JAHRE:5,
+  BARRIQUE_L:10000, BARRIQUE_PREIS:.15
+};
+// Texte zum Kellerausbau (Bauplan 17.6.5 Annahmen 4, 6 und 10, Entwurf konzept17.html Schatzkammer Variante A). Platzhalter, Wortlaut in Meilenstein 17.8 (Regel 10).
+// stufe: Wirkung je Ausbaustufe in einer Zeile (Karte Kellerausbau). tank, barr: Zeilen am Fass-Balken der Kellerei. schatz: Karte, Mengen-Fenster und Meldungen.
+const KELLER17_TEXT={
+  stufe:['Doppelter Gärraum für Sekt und Menge-Sorte, Prädikatsweine 1 Monat früher reif','Ein Wein je Jahrgang lagert bis 5 Jahre, +15 % Wert je Jahr','Der beste Spitzenwein reift im Barrique, +15 % Preis, +3 Ansehen'],
+  tank:'Tank: {bel} von {ges} l', barr:'Barrique: {bel} von {ges} l', barrZ:' 🪵', schatzZ:' 💎',
+  schatz:{titel:'Schatzkammer', klein:'1 Wein je Jahrgang', kleinZu:'Kellerausbau Stufe 2', zu:'Ab Rang Gutsherr', zuAusbau:'Mit Kellerausbau Stufe 2',
+    hinFrei:'Platz für {jg} frei', hinLeer:'Noch kein Wein eingelagert', hinN:'{n} Weine lagern', hinEiner:'1 Wein lagert', hinFertig:'Ein Wein ist fertig gelagert',
+    neu:'Neu: {name}', neuUnter:'{n} Flaschen, dein bester Wein aus {jg}', ein:'Einlagern', knopf:'💎 Einlagern',
+    zeit:'{n} Flaschen, {j} {jahr} gelagert, noch {rest} bis +{max} %', fertig:'{n} Flaschen, fertig gelagert, mehr geht nicht', holen:'Holen',
+    regelT:'Regel', regel:'1 Wein ab Kabinett oder Sekt je Jahrgang, +{je} % Wert je Lagerjahr, höchstens {jahre} Jahre (+{max} %)',
+    dazuT:'Dazu', dazu:'Weine, die im Keller reifen, gewinnen schneller an Wert',
+    mengeTitel:'{name} in die Schatzkammer', mengeText:'Was du einlagerst, ruht dort bis zu {jahre} Jahre und gewinnt je volles Jahr {je} % an Wert, verderben kann es dort nicht. Den Rest verkaufst du wie immer. Aus {jg} darf danach kein anderer Wein mehr hinein.',
+    mengeOk:'Einlagern', mengeInfo:'<b>{n} Flaschen</b>in die Schatzkammer, {rest} bleiben im Kellerbuch',
+    geholt:'{name}: {n} Flaschen stehen wieder im Kellerbuch, unter Verkaufen, mit {p} % mehr Wert.',
+    vonSelbst:'{name}: Nach fünf Jahren in der Schatzkammer stehen {n} Flaschen wieder im Kellerbuch, unter Verkaufen, mit {p} % mehr Wert.'}
 };
