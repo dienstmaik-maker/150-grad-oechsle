@@ -1499,8 +1499,10 @@ function wochenBis(n,L=[]){
   return L;
 }
 // Beim Monatswechsel vor S.monat++: den alten Monat bis Woche 4 fertig rechnen. Nach Dezember verfault, was noch hängt (Annahme 7).
+// Seit 17.4.3: Hat eine Lese die Wochen schon im Monat aufgedeckt (leseAufdecken), kommen ihre Zeilen und Schlagzeilen hier dazu.
 function herbstEnde(){
-  const L=wochenBis(4);
+  const N=S.wocheNach||{L:[],T:[]}; delete S.wocheNach; TOP.push(...N.T);
+  const L=[...N.L,...wochenBis(4)];
   if(S.monat===11) for(const id of feldHaengt()){S.felder[id].menge=0; L.push(`Die hängenden ${SORTEN[id].name}-Trauben sind im Dezember verfault.`)}
   return L;
 }
@@ -1580,8 +1582,8 @@ function jhListe(bis=S.jahr){const A=jgArten(bis), J=[]; for(let j=START_JAHR;j<
 // wenn die noch hängenden Weinberge, gelesen als bester Weinstil von jetzt, mehr als MGR_WARN der Ernte des Jahres ausmachen, weil die Graufäule droht.
 // Gelesene Weinberge zählen mit f.leseW. Bis 17.4.2.3 warnte er im Oktober und November vor dem alten Wagnis.
 const mgrWarnAb=()=>MGR_WARN_STUFE[S.schwer]!=null?MGR_WARN_STUFE[S.schwer]:MGR_WARN;
-function haengWert(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) return 0; let b=0;
-  for(const la of ['alles','reif','ueber']){const st=sektSorte(id)?SEKT_GRUND:besteStufe(feldQ(f,la)); if(st) b=Math.max(b,leseWert(id,la,st,feldLiter(f,la)))} return b}
+// Seit 17.4.3 die Zeile mit mehr Geld aus leseZeilen (bis dahin die beste Leseart).
+function haengWert(id){const z=leseZeilen(id); return z?z.zeilen[z.vor].wert:0}
 function mgrWarnung(){
   if(mgrSt('weingut')<1||S.monat<10) return null;
   const W=feldHaengt(); if(!W.length) return null;
@@ -1596,31 +1598,25 @@ function altSchaed(){const w=(S.manager||{}).weingut; if(w&&w.an) delete w.an.sp
 
 /* ================= Weinstufen ================= */
 function mindest(st){const m=R().min; return st==='feder'?m.tafel:m[st]} // seit 17.4.3 der Eiswein mit eigener Schwelle (MIN_NORMAL.eis)
-// q = {oe, leseart, edel, eis}
+// q = {oe, sorte, qp, stil, masch}, ein Fass oder die Werte eines Weinbergs (feldQ, dort ohne Weinstil).
+// Seit 17.4.3 (Annahme 7 im Bauplan 17.4.3): Der Weinstil aus der Lese ist der Deckel (unterStil). Ein Fass kann höchstens als sein Weinstil angemeldet werden,
+// darunter jede Stufe mit kleinerer Höhe (STIL_HOEHE), den Eiswein nur als Eiswein, den Federweißen immer (im Monat nach der Lese, pruefeAnmeldung).
+// Darunter wie bisher Rolle, Rang, Öchsle und Qualität. Weggefallen, weil der Weinstil sie schon trägt: Leseart, Edelfäulnis (Kabinett und Spätlese nehmen
+// nur reife Trauben), gefrorene Trauben und die Regel für die Dezember-Lese. Die Maschine deckelt auf Tafelwein statt Qualitätswein (kommt nicht vor, handFehlt).
+const stilName=st=>st==='sekt'?'Sekt':STUFEN[st].name;
+const unterStil=(q,st)=>st==='feder'||(!q.stil?st!=='eis':st===q.stil||st!=='eis'&&STIL_HOEHE[st]<STIL_HOEHE[q.stil]);
 function pruefeQualitaet(st,q){
   const g=[], d=STUFEN[st], min=mindest(st);
   // Seit 13.3.2: die zwei Schlösser. Die Rolle muss die Stufe machen dürfen und der Rang muss reichen, der Deckel wirkt schon übers Öchsle.
   if(!rolleDarf(q.sorte,st)) g.push(`${d.name} gibt es nicht von der ${ROLLEN[SORTEN[q.sorte].rolle].name}`);
-  // Seit 14.6.2 auch Beerenauslese, Eiswein und Trockenbeerenauslese über ihren Weg (stufeFrei), bis 14.6.1 galten sie ohne Eintrag als frei.
-  // Seit 14.6.3 (Prüfregel B5): ohne die Ausnahme aus 13.6.7 (Jahrhundertwein als Trockenbeerenauslese schon mit dem eigenen Weg). Sie ist seit 13.6.9 (Nachtrag 3,
-  // Bauauftrag) weggefallen, die Trockenbeerenauslese kommt nur mit dem Vizepräsidenten (weg_tba). Erreichbar war sie nicht mehr, die Rosinen kommen erst mit weg_tba.
+  // Seit 14.6.2 auch Beerenauslese, Eiswein und Trockenbeerenauslese (stufeFrei), seit 17.4.3 mit eigenem Schlüssel am Rang (Annahme 9).
   else if(!stufeFrei(st)) g.push(`${d.name} erst ab dem Rang ${rangN(stufeFreiAb(st))}`);
+  if(!unterStil(q,st)) g.push(st==='eis'?'Eiswein nur aus einer Lese in einer Woche mit Nachtfrost':`aus dieser Lese höchstens ${stilName(q.stil)}`);
   if(q.oe<min) g.push(`es fehlen ${min-q.oe}° Öchsle (Minimum ${min}°)`);
   // Seit 14.5.5 (Entscheidungen 19 und 34, Annahme 16): der dritte Schlüssel, die Qualität des Weins (l.qp, bei der Lese feldQ mit qualWb) gegen ANSPRUCH,
   // nach Rang und Öchsle. Platzhalter, Wortlaut in Meilenstein 17.
   {const n=anspruchFehlt(st,q.qp); if(n>0) g.push(`es ${n===1?'fehlt 1 Punkt':`fehlen ${n} Punkte`} Qualität (ab ${ANSPRUCH[st]} Punkten)`)}
-  if(q.masch&&(st==='eis'||d.rang>STUFEN.qba.rang)) g.push('mit der Maschine gelesen gibt es höchstens Qualitätswein');
-  if(st==='eis'){
-    if(!q.eis) g.push('nur aus gefrorenen Trauben der Dezember-Lese');
-    // Seit 13.4.2 braucht Eiswein keine Edelfäulnis mehr, er behält das Öchsle der Trauben (Bauplan 13.4).
-    // Wie im Handbuch: reife oder überreife Trauben, aber nicht beides zusammen.
-    if(q.leseart==='alles') g.push(`Leseart muss „${LESE.reif}“ oder „${LESE.ueber}“ sein`);
-  }else{
-    if(d.rang>=3&&q.eis) g.push('aus der Dezember-Lese gibt es nur Tafelwein, Qualitätswein oder Eiswein');
-    if(d.lese&&q.leseart!==d.lese) g.push(`Leseart muss „${LESE[d.lese]}“ sein`);
-    if(d.edel===true&&!q.edel) g.push('Edelfäulnis fehlt');
-    if(d.edel===false&&q.edel) g.push('Trauben mit Edelfäulnis sind dafür nicht zugelassen');
-  }
+  if(q.masch&&st!=='tafel'&&st!=='feder') g.push('mit der Maschine gelesen gibt es höchstens Tafelwein');
   return g;
 }
 function pruefeAnmeldung(l,st){
@@ -1636,7 +1632,7 @@ function besteStufe(q){let b=null; for(const st of REIHE) if(!pruefeQualitaet(st
 // Seit 14.5.5: die nächste Stufe über der besten sicheren, die der Wein überhaupt werden kann: Die Rolle darf sie machen, gefrorene Trauben gehen nur
 // zum Eiswein (oder bis Qualitätswein), der Eiswein nur aus gefrorenen Trauben, mit Edelfäulnis kein Kabinett und keine Spätlese. Dazu, was ihr fehlt,
 // pruefeQualitaet nennt zuerst den Rang, dann die Öchsle, dann die Punkte (Annahme 16).
-const kannWerden=(q,st)=>rolleDarf(q.sorte,st)&&(q.eis?st==='eis'||STUFEN[st].rang<3:st!=='eis')&&!(q.edel&&STUFEN[st].edel===false);
+const kannWerden=(q,st)=>rolleDarf(q.sorte,st)&&unterStil(q,st); // seit 17.4.3 mit dem Weinstil als Deckel (bis dahin gefrorene Trauben und Edelfäulnis)
 function prueferNaechste(q){const b=besteStufe(q), st=REIHE.slice(b?REIHE.indexOf(b)+1:0).find(st=>kannWerden(q,st)); return st?{st,g:pruefeQualitaet(st,q)}:null}
 /* ---- Wagnis beim Weinprüfer, Herabstufen und Presse (seit 14.5.6, Entscheidungen 20, 25, 26, 28 und 50, Annahmen 15 bis 22) ---- */
 // Ab dem Akt WAGNIS_AB_AKT (nach dem Rang, RANG_AKT) darf über der Qualität angemeldet werden. Gewagt wird nur, wenn allein die Punkte fehlen (Annahme 16),
@@ -1683,7 +1679,8 @@ const handlese=f=>handFeld(f)&&!handFehlt(f);
 // Seit 13.2.3: Auch die überreife Lese (+5°) bleibt unter der Grenze des Weinbergs.
 // Seit 14.5.5 mit der Qualität des Weinbergs (qp), dem dritten Schlüssel.
 // Seit 17.4.2.7: Die Wochen rechnen die Öchsle mit Kommastellen (wendeWoche), der Wein bekommt sie gerundet auf ganze Grad, wie die Anzeige.
-function feldQ(f,la){const id=feldId(f); return {oe:Math.min(id?oeGrenze(id):OE_MAX,Math.round(f.oe)+(la==='ueber'?5:0)),leseart:la,edel:f.edel,eis:f.gefroren,masch:handFehlt(f)?1:0,sorte:id,qp:id?qualWb(id):0,...(f.jh?{jh:1}:{})}}
+// Seit 17.4.3 (Annahme 6 im Bauplan 17.4.3): ohne die 5 Grad für die überreife Lese und ohne gefrorene Trauben, den Wein macht der Weinstil (leseZeilen).
+function feldQ(f,la){const id=feldId(f); return {oe:Math.min(id?oeGrenze(id):OE_MAX,Math.round(f.oe)),leseart:la,edel:f.edel,masch:handFehlt(f)?1:0,sorte:id,qp:id?qualWb(id):0}}
 // Abnutzung bei der Lese (8.0): reben ist der Teil der Lese, den die Maschinen schaffen, M ihre Ernteleistung zusammen. Auslastung reben/M (höchstens 1),
 // je Maschine ABNUTZ_VOLL mal Auslastung mal Pflege-Faktor nach dem Zustand vor der ersten Lese des Jahres (ma.lj, ma.lz). Bruchteile sammelt ma.abn.
 function maschAbnutzung(reben,M){
@@ -1696,11 +1693,48 @@ function maschAbnutzung(reben,M){
 }
 // Version 4.4: ungefährer Listenwert einer Lese als Flaschenwein der Stufe st, ohne Reife und Marktlage.
 // Seit 14.5.2 mit der Qualität des Weinbergs, seit 14.5.4 über weinWert (Öchsle der Leseart, Pflegestufe des Weinbergs).
-function leseWert(id,la,st,liter){const q=feldQ(S.felder[id],la);
-  return Math.round(liter*weinWert(st,{qp:qualWb(id),oe:q.oe,sorte:id,pfl:S.felder[id].pflSt||0,sekt:sektSorte(id)})/100)*100}
+// Seit 17.4.3 je Weinstil st (auch 'sekt', dann Grundwein SEKT_GRUND mal Sekt-Faktor), ohne Leseart, mit den Öchsle des Weinbergs und dem Jahrhundertwein.
+function leseWert(id,st,liter){const f=S.felder[id], sk=st==='sekt', w={qp:qualWb(id),oe:feldQ(f).oe,sorte:id,pfl:f.pflSt||0,sekt:sk,...(jhStil(st)?{jh:1}:{})};
+  return Math.round(liter*weinWert(sk?SEKT_GRUND:st,w)*sektF(w)/100)*100}
 // Seit 17.4.2 (Annahme 13 im Bauplan 17.4.2, Teil 3 Abschnitt 3): reif und überreif sind Anteile aller Trauben vom 1. August. Nur reife Trauben die reifen,
 // nur überreife die überreifen mal SCHRUMPF (edelsüß, eingetrocknet), alle Trauben reif plus überreif mal MISCH_UEBER. Seit 17.4.3 folgt la aus dem Weinstil (STIL_TRAUBEN).
 function feldLiter(f,la){const r=f.reif/100,u=f.ueber/100; return Math.round(f.menge*(la==='reif'?r:la==='ueber'?u*SCHRUMPF:r+u*MISCH_UEBER)*leseFaktor(feldId(f)))}
+/* ---- Lese und Weinstil (seit 17.4.3, Konzept 17 Teil 3 Abschnitt 3 berechne_lese_ergebnis, Bauplan 17.4.3 Annahmen 1 bis 6) ---- */
+// Frost-Woche: Bis 17.5 liest jede Lese am Monatsende, Eiswein gibt es nur, wenn der Nachtfrost in der Woche liegt, in der gelesen wird
+// (S.woche, Abweichung 6 der Meilenstein-Notiz). Nachtfrost kommt nur im Dezember (Monat im Code 11, im Konzept 12).
+const frostWoche=f=>S.monat===11&&f.frostW>0&&f.frostW===(S.woche||0);
+// Weinstil nach Teil 3 mit Maiks Leiter (Annahme 2), aus den ganzen Grad der Anzeige (feldQ, 17.4.2.7). Die Spitzen-Sorte hat unter der Auslese
+// die Leiter der Menge-Sorte (Frage 1, Antwort A). Sorten ohne Rolle rechnen wie die Menge-Sorte (rolleK).
+function stilRoh(id,oe,frost){const rl=rolleK(id), M=R().min;
+  if(rl==='sekt') return oe>=LESE_STIL.sekt.von&&oe<=LESE_STIL.sekt.bis?'sekt':'tafel';
+  if(rl==='spitze'&&frost&&oe>=M.eis) return 'eis';
+  let s='tafel'; for(const st of LESE_STIL[rl]||LESE_STIL.menge) if(oe>=M[st]) s=st; return s}
+// Gedeckelt auf den höchsten Weinstil, den Rang und Rolle erlauben (Annahme 3, Annahme 5 der Projekt-Notiz): darunter der höchste freie mit
+// kleinerer Höhe (STIL_HOEHE), dessen Schwelle erreicht ist, sonst Tafelwein. Sekt braucht keinen Rang, nur den Sektkeller (lese).
+const stilDarf=(id,st)=>st==='sekt'||st==='tafel'||rolleDarf(id,st)&&stufeFrei(st);
+function stilDeckel(id,st,oe){if(stilDarf(id,st)) return st; const h=STIL_HOEHE[st];
+  return ['tba','ba','aus','spat','kab'].find(s=>STIL_HOEHE[s]<h&&rolleDarf(id,s)&&stufeFrei(s)&&oe>=mindest(s))||'tafel'}
+// Reife-Treffer (Teil 1 Abschnitt 5, Teil 3 Abschnitt 3, Annahme 5): Punkte je Öchsle und Säure, gewichtet nach der Zeile des Weinstils, auf ganze Prozent
+// gerundet wie die Anzeige. Sterne: einer je volle STERN_JE Prozent.
+const teilPunkte=(x,[a,b],breite)=>x>=a&&x<=b?100:Math.max(0,100*(1-(x<a?a-x:x-b)/breite));
+function reifeTreffer(st,oe,sa){const Z=REIFE_ZONE[STIL_ZONE[st]];
+  return Math.round(teilPunkte(oe,Z.oe,(Z.skala[1]-Z.skala[0])/4)*Z.g[0]+teilPunkte(sa,Z.sa,SA_BREITE)*Z.g[1])}
+const sterneVon=rt=>Math.floor(rt/STERN_JE);
+// Jahrhundertwein (Annahme 11): eine Trockenbeerenauslese oder ein Eiswein aus einem Jahrhundertjahr.
+const jhStil=st=>(st==='tba'||st==='eis')&&jgArt()==='jh';
+// Die Zeilen zur Wahl für den Weinberg id (Annahme 3): der Weinstil, gedeckelt am Rang, und der Tafelwein aus allen Trauben, ist der Weinstil schon Tafelwein,
+// nur eine Zeile. Je Zeile Weinstil, ungedeckelter Weinstil (roh), Leseart, Liter, Reife-Treffer, Sterne und Wert (heutiger leseWert, Preise bis 17.6 wie bisher).
+// vor ist die Zeile mit mehr Geld (bei Gleichstand der Weinstil), oe und sa die gerundeten Werte des Weinbergs.
+function leseZeilen(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) return null;
+  const oe=feldQ(f).oe, sa=Math.round((f.sa||0)*10)/10, roh=stilRoh(id,oe,frostWoche(f)), st=stilDeckel(id,roh,oe);
+  const zeile=s=>{const la=STIL_TRAUBEN[s], liter=feldLiter(f,la), rt=reifeTreffer(s,oe,sa); return {stil:s,la,liter,rt,sterne:sterneVon(rt),wert:liter>0?leseWert(id,s,liter):0}};
+  const Z=[zeile(st)]; if(st!=='tafel') Z.push(zeile('tafel'));
+  const vor=Z.reduce((a,z,i)=>z.wert>Z[a].wert?i:a,0);
+  return {id,oe,sa,roh,zeilen:Z,vor,frost:frostWoche(f)}}
+// Lesen am Monatsende (Annahme 1): Vor der Lese deckt "Lesen" alle restlichen Wochen des Monats auf, für alle Weinberge zusammen (wochenBis).
+// Zeilen für den Winzerboten und Schlagzeilen (Graufäule) hebt S.wocheNach bis zum Monatswechsel auf, weil monatWeiter TOP leert (herbstEnde).
+function leseAufdecken(){const m=S.monat; if(m<7||m>11||(S.woche||0)>=4) return;
+  const t=TOP.length, L=wochenBis(4), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t))}
 // Ab wann ein Wein frühestens verkauft werden darf, wenn er jetzt gelesen wird.
 // Gekeltert wird im Lesemonat, nach einem Monat im Fass darf er angemeldet und abgefüllt werden, ab Kabinett und beim Eiswein erst im Januar.
 // Danach muss er die Mindestzeit aus lagerBasis in der Flasche liegen. n zählt die Monate ab jetzt.
@@ -3302,28 +3336,32 @@ function fuAblegen(){
 }
 function wettSheet(h,art){openSheet(h,'wett',art)}   // seit 16.8.7 mit der Art des Fensters (Bauplan 16.8)
 function lot(id){return S.lots.find(l=>l.id===+id)}
-// Liest den Anteil p (0 bis 1) eines Feldes. Bei p<1 bleibt der Rest hängen. Der Boden verliert je Feld und Jahr nur einmal 4 Punkte, seit 14.7.4 der Boden dieses Weinbergs.
-// Seit 8.0: Felder mit Edelfäulnis oder gefrorenen Trauben liest die Hand, wenn genug Erntehelfer da sind (handlese), sonst die Maschine mit q.masch (höchstens Qualitätswein).
-// Alle anderen Felder lesen Helfer und Maschinen zusammen, die Maschinen nach ihrem Anteil an der Ernteleistung. Das nutzt sie ab (maschAbnutzung).
-function lese(id,la,p,hefe){
-  // Seit 13.3.2: Ein Feld wird immer ganz gelesen, Teilen geht nicht.
-  // Seit 13.3.3: Die Sekt-Sorte liest alles (alles) und geht ohne Grundwein in den Sektkeller, hefe ist SEKT_REIFE oder HEFE_LANG.
-  p=1; const sk=sektSorte(id); if(sk){if(!S.sektkeller) return; la='alles'}
-  const f=S.felder[id], q=feldQ(f,la), l=Math.round(feldLiter(f,la)*p); if(l<=0) return;
-  const L=leistung(), M=maschLeistung();
+// Liest einen Weinberg ganz (seit 13.3.2). Der Boden verliert je Feld und Jahr nur einmal 4 Punkte, seit 14.7.4 der Boden dieses Weinbergs.
+// Helfer und Maschinen lesen zusammen, die Maschinen nach ihrem Anteil an der Ernteleistung. Das nutzt sie ab (maschAbnutzung).
+// Seit 17.4.3 (Bauplan 17.4.3, Annahmen 1, 6, 11 und 12): Erst deckt die Lese die restlichen Wochen des Monats auf (leseAufdecken), dann wird der Weinstil st
+// gelesen, eine der Zeilen aus leseZeilen, ohne st oder bei einem anderen die vorausgewählte. Am Fass stehen Weinstil (stil), Säure (sa), Reife-Treffer (rt),
+// die Leseart aus dem Weinstil (STIL_TRAUBEN) und beim Jahrhundertwein jh. Bis 17.4.2 hieß es lese(id,la,p,hefe) mit Leseart und Anteil.
+function lese(id,st,hefe){
+  leseAufdecken();
+  const sk=sektSorte(id); if(sk&&!S.sektkeller) return;
+  const f=S.felder[id], Z=leseZeilen(id); if(!Z) return;
+  const z=Z.zeilen.find(x=>x.stil===st)||Z.zeilen[Z.vor], l=z.liter; st=z.stil; if(l<=0) return;
+  const M=maschLeistung();
   if(M>0&&maschDarf(id)) maschAbnutzung(f.reben*Math.min(1,M/Math.max(1,rebenGesamt()-handLeseReben())),M);
-  const neu={id:S.nextId++,sorte:id,jahrgang:S.jahr,liter:l,oe:q.oe,leseart:la,edel:f.edel,eis:f.gefroren,...(q.masch?{masch:1}:{}),status:'trauben',stufe:null,qp:qualWb(id),fassMonate:0,flMonate:0,...(f.laub===S.jahr?{laub:1}:{}),boden:f.boden,bst:wbBoden(id),pfl:f.pflSt||0,...(f.jh?{jh:1}:{})};
+  const q=feldQ(f,z.la);
+  const neu={id:S.nextId++,sorte:id,jahrgang:S.jahr,liter:l,oe:q.oe,stil:st,sa:Z.sa,rt:z.rt,leseart:z.la,edel:!!f.edel,eis:st==='eis',...(q.masch?{masch:1}:{}),status:'trauben',stufe:null,qp:qualWb(id),fassMonate:0,flMonate:0,...(f.laub===S.jahr?{laub:1}:{}),boden:f.boden,bst:wbBoden(id),pfl:f.pflSt||0,...(jhStil(st)?{jh:1}:{})};
   // Seit 13.5.8: Die Sekt-Trauben liegen erst im Keller (sektTr), Kosten und Ansehen kommen mit dem Umlagern in den Sektkeller (sektUmlagern).
   // Seit 14.7.5: Macht der Kellermeister den Sekt (Automatik), gilt die Vorwahl des Spielers (sektVorwahl), sonst die Wahl bei der Lese.
-  if(sk){const h=kellerMacht('sekt')?sektVorwahl():hefe===HEFE_LANG?HEFE_LANG:SEKT_REIFE; Object.assign(neu,{status:'sektTr',stufe:SEKT_GRUND,sekt:true,edel:false,eis:false,...(h>SEKT_REIFE?{hefe:h}:{}),med:[],bund:false});
+  // Seit 17.4.3 (Annahme 12): nur, wenn der Weinstil Sekt ist. Wählt der Spieler bei der Sekt-Sorte Tafelwein, wird es ein gewöhnliches Fass.
+  if(st==='sekt'){const h=kellerMacht('sekt')?sektVorwahl():hefe===HEFE_LANG?HEFE_LANG:SEKT_REIFE; Object.assign(neu,{status:'sektTr',stufe:SEKT_GRUND,sekt:true,edel:false,eis:false,...(h>SEKT_REIFE?{hefe:h}:{}),med:[],bund:false});
     // Seit 14.5.7 (Maik 25.11.2026, Frage 2): das lange Hefelager (HEFE_LANG_P) als Punkte am Sekt (l.sektP), die Qualität bleibt die des Weinbergs.
     // Der Abzug vom einfachen Hang (13.4.9 bis 14.5.7) ist mit dem Nachtrag zu 14.5 weg, der Sekt steht immer auf der Höhenlage.
     if(h>SEKT_REIFE) neu.sektP=HEFE_LANG_P}
-  // Seit 13.4.6: Erlös der Lese für die Warnung des Weingut-Managers.
-  {const st=sk?SEKT_GRUND:besteStufe(q); f.leseW=(f.leseW||0)+(st?leseWert(id,la,st,l):0)}
+  // Seit 13.4.6: Erlös der Lese für die Warnung des Weingut-Managers, seit 17.4.3 der Wert der gelesenen Zeile.
+  f.leseW=(f.leseW||0)+z.wert;
   S.lots.push(neu);
   if(!f.teil) f.boden=Math.max(0,f.boden-4);
-  if(p>=1){f.gelesen=true;f.menge=0}else{f.teil=true;f.menge=Math.round(f.menge*(1-p))}
+  f.gelesen=true; f.menge=0;
   kompLese(id,l); fx('schere'); geh('gut','keller');
   return neu;
 }
