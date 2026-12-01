@@ -2088,8 +2088,8 @@ const SIEBEN_TEXT={
   jh:{spruch:'Glänzt der Siebenschläfer wie pures Gold, ist dir der Herbst wie seit hundert Jahren nicht hold!',kurz:'ein goldener Herbst wie seit hundert Jahren nicht'}};
 // Die beiden Vorhersagen zum Kaufen: Zeichen, Name, Satz mit {name} (JAHRGANG_TEXT[..].name) und dem kurzen Namen für die Klemmbrett-Zeile.
 const VH_QUELLEN={
-  frosch:{sym:'🐸',name:'Wetterfrosch',kurz:'Frosch',satz:'Der Wetterfrosch quakt: Es wird ein {name}.',fragen:'Der Wetterfrosch vom Dorfbrunnen schaut in den Himmel und quakt dir seine Ansage.'},
-  warte:{sym:'🔭',name:'Wetterwarte',kurz:'Wetterwarte',satz:'Die Wetterwarte meldet: Es wird ein {name}.',fragen:'Die Wetterwarte auf dem Berg rechnet mit ihren Messungen und schickt dir ihre Ansage.'}};
+  frosch:{sym:'🐸',name:'Wetterfrosch',kurz:'Frosch',satz:'Der Wetterfrosch quakt: Es wird ein {name}.',fragen:'Er quakt dir seine Ansage.'},
+  warte:{sym:'🔭',name:'Wetterwarte',kurz:'Wetterwarte',satz:'Die Wetterwarte meldet: Es wird ein {name}.',fragen:'Sie schickt dir ihre Ansage.'}};
 const SIEBEN_UI={bote:'☀️ Siebenschläfer: Die Bauernregel sagt „{spruch}“',zeile:'Siebenschläfer:',titel:'Siebenschläfer',bauer:'Die Bauernregel',
   kauf:'Bis Ende Juli kannst du einmal nachfragen.',vorbei:'Gefragt wird nur im Juli.',nicht:'nicht gefragt',fragen:'Fragen',geld:'Zu wenig Geld',
   bild:'herbst',herbst:'Das haben sie im Sommer gesagt:'};

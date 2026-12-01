@@ -1147,10 +1147,15 @@ function kbLage(){
     const name=S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz):SORTEN[id].name, W=wbReife(id);
     Z.push(zeile('aufg-traube',name+':',W?`${W.oe}°${wbPlus(f)}, ${stilName(W.z.stil)}, ${W.noch}`:f.gelesen?T.gelesen:T.keine))}
   // Von 17.4.1.7 bis 17.4.4.5 stand hier eine Zeile zum Jahrgang, wenn er nicht normal war. Seit 17.4.4.6 bleibt der Jahrgang still (Maiks Entscheidung 5).
+  // Seit 17.5.1 (Annahme 7 im Bauplan 17.5.1): von Juli bis Dezember die Bauernregel, darunter, was Wetterfrosch und Wetterwarte gesagt haben, ein Tipp öffnet ihr Fenster (vhAuf).
+  if(vhZeile()) Z.push(vhKbZeile());
   const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
   Z.push(zeile('⚖️',wbT(T.markt,{lage:T[lg]}),wbT(T.preise,{p:proz(S.markt)}),'',wbT(T.budget,{r:eur(mr),f:eur(mf)})));
   return kbTitel(T.lage)+`<div class="kbneu">${Z.join('')}</div><button class="kbmehr" data-a="tab" data-id="monat">${T.bote} <b>›</b></button>`;
 }
+// Seit 17.5.1: die Zeile des Siebenschläfers als Knopf im Aussehen der Lage-Zeilen, kurz die Ansage der Bauernregel, klein die gekauften Ansagen (Platzhalter, Wortlaut 17.8).
+function vhKbZeile(){jgSetzen(); const K=vhKauf(), g=['frosch','warte'].filter(q=>K[q]).map(q=>`${VH_QUELLEN[q].sym} ${VH_QUELLEN[q].kurz}: ${esc(vhName(S.jg[q]))}`).join(' · ');
+  return `<button class="kbn kbvh" data-a="vhAuf"><span class="kbsym">🌦️</span><div><b>${SIEBEN_UI.zeile}</b> <em>${esc(SIEBEN_TEXT[S.jg.bauer].kurz)}</em>${g?`<small>${g}</small>`:''}</div><i class="kbpfeil">›</i></button>`}
 // Seit 17.3.3.3 (Maik 30.11.2026, Antwort 5A, Annahme 6): Hat der Spielführer einen Tipp, der noch nicht gelesen ist, steht er als grüne Zeile bei den Hinweisen.
 // Er zählt nicht in die Zahl der Aufgaben. Ein Tipp darauf öffnet die Blase (fuZeile).
 function kbFuZeile(){if(!fuBereit()) return ''; const da=FU_AKT&&!FU_WO, q=S.fu.q.some(id=>FUEHRER[id]&&fuErlaubt(id)); if(!da&&!q) return '';
@@ -3152,6 +3157,21 @@ const AKT={
     const art=festArt(); if(!art||S.festJahr===S.jahr||S.geld<FESTE[art].preis) return;
     zahle(FESTE[art].preis); S.festJahr=S.jahr; S.fest={w:S.wetter,art}; fx('stempel'); closeSheet(); save(); render();
     meldung('Die Einladungen sind raus','Das Fest steigt Ende des Monats. Wie es war, steht im nächsten Winzerboten.','hoffest');
+  },
+  // Seit 17.5.1 (Annahme 8 im Bauplan 17.5.1): Fenster von unten zum Siebenschläfer. Oben ein Wetterbild, das nichts verrät (immer herbst), der Spruch der Bauernregel,
+  // dann je eine Zeile Wetterfrosch und Wetterwarte: im Juli mit Preis und Siegel-Knopf, gekauft mit ihrer Ansage, ab August nur, was sie gesagt haben.
+  // Kein Wort zu Trefferquoten (Maiks Entscheidung 3). Platzhalter, Wortlaut 17.8.
+  vhAuf(){
+    if(!vhZeile()) return; jgSetzen(); const U=SIEBEN_UI, K=vhKauf(), juli=vhKaufZeit();
+    const quelle=q=>{const Q=VH_QUELLEN[q], p=vhPreis(q), gr=vhGrund(q);
+      const text=K[q]?`<em>${esc(Q.satz.replace('{name}',vhName(S.jg[q])))}</em>`:juli?esc(Q.fragen):`<span class="mut">${U.nicht}</span>`;
+      return `<div class="vhq"><p><b>${Q.sym} ${Q.name}</b><br>${text}</p>${juli&&!K[q]?pk('vhJa',U.fragen,eur(p),{id:q,vb:1,arm:!!gr,klein:gr||''}):''}</div>`};
+    frageSheet(`${sbild(U.bild)}<h3>☀️ ${U.titel}</h3><p><b>${U.bauer}</b>: „${esc(SIEBEN_TEXT[S.jg.bauer].spruch)}“</p>${S.monat>SIEBEN_MONAT&&(K.frosch||K.warte)?`<p class="mut">${U.herbst}</p>`:''}${quelle('frosch')}${quelle('warte')}<p class="mut">${juli?U.kauf:U.vorbei}</p><div class="btns"><button class="sec" data-a="close">Schließen</button></div>`);
+  },
+  vhJa(d){
+    const q=d.id; if(!VH_QUELLEN[q]) return; const gr=vhGrund(q);
+    if(gr) return meldung(gr,`${VH_QUELLEN[q].name}: ${eur(vhPreis(q))}.`,'herbst');
+    if(!vhKaufen(q)) return; fx('stempel'); save(); render(); AKT.vhAuf();
   },
   anreg(d){
     const g=S.gegner[+d.id]; if(!g||S.rang<R_KONTROLLE||S.anregJahr===S.jahr) return;

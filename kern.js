@@ -596,7 +596,7 @@ function roh(i){try{const o=JSON.parse(localStorage.getItem(KEYS[i])||'null');re
 function lies(i){const o=roh(i);return o&&o.v174?o:null}
 function liesAlt(i){const o=roh(i);return o&&!o.v174?o:null}
 // Übernimmt einen gelesenen Spielstand und bringt alte Stände auf den heutigen Stand.
-function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; altSchau(); altHang()}   // seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg
+function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null; altSchau(); altHang()}   // seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen
 // Seit 8.3: Spielstände ohne Uhr fangen bei 0 an und merken sich, dass sie erst seit 8.3 zählen.
 // Seit 8.5: Kellermeister Stufe 1 keltert statt abzufüllen. Hatte ein alter Spielstand auf Stufe 1 das Abfüllen an, ist jetzt das Keltern an.
 // Version 12.1 (Maik 20.11.2026): Alte Spielstände ab Winzer bekommen den Sektkeller geschenkt (Bestandsschutz), mit einer Zeile im Winzerboten (sektBote).
@@ -1587,6 +1587,19 @@ function vhJahr(j,art=jgArt(j)){
   for(const q of ['bauer','frosch','warte']){const t=VH_THEMA[q]; V[q]=festI(1,100,fest(t,0,j,0))<=VH_LESEN[q]?zeichen:vhFremd(j,zeichen,fest(t,1,j,0))}
   return V;
 }
+// Käufe des Jahres (Annahme 10): S.vh={j,frosch,warte}, gehört es zu einem anderen Jahr, ist nichts gekauft. Kein Feld in alten Ständen heißt auch nichts gekauft.
+const vhKauf=()=>S.vh&&S.vh.j===S.jahr?S.vh:{j:S.jahr};
+const vhPreis=q=>VH_PREIS[q][clamp(S.rang||0,0,VH_PREIS[q].length-1)];
+const vhZeile=()=>S.monat>=SIEBEN_MONAT;            // Juli bis Dezember steht die Zeile auf dem Klemmbrett (Annahme 7), im Januar ist sie weg
+const vhKaufZeit=()=>S.monat===SIEBEN_MONAT;         // gekauft wird nur im Juli (Annahme 5)
+// Was gegen den Kauf spricht, leer, wenn er geht. Gleich in allen Spielstufen (Maiks Entscheidung 7).
+function vhGrund(q){if(!vhKaufZeit()) return SIEBEN_UI.vorbei; if(vhKauf()[q]) return ''; if(S.geld<vhPreis(q)) return SIEBEN_UI.geld; return ''}
+// Kauf einer Vorhersage: kostet den Preis des Rangs, einmal je Quelle und Jahr, deckt nur die Ansage auf, die seit dem 1. Januar feststeht (Annahme 1).
+function vhKaufen(q){if(!VH_QUELLEN[q]||!vhKaufZeit()||vhKauf()[q]||S.geld<vhPreis(q)) return false;
+  jgSetzen(); zahle(vhPreis(q)); S.vh={...vhKauf(),[q]:1}; return true}
+const vhName=a=>JAHRGANG_TEXT[a].name;
+// Zeile im Winzerboten vom Juli mit dem Spruch der Bauernregel (SIEBEN_TEXT, Platzhalter).
+function siebenBote(){jgSetzen(); return SIEBEN_UI.bote.replace('{spruch}',SIEBEN_TEXT[S.jg.bauer].spruch)}
 // Der gespeicherte Jahrgang (S.jg), wenn er zu Jahr und Gebiet passt, sonst frisch gerechnet. jgSetzen legt ihn am 1. Januar, beim Start und beim Laden.
 const jgVon=(j=S.jahr)=>S.jg&&S.jg.j===j&&S.jg.r===S.region?S.jg:jahrgang(j);
 // Die vier gezogenen Wochenkarten des Monats m (im Code 7 bis 11) im Gebiet r, für Spieler und Gegner gleich (seit 17.4.2).
@@ -1880,6 +1893,8 @@ kompWissen('saeure','stufe','Säure',()=>wbT(KOMP17_TEXT.saeure,{zonen:Object.ke
 kompWissen('treffer','stufe','Reife-Treffer',()=>wbT(KOMP17_TEXT.treffer,{je:STERN_JE,gewichte:Object.keys(REIFE_ZONE).map(k=>`${KOMP17_STIL[k]} Öchsle ${Math.round(REIFE_ZONE[k].g[0]*100)} %, Säure ${Math.round(REIFE_ZONE[k].g[1]*100)} %`).join('; ')+'.'}));
 kompWissen('wochenkarten','gebiet','Wochenkarten',()=>wbT(KOMP17_TEXT.wochen,{karten:Object.values(KARTEN).map(k=>`${k[0]} ${k[1]}`).join(', ')}));
 kompWissen('jahrgang','gebiet','Jahrgang',()=>KOMP17_TEXT.jahrgang);
+// Seit 17.5.1 (Annahme 13 im Bauplan 17.5.1): Siebenschläfer neben dem Jahrgang, ohne Trefferquoten (Maiks Entscheidung 3). Platzhalter, Wortlaut 17.8.
+kompWissen('siebenschlaefer','gebiet','Siebenschläfer',()=>SIEBEN_WISSEN);
 // Seit 13.7.4 (Bauplan 13.7, Entscheidung 3): Was die Zeichen fürs Warten im Herbst bedeuten, damit niemand raten muss. Die Zahlen kommen aus den Konstanten,
 // der Abschnitt zur Spielstufe sagt, welche Zeichen in dieser Partie zählen. Wortlaut seit 13.8.
 kompWissen('zeichen','stufe','Zeichen im Jahr',()=>{ // seit 17.4.2 ohne die Zeichen fürs Warten (altes Wagnis), Platzhalter bis 17.8
@@ -2355,6 +2370,8 @@ function monatLauf(){
   // Der Weingut-Manager stellt nach dem Monatswechsel die Helfer für die Handlese ein, sobald Edelfäulnis da ist.
   {const n=mgrHandlese(), t=`${n===1?'einen Erntehelfer':n+' Erntehelfer'} für die Handlese eingestellt`;
     if(n){Z.push(`${MGR_BEREICHE.weingut.sym} Dein ${MGR_BEREICHE.weingut.name} hat ${t}.`); const mw=S.manager.weingut; mw.zuletzt=t; mw.zm=S.jahr*12+S.monat; mgrLogbuch('weingut',t)}}
+  // Seit 17.5.1 (Annahme 5 und 6 im Bauplan 17.5.1): Der Siebenschläfer steht im Winzerboten vom Juli als Zeile, nicht als Schlagzeile, damit der Flauten-Kopf weiter würfelt.
+  if(S.monat===SIEBEN_MONAT) Z.push(siebenBote());
   // Wetter als Thema für die Zeitung. Die Einzelheiten je Rebsorte stehen unter "Aus dem Weinberg".
   if(eisEigen()) schlag(66,...eisT('eigen'),'eiswein',{du:1});
   if((S.monat===3||S.monat===4)&&S.wetter==='frost'&&rebenGesamt()) schlag(62,'Spätfrost im Frühjahr','Eine Frostnacht hat die jungen Triebe geschädigt. Die Ernte fällt dieses Jahr kleiner aus.','spaetfrost',{du:1});

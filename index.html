@@ -1037,6 +1037,13 @@ button.spgeb:active,button.spgeb:focus-visible{transform:none;background:rgba(25
 .kbn em{font-style:italic}
 .kbn small{display:block;margin-top:2px;font:italic 13.5px/1.25 var(--schrift);color:var(--mut)}
 .kbn.gold b,.kbn.gold em{color:#8a5a06}
+/* Seit 17.5.1: die Zeile des Siebenschläfers ist ein Knopf im Aussehen der Lage-Zeilen (vhKbZeile), das Fenster zeigt je Vorhersage eine Zeile mit Knopf (AKT.vhAuf). */
+.kbvh{width:100%;margin:0;border:0;border-image:none;border-bottom:1px solid rgba(120,80,40,.3);border-radius:0;background:none;box-shadow:none;filter:none;text-shadow:none;transform:none;color:var(--ink);text-align:left;letter-spacing:0;font-variant-caps:normal;cursor:pointer}
+.kbvh:active{background:rgba(185,153,90,.18)}
+.kbvh>.kbpfeil{flex:none;font:700 20px/1 var(--schrift);font-style:normal;color:var(--f-kopf-tinte);padding:0 4px}
+.vhq{display:flex;align-items:center;gap:10px;margin:8px 0;padding-top:6px;border-top:1px solid rgba(120,80,40,.25)}
+.vhq>p{flex:1;margin:0}
+.vhq>.pk{flex:none}
 .kbmehr{display:block;width:auto;min-height:44px;margin:4px auto 0;padding:6px 14px;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;filter:none;text-shadow:none;transform:none;color:#2f5a1c;font:italic 600 17px/1.2 var(--schrift);font-variant-caps:normal;letter-spacing:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 .kbmehr>b{text-decoration:none;display:inline-block;margin-left:3px}
 /* Seit 16.3.4: Monatsknöpfe unten im Klemmbrett wie in Bild 05. "Nächster Monat" als Hauptknopf mit Timos Kalender (wie in 16.2 der goldene Knopf der Leiste),
