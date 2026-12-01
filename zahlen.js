@@ -2119,4 +2119,4 @@ const LESE_SPIEL={warten:'Noch eine Woche warten',jetzt:'Jetzt lesen',zurueck:'Z
   haengen:'Bis nächsten Monat hängen lassen',haengenDez:'Hängen lassen, im Januar verfault alles',
   faeule:'Die Graufäule hat alle Trauben genommen, die noch am Stock hingen. Dieses Jahr gibt es hier nichts mehr zu lesen.',
   stand:'Gelesen wird der Stand der aufgedeckten Wochen. Eine aufgedeckte Woche gilt für alle Weinberge.',
-  klemm:'Lesewoche {w} von 4: {karte}',wetterVor:'Herbst, die Wochen entscheiden',progHerbst:'Im Herbst zählen die Wochenkarten',rueck:'Im {mon}: '};
+  klemm:'Lesewoche {w} von 4:',wetterVor:'Herbst, die Wochen entscheiden',progHerbst:'Im Herbst zählen die Wochenkarten',rueck:'Im {mon}: '};
