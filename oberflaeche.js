@@ -1903,7 +1903,9 @@ function kFass(){
   // Seit 17.5.5 (Bauplan 17.5.5 Annahme 7, Fenster-Plan Nr. 9): am Fass-Balken je Lese in der Gärzeit eine Zeile "6.000 l Riesling gären bis September" (auch die
   // Sekt-Trauben, die im Fass gären). Ein gärendes Fass hat statt "Im Rathaus" die Zeile "gärt bis …", nur als Federweißer darf es schon ins Rathaus (Annahme 2).
   const gz=S.lots.filter(l=>(l.status==='fass'||l.status==='sektTr')&&gaert(l)).map(l=>`<div class="wbunter">${wbT(TAKT_TEXT.zeile,{l:num(l.liter),name:SORTEN[l.sorte].name+(l.sekt?'-Sekt':''),mon:gaerMon(l)})}</div>`).join('');
-  const kopf=kHin(...hw)+kBal(K.faesser,S.fassraum?Math.min(100,bel/S.fassraum*100):0,bald?'rot':'fass',wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}))+gz;
+  // Seit 17.6.5.5 (Annahme 10): unter dem Fass-Balken je eine Zeile für Tank und Barrique, sobald es sie gibt.
+  const KB=kellerBel(false), tb=(KB.T?`<div class="wbunter">${wbT(KELLER17_TEXT.tank,{bel:num(KB.tank),ges:num(KB.T)})}</div>`:'')+(barrRaum()?`<div class="wbunter">${wbT(KELLER17_TEXT.barr,{bel:num(KB.barr),ges:num(barrRaum())})}</div>`:'');
+  const kopf=kHin(...hw)+kBal(K.faesser,S.fassraum?Math.min(100,bel/S.fassraum*100):0,bald?'rot':'fass',wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}))+tb+gz;
   const Z=fa.map(l=>{const rest=8-l.fassMonate, ga=gaert(l)&&!l.stufe, gT=ga?wbT(TAKT_TEXT.gaert,{mon:gaerMon(l)}):''; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
       `${ga?gT[0].toUpperCase()+gT.slice(1)+'. ':l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen.</span>`:''}`,
@@ -1990,7 +1992,7 @@ function kellerArbeit(){
 // Seit 17.3.5.1: darunter Sektkeller, Kellerausbau und die Hintertür (Fenster-Plan, Kellerei Nr. 5 bis 9).
 // Seit 17.3.5.3: Sektkeller nach SICHT (Gesellenjahre und Meisterprüfung ab Rang 3 grau mit Schloss, sonst aus bis frei), dann Kellerausbau und Hintertür.
 function kellerUnten(){const sv=sicht('k_sekt',sektRang()), K=WB_TEXT.keller;
-  return (sv==='da'?kSekt():sv==='grau'?wbKarte('k_sekt',K.sekt,'',wbGrauKopf(R_SEKT),'',{gesperrt:1,iId:'k_sekt',iName:K.sekt}):'')+kAusbau()+vHintertuer()}
+  return (sv==='da'?kSekt():sv==='grau'?wbKarte('k_sekt',K.sekt,'',wbGrauKopf(R_SEKT),'',{gesperrt:1,iId:'k_sekt',iName:K.sekt}):'')+kAusbau()+kSchatz()+vHintertuer()}   // seit 17.6.5.5 die Schatzkammer unter dem Kellerausbau
 // Info-Panel einer Keller-Karte (Entscheidung 1): Zustand, Kosten, als Tipp der Erklärtext des alten Fensters mit dem Buchkapitel.
 function wbPanelKeller(k){
   const K=WB_TEXT.keller, bel=fassBelegt(), tr=S.lots.filter(l=>l.status==='trauben'), fa=S.lots.filter(l=>l.status==='fass');
@@ -2002,6 +2004,8 @@ function wbPanelKeller(k){
   // Seit 17.3.5.1 mit dem Fassraum und den leeren Flaschen aus dem aufgelösten Lager (bis dahin wbPanelLager), Buchkapitel lager.
   else if(k==='faesser'){z=wbKv(K.weine,fa.length)+wbKv(K.angemeldet,fa.filter(l=>l.stufe).length)+fr+wbKv(LT.betreut,`${num(fassKap())} l`)+wbKv(LT.moeglich,`${num(Math.max(0,fassKap()-S.fassraum))} l`);
     c=kf+kl; t=K_I.abfuellen()+'<br><br>'+L_I.fassraum()}
+  else if(k==='schatz'){const ST=KELLER17_TEXT.schatz, W=schatzWeine(); titel=ST.titel; buch='lager';   // seit 17.6.5.5
+    z=wbKv(ST.lagernT,W.length)+wbKv(ST.flT,num(W.reduce((a,l)=>a+l.liter,0)))+wbKv(ST.wertT,eur(W.reduce((a,l)=>a+lotWert(l),0))); t=ST.info}
   else if(k==='ausbau'){const KA=S.keller||0, pr=KELLER_PREISE[KA]; titel=LT.ausbau; buch='lager';   // seit 17.3.5.3, bis dahin wbPanelLager
     z=wbKv(LT.ausgebaut,wbT(LT.stufe,{k:KA,n:KELLER_PREISE.length}))+(KA?wbKv(LT.zuletzt,KELLER_NAMEN[KA-1]):'');
     // Seit 17.3.5.6 alle Stufen mit Preis, bis dahin die Einträge keller1 bis keller3 im Kapitel "Keller und Technik" (die Bedingungen stehen schon im Tipp, kellerRangText).
@@ -2032,7 +2036,7 @@ function wbPanelKeller(k){
 const L_I={
   fassraum:()=>{const KM=MGR_BEREICHE.weingut.name, mk=aufgabeAktiv('fass'), la=aufgabeAktiv('lager'); return `Fassraum brauchst du zum Keltern, kauf ihn am besten vor der Lese. ${ALLEIN_FASS?`${num(ALLEIN_FASS)} l betreust du selbst, jeder Kellermensch ${num(FASS_JE_LAGERARB)} l dazu`:`Ein Kellermensch betreut ${num(FASS_JE_LAGERARB)} l Fassraum`}. Der Preis schwankt jeden Monat.${mk?` Dein ${KM} kauft beim Keltern nur so viel, wie gerade fehlt.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
   flaschen:()=>{const KM=MGR_BEREICHE.weingut.name, mf=aufgabeAktiv('flaschen'), la=aufgabeAktiv('lager'); return `Leere Flaschen brauchst du zum Abfüllen, ein Liter je Flasche. Kauf sie am besten vor dem Abfüllen. ${ALLEIN_FL?`${num(ALLEIN_FL)} leere Flaschen betreust du selbst, jeder Kellermensch ${num(FLASCHEN_JE_LAGERARB)} dazu`:`Ein Kellermensch betreut ${num(FLASCHEN_JE_LAGERARB)} leere Flaschen`}, mit der Abfüllanlage im Einsatz ${num(ABF_FLASCHEN)}. Der Preis schwankt jeden Monat.${mf?` Dein ${KM} kauft beim Abfüllen nur so viele, wie gerade fehlen.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
-  ausbau:()=>'Jede Stufe lässt Prädikatsweine und Eiswein einen Monat früher verkaufsreif werden, und jeder Wein gewinnt beim Reifen in der Flasche schneller an Wert.'+kellerRangText()};
+  ausbau:()=>'Jede Stufe lässt Prädikatsweine und Eiswein einen Monat früher verkaufsreif werden, und jeder Wein gewinnt beim Reifen in der Flasche schneller an Wert. Dazu bringt jede Stufe etwas Eigenes: '+KELLER17_TEXT.stufe.map((t,i)=>`${KELLER_NAMEN[i]}: ${t}`).join('. ')+'.'+kellerRangText()};   // seit 17.6.5.5 mit der Wirkung je Stufe, Platzhalter
 // Kellerausbau: vor der ersten Freigabe ausgeblendet wie bisher (das Fenster war zu und damit unsichtbar), sonst Stand, Schloss oder Ausbauen.
 // Seit 17.3.5.3 eine Karte der Kellerei (k_ausbau, bis dahin l_ausbau im Lager), Bild nach FENSTER_BILD (Notlösung bis Timos kellerkarte-ausbau), Befehl kellerAus wie bisher.
 function kAusbau(){
@@ -2041,11 +2045,29 @@ function kAusbau(){
   const fertig=pr==null, zu=!fertig&&!kellerFrei(K);
   const hw=fertig?['gruen',T.hin.fertig]:zu?['grau',wbT(T.hin.zu,{st:K+1})]:[S.geld<pr?'grau':'gelb',wbT(T.hin.kann,{st:K+1})];
   const kopf=kHin(...hw)+kBal(T.ausgebaut,K/N*100,'',wbT(T.stufe,{k:K,n:N})+(K?`, ${KELLER_NAMEN[K-1]}`:''));
-  const auf=(K?`<div class="kv"><span>Prädikat und Eiswein</span><span>${K} ${K===1?'Monat':'Monate'} früher reif</span></div>`:'')
+  // Seit 17.6.5.5 (Bauplan 17.6.5 Annahme 10): je Stufe eine Zeile mit ihrer Wirkung (KELLER17_TEXT.stufe), gebaute mit Haken.
+  const auf=KELLER_NAMEN.map((n,i)=>`<div class="kv"><span>${i<K?'✅':'▫️'} ${n}</span><span></span></div><div class="wbunter">${KELLER17_TEXT.stufe[i]}</div>`).join('')
+    +(K?`<div class="kv"><span>Prädikat und Eiswein</span><span>${K} ${K===1?'Monat':'Monate'} früher reif</span></div>`:'')
     +(fertig?`<div class="fleer" style="margin-top:6px">Dein Keller ist fertig ausgebaut.</div>`:zu?`<div class="fleer" style="margin-top:6px">🔒 Stufe ${K+1} (${KELLER_NAMEN[K]}) kannst du mit ${kellerMit(K)} im Kellerbuch ausbauen.</div>`
       :kKn(pk('kellerAus','Ausbauen',eur(pr),{klein:KELLER_NAMEN[K],arm:S.geld<pr})));
   return kKarte('ausbau',T.ausbau,kopf,auf,{klein:wbT(T.stufe,{k:K,n:N})});
 }
+// Schatzkammer (seit 17.6.5.5, Bauplan 17.6.5 Annahme 10, Entwurf konzept17.html Variante A, Fenster-Plan Nr. 7): Sichtbar nach SICHT.schatz, vor Kellerausbau Stufe 2 grau
+// mit Schloss ("Ab Rang Gutsherr", ist der Rang schon da "Mit Kellerausbau Stufe 2"). Aufgeklappt oben je freiem Jahrgang der beste Wein, der hinein darf (höchstens drei,
+// "Einlagern" öffnet das Mengen-Fenster), darunter jeder gelagerte Wein mit Balken bis SCHATZ_JAHRE und "Holen", unten die Regel. Bild panorama-keller-teil-4 (Regel 13).
+function kSchatz(){const T=KELLER17_TEXT.schatz, KS=KELLER17, fr=schatzFrei(), sv=sicht('schatz',fr); if(sv==='aus') return '';
+  const grau=t=>`<div class="hinw grau wbgrau"><i></i><img src="bilder/sym-schloss.webp" alt="Gesperrt"><em>${t}</em></div>`;
+  if(sv!=='da'||!fr) return wbKarte('k_schatz',T.titel,T.kleinZu,grau(S.rang>=KELLER_RANG[1]?T.zuAusbau:T.zu),'',{gesperrt:1,iId:'k_schatz',iName:T.titel});
+  const W=schatzWeine().sort((a,b)=>a.schatzAb-b.schatzAb), N=new Map();
+  for(const l of S.lots) if(schatzDarf(l)){const o=N.get(l.jahrgang); if(!o||weinWert(l.stufe,l)*l.liter>weinWert(o.stufe,o)*o.liter) N.set(l.jahrgang,l)}
+  const neu=[...N.values()].sort((a,b)=>b.jahrgang-a.jahrgang).slice(0,3), max=Math.round(KS.SCHATZ_JE_JAHR*KS.SCHATZ_JAHRE*100), sg=l=>wkSiegel(l.sekt?'':l.stufe)||'';
+  const hw=neu.length?['gelb',wbT(T.hinFrei,{jg:neu[0].jahrgang})]:['grau',!W.length?T.hinLeer:W.length===1?T.hinEiner:wbT(T.hinN,{n:W.length})];
+  const kopf=kHin(...hw)+(neu.length&&W.length?`<div class="wbunter">${W.length===1?T.hinEiner:wbT(T.hinN,{n:W.length})}</div>`:'');
+  const Z=[...neu.map(l=>fz(sg(l)+wbT(T.neu,{name:lotName(l)}),wbT(T.neuUnter,{n:num(l.liter),jg:l.jahrgang})+wbBalken(0),'',`<button class="klein vb" data-a="schatzEin" data-id="${l.id}">${T.ein}</button>`)),
+    ...W.map(l=>{const j=schatzJahre(l), rest=KS.SCHATZ_JAHRE-j; return fz(sg(l)+lotName(l),(j>=KS.SCHATZ_JAHRE?wbT(T.fertig,{n:num(l.liter)}):wbT(T.zeit,{n:num(l.liter),j,jahr:j===1?'Jahr':'Jahre',rest,max}))+wbBalken(j/KS.SCHATZ_JAHRE*100),
+      `+${Math.round((schatzPreisF(l)-1)*100)} %`,`<button class="klein sec" data-a="schatzHolen" data-id="${l.id}">${T.holen}</button>`)})];
+  const auf=kZeilen(Z,T.hinLeer)+kInfo([wbT(T.regel,{je:Math.round(KS.SCHATZ_JE_JAHR*100),jahre:KS.SCHATZ_JAHRE,max}),T.dazu]);
+  return kKarte('schatz',T.titel,kopf,auf,{klein:T.klein})}
 // Hintertür im Keller (seit 7.4 auf dem Fenster-Baustein): Zuckern und Wässern (Verschneiden seit 15.6.9 raus), darunter der Weinprüfer als Zustand. Die Sabotage ist seit 13.5.9 raus.
 // Seit 16.5.4 (Bauplan 16.5, Entscheidung 2): Karten im Kartenbaustein unten im Keller, Kennungen k_zuckern und k_pruefer (k_verschneiden fällt beim Zusammenführen
 // nach 15.6.9 weg), Befehle unverändert (zuckern mit data-k wasser oder zucker). Bilder: Bild 23 hat keine dafür, deshalb Ausschnitte aus Timos Bildern sabotage.jpg und kontrolle.jpg (Design
@@ -2388,7 +2410,7 @@ function wkZeile(l,o){
   const T=WB_TEXT.wein, fl=l.status==='flasche', L=l.stufe?lager(l):null, p=preis(l), H=haltText(l), kid=kompLotId(l);
   const was=l.sekt?T.sekt:l.stufe?STUFEN[l.stufe].name:T.wein, klein=`${l.jahrgang}${!fl&&!l.stufe?' · '+T.nichtAn:''}`;
   const pr=p?eur2(p):fl?wbT(T.reif,{n:L.min-l.flMonate,mon:L.min-l.flMonate===1?'Monat':'Monaten'}):T.fass;
-  return `<button class="bzeile wkz" data-a="${o.akt||'buchDetail'}" data-id="${l.id}"><div class="bz1"><b>${was} <small class="mut">${klein}</small>${l.pansch?' 🤫':''}${l.regal?' 🏪':''}${l.med&&l.med.length?' 🏅':''}</b><span>${pr}${fl?wkSiegel(l.stufe):''}</span></div>
+  return `<button class="bzeile wkz" data-a="${o.akt||'buchDetail'}" data-id="${l.id}"><div class="bz1"><b>${was} <small class="mut">${klein}</small>${l.pansch?' 🤫':''}${l.regal?' 🏪':''}${l.barr?KELLER17_TEXT.barrZ:''}${l.schatzJ?KELLER17_TEXT.schatzZ:''}${l.med&&l.med.length?' 🏅':''}</b><span>${pr}${fl?wkSiegel(l.stufe):''}</span></div>
       <div class="bz2">${num(l.liter)} ${fl?'Flaschen':'l im Fass'} · Qualität ${l.qp}${l.sekt&&hefeLang(l)?` · ${l.hefe} Monate Hefelager`:''}${jhWein(l)?' · Jahrhundertwein':''}</div>
       ${wkReife(l).bar}<div class="bz3 ${kid?'dws ':''}${wkReife(l).rot?'rot':''}">${kid?`<span>${wkReife(l).t}</span>${kompSiegel(kompSt(kid),'klein')}`:wkReife(l).t}</div></button>${o.kn?o.kn(l):''}`}
 function weinKarten(ls,o={}){
@@ -3278,13 +3300,13 @@ const AKT={
     const K=S.keller||0, pr=KELLER_PREISE[K];
     if(pr==null||!kellerFrei(K)) return;
     if(S.geld<pr) return meldung('Zu wenig Geld',`Die nächste Stufe kostet ${eur(pr)}.`,'fassgang');
-    frageSheet(`${sbild('fassgang')}<h3>🏗️ Keller ausbauen?</h3><p>Stufe ${K+1} von ${KELLER_PREISE.length}, ${KELLER_NAMEN[K]}, kostet ${eur(pr)}.</p><p class="mut">Danach dürfen Prädikatsweine und Eiswein ${K+1} ${K?'Monate':'Monat'} früher aus dem Keller, und jeder Wein gewinnt beim Reifen schneller an Wert.</p><div class="btns"><button class="sec" data-a="close">Lieber nicht</button><button class="vb" data-a="kellerAusJa">Ausbauen</button></div>`);
+    frageSheet(`${sbild('fassgang')}<h3>🏗️ Keller ausbauen?</h3><p>Stufe ${K+1} von ${KELLER_PREISE.length}, ${KELLER_NAMEN[K]}, kostet ${eur(pr)}.</p><p class="mut">${KELLER17_TEXT.stufe[K]}. Danach dürfen Prädikatsweine und Eiswein ${K+1} ${K?'Monate':'Monat'} früher aus dem Keller, und jeder Wein gewinnt beim Reifen schneller an Wert.</p><div class="btns"><button class="sec" data-a="close">Lieber nicht</button><button class="vb" data-a="kellerAusJa">Ausbauen</button></div>`);
   },
   kellerAusJa(){
     const K=S.keller||0, pr=KELLER_PREISE[K];
     if(pr==null||!kellerFrei(K)||S.geld<pr) return;
     zahle(pr); S.keller=K+1; fx('stempel'); closeSheet(); save(); render();
-    meldung('Der Keller ist ausgebaut',`Stufe ${S.keller} von ${KELLER_PREISE.length}, ${KELLER_NAMEN[S.keller-1]}, ist fertig. Prädikatsweine und Eiswein sind jetzt ${S.keller} ${S.keller===1?'Monat':'Monate'} früher verkaufsreif.`,'fassgang');
+    meldung('Der Keller ist ausgebaut',`Stufe ${S.keller} von ${KELLER_PREISE.length}, ${KELLER_NAMEN[S.keller-1]}, ist fertig. ${KELLER17_TEXT.stufe[S.keller-1]}. Prädikatsweine und Eiswein sind jetzt ${S.keller} ${S.keller===1?'Monat':'Monate'} früher verkaufsreif.`,'fassgang');
   },
   hoffest(){
     const art=festArt(), F=FESTE[art];

@@ -1907,6 +1907,7 @@ const FENSTER_BILD={
   // Kellerei
   ein_keller:'panorama-keller-teil-1.jpg', k_keltern:'kellerkarte-keltern.webp', k_faesser:'kellerkarte-fass.webp', k_abfuellen:'maschkarte-abfuell.webp',
   k_flaschen:'lagerkarte-flaschen.webp', k_sekt:'kellerkarte-sekt.webp', k_zuckern:'kellerkarte-zuckern.webp', k_pruefer:'kontrolle.jpg', wl_alle:'kellerbuch.jpg',   // seit 17.3.5.1 ohne Lager (l_fassraum, l_flaschen, ein_lager, k_vorrat)
+  k_schatz:'panorama-keller-teil-4.jpg',   // seit 17.6.5.5 Schatzkammer (Regel 13 der Meilenstein-Notiz 17.6)
   k_ausbau:'lagerkarte-ausbau.webp',   // seit 17.3.5.3 k_ausbau (bis dahin l_ausbau), Notlösung, bestellt bei Timo: kellerkarte-ausbau, Mail 1
   // Leute und Maschinen
   leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
@@ -2287,5 +2288,6 @@ const KELLER17_TEXT={
     mengeTitel:'{name} in die Schatzkammer', mengeText:'Was du einlagerst, ruht dort bis zu {jahre} Jahre und gewinnt je volles Jahr {je} % an Wert, verderben kann es dort nicht. Den Rest verkaufst du wie immer. Aus {jg} darf danach kein anderer Wein mehr hinein.',
     mengeOk:'Einlagern', mengeInfo:'<b>{n} Flaschen</b>in die Schatzkammer, {rest} bleiben im Kellerbuch',
     geholt:'{name}: {n} Flaschen stehen wieder im Kellerbuch, unter Verkaufen, mit {p} % mehr Wert.',
+    lagernT:'Weine darin', flT:'Flaschen darin', wertT:'Wert heute', info:'In der Schatzkammer ruht je Jahrgang ein Wein ab Kabinett oder ein Sekt, so viele Flaschen du willst. Jedes volle Jahr bringt 15 % mehr Wert, höchstens fünf Jahre lang. Drinnen verdirbt nichts und nichts wird verkauft. Holen kannst du ihn jederzeit, nach fünf Jahren kommt er von selbst ins Kellerbuch.',
     vonSelbst:'{name}: Nach fünf Jahren in der Schatzkammer stehen {n} Flaschen wieder im Kellerbuch, unter Verkaufen, mit {p} % mehr Wert.'}
 };
