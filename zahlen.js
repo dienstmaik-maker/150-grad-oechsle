@@ -1896,3 +1896,29 @@ const SICHT={
   anleitung:['da','da','da'], lexikon:['da','da','da'],
   namen:['da','da','da'], meingut:['aus',0,0], chronik:['aus',0,0],
   ton:['da','da','da'], fuehrer:['da','da','da'], spiel:['da','da','da'], idee:['da','da','da']};
+// Seit 17.3.2.3 (Bauplan 17.3.2, Annahme 3, Maik 26.11.2026 "Alle Bedienfenster bekommen ein Bild", 01.12.2026 "Bilder zuerst aus dem Vorhandenen"):
+// Bild je Kennung der Karte aus der Spalte "Bild" im Fenster-Plan 17, die eine Stelle für alle Bilder der Bedienfenster. Wenn Timo liefert, tauscht 17.8 nur den Dateinamen.
+// '*hof' ist das Hof-Bild der eigenen Stufe in der Jahreszeit. Was hier fehlt, bringt sein Bild selbst mit (Weinberge je Lage, Maschinen und Weine je Art, Leute je Stufe).
+const FENSTER_BILD={
+  // Kellerei
+  ein_keller:'panorama-keller-teil-1.jpg', k_keltern:'kellerkarte-keltern.webp', k_faesser:'kellerkarte-fass.webp', k_abfuellen:'maschkarte-abfuell.webp',
+  k_vorrat:'lagerkarte-flaschen.webp', k_sekt:'kellerkarte-sekt.webp', k_zuckern:'kellerkarte-zuckern.webp', k_pruefer:'kontrolle.jpg',
+  l_fassraum:'lagerkarte-fassraum.webp', l_flaschen:'lagerkarte-flaschen.webp', ein_lager:'lagerkarte-fassraum.webp', wl_alle:'kellerbuch.jpg',
+  l_ausbau:'lagerkarte-ausbau.webp',   // Notlösung, bestellt bei Timo: kellerkarte-ausbau, Mail 1
+  // Leute und Maschinen
+  leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
+  ein_maschinen:'maschine.jpg',   // Platzhalter, Soll 1000137385 (Timos Feld mit Rebenbündeln), baut 17.3.4 ein
+  // Stadt: Rathaus
+  verband:'wahl.jpg', weltschau:'weltweinschau.jpg', anmelden:'amt.jpg', wettb:'praemierung.jpg', auktionen:'auktion.jpg', anreg:'kontrolle.jpg', fest:'hoffest.jpg', ein_rathaus:'amt.jpg',
+  makler:'panorama-stadt-teil-1.jpg',   // Platzhalter, bestellt bei Timo: makler, Mail 1
+  spenden:'panorama-stadt-teil-1.jpg',   // Platzhalter, bestellt bei Timo: spenden, Mail 1
+  stiftung:'panorama-stadt-teil-1.jpg',   // Platzhalter, bestellt bei Timo: stiftung, Mail 1
+  // Stadt: Großhandel, Weinhandel, Bank, Arbeitsamt
+  markt:'panorama-stadt-teil-2.jpg', ein_gross:'panorama-stadt-teil-2.jpg', gh_weine:'kellerbuch.jpg',
+  laeden:'weinhandlung.jpg', regalRein:'laden.jpg', regal:'flasche-regal.jpg', ein_handel:'panorama-stadt-teil-3.jpg',
+  konto:'bank.jpg', kredit:'panorama-stadt-teil-4.jpg', ein_amt:'arbeit.jpg',
+  // Büro
+  rangliste:'*hof', ehrungen:'ehrung-saal.jpg', ruf:'ehrung-hof.jpg', botschafter:'weinbotschafter.jpg', urkunden:'urkunde.webp', brett:'siegelbrett-rahmen.webp',
+  anleitung:'buero-wissen.webp',   // Platzhalter, bestellt bei Timo: anleitung, Mail 1
+  lexikon:'buero-wissen.webp', namen:'buero-familie.webp', meingut:'*hof', chronik:'erbschaft.jpg', besten:'buero-erfolge.webp',
+  ton:'buero-einst.webp', fuehrer:'fuehrer-winzer.jpg', spiel:'titel.jpg', idee:'einladung.jpg'};

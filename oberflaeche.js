@@ -1026,7 +1026,7 @@ function leuteHtml(){
   const auf=lz?I+det('helfer',T.draussen+': '+LEUTE_ST.helfer.name,`Fest angestellt, pflegen die Reben und lesen die Trauben. Einer je ${haWort(REBEN_JE_HELFER/HA_REBEN)} Reben${ALLEIN_HA?`, die ersten ${ALLEIN_HA} Hektar schafft deine Familie`:''}${ms?`, deine Erntemaschinen im Einsatz decken ${haWort(ms)} ab`:''}. ${S.rang>=R_STREU?'Sie fahren auch die Maschinen und lesen':'Sie lesen auch'} Edelfäulnis und Eiswein von Hand.`)
     +det('lagerarb',T.drinnen+': '+LEUTE_ST.lagerarb.name,`Betreuen Fassraum und leere Flaschen. Einer je ${num(FASS_JE_LAGERARB)} l Fassraum und ${num(flJeLager())} Flaschen${bonusMasch('abfuell')?', mit der Abfüllanlage':''}${ALLEIN_FASS||ALLEIN_FL?`, ${num(ALLEIN_FASS)} l und ${num(ALLEIN_FL)} Flaschen betreust du selbst`:''}.${maschFrei('abfuell')||S.maschinen.some(x=>x.typ==='abfuell')?' Einer bedient auch die Abfüllanlage.':''}`)
     +`<div class="wbkn">${pk('arbeitsamt','Zum Arbeitsamt','',{sec:1})}</div>`:'';
-  return wbKarte('leute',T.titel,T.klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`,auf,{ohneBild:1,iId:'leute',iName:T.titel,unter,gesperrt:!lz,aufbar:!!koepfe});   // seit 17.3.2.1 gesperrt aufklappbar, damit die Köpfe zu sehen bleiben (Stilfibel "Gesperrt")
+  return wbKarte('leute',T.titel,T.klein,`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`,auf,{iId:'leute',iName:T.titel,unter,gesperrt:!lz,aufbar:!!koepfe});   // seit 17.3.2.1 gesperrt aufklappbar, damit die Köpfe zu sehen bleiben (Stilfibel "Gesperrt")
 }
 // Info-Panel der Karte "Deine Leute": Zustand, Löhne und als Tipp der i-Text des alten Fensters.
 function wbPanelLeute(){
@@ -1134,7 +1134,7 @@ function kz(links,...kn){return `<div class="kz${links?'':' reihe'}"><div>${link
 // Kurze Karte für einen Ort, an dem am Anfang noch nichts steht (ein Satz, was hier später passiert).
 // Seit 17.3.2.1 im Grundmuster A (wbKarte, Kennung ein_<Ort>): zugeklappt der erste Satz, aufgeklappt der Rest, ohne i, weil es nichts zu erklären gibt.
 function einKarte(id,titel,text){const s=String(text), i=s.search(/[.!?] /), k=i>0?s.slice(0,i+1):s, r=i>0?s.slice(i+2):'';
-  return wbKarte('ein_'+id,titel,'',`<div class="wbunter">${k}</div>`,r?`<div class="wbklein">${r}</div>`:'',{ohneBild:1,ohneI:1,iName:titel,kl:'einkarte'})}
+  return wbKarte('ein_'+id,titel,'',`<div class="wbunter">${k}</div>`,r?`<div class="wbklein">${r}</div>`:'',{ohneI:1,iName:titel,kl:'einkarte'})}
 function fenster(id,titel,inhalt,o={}){
   if(einZu(id)) return '';
   const auf=FI_AUF.has(id), buch=o.buch===undefined?BUCH_ORT[SUB]:o.buch;
@@ -1431,7 +1431,7 @@ function wbFakten(id){const f=S.felder[id], so=SORTEN[id], m=S.monat, F=WB_TEXT.
     add(F.plan,P.join('<br>'),1)}
   return `<dl class="wbfakt">${L.join('')}</dl>`}
 // Die Karte selbst. kopf ist der immer sichtbare Teil rechts vom Bild, auf der aufgeklappte Teil darunter. Gesperrte Karten klappen nicht auf.
-// Seit 16.4.2: o.unter steht immer sichtbar unter Bild und Kopf über die ganze Breite (Zeilen, die neben dem Bild umbrechen würden). Seit 16.4.4 o.ohneBild.
+// Seit 16.4.2: o.unter steht immer sichtbar unter Bild und Kopf über die ganze Breite (Zeilen, die neben dem Bild umbrechen würden). o.ohneBild gab es von 16.4.4 bis 17.3.2.2.
 // Seit 17.3.2.1 (Bauplan 17.3.2, Grundmuster A, Maik 30.11.2026, Vorlage grundmuster.html und entwurf.css Teil 3): jedes Bedienfenster ist zugeklappt 160 hoch,
 // links das Bild über die ganze Höhe mit ⤢ (ein Tipp öffnet das Vollbild, AKT.vollbild), rechts Titel und Unterzeile je einzeilig, Hinweis und ein Hauptwert,
 // unten die Lasche. Bild, Text und Lasche haben eigene Tippflächen: Text und Lasche klappen auf, das Bild nicht. o.unter (bis 17.3.1 immer sichtbar unter dem Kopf)
@@ -1446,8 +1446,11 @@ function wbKarte(id,titel,klein,kopf,auf,o={}){
     <div class="wbkopf">${bild}<div class="wbtext"${tip}><h3>${titel}<small>${klein||''}</small></h3>${kopf}</div>
       ${o.ohneI?'':`<button class="fi" data-a="bInfo" data-id="${iId}" aria-label="Erklärung zu ${esc(o.iName||'')}"><i>i</i></button>`}</div>
     ${offen?`<div class="fin wbauf"><div class="wbtrenn">❦</div>${o.unter?`<div class="wbunterz">${o.unter}</div>`:''}${auf||''}</div>`:''}${zu?`<button class="wbzu" data-a="karte" data-id="${id}" aria-label="${esc(titel)} auf- oder zuklappen"><span>${offen?'▴':'▾'}</span></button>`:''}</section>`}
-// Bild der Karte: o.bild (Name ohne Endung, dazu o.bildArt) vor dem Bild der Sorte im Weinberg. o.ohneBild zeigt bis 17.3.2.3 eine leere Bildfläche.
-function wbKBild(id,o){if(o.ohneBild&&!o.bild) return ''; return `bilder/${o.bild||wbBild(id)}.${o.bildArt||'jpg'}`}
+// Bild der Karte (seit 17.3.2.3): zuerst FENSTER_BILD (zahlen.js) je Kennung, dann o.bild (Name ohne Endung, dazu o.bildArt), sonst das Bild der Sorte im Weinberg.
+// o.ohneBild gibt es seitdem nicht mehr, jedes Bedienfenster hat ein Bild (Maik 26.11.2026).
+function wbKBild(id,o){const t=FENSTER_BILD[id];
+  if(t) return 'bilder/'+(t==='*hof'?wgBild(wgStufe(),JZ[S.monat])+'.jpg':t);
+  return o.bild?`bilder/${o.bild}.${o.bildArt||'jpg'}`:SORTEN[id]?`bilder/${wbBild(id)}.jpg`:''}
 // Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 5): Sichtbarkeit eines Fensters je Spielstufe nach SICHT (zahlen.js). frei ist die Bedingung, die der Ort schon prüft.
 // Liefert 'da', 'aus' oder 'grau'. Grau steht nur der nächste Schritt (Grundaufbau "Umfang und Fortschritt"), alles Spätere bleibt aus.
 function sicht(id,frei){const e=SICHT[id], v=e?e[['einfach','mittel','schwer'].indexOf(S.schwer)]??e[1]:'aus';
@@ -1519,7 +1522,8 @@ function wbBodenKarte(){
   let kopf=`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div>`;
   kopf+=an&&DW.length?`<div class="wbal"><b>${T.schnitt}</b>${wbBalken(schnitt,DW.some(wbDuengRot)?'rot':'')}</div><div class="wbunter"><b class="zahl">${schnitt} %</b> · ${bodenText(schnitt)}</div>`
     :`<div class="wbunter">${rbn(bep)} von ${rbn(ges)} Reben bepflanzt</div>`;
-  if(DW.length) kopf+=`<div class="wbunter">${T.chef}: ${!helferKann(1)?T.chefKeiner:chef?dot(chef)+esc(SORTEN[chef].name):T.chefAuto}</div>`;
+  // Seit 17.3.2.3 (Grundmuster: zu nur Hinweis und ein Hauptwert): die Zeile, wer düngt, steht oben im aufgeklappten Teil.
+  const chefZ=DW.length?`<div class="wbunter">${T.chef}: ${!helferKann(1)?T.chefKeiner:chef?dot(chef)+esc(SORTEN[chef].name):T.chefAuto}</div>`:'';
   const I=[], so_=(x,kl)=>I.push(wbInfo(x,'',kl));
   if(lf) so_(`Es fehlen ${lf} Erntehelfer, ohne sie geht es nicht in den nächsten Monat. Einstellen im Arbeitsamt.`,'rot');
   if(knapp) so_(`Bei der Lese bleiben ${100-Math.round(leseFaktor()*100)} % hängen, die Ernteleistung reicht nicht.`,'rot');
@@ -1536,7 +1540,7 @@ function wbBodenKarte(){
       ${wbT(T.sterben,{von:v[1]+fp,bis:v[2]+fp})}.</div></div>`};
   // Seit 16.4.3 (Annahme 4.2): Fläche, Bepflanzt, Platz frei und Lagen stehen in der Karte "Dein Betrieb", Leute und Ernteleistung in "Deine Leute".
   // Die roten Zeilen zu fehlenden Erntehelfern und zur Ernteleistung bleiben hier, weil sie das Weiterblättern sperren beziehungsweise die Lese betreffen.
-  const auf=I.join('')+(an&&DW.length?DW.map(reihe).join(''):'');
+  const auf=chefZ+I.join('')+(an&&DW.length?DW.map(reihe).join(''):'');
   return wbKarte('boden',T.titel,wbT(T.klein,{ha:String(S.ha).replace('.',',')}),kopf,auf,{bild:'jz-'+WB_JZ[S.monat],bildArt:'webp',iId:'duengung',iName:T.titel});
 }
 // Info-Panel der Karte: Zustand mit den Lagen, Kosten des Düngens je Weinberg, Tipps aus den i-Texten der alten Fenster Düngung und Übersicht.
@@ -1703,7 +1707,7 @@ function kAbfuellen(){
 function kVorrat(){
   const K=WB_TEXT.keller, bel=fassBelegt();
   const kopf=`<div class="wbunter">${K.fassraum}: <b class="zahl">${num(bel)} von ${num(S.fassraum)} l</b></div><div class="wbunter">${K.flaschen} (1 l): <b class="zahl">${num(S.flaschen)}</b></div>`;
-  return kKarte('vorrat',K.vorrat,kopf,`<div class="wbklein">${K_I.vorrat()}</div>`+kKn(`<button class="sec" data-a="zuLager">${K.zumLager}</button>`),{ohneBild:1});
+  return kKarte('vorrat',K.vorrat,kopf,`<div class="wbklein">${K_I.vorrat()}</div>`+kKn(`<button class="sec" data-a="zuLager">${K.zumLager}</button>`));
 }
 function kellerArbeit(){
   const C=[];
@@ -1825,7 +1829,7 @@ function vSabotage(){
   if(!hinterOffen()) return '';
   return (einZu('zuckern')?'':kZuckern())+(einZu('pruefer')?'':kPruefer());
 }
-// Seit 16.6.2 (Bauplan 16.6, Entscheidung 4): Karten der Stadt im Kartenbaustein ohne Bild auf dem Holzbrett (wbKarte mit o.ohneBild). Kennung wie das alte Fenster,
+// Seit 16.6.2 (Bauplan 16.6, Entscheidung 4): Karten der Stadt im Kartenbaustein ohne Bild auf dem Holzbrett (bis 17.3.2.2 ohne Bild, seitdem mit Bild aus FENSTER_BILD). Kennung wie das alte Fenster,
 // damit Spielführer und Fenster-Prüfung sie finden, der ruhige Einstieg gilt wie bisher über einZu. Das i öffnet das Info-Panel (wbPanelStadt) mit Zustand (o.z),
 // Kosten (o.k) und als Tipp dem Text des alten i (o.i) samt Buchkapitel. ST_PANEL merkt sich die Teile der zuletzt gezeichneten Karten.
 // stadtBrett: die Orte der Stadt, die schon auf dem Holzbrett ohne Panorama liegen (Entscheidung 3, wie Betrieb und Keller).
@@ -1834,7 +1838,7 @@ const stadtBrett=()=>TAB==='stadt';   // seit 16.6.6 die ganze Stadt
 function sKarte(id,titel,kopf,auf,o={}){
   if(einZu(id)) return '';
   ST_PANEL[id]={titel:o.iName||titel,z:o.z||'',k:o.k||'',t:o.i||'',buch:o.buch===undefined?BUCH_ORT[SUB]:o.buch,sym:o.sym||ST_SYM[SUB]||'🏛️'};
-  return wbKarte(id,titel,o.klein||'',kopf,auf,{ohneBild:!o.bild,bild:o.bild,bildArt:o.bildArt,iId:id,iName:o.iName||titel,unter:o.unter,gesperrt:o.gesperrt,kl:'skarte'+(o.kl?' '+o.kl:'')});
+  return wbKarte(id,titel,o.klein||'',kopf,auf,{bild:o.bild,bildArt:o.bildArt,iId:id,iName:o.iName||titel,unter:o.unter,gesperrt:o.gesperrt,kl:'skarte'+(o.kl?' '+o.kl:'')});
 }
 function wbPanelStadt(id){const P=ST_PANEL[id];
   return P?wbPanelRahmen(P.titel,wbAbschnitt(P.sym,WB_TEXT.zustand,P.z)+wbAbschnitt('🪙',WB_TEXT.kosten,P.k)+wbAbschnitt('💡',WB_TEXT.tipps,`<div style="margin:0 0 6px">${P.t}</div>${P.buch?mib(P.buch):''}`)):''}
