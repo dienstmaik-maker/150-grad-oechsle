@@ -712,10 +712,9 @@ const NETZ=location.protocol!=='file:';
 // seit dem letzten Tipp wieder ab, der nächste Tipp lässt sie weiterlaufen. S.zeit = Sekunden, S.zeitRang = [{r,j,s}] je Aufstieg,
 // S.zeitAb = Spielmonat, ab dem gezählt wird (alte Spielstände: ab dem Laden in 8.3, dazu S.zeitAlt).
 const ZEIT_LEER=60;
-// Seit 17.3.1 auf die neuen Orte umgeschrieben (Annahme 8). Kein Ort zeigt ein Panorama, gebraucht wird nur Teil 3 für die Namenstafel. Ansehen und Liste macht 17.3.2.
-const PANO_TEILE={gut:{berg:'panorama-weingut-sommer-teil-1',keller:'panorama-keller-teil-3',leute:'panorama-weingut-sommer-teil-2',masch:'panorama-weingut-sommer-teil-2',aktuell:'panorama-weingut-sommer-teil-3'},
-  buero:{kacheln:'panorama-weingut-sommer-teil-5',erfolge:'panorama-weingut-sommer-teil-5',wissen:'panorama-weingut-sommer-teil-5',familie:'panorama-weingut-sommer-teil-5',einst:'panorama-weingut-sommer-teil-5'},
-  stadt:{amt:'panorama-stadt-teil-1',handel:'panorama-stadt-teil-2',laeden:'panorama-stadt-teil-3',bank:'panorama-stadt-teil-4',arbeit:'panorama-stadt-teil-5'}};
+// Seit 17.3.1 zeigt kein Ort ein Panorama. Seit 17.9.1.4 kennt PANO_TEILE nur noch Teil 3 des Weingut-Panoramas für die Namenstafel in der Familie (ntafelZeig),
+// die Teile ohne Ort (Weingut 1, 4, 5, Kellerei 2 bis 4, Stadt 1 und 5) sind aus dem Spiel. Stadt 2 bis 4, Kellerei 1 und Weingut 2 zeigen weiter Fenster (FENSTER_BILD, index.html).
+const PANO_TEILE={gut:{aktuell:'panorama-weingut-sommer-teil-3'}};
 const PANO_BILD=[1536,1024];
 // Seit 16.3.1 zeigt kein Ort mehr Teil 3 mit der Tafel (Aktuelles entfällt), seit 16.7.5 steht die Namenstafel in der Familie im Büro (unten).
 // PANO_TAFEL: die leere Fläche der Anschlagtafel in Bildpixeln (links, oben, rechts, unten). Darauf steht der Schild-Text, dorthin zoomt das Bild nach der Ankunft.

@@ -765,6 +765,9 @@ function monatBild(){
 }
 function wgVorladen(){
   const st=S.rang+1, L=JZ_FOLGE.map(j=>wgBild(st,j)); if(st<10) L.push(wgBild(st+1,'sommer'));
+  // Seit 17.9.1.4: dazu die vier Jahreszeiten der Weinberge (Timos Bilder aus 17.8.2), die seit 17.9.1.2 nicht mehr in DATEIEN von sw.js stehen.
+  // datei() in sw.js legt sie ab, so steht nach dem ersten Monat mit Netz auch ohne Netz jede Jahreszeit da. Nur Bilder, keine Spielregel.
+  for(const id of weinberge()) JZ_FOLGE.forEach(j=>L.push(`${wbBild(id)}-${j}`));   // alle Weinberge des Gebiets, auch gesperrte stehen grau mit Bild da
   L.forEach(n=>{if(WG_DA.has(n)) return; WG_DA.add(n); const i=new Image(); i.src=`bilder/${n}.jpg`});
 }
 const wandNr=t=>[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)%28+1;

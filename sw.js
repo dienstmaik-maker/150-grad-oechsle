@@ -217,7 +217,7 @@ const DATEIEN = [
 ];
 // Version 9.0: Die 40 Bilder "Weingut wächst" (bilder/weingut-NN-<jahreszeit>.jpg) stehen bewusst nicht in DATEIEN. Das Spiel lädt nur die der eigenen Stufe, datei() legt sie ab.
 // Seit 17.9.1.2 genauso die 16 Weinberg-Bilder (bilder/<hang|hoehe|suedhang|spitzenlage>-<jahreszeit>.jpg, Timos Bilder aus 17.8.2): Jeder sieht nur seine eigenen Lagen,
-// vorgeladen wären es 4 MB mehr beim ersten Öffnen. Das Spiel zeigt das Bild der Lage zur Jahreszeit, datei() legt es ab. Ohne Netz steht ein noch nie gesehenes Bild leer da.
+// vorgeladen wären es 4 MB mehr beim ersten Öffnen. wgVorladen() (kern.js) holt mit der Zeitung die vier Jahreszeiten der Weinberge des Gebiets, datei() legt sie ab.
 // Die Prüfliste in _anleitung_bauen.py kennt beide Gruppen und die Schrift-Lizenzen (schrift/lizenz-*.txt, lädt das Spiel nie) als gewollte Ausnahme.
 // Version 7.7: Platz für die Feier-Videos aus 8.1 (szene-start.mp4, szene-1.mp4 bis szene-8.mp4, szene-sieg.mp4).
 // Sie laden nach dem Einrichten im Hintergrund nach, fehlt eines, zeigt das Spiel das Standbild. Die Liste füllt erst 8.1.
