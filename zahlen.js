@@ -282,8 +282,9 @@ const BODEN_LAGE_BOTE='🌱 {lage}: Der Boden ist jetzt {stufe}.';
 const LAUB_HAND_BOTE='✂️ Ab jetzt kannst du im Juni den Sommerschnitt von Hand machen, im Weinberg bei jeder Sorte. Eine Maschine kommt in deine steilen Hänge nicht.';
 const VERSION='17.8.3';   // seit 17.8.3.6 die Etappe 17.8.3, seit 17.8.2.7 die Etappe 17.8.2 (Regel 13 der Meilenstein-Notiz 17.8), davor 17.7 seit 17.7.9.9 wieder der Meilenstein (während 17.7.9.9 kurz 17.7.9), seit 17.7.9.8 wieder der Meilenstein 17.7 (während 17.7.9.8 kurz 17.7.9), seit 17.7.9.4 wieder der Meilenstein 17.7, seit 17.7.9.1 die Etappe 17.7.9, seit 17.7.7.9 der Meilenstein 17.7 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.7.8.6 die Etappe 17.7.8, seit 17.7.5.2 die Etappe 17.7.5, seit 17.7.4.4 die Etappe 17.7.4 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.6.7 der Meilenstein 17.6, seit 17.6.6.6 die Etappe 17.6.6, seit 17.6.5.6 die Etappe 17.6.5, seit 17.6.4.5 die Etappe 17.6.4, seit 17.6.3.5 die Etappe 17.6.3, seit 17.6.2.5 die Etappe 17.6.2, seit 17.6.1.5 die Etappe 17.6.1 (Regel 12 der Meilenstein-Notiz 17.6), seit 17.5.6.6 der fertige Meilenstein 17.5 (Regel 14), seit 17.5.5.6 die Etappe 17.5.5, seit 17.5.4.5 die Etappe 17.5.4, seit 17.5.3.6 die Etappe 17.5.3, seit 17.5.2.7 die Etappe 17.5.2, seit 17.5.1.6 die Etappe 17.5.1 (Regel 14 der Meilenstein-Notiz 17.5), seit 17.4.6.6 der fertige Meilenstein 17.4 (Regel 12), seit 17.4.5.5 die Etappe 17.4.5, seit 17.4.4.7 die Etappe 17.4.4, seit 17.4.3.6 die Etappe 17.4.3, seit 17.4.2.6 die Etappe 17.4.2 (Regel 12 der Meilenstein-Notiz 17.4), seit 17.4.1.9 die Etappe 17.4.1 (Bauplan 17.4.1, Versionsregel), seit 17.3.8 der fertige Meilenstein (Versionsregel), seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
 // Seit 13.3.6 (Maik 21.11.2026): Im Umbau starten neue Partien ohne Spielführer, sonst verspricht er Dinge nach den alten Rängen.
-// Mit neuen Texten muss er am Ende wieder an sein (14.4), dann FU_START=1.
-const FU_START=0;
+// Seit 17.8.4 (Bauplan 17.8.4, Annahme 2, Maik 21.11.2026): Neue Partien starten wieder mit Spielführer, alte Spielstände behalten ihren Schalter (S.fu.an).
+// Messläufe stellen ihn nur im Arbeitsspeicher auf 0 (Regel 2 der Meilenstein-Notiz 17.8).
+const FU_START=1;
 const KEYS=['rebenreich-1','rebenreich-2','rebenreich-3'], SLOT_KEY='rebenreich-slot', TON_KEY='rebenreich-ton';
 // Seit 11.5 (Teil C2, Maik 20.11.2026): realistische Löhne. Das Arbeitsamt bietet LOHN_MIN bis LOHN_MAX im Monat (bis 11.4: 200 bis 500 €, Startlohn 350, Vermittlung 300).
 // LOHN_F ist der gemeinsame Faktor auf alle Löhne (Angestellte und Manager), eingestellt über die Dosis-Reihe der Messung. lohnF rechnet einen Lohn damit um, auf 10 € gerundet.
@@ -1335,14 +1336,17 @@ const FU_LANG=380;
 // Monats-Blasen: Spielmonat (0 = erster Januar) je Blase.
 // Seit 12.6 (Prüfliste Einstieg): Wetter (e1-08) und Düngen (e1-09) im zweiten Jahr, Fassraum (e1-10) im Juli gleich nach e1-11.
 // Alte Spielstände ohne S.ein behalten die alten Monate (FU_MON_ALT).
-const FU_MON={'e1-07':2,'e1-11':6,'e1-10':6,'e1-08':15,'e1-09':16,'e1-12':7,'e1-17':8,'e1-18':10,
-  'z2-01':12,'z2-02':13,'z2-03':14,'z2-04':15,'z2-06':18,'z2-07':21,'z2-08':23};
+// Seit 17.8.4: e1-17, e1-18 und z2-07 hängen an Rang und Südhang (FU_WANN, FU_EIGEN), dazu z2-00 Rebschnitt im ersten Januar mit Reben.
+const FU_MON={'e1-07':2,'e1-11':6,'e1-10':6,'e1-08':15,'e1-09':16,'e1-12':7,
+  'z2-00':12,'z2-01':12,'z2-02':13,'z2-03':14,'z2-04':15,'z2-06':18,'z2-08':23};
 const FU_MON_ALT={'e1-08':3,'e1-09':4,'e1-10':5};
 const FU_WANN={
   // Seit 10.2.1: Erst stellt sich der alte Winzer vor (e1-0a), dann erklärt er den Kopf (e1-0b), dann geht es los (Maik 19.11.2026).
   'e1-0a':()=>monatNr()===0,
   // Seit 10.3 (Frage 11): e1-0b steckt in e1-0a.
-  'e1-01':()=>monatNr()===0&&fuGes('e1-0a'),
+  // Seit 17.8.4 (Bauplan 17.8.4, Annahme 3): e1-0b erzählt den Hang aus der ersten Ausgabe des Winzerboten, danach geht es mit e1-01 los.
+  'e1-0b':()=>monatNr()===0&&fuGes('e1-0a'),
+  'e1-01':()=>monatNr()===0&&fuGes('e1-0b'),
   // Seit 12.6: Bei neuen Partien erst, wenn im Arbeitsamt Erntehelfer oder Lagerarbeiter zu sehen sind.
   // Seit 12.8 (Maik 21.11.2026): erst bei echtem Bedarf (fuLeuteBedarf), das Fenster geht weiter mit dem Jungwinzer auf.
   'e1-02':()=>TAB==='stadt'&&SUB==='arbeit'&&(!S.ein||(einFrei('helfer')||einFrei('lagerarb'))&&fuLeuteBedarf()),
@@ -1362,9 +1366,12 @@ const FU_WANN={
 };
 for(const id in FU_MON) FU_WANN[id]=()=>monatNr()===fuMon(id);
 FU_WANN['e1-10']=()=>monatNr()===fuMon('e1-10')&&(!S.ein||fuMenge()>S.fassraum-fassBelegt());
-// Seit 13.4.6 aus: e1-17 und e1-18 erklären die alte Edelfäulnis und den alten Eiswein, das Wagnis erklärt jetzt h1. Neue Texte in 14.4.
-FU_WANN['e1-17']=()=>false&&monatNr()===8&&(!S.ein||feldHaengt().length>0);
-FU_WANN['e1-18']=()=>false&&monatNr()===10&&(!S.ein||feldHaengt().some(id=>S.felder[id].edel));
+// Seit 17.8.4 (Bauplan 17.8.4, Annahme 5): e1-17 im ersten Oktober mit Auslese und Trauben am Südhang (Edelfäule nur dort ab Oktober), e1-18 im ersten Dezember
+// mit Eiswein und Trauben der Spitzen-Sorte. 13.4.6 bis 17.8.3 aus. z2-00 nur mit Reben, k12 der Siebenschläfer im Juli des zweiten Jahres (bis 17.8.3 ein Kniff).
+FU_WANN['e1-17']=()=>S.monat===9&&stufeFrei('aus')&&feldHaengt().some(id=>hangVon(id)==='sued');
+FU_WANN['e1-18']=()=>S.monat===11&&stufeFrei('eis')&&feldHaengt().some(id=>rolleK(id)==='spitze');
+FU_WANN['z2-00']=()=>monatNr()===12&&rebenGesamt()>0;
+FU_WANN['k12']=()=>S.monat===6&&monatNr()>=18;
 // Seit 10.3 (C15, C16): Pflanz-Blasen nur, wenn noch Boden frei ist. z2-05 kommt, sobald zum ersten Mal ein Wein zu einer Weinhandlung passt.
 FU_WANN['e1-07']=()=>monatNr()===2&&rebenGesamt()<S.ha*HA_REBEN;
 FU_WANN['z2-02']=()=>monatNr()===13&&rebenGesamt()<S.ha*HA_REBEN;
@@ -1387,7 +1394,7 @@ const FU_EIGEN={
   'r6-2':()=>frei('sorte_spitze'), 'r6-3':()=>frei('masch_laub')&&fuKauf(monatNr()), 'r7-1':()=>frei('bund'), 'r8-1':()=>frei('laden'), 'r9-3':()=>frei('kontrolle'),
   'r10-1':()=>frei('spitzenlage'),
   // Monats-Blasen der ersten zwei Jahre mit Themen, die erst später kommen: Anmelden ab dem Kabinett (im Januar), Edelfäulnis mit offenem Weg (im Oktober).
-  'z2-01':()=>S.monat===0&&stufeFrei('kab'), 'z2-07':()=>S.monat===9&&stufeFrei('ba')&&feldHaengt().some(id=>hangVon(id)==='sued')} /* seit 17.4.2 Edelfäule am Südhang ab Oktober */;
+  'z2-01':()=>S.monat===0&&stufeFrei('kab'), 'z2-07':()=>S.monat===10&&stufeFrei('ba')&&fuGes('e1-17')&&feldHaengt().some(id=>hangVon(id)==='sued')} /* seit 17.4.2 Edelfäule am Südhang ab Oktober, seit 17.8.4 im November nach e1-17 */;
 Object.assign(FU_WANN,FU_EIGEN);
 // Warnungen (Paket B): jede nur beim ersten Mal, danach reichen die Punkte. Gesperrte Manager lässt fuSprecher den alten Winzer vertreten.
 // w1: ein Fass, das ab Januar Kabinett wird, und du stehst im Rathaus. w2: Auktion läuft, und nach dem nächsten Gebot reicht das Geld nicht für die Reben.
@@ -1403,7 +1410,6 @@ const FU_STILL={
 const FU_KNIFF_ABSTAND=5, FU_KNIFF_AB=24;
 // Seit 10.3 (C29): k12 steht vorn, k02 nur im ersten Dezember mit Steuer, k11 nur mit der Ankündigung. k07 braucht eine laufende Aufgabe, sonst fehlt die Reserve im Fenster (C26).
 const FU_KNIFF={
-  'k12':()=>S.monat>=7&&S.monat<=10&&feldHaengt().length>0,
   'k02':()=>S.monat===11&&steuerSchau().steuer>0,
   'k03':()=>true,
   // Seit 14.6.7 (Prüfregel F4): k04 erst mit der Auslese, k08 erst mit offener Hintertür (Weingutsbesitzer).
@@ -1417,11 +1423,20 @@ const FU_KNIFF={
   'k11':()=>fuGenAnk()
 };
 // Fahrplan der ersten zwei Jahre (Paket A), nur diese Blasen fallen bei alten Spielständen nach der Zeit weg.
-const FU_PLAN=['e1-0a','e1-01','e1-02','e1-03','e1-04','e1-05','e1-06','e1-13','e1-14','e1-15','e1-16','e1-19','k01',...Object.keys(FU_MON)];
+const FU_PLAN=['e1-0a','e1-0b','e1-01','e1-02','e1-03','e1-04','e1-05','e1-06','e1-13','e1-14','e1-15','e1-16','e1-19','k01',...Object.keys(FU_MON)];
 // Schalter "nur Neuheiten und Warnungen": Einstieg, Erstes Mal und Kniffe bleiben aus.
 // Seit 10.3 (C33): Amtsantritt, Weltweinschau, Spielende und der Abschied des alten Winzers kommen auch in der mittleren Stellung.
 const FU_IMMER=['a1','p1','p2','g2-1'];
-const FU_HUERDE={'Kabinett':'kab','Spätlese':'spat','Auslese':'aus','Beerenauslese':'ba'};
+const FU_HUERDE={'Kabinett':'kab','Spätlese':'spat','Auslese':'aus','Beerenauslese':'ba','Eiswein':'eis'};
+// Seit 17.8.4 (Bauplan 17.8.4, Annahme 7, Maik 02.12.2026): das Gebiet als Bild in Worten für e1-0b, nie mit Zahlen. Warm alle Prädikatsweine leichter und Eiswein
+// deutlich schwieriger, kühl andersherum, mittel beides mittelgut mit dem Ausgleich des Gebiets. zahl ist der Ausgleich mit Zahl für den Zahlen-Satz.
+const FU_GEBIET={
+  rheingau:{bild:'Im warmen Rheingau gelingen dir Prädikatsweine bis hinauf zur Trockenbeerenauslese leichter, dafür ist Eiswein hier deutlich schwieriger.'},
+  pfalz:{bild:'In der warmen Pfalz gelingen dir Prädikatsweine bis hinauf zur Trockenbeerenauslese leichter, dafür ist Eiswein hier deutlich schwieriger.'},
+  franken:{bild:'Im kühlen Franken sind Prädikatsweine schwieriger, dafür gelingt Eiswein hier deutlich leichter.'},
+  wuerttemberg:{bild:'Im kühlen Württemberg sind Prädikatsweine schwieriger, dafür gelingt Eiswein hier deutlich leichter.'},
+  mosel:{bild:'An der Mosel liegt das Klima in der Mitte, Prädikatsweine und Eiswein gelingen hier beide mittelgut. Dafür zählt dein Ansehen hier etwas mehr.',zahl:' An der Mosel zählt alles Ansehen 10 % mehr.'},
+  rheinhessen:{bild:'In Rheinhessen liegt das Klima in der Mitte, Prädikatsweine und Eiswein gelingen hier beide mittelgut. Dafür tragen deine Reben hier etwas mehr.',zahl:' In Rheinhessen tragen die Reben 10 % mehr.'}};
 // Erledigt, sobald der Spieler getan hat, was in der Blase steht. Dann verschwindet auch der Kopf. Blasen ohne Eintrag gehen nur mit "Verstanden".
 const FU_ERL={
   'e1-0a':()=>TAB==='buero',   // seit 17.3.1 eigener Reiter
@@ -2210,13 +2225,17 @@ const LESE_ANZ={rest:'Üblich im {mon}:',hoechste:'höchste Stufe erreicht',geis
 // Regel 1 Graufäule: kein Tipp (das Fenster sagt es selbst). Regel 2 Frost-Woche mit Eiswein zur Wahl. Regel 3 Reife-Treffer ab gut (vier Sterne, Teil 1 Abschnitt 7)
 // und im Rest-Stapel eine Graufäule oder mindestens so viele Regen wie Sonne und Goldener Herbst zusammen. Regel 4 Geisterbalken reicht über die nächste Schwelle,
 // keine Graufäule im Rest-Stapel. Regel 5 Reife-Treffer unter offen (Teil 1 Abschnitt 5, "Lesefenster offen ab 60 %"). Regel 6 sonst.
-// gut und offen sind Stellschrauben (Annahme 6), die Sätze Platzhalter, Wortlaut 17.8, gesammelt in _fuehrer entwurf.md unter "Aus 17.5 für 17.8".
+// gut und offen sind Stellschrauben (Annahme 6). Wortlaut seit 17.8.4 (Bauplan 17.8.4, Annahme 5), der alte in _fuehrer entwurf.md unter "Aus 17.5 für 17.8".
+// Nach der vierten Woche heißt Warten "bis nächsten Monat" (lohntM, gutM), in der letzten Dezemberwoche gibt es kein Warten mehr (dez statt lohnt, sonne und gut).
 const TIPP={gut:80,offen:60,
-  satz:{frost:'<b>Nachtfrost!</b> Nur in dieser Woche wird daraus Eiswein. Lies jetzt, sonst holt vielleicht die Graufäule alles.',
-    riskant:'Du hast {ein} {wein}. Ab jetzt wird es riskant, lieber jetzt lesen?',ein:{Der:'einen tollen',Die:'eine tolle'},
-    lohnt:'Mit etwas Sonne wird daraus noch {next}. Eine Woche warten lohnt sich meistens.',
-    sonne:'Die Trauben brauchen noch etwas Sonne.',
-    gut:'Ein guter Zeitpunkt. Lesen oder noch eine Woche, beides geht.'}};
+  satz:{frost:'<b>Nachtfrost!</b> Nur in dieser Woche wird aus deinen Trauben Eiswein. Lies jetzt, danach kann die Graufäule alles holen.',
+    riskant:'Du hast {ein} {wein} am Stock. Ab jetzt wird es riskant, ich würde jetzt lesen.',ein:{Der:'einen tollen',Die:'eine tolle'},
+    lohnt:'Mit etwas Sonne wird daraus noch {next}. Eine Woche warten kann sich lohnen.',
+    lohntM:'Mit etwas Sonne wird daraus noch {next}. Bis nächsten Monat hängen lassen kann sich lohnen.',
+    sonne:'Die Trauben brauchen noch etwas Sonne, lass sie ruhig hängen.',
+    gut:'Ein guter Zeitpunkt. Lesen oder noch eine Woche warten, beides geht.',
+    gutM:'Ein guter Zeitpunkt. Lesen oder bis nächsten Monat hängen lassen, beides geht.',
+    dez:'Das war die letzte Woche des Jahres. Was jetzt noch hängt, verfault im Januar, also lies lieber.'}};
 // --- Lesetrupps und Gästehaus (seit 17.5.4, Bauplan 17.5.4, Konzept Teil 1 Abschnitt 8, Teil 3 Abschnitt 4 "Trupp-Check") ---
 // Jede Lese braucht einen Lesetrupp, ein Trupp liest einen Weinberg und ist bis zum Monatswechsel belegt (Annahme 1). LESETRUPPS je Monat (Teil 3: lesetrupps_max,
 // Standard 2), GAESTEHAUS_TRUPPS mit dem Gästehaus (Teil 3: mit Ausbau 3). Den dritten Trupp gibt es nur dauerhaft über das Gästehaus bei den Leuten, Tagelöhner gibt es

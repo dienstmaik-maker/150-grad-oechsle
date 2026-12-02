@@ -300,10 +300,12 @@ function leseTipp(id,Z=leseZeilen(id)){if(!Z||S.schwer==='schwer') return null;
   const T=TIPP.satz, vz=Z.zeilen[Z.vor], N=restStapel(), n=k=>N&&N[k]||0;
   if(Z.frost&&Z.zeilen.some(z=>z.stil==='eis')) return T.frost;
   if(vz.rt>=TIPP.gut&&N&&(n('faeule')>0||n('regen')>=n('sonne')+n('gold'))) return wbT(T.riskant,{ein:T.ein[STIL_ART[vz.stil]||'Der'],wein:stilName(vz.stil)});
+  // Seit 17.8.4: nach der vierten Woche "bis nächsten Monat" (lohntM, gutM), in der letzten Dezemberwoche nur noch dez (Bauplan 17.8.4, Annahme 5).
+  const w4=(S.woche||0)>=4; if(w4&&S.monat===11) return T.dez;
   const s=leseSchwelle(id,Z.oe), g=leseGeist(id);
-  if(g&&s.n!=null&&!n('faeule')&&g[1]>=Z.oe+s.n) return wbT(T.lohnt,{next:stilName(s.st)});
+  if(g&&s.n!=null&&!n('faeule')&&g[1]>=Z.oe+s.n) return wbT(w4?T.lohntM:T.lohnt,{next:stilName(s.st)});
   if(vz.rt<TIPP.offen) return T.sonne;
-  return T.gut}
+  return w4?T.gutM:T.gut}
 // Das Minispiel "Noch warten?" (seit 17.5.2, Annahmen 1, 4, 5 und 8): oben die Karten, darunter Weinname mit Sternen und Mengenbalken des Weinbergs,
 // dann "Noch eine Woche warten" leise und "Jetzt lesen" groß. Nach der vierten Woche heißt der leise Knopf "Bis nächsten Monat hängen lassen" (im Dezember
 // "Hängen lassen, im Januar verfault alles") und schließt das Fenster. Nach Graufäule nur Karte, Satz und "Schließen". In allen Spielstufen gleich bis 17.5.3.
@@ -2575,7 +2577,8 @@ Object.assign(FU_WANN,{
   // Seit 13.4.6: w9 warnt nach Maiks Regel, seit 17.4.2 im November und Dezember vor der Graufäule (mgrWarnung). h1 erklärte das alte Wagnis,
   // seit 17.4.2 aus, bis das Minispiel in 17.5 kommt (Text bleibt bis 17.8).
   'w9':()=>!!mgrWarnung(),
-  'h1':()=>false,
+  // Seit 17.8.4: h1 erklärt die Wochenkarten im August gleich nach e1-12 (Bauplan 17.8.4, Annahme 5).
+  'h1':()=>S.monat===7&&fuGes('e1-12'),
   // Seit 13.4.9: h2 und h3 beim ersten angekündigten Los mit kühler Höhenlage und mit steilem Südhang (die Spitzenlage zählt mit).
   'h2':()=>S.rang>=R_AUKTION&&!!S.auktion&&S.auktion.lage==='hoehe',
   'h3':()=>S.rang>=R_AUKTION&&!!S.auktion&&S.auktion.lage==='sued',
@@ -2620,6 +2623,7 @@ const FU_ZEIG={
   'e1-16':{tab:'stadt',sub:'handel',karte:()=>{const l=S.lots.filter(l=>l.status==='flasche'&&!l.regal&&wege(l).length).sort(BSORT_F.dringend)[0]; return l?'wg_'+l.sorte:''},sel:['[data-a="verkaufen"]']},
   'e1-17':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-18':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
+  'z2-00':{tab:'gut',sub:'berg',sel:['[data-a="schneiden"]','[data-a="bInfo"][data-id^="feld_"]']},   // seit 17.8.4 der Rebschnitt
   'z2-01':{tab:'stadt',sub:'amt',karte:'anmelden',sel:['[data-a="anmelden"]',fiSel('anmelden')]},
   'e1-19':{tab:'gut',sub:'aktuell',sel:['[data-a="weiterBis"]']},
   'k01':{tab:'gut',sub:'aktuell',sel:['[data-a="weiterBis"]']},
@@ -2627,7 +2631,7 @@ const FU_ZEIG={
   'z2-03':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},   // seit 16.5.5 Deine Weine im Lager
   'z2-04':{tab:'stadt',sub:'bank',sel:[fiSel('kredit')]},
   'z2-05':{tab:'stadt',sub:'laeden',sel:[fiSel('laeden'),'#subs [data-id="laeden"]']},
-  'z2-06':{tab:'buero',sub:'erfolge',sel:[fiSel('rangliste')]},   // seit 16.3.5 der Rang im Büro, das Rang-Fenster im Klemmbrett entfällt
+  'z2-06':{tab:'gut',sub:'aktuell',sel:['#wb_rang']},   // seit 17.8.4 der Rang-Knopf auf dem Klemmbrett, bis 17.8.3 die Rangliste im Büro   // seit 16.3.5 der Rang im Büro, das Rang-Fenster im Klemmbrett entfällt
   'z2-07':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'z2-08':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},
   // Paket B: Rang-Neuheiten. Beim Befördern leuchtet der Knopf des Managers im Arbeitsamt.
@@ -2701,7 +2705,7 @@ const FU_ZEIG={
   'k09':{tab:'buero',sub:'erfolge',sel:[fiSel('rangliste')]},
   'k10':{tab:'buero',sub:'erfolge',sel:[fiSel('urkunden')]},
   'k11':{tab:'buero',sub:'familie',sel:[fiSel('chronik')]},
-  'k12':{sel:['#top .wtr']}
+  'k12':{tab:'gut',sub:'aktuell',sel:['[data-a="vhAuf"]']}   // seit 17.8.4 der Siebenschläfer auf dem Klemmbrett (bis 17.8.3 das Wetter oben)
 };
 // Je zwei Sätze ein Absatz, damit lange Tipps am Handy lesbar bleiben.
 function fuAbsaetze(t){
@@ -2816,7 +2820,7 @@ function fuFenster(){
   // Seit 16.7.4 (Bauplan 16.7, Entscheidung 6): Karte in den Einstellungen unter Ton, zu die Stellung des Schalters.
   return bKarte('fuehrer','Spielführer',W.map(([k,x])=>`<button class="wahl schalter ${st===k?'an':''}" data-a="fuStell" data-id="${k}">${st===k?'✅':'⬜'} ${x}</button>`).join(''),{
     kopf:kHin(f.an?'gruen':'grau',W.find(w=>w[0]===st)[1]),sym:'💬',links:'Warnungen und Kniffe noch einmal',kn:pk('fuVorn','Tipps von vorn','',{sec:1,aus:!f.an}),buch:'fuehrer',
-    i:'Der alte Winzer und, sobald sie da sind, deine zwei Manager und deine Leute draußen und im Keller melden sich in einer Sprechblase: wenn etwas zum ersten Mal ansteht, nach jedem Aufstieg, bei typischen Fehlern und ab dem dritten Jahr ab und zu mit einem Kniff. Der alte Winzer verabschiedet sich nach der ersten Übergabe an dein Kind, danach sprechen nur noch die Manager. Das Gesicht dessen, der zuletzt gesprochen hat, sitzt oben in der Mitte der Leiste, mit 💬, solange ein neuer Tipp ungelesen ist. Ein Tipp darauf öffnet die Blase jederzeit, noch ein Tipp, ein Tipp daneben oder „Zeig mir, wo“ klappt sie zu. Unten in der Blase blätterst du mit ‹ und › durch alle Tipps, die schon dran waren, ab zwei Sprechern zeigen die Gesichter oben in der Blase nur die Tipps von einem. „Alle Tipps“ ist für Neulinge, „Nur Neuheiten und Warnungen“ für alle, die das Spiel kennen. Mit allen Tipps gibt es ⏩ „Weiter bis etwas ansteht“ erst ab dem zweiten Jahr. „Tipps von vorn“ holt Warnungen und Kniffe zurück, in den ersten zwei Jahren auch den Rest des Fahrplans, und leert den Verlauf. Bei „Aus“ verschwindet auch das Gesicht oben.'});
+    i:'Der alte Winzer und, sobald sie da sind, deine zwei Manager und deine Leute draußen und im Keller melden sich in einer Sprechblase: wenn etwas zum ersten Mal ansteht, nach jedem Aufstieg, bei typischen Fehlern und ab dem dritten Jahr ab und zu mit einem Kniff. Der alte Winzer verabschiedet sich nach der ersten Übergabe an dein Kind, danach sprechen nur noch die Manager. Das Gesicht dessen, der zuletzt gesprochen hat, sitzt oben in der Mitte der Leiste, mit 💬, solange ein neuer Tipp ungelesen ist. Ein Tipp darauf öffnet die Blase jederzeit, noch ein Tipp, ein Tipp daneben oder „Zeig mir, wo“ klappt sie zu. Unten in der Blase blätterst du mit ‹ und › durch alle Tipps, die schon dran waren, ab zwei Sprechern zeigen die Gesichter oben in der Blase nur die Tipps von einem. „Alle Tipps“ ist für Neulinge, „Nur Neuheiten und Warnungen“ für alle, die das Spiel kennen. Je Spielstufe erzählen die Tipps anders: in den Lehrjahren ohne Zahlen, in den Gesellenjahren mit Zahlen, in der Meisterprüfung nur Einstieg, Neuheiten und Geschichte, knapp mit Zahlen. Mit allen Tipps gibt es » „Weiter, bis was passiert“ in einer neuen Partie erst ab April, wenn die Reben stehen. „Tipps von vorn“ holt Warnungen und Kniffe zurück, in den ersten zwei Jahren auch den Rest des Fahrplans, und leert den Verlauf. Bei „Aus“ verschwindet auch das Gesicht oben.'});
 }
 function fuLeuchte(z){
   const el=(typeof z.sel==='function'?z.sel():z.sel||[]).filter(Boolean).map(s=>document.querySelector(s)).find(Boolean); if(!el) return;

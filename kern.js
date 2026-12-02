@@ -2257,8 +2257,9 @@ function neuesSpiel(){
   TOP=[]; FUSS=[];
   schlag(100,'Willkommen auf deinem Weingut',`${S.ich?`${S.ich} übernimmt ${S.name} ${WO[S.region]}: 3 Hektar kahler Weinberg, leere Fässer und ${eur(S.geld)}.`:`${S.name} ${WO[S.region]} startet mit 3 Hektar kahlem Weinberg, leeren Fässern und ${eur(S.geld)}.`} Bis März ist Pflanzzeit, im Weinberg pflanzt du deinen ${SORTEN[sortenFolge()[0]].name}. Die zweite und dritte Rebsorte bringt der Aufstieg. Neue Reben starten als Jungrebe und tragen erst wenig.`,'weingut-01-sommer',{du:1});
   // Seit 10.3 (Frage 11): Mit Spielführer fallen die zwei Artikel weg, die der alte Winzer im ersten Monat selbst sagt.
-  if(!(S.fu&&S.fu.an)) schlag(50,'So kommst du herum','Unten wählst du Weingut, Kellerei oder Stadt, die Leiste darüber bringt dich zu den Orten. Wischen übers Bild geht auch. Ein Punkt am Reiter zeigt Neues oder Dringendes, ein Tipp aufs Geld öffnet deinen Stand mit Kasse und Rängen. Das kleine i oben rechts in jedem Fenster erklärt, was du dort tust. Spielstände, Ton und das Buch liegen im Büro.');
-  if(!(S.fu&&S.fu.an)) schlag(40,'Leute für Weinberg und Keller',`${helferRegel()}. ${lagerRegel()}. Leute findest du beim Arbeitsamt in der Stadt, der Lohn dort schwankt jeden Monat, wer eingestellt ist, behält seinen. Fehlen dir Leute, geht es nicht in den nächsten Monat.`,'arbeit');
+  // Seit 17.8.4 (Bauplan 17.8.4, Annahme 4): Wortlaut nach Leiste B, nur ohne Spielführer.
+  if(!(S.fu&&S.fu.an)) schlag(50,'So kommst du herum','Unten wählst du Betrieb, Stadt oder Büro, daneben liegt das Klemmbrett mit deinen Aufgaben, deinem Rang und dem Knopf für den nächsten Monat. Im Betrieb findest du Weinberg und Kellerei, später auch Leute und Maschinen, in der Stadt Rathaus, Großhandel, Weinhandel, Bank und Arbeitsamt. Ein Punkt am Reiter zeigt Neues oder Dringendes. Das kleine i oben rechts an jeder Karte erklärt, was du dort tust. Spielstände, Ton und das Buch liegen im Büro.');
+  if(!(S.fu&&S.fu.an)) schlag(40,'Leute für Weinberg und Keller',`${helferRegel()}. ${lagerRegel()}. Leute findest du im Arbeitsamt in der Stadt, der Lohn dort schwankt jeden Monat, wer eingestellt ist, behält seinen. Den ersten Kellerhelfer bringt dir dein erster angemeldeter Wein. Fehlen dir Leute, geht es nicht in den nächsten Monat.`,'arbeit');
   schlag(30,'Die Konkurrenz schläft nicht','Deine Gegner: '+S.gegner.map(g=>`${g.name}, ${GEGNER_TYP[g.typ].art}, ${WO[g.region]}`).join('; ')+`. Alle wollen auf den großen Stuhl im Weinbauverband, und es passt immer nur einer darauf. Alle ${GEN_JAHRE} Jahre übernimmt bei allen die nächste Generation.`);
   dorf('n0');
   S.bericht=zeitung([],[],[]);
@@ -3439,7 +3440,7 @@ function fuAlt(){
   if(m>=24){FU_PLAN.forEach(weg); return f}
   for(const id in FU_MON) if(fuMon(id)<m) weg(id);
   weg('e1-19');
-  if(m>0) ['e1-0a','e1-01','e1-02','e1-03','e1-04'].forEach(weg);
+  if(m>0) ['e1-0a','e1-0b','e1-01','e1-02','e1-03','e1-04'].forEach(weg);
   if(m>1){weg('e1-05'); weg('e1-06')}
   if(m>=12||L.some(l=>l.status!=='trauben')) weg('e1-13');
   if(m>=12||L.some(l=>l.stufe)) weg('e1-14');
@@ -3556,7 +3557,7 @@ const fuStandSp=()=>fuNach()?['handel','keller','weingut'].find(fuDa)||'gut':'wi
 const fuPz=s=>Math.round(s.reife*100)+'\u00a0%';
 function fuFrostJahre(){const f=WINTER_FROST; return f>=.4?'fast jedes zweite Jahr':f>=.2?'etwa jedes vierte Jahr':'nur etwa jedes zehnte Jahr'}
 function fuText(t,chef){
-  return t.replace(/\{(Mein Lieber|mein Lieber|Nachbar|Sorte|Reife|Zuwachs|Haltbar|Sortenzuwachs|Frostjahre|Sektstar|Dritte Sorte|Langsorte|Startgeld|Hürde ([^}]+))\}/g,(x,a,h)=>{
+  return t.replace(/\{(Mein Lieber|mein Lieber|Nachbar|Sorte|Reife|Zuwachs|Haltbar|Sortenzuwachs|Frostjahre|Sektstar|Dritte Sorte|Langsorte|Startgeld|Gebietsbild|Gebietszahl|Hürde ([^}]+))\}/g,(x,a,h)=>{
     if(h) return R().min[FU_HUERDE[h]]+'°';
     const L=sortenFolge().map(id=>SORTEN[id]), s=L[0];
     if(a==='Sorte') return s.name;
@@ -3571,6 +3572,9 @@ function fuText(t,chef){
     if(a==='Langsorte') return (L.find(x=>x.minL>=18)||s).name;
     // Seit 12.6.1: das echte Startgeld der Schwierigkeit (Einfach 80.000 €, sonst 60.000 €).
     if(a==='Startgeld') return eur(startGeld(S.schwer,S.region));
+    // Seit 17.8.4: das Gebiet als Bild in Worten (FU_GEBIET), der Ausgleich mit Zahl nur im Zahlen-Satz.
+    if(a==='Gebietsbild') return (FU_GEBIET[S.region]||{}).bild||'';
+    if(a==='Gebietszahl') return (FU_GEBIET[S.region]||{}).zahl||'';
     if(chef) return 'Chef';
     return a==='Nachbar'?anr('Nachbar','Nachbarin'):a==='Mein Lieber'?anr('Mein Lieber','Meine Liebe'):anr('mein Lieber','meine Liebe');
   });
