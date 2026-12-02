@@ -999,7 +999,8 @@ function rahmen(){return RAENGE[S.rang].rahmen}
 // Seit 17.6.4 (Maiks Entscheidung 5, Annahme 13): An der Mosel ist jede Gutschrift ANSEHEN17.mosel mehr wert, egal woher, Abzüge nicht. ruhmWert rechnet
 // die Gutschrift ohne sie zu buchen (für Anzeigen wie im Anmelde-Fenster).
 const ansRegF=()=>S.region==='mosel'?1+ANSEHEN17.mosel:1;
-function ruhmWert(n,q,end){return n>0?Math.max(1,Math.round(n*DIFF[S.schwer].ans*(end?1:(ANS_F[q]||1))*ansRegF())):n}
+// Seit 17.7.8 ohne den Faktor der Spielstufe (DIFF.ans), das Tempo stellen die Schwellen je Stufe (ANS_STUFE).
+function ruhmWert(n,q,end){return n>0?Math.max(1,Math.round(n*(end?1:(ANS_F[q]||1))*ansRegF())):n}
 function ruhm(n,still,q,end){n=ruhmWert(n,q,end);S.ansehen=Math.max(0,S.ansehen+n);if(S.amt&&n&&!still)stimmung(n>0?n*STIMM_PLUS:n*STIMM_MINUS);return n}
 function reifeFaktor(l){const L=lager(l);return l.status==='flasche'||l.status==='schatz'?   /* seit 17.6.5.3 auch in der Schatzkammer */Math.min(4,1+Math.max(0,l.flMonate-L.min)/12*L.rate):1}
 // Seit 14.5.4: dieselbe Formel wie preis (weinWert), mit Flaschenreife und dem Abschlag im Fass, ohne Markt, Lage und Gebiet.

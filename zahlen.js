@@ -363,7 +363,13 @@ RAENGE.forEach((r,i)=>{for(const k of ['ans','verm']){r[k+'W']=r[k+'W']??r[k]/hu
 // Seit 17.7.8 (Maik 02.12.2026, Antwort A, Bauplan 17.7.8 Annahmen 1 und 2): Jede Spielstufe hat eigene Ansehens-Schwellen der Ränge (Index wie RAENGE),
 // statt eines Faktors auf jedes Ansehen. Sie gelten nur für dich (ansHuerde in kern.js). Die Nachbarn steigen weiter nach RAENGE[i].ans auf (Grundschwelle),
 // weil ihr Ansehen nie über den Faktor lief. Fläche und Vermögen bleiben für alle Stufen gleich (RAENGE).
-const ANS_STUFE={einfach:RAENGE.map(r=>r.ans),mittel:RAENGE.map(r=>r.ans),schwer:RAENGE.map(r=>r.ans)};
+// Werte: Grundschwelle geteilt durch den alten Faktor (Lehrjahre 1,25, Gesellenjahre 1,2, Meisterprüfung 1,12, Stand 17.7.5), unter 1.000 auf volle 10,
+// darüber auf volle 50 gerundet. Jeder Wein bringt seitdem in jeder Stufe genau die Punkte aus ANSEHEN17. Stellschraube fürs Tempo je Stufe.
+const ANS_STUFE={
+  einfach:[0,0,0,0,480,800,1200,3200,4800,6800],
+  mittel: [0,0,0,0,500,830,1250,3350,5000,7100],
+  schwer: [0,0,0,0,540,890,1350,3550,5350,7600]
+};
 // Ab welcher Stufe (Index in RAENGE) etwas geht. RANG_ALT rechnet die sechs Ränge alter Spielstände um.
 // Seit 13.3.4 kommen die Ränge aus FREI, dort stehen auch Makler, Weinbotschafter und Kontrollen.
 const R_MAX=RAENGE.length-1, R_AUKTION=FREI.auktion.r, R_MAKLER=FREI.makler.r, R_LAND=FREI.land.r, R_BUND=FREI.bund.r, R_LADEN=FREI.laden.r, R_BOTSCHAFT=FREI.botschafter.r,
@@ -493,11 +499,13 @@ const WELT_GUETER=['Château Belmont, Frankreich','Tenuta Montefiore, Italien','
 // Lehrjahre 1,25 auf 0,97 (J74 auf J95, Soll J95), Gesellenjahre 1 auf 0,9 (J100 auf J108,5, Soll J107), Meisterprüfung 1 auf 0,84 (J103 auf 5 von 12 bis J120, Soll um J120 bis J125).
 // Seit 17.7.4 (Korrektur-Runde 1, Kurzlauf Runde 0: Präsident Lehrjahre J111,5 bis J115 statt J90, Gesellen und Meister keiner): Lehrjahre 0,97 auf 1,02, Gesellenjahre 0,9 auf 0,95, Meisterprüfung 0,84 auf 0,89.
 // Seit 17.7.5 (Korrektur-Runde 2, Kurzlauf Runde 1: Präsident Lehrjahre J109,5 und J111,5 statt J90 und J95, Gesellen J119 nur 1 von 12, Meister keiner; geeichte Schritte statt höchstens 0,05, Weichenstellung A der Lenk-Sitzung): Lehrjahre 1,02 auf 1,25, Gesellenjahre 0,95 auf 1,2, Meisterprüfung 0,89 auf 1,12.
+// Seit 17.7.8 (Maik 02.12.2026, Antwort A: "das versteht kein Spieler") ist ans gestrichen: Das Tempo stellen die Ansehens-Schwellen je Stufe (ANS_STUFE bei RAENGE).
+// Bis 17.7.8 stand hier ans 1,25 (Lehrjahre), 1,2 (Gesellenjahre) und 1,12 (Meisterprüfung), ein Faktor auf jede Ansehens-Gutschrift des Spielers.
 // Das Bestehen der Meisterprüfung (Präsident bis J120) hat keinen eigenen Regler, es folgt dem ans der Meisterprüfung: 0,85 acht von 12, 0,84 fünf, 0,83 drei, 0,8 einer.
 const DIFF={
-  einfach:{name:'Lehrjahre',kurz:'Einfach',text:'Sonne satt und Zeit zum Lernen. Du startest mit einem dicken Polster, und die Nachbarn lassen es gemütlich angehen. Genau richtig für die erste Partie.',ans:1.25,ki:.45,feld:-4,biet:1,geld:80000,marktMin:1},   // marktMin seit 15.6.7 (Kurzlauf schwach: 0,6 zwölf, 0,8 eine, 1 keine Pleite vor J40)
-  mittel:{name:'Gesellenjahre',kurz:'Mittel',text:'So ist das Winzerleben gedacht. Die Nachbarn sind fleißig, aber mit guter Arbeit bist du vor ihnen an der Spitze.',ans:1.2,ki:.6,feld:0,biet:1,land:[.03,.85,1.15]},
-  schwer:{name:'Meisterprüfung',kurz:'Schwer',text:'Trau dich! Die Nachbarn sind schnell, die Konkurrenz ist stark, und der Herbst verzeiht wenig. Wer hier Präsident wird, hat es sich verdient.',ans:1.12,ki:.81,feld:3,biet:1,markt:[.09,.75,1.25],land:[.09,.75,1.25],klug:1,marktSatz:1,marke:5,fav:5,form:1}
+  einfach:{name:'Lehrjahre',kurz:'Einfach',text:'Sonne satt und Zeit zum Lernen. Du startest mit einem dicken Polster, und die Nachbarn lassen es gemütlich angehen. Genau richtig für die erste Partie.',ki:.45,feld:-4,biet:1,geld:80000,marktMin:1},   // marktMin seit 15.6.7 (Kurzlauf schwach: 0,6 zwölf, 0,8 eine, 1 keine Pleite vor J40)
+  mittel:{name:'Gesellenjahre',kurz:'Mittel',text:'So ist das Winzerleben gedacht. Die Nachbarn sind fleißig, aber mit guter Arbeit bist du vor ihnen an der Spitze.',ki:.6,feld:0,biet:1,land:[.03,.85,1.15]},
+  schwer:{name:'Meisterprüfung',kurz:'Schwer',text:'Trau dich! Die Nachbarn sind schnell, die Konkurrenz ist stark, und der Herbst verzeiht wenig. Wer hier Präsident wird, hat es sich verdient.',ki:.81,feld:3,biet:1,markt:[.09,.75,1.25],land:[.09,.75,1.25],klug:1,marktSatz:1,marke:5,fav:5,form:1}
 };
 // Seit 13.7.7 (Entscheidung 11, Maik 22.11.2026): Die Meisterprüfung (MEISTER_STUFE) ist gesperrt, bis auf diesem Gerät einmal in den Gesellenjahren (MEISTER_VON)
 // ein Weingut übergeben wurde. Die Freischaltung liegt beim Gerät unter eigenem Schlüssel wie das Album, nicht im Spielstand, und reist mit der Sicherung.
@@ -2255,12 +2263,12 @@ const PREIS17={
 // wein: Grundwert je Weinstil für Rebstock, Premier Cru, Grand Cru (Teil 2 "Ansehenspunkte pro Jahrgang & Weinberg"), die Jungrebe zählt wie der Rebstock,
 // es zählt die Pflegestufe am Wein (l.pfl). Der Federweiße fehlt in Teil 2 und bekommt 0 wie der Tafelwein, qba (nur alte Stände) rechnet wie Kabinett.
 // Ersetzt: STUFEN.ans (Federweißer 3, Tafelwein 3, Qualitätswein 5, Kabinett 6, Spätlese 8, Auslese 14, Beerenauslese 22, Trockenbeerenauslese 34, Eiswein 28),
-// ANS_JE_QP (10), SEKT_ANS (8, einmal im Jahr) und JH_ANS (100). Alle Werte gehen wie jedes Ansehen durch ruhm (mal DIFF.ans, Annahme 6).
+// ANS_JE_QP (10), SEKT_ANS (8, einmal im Jahr) und JH_ANS (100). Alle Werte gehen wie jedes Ansehen durch ruhm (bis 17.7.8 mal DIFF.ans, Annahme 6, seitdem ohne Faktor der Spielstufe).
 // reifeAb/reife: Reife-Treffer ab 90 bringt +2, barrique +3 (Barrique-Ausbau, gebaut in 17.6.5), jh: das Jahrhundertwein-Siegel verdoppelt (Teil 2).
 // alteReben: +2 je Grand-Cru-Weinberg auf Terroir zum Jahreswechsel (Annahme 4). bund: Gold, Silber, Bronze beim Bundeswettbewerb (Annahme 5, bis 17.6.4.3: 50, 32, 20).
 // verfaelscht: Abzug, wenn die Weinkontrolle Gepanschtes findet (Annahme 7, bis 17.6.4.3: STRAFE_ANS_AKT 0 im 2. und 150 im 3. Akt plus STRAFE_ANS_WEITER 10 je weiterem Wein).
 // faul: Abzug je Weinberg, dessen Trauben nach Dezember verfaulen (Annahme 8). mosel: +10 % auf jede Gutschrift an der Mosel (Maiks Entscheidung 5, Annahme 13).
-// Stellschraube für das Tempo ist DIFF.ans (17.7), die Werte hier sind Konzept-Zahlen.
+// Stellschraube für das Tempo sind seit 17.7.8 die Ansehens-Schwellen je Stufe (ANS_STUFE, bis 17.7.8 DIFF.ans), die Werte hier sind Konzept-Zahlen.
 const ANSEHEN17={
   wein:{feder:[0,0,0],tafel:[0,0,0],qba:[0,1,2],kab:[0,1,2],sekt:[1,2,4],spat:[1,3,5],aus:[3,6,10],ba:[6,10,16],tba:[12,18,28],eis:[12,18,28]},
   reifeAb:90, reife:2, barrique:3, jh:2,

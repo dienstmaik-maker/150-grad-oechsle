@@ -3316,7 +3316,7 @@ const AKT={
     const art=festArt(), F=FESTE[art];
     if(!art||S.festJahr===S.jahr||S.monat<5||S.monat>7) return;
     if(S.geld<F.preis) return meldung('Zu wenig Geld',`Das ${F.name} kostet ${eur(F.preis)}.`,'hoffest');
-    const wa=wetterAnz(), a=Math.round(festAns(F)*(wa&&HOFFEST_WETTER[wa]||1)*DIFF[S.schwer].ans);   // seit 17.5.2 mit dem gezeigten Wetter (Annahme 13), im August sonst Kartenwetter
+    const wa=wetterAnz(), a=Math.round(festAns(F)*(wa&&HOFFEST_WETTER[wa]||1));   // seit 17.5.2 mit dem gezeigten Wetter (Annahme 13), im August sonst Kartenwetter, seit 17.7.8 ohne DIFF.ans
     frageSheet(`${sbild('hoffest')}<h3>🎉 ${F.name} feiern?</h3><p>${F.kurz}. Das kostet ${eur(F.preis)}.</p><p class="mut">Gefeiert wird Ende ${MON[S.monat]}, das Wetter: ${wa?WETTER[wa].join(' '):LESE_SPIEL.wetterVor}. Damit bringt das Fest rund ${a} Ansehen.</p><div class="btns"><button class="sec" data-a="close">Lieber nicht</button><button class="vb" data-a="hoffestJa">Feiern</button></div>`);
   },
   hoffestJa(){
