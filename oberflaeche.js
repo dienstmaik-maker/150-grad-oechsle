@@ -1667,7 +1667,7 @@ function wbKarte(id,titel,klein,kopf,auf,o={}){
 // Bild der Karte (seit 17.3.2.3): zuerst FENSTER_BILD (zahlen.js) je Kennung, dann o.bild (Name ohne Endung, dazu o.bildArt), sonst das Bild der Sorte im Weinberg.
 // o.ohneBild gibt es seitdem nicht mehr, jedes Bedienfenster hat ein Bild (Maik 26.11.2026).
 function wbKBild(id,o){const t=FENSTER_BILD[id];
-  if(t) return 'bilder/'+(t==='*hof'?wgBild(wgStufe(),JZ[S.monat])+'.jpg':t);
+  if(t) return 'bilder/'+(t==='*hof'?wgBild(wgStufe(),JZ[S.monat])+'.jpg':t==='*keller'?KELLER_BILD[Math.min(S.keller||0,KELLER_BILD.length-1)]:t);   // '*keller' seit 17.8.2.3
   return o.bild?`bilder/${o.bild}.${o.bildArt||'jpg'}`:SORTEN[id]?wbBildPfad(id):''}
 // Seit 17.3.2.2 (Bauplan 17.3.2, Annahme 5): Sichtbarkeit eines Fensters je Spielstufe nach SICHT (zahlen.js). frei ist die Bedingung, die der Ort schon prüft.
 // Liefert 'da', 'aus' oder 'grau'. Grau steht nur der nächste Schritt (Grundaufbau "Umfang und Fortschritt"), alles Spätere bleibt aus.
@@ -2043,7 +2043,7 @@ const L_I={
   flaschen:()=>{const KM=MGR_BEREICHE.weingut.name, mf=aufgabeAktiv('flaschen'), la=aufgabeAktiv('lager'); return `Leere Flaschen brauchst du zum Abfüllen, ein Liter je Flasche. Kauf sie am besten vor dem Abfüllen. ${ALLEIN_FL?`${num(ALLEIN_FL)} leere Flaschen betreust du selbst, jeder Kellermensch ${num(FLASCHEN_JE_LAGERARB)} dazu`:`Ein Kellermensch betreut ${num(FLASCHEN_JE_LAGERARB)} leere Flaschen`}, mit der Abfüllanlage im Einsatz ${num(ABF_FLASCHEN)}. Der Preis schwankt jeden Monat.${mf?` Dein ${KM} kauft beim Abfüllen nur so viele, wie gerade fehlen.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
   ausbau:()=>'Jede Stufe lässt Prädikatsweine und Eiswein einen Monat früher verkaufsreif werden, und jeder Wein gewinnt beim Reifen in der Flasche schneller an Wert. Dazu bringt jede Stufe etwas Eigenes: '+KELLER17_TEXT.stufe.map((t,i)=>`${KELLER_NAMEN[i]}: ${t}`).join('. ')+'.'+kellerRangText()};   // seit 17.6.5.5 mit der Wirkung je Stufe, Platzhalter
 // Kellerausbau: vor der ersten Freigabe ausgeblendet wie bisher (das Fenster war zu und damit unsichtbar), sonst Stand, Schloss oder Ausbauen.
-// Seit 17.3.5.3 eine Karte der Kellerei (k_ausbau, bis dahin l_ausbau im Lager), Bild nach FENSTER_BILD (Notlösung bis Timos kellerkarte-ausbau), Befehl kellerAus wie bisher.
+// Seit 17.3.5.3 eine Karte der Kellerei (k_ausbau, bis dahin l_ausbau im Lager), Bild nach FENSTER_BILD (seit 17.8.2.3 wächst es mit S.keller, KELLER_BILD), Befehl kellerAus wie bisher.
 function kAusbau(){
   const T=WB_TEXT.lager, K=S.keller||0, pr=KELLER_PREISE[K], N=KELLER_PREISE.length;
   if(pr!=null&&!K&&!kellerFrei(0)) return '';
@@ -2059,7 +2059,7 @@ function kAusbau(){
 }
 // Schatzkammer (seit 17.6.5.5, Bauplan 17.6.5 Annahme 10, Entwurf konzept17.html Variante A, Fenster-Plan Nr. 7): Sichtbar nach SICHT.schatz, vor Kellerausbau Stufe 2 grau
 // mit Schloss ("Ab Rang Gutsherr", ist der Rang schon da "Mit Kellerausbau Stufe 2"). Aufgeklappt oben je freiem Jahrgang der beste Wein, der hinein darf (höchstens drei,
-// "Einlagern" öffnet das Mengen-Fenster), darunter jeder gelagerte Wein mit Balken bis SCHATZ_JAHRE und "Holen", unten die Regel. Bild panorama-keller-teil-4 (Regel 13).
+// "Einlagern" öffnet das Mengen-Fenster), darunter jeder gelagerte Wein mit Balken bis SCHATZ_JAHRE und "Holen", unten die Regel. Bild seit 17.8.2.3 Timos schatzkammer, bis dahin panorama-keller-teil-4 (Regel 13).
 function kSchatz(){const T=KELLER17_TEXT.schatz, KS=KELLER17, fr=schatzFrei(), sv=sicht('schatz',fr); if(sv==='aus') return '';
   const grau=t=>`<div class="hinw grau wbgrau"><i></i><img src="bilder/sym-schloss.webp" alt="Gesperrt"><em>${t}</em></div>`;
   if(sv!=='da'||!fr) return wbKarte('k_schatz',T.titel,T.kleinZu,grau(S.rang>=KELLER_RANG[1]?T.zuAusbau:T.zu),'',{gesperrt:1,iId:'k_schatz',iName:T.titel});
@@ -3358,12 +3358,12 @@ const AKT={
   },
   // Seit 17.6.5.3 (Maiks Entscheidung 4, Annahme 4): Einlagern mit gewählter Menge Flaschen (mengeSheet wie das Regal), vorgewählt die Hälfte, der Rest bleibt im Kellerbuch.
   schatzEin(d){const l=lot(d.id); if(!schatzDarf(l)) return; const T=KELLER17_TEXT.schatz, K=KELLER17;
-    mengeSheet({titel:wbT(T.mengeTitel,{name:lotName(l)}),bild:'panorama-keller-teil-4',text:wbT(T.mengeText,{jahre:K.SCHATZ_JAHRE,je:Math.round(K.SCHATZ_JE_JAHR*100),jg:l.jahrgang}),
+    mengeSheet({titel:wbT(T.mengeTitel,{name:lotName(l)}),bild:'schatzkammer',text:wbT(T.mengeText,{jahre:K.SCHATZ_JAHRE,je:Math.round(K.SCHATZ_JE_JAHR*100),jg:l.jahrgang}),
       min:1,max:l.liter,rangeStep:1,step:l.liter>2000?100:l.liter>200?10:1,start:Math.max(1,Math.round(l.liter/2)),okText:T.mengeOk,
       info:n=>wbT(T.mengeInfo,{n:num(n),rest:num(l.liter-n)}),
       ok:n=>{fx('korken'); schatzEin(l,n)}})},
   schatzHolen(d){const l=lot(d.id); if(!inSchatzkammer(l)) return; schatzHolen(l); fx('korken'); save(); render();
-    meldung(KELLER17_TEXT.schatz.titel,wbT(KELLER17_TEXT.schatz.geholt,{name:lotName(l),n:num(l.liter),p:Math.round((schatzPreisF(l)-1)*100)}),'panorama-keller-teil-4')},
+    meldung(KELLER17_TEXT.schatz.titel,wbT(KELLER17_TEXT.schatz.geholt,{name:lotName(l),n:num(l.liter),p:Math.round((schatzPreisF(l)-1)*100)}),'schatzkammer')},
   regalRaus(d){const l=lot(d.id); if(!l) return; l.regal=false; weinZusammen(l); closeSheet(); save(); render()},
   // Seit 14.7.4 je Weinberg (d.id).
   duengen(d){

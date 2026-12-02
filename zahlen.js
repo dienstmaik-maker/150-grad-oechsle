@@ -1930,12 +1930,16 @@ const SICHT={
 // Seit 17.3.2.3 (Bauplan 17.3.2, Annahme 3, Maik 26.11.2026 "Alle Bedienfenster bekommen ein Bild", 01.12.2026 "Bilder zuerst aus dem Vorhandenen"):
 // Bild je Kennung der Karte aus der Spalte "Bild" im Fenster-Plan 17, die eine Stelle für alle Bilder der Bedienfenster. Wenn Timo liefert, tauscht 17.8 nur den Dateinamen.
 // '*hof' ist das Hof-Bild der eigenen Stufe in der Jahreszeit. Was hier fehlt, bringt sein Bild selbst mit (Weinberge je Lage, Maschinen und Weine je Art, Leute je Stufe).
+// '*keller' (seit 17.8.2.3, Maik 02.12.2026 "Der Keller wächst mit", Bauplan 17.8.2 Annahme 3): derselbe Raum je Stufe im Kellerausbau, KELLER_BILD[S.keller].
+// Ohne Ausbau Holzfässer und Baustelle, nach dem Edelstahltank mit Stahltank, die Schatzkammer (Stufe 2) ist ein eigener Raum und ändert den Keller nicht,
+// nach dem Barrique-Keller Timos Bild mit allem. So ist das Bild mit allem nie vor dem ersten Ausbau zu sehen.
+const KELLER_BILD=['kellerkarte-ausbau-baustelle.jpg','kellerkarte-ausbau-stahltank.jpg','kellerkarte-ausbau-stahltank.jpg','kellerkarte-ausbau.jpg'];
 const FENSTER_BILD={
   // Kellerei
   ein_keller:'panorama-keller-teil-1.jpg', k_keltern:'kellerkarte-keltern.webp', k_faesser:'kellerkarte-fass.webp', k_abfuellen:'maschkarte-abfuell.webp',
   k_flaschen:'lagerkarte-flaschen.webp', k_sekt:'kellerkarte-sekt.webp', k_zuckern:'kellerkarte-zuckern.webp', k_pruefer:'kontrolle.jpg', wl_alle:'kellerbuch.jpg',   // seit 17.3.5.1 ohne Lager (l_fassraum, l_flaschen, ein_lager, k_vorrat)
-  k_schatz:'panorama-keller-teil-4.jpg',   // seit 17.6.5.5 Schatzkammer (Regel 13 der Meilenstein-Notiz 17.6)
-  k_ausbau:'lagerkarte-ausbau.webp',   // seit 17.3.5.3 k_ausbau (bis dahin l_ausbau), Notlösung, bestellt bei Timo: kellerkarte-ausbau, Mail 1
+  k_schatz:'schatzkammer.jpg',   // seit 17.6.5.5 Schatzkammer (Regel 13 der Meilenstein-Notiz 17.6), seit 17.8.2.3 Timos eigenes Bild statt panorama-keller-teil-4
+  k_ausbau:'*keller',   // seit 17.3.5.3 k_ausbau (bis dahin l_ausbau), seit 17.8.2.3 der Keller wächst mit (KELLER_BILD), bis dahin die Notlösung aus dem alten Lager
   // Leute und Maschinen
   leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
   kopf_handel:'manager-handel.jpg', kopf_weingut:'manager-weingut.jpg', leute_helfer:'leute-erntehelferin.jpg', leute_lagerarb:'manager-keller.jpg',   // seit 17.3.4.1

@@ -184,7 +184,10 @@ const DATEIEN = [
   'bilder/weinkarte-spitze.webp',
   'bilder/lagerkarte-fassraum.webp',
   'bilder/lagerkarte-flaschen.webp',
-  'bilder/lagerkarte-ausbau.webp',
+  'bilder/kellerkarte-ausbau-baustelle.jpg',   // seit 17.8.2.3 der Keller wächst mit (KELLER_BILD), statt der Notlösung aus dem alten Lager
+  'bilder/kellerkarte-ausbau-stahltank.jpg',
+  'bilder/kellerkarte-ausbau.jpg',
+  'bilder/schatzkammer.jpg',
   'bilder/maschkarte-abfuell.webp',
   'bilder/stadtplatz.webp',
   'bilder/buero-erfolge.webp',
