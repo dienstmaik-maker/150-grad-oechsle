@@ -5,7 +5,7 @@
 const LAGER = 'oechsle-56';   // seit 17.9.1.2 (Bildliste aufgeräumt, Weinberge bei Bedarf), vorher oechsle-55 seit 17.8.3.6 (Feiern, Holzbogen und Familie), vorher oechsle-54 seit 17.8.2.7 (Timos Bilder vom 02.12.2026), vorher oechsle-53 seit 17.3.7.2 (neues Bild vertrag-leer), vorher oechsle-52 seit 17.3.4.2 (maschinen-von-hand), oechsle-51 seit dem Zusammenführen 15 und 16 (26.11.2026)
 const FRISCH = ['anleitung.js', 'fuehrer.js', 'zahlen.js', 'kern.js', 'oberflaeche.js'];
 const DATEIEN = [
-  './', 'index.html', 'manifest.webmanifest', 'anleitung.js', 'fuehrer.js', 'zahlen.js', 'kern.js', 'oberflaeche.js',
+  './', 'index.html', 'manifest.webmanifest', 'favicon.ico', 'anleitung.js', 'fuehrer.js', 'zahlen.js', 'kern.js', 'oberflaeche.js',
   'bilder/amt.jpg',
   'bilder/arbeit.jpg',
   'bilder/aufstieg.jpg',
