@@ -338,6 +338,12 @@ const alteRebenGrund=()=>weinberge().filter(i=>(S.felder[i]||{}).reben>0&&terroi
 function alteReben(Z){const g=alteRebenGrund(); if(!g) return 0; const a=ruhm(g,1); if(!S.alteReben){S.alteReben=S.jahr; Z.push(wbT(ANSEHEN17_TEXT.alteReben,{ans:a}))} return a}
 // Seit 13.8.7: Feiern, die warten (S.feierNach). Läuft schon eine Feier, etwa ein Aufstieg, kommt die nächste nach dem Anstoßen, sonst gleich nach dem Winzerboten.
 function feierNachDazu(F){(S.feierNach=S.feierNach||[]).push(F)}
+// Seit 17.8.3: ein abgefüllter Wein mit Grand Cru auf dem Etikett (dieselbe Grenze wie etikettHtml). altGcFlasche: Stände bis 17.8.2 kennen gcFlasche nicht.
+// Liegt dort schon eine Flasche Grand Cru im Keller oder ist eine Sorte seit mindestens zwei Jahren Grand Cru (dann ist sehr wahrscheinlich schon einer abgefüllt
+// und verkauft), gilt die Feier als gewesen, damit sie nicht nachträglich kommt (Bauplan 17.8.3, Annahme 3).
+const gcFlascheLot=l=>l.status==='flasche'&&(l.pfl||0)>=PFLEGE_STUFEN.length-1;
+function altGcFlasche(){const G=S.gesch=S.gesch||{}; if(G.gcFlasche!=null) return;
+  G.gcFlasche=(S.lots||[]).some(gcFlascheLot)||['gc_menge','gc_sekt','gc_spitze'].some(k=>G[k]&&G[k]<=S.jahr-2)?S.jahr:0}
 function feierNach(){if(!S.feier&&S.feierNach&&S.feierNach.length) S.feier=S.feierNach.shift(); return !!S.feier}
 // Seit 13.8.6: Zeilen, die erst im nächsten Winzerboten stehen (S.boteNach), zum Beispiel das Glück bei der Auktion.
 function nachBote(Z){if(S.boteNach&&S.boteNach.length){Z.push(...S.boteNach); S.boteNach=[]}}
@@ -612,7 +618,7 @@ function roh(i){try{const o=JSON.parse(localStorage.getItem(KEYS[i])||'null');re
 function lies(i){const o=roh(i);return o&&o.v174?o:null}
 function liesAlt(i){const o=roh(i);return o&&!o.v174?o:null}
 // Übernimmt einen gelesenen Spielstand und bringt alte Stände auf den heutigen Stand.
-function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null;if(S.gaestehaus==null) S.gaestehaus=0;if(S.trupp===undefined) S.trupp=null; altSchau(); altHang(); altPresse(); altOrdnung()}   // seit 17.6.2.1: Presse (S.presseJ) und Durchfallen (l.durch) still weg; seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen; seit 17.5.4 Gästehaus (S.gaestehaus 0) und Lesetrupps (S.trupp null, alle frei) in Ständen bis 17.5.3
+function nimm(o){S=o;if(S.zf==null)S.zf=zfNeu();if(S.helfer==null)Object.assign(S,{helfer:1,lagerarb:1,maschinen:[],kredit:null,mahnung:0,pleite:false});if(!S.gegner)etappe3(2,'mittel');if(!S.kontr)S.kontr={in:rint(24,48),scharf:0};altRang();lohnAbgleich();altEhrungen();altMasch();altDoppelt();altSpende();altKeller();altZeit();altAmt();if(!S.fu)S.fu=fuAlt(); else fuPaketB(); altKomp(); altAns(); altLeute(); altRuf(); altSchaed(); altSekt(); altFrei(); altHefe(); jgSetzen(); delete S.jgZeig; if(S.vh===undefined) S.vh=null;if(S.gaestehaus==null) S.gaestehaus=0;if(S.trupp===undefined) S.trupp=null; altSchau(); altHang(); altPresse(); altOrdnung(); altGcFlasche()}   // seit 17.8.3: Merker der Feier Erste Grand-Cru-Flasche (altGcFlasche); seit 17.6.2.1: Presse (S.presseJ) und Durchfallen (l.durch) still weg; seit 17.4.4.6: Merker des Jahrgangs-Fensters aus Ständen von 17.4.1 bis 17.4.4.5 weg; seit 17.5.1 die Käufe der Vorhersagen (S.vh) leer in alten Ständen; seit 17.5.4 Gästehaus (S.gaestehaus 0) und Lesetrupps (S.trupp null, alle frei) in Ständen bis 17.5.3
 // Seit 8.3: Spielstände ohne Uhr fangen bei 0 an und merken sich, dass sie erst seit 8.3 zählen.
 // Seit 8.5: Kellermeister Stufe 1 keltert statt abzufüllen. Hatte ein alter Spielstand auf Stufe 1 das Abfüllen an, ist jetzt das Keltern an.
 // Version 12.1 (Maik 20.11.2026): Alte Spielstände ab Winzer bekommen den Sektkeller geschenkt (Bestandsschutz), mit einer Zeile im Winzerboten (sektBote).
@@ -904,7 +910,9 @@ function spOffen(){const r=S.rang, r0=FREI.spende.r; if(r<r0||r>=SPENDEN.length)
 function spBezahlt(){return S.sp&&S.sp.r===spOffen()?S.sp.bez:0}
 function spAbzug(gew){return gew>0?Math.min(S.spJahr||0,Math.round(gew*SP_DECKEL)):0}
 const bankBild=()=>SP_BILD.bank||'spitzenlage';
-const bogenBild=()=>SP_BILD.bogen||'stadt';
+// Seit 17.8.3 (Bauplan 17.8.3, Annahme 1): Am Holzbogen wachsen die Fahnen mit den Kronen der Weltweinschau, Timos holzbogen-1 bis -3 nach der ersten,
+// zweiten und dritten Krone (feste Reihenfolge), vorher Maiks holzbogen ohne Fahne.
+const bogenBild=()=>{const n=Math.min(3,kronen().length); return n?'holzbogen-'+n:SP_BILD.bogen||'stadt'};
 const spFoto=s=>{const b=SPENDEN[s].bild; return b==='bank'?bankBild():b==='bogen'?bogenBild():b};
 // Ehrenbürger der Generation n? Dann bleiben bei ihrer Übergabe SP_ERBE vom Ansehen.
 const spBuerger=n=>(S.spenden||[]).some(x=>x.s===8&&x.g===n);
@@ -2360,6 +2368,10 @@ function geschichteMonat(){
   // Schritt G 7.0: Beim ersten abgefüllten Wein (ohne Sekt, seit 10.3 auch ohne Federweißer) kommt die Flasche ins Regal. S.gesch.flasche merkt das Jahr.
   S.gesch=S.gesch||{};
   if(!S.gesch.flasche&&S.lots.some(l=>l.status==='flasche'&&!l.sekt&&l.stufe!=='feder')){S.gesch.flasche=S.jahr; S.erz='anfang'}
+  // Seit 17.8.3 (Bauplan 17.8.3, Entscheidung 2): Beim ersten abgefüllten Wein mit Grand Cru auf dem Etikett (auch Sekt) kommt einmal je Partie die Feier
+  // "Erste Grand-Cru-Flasche" (GC_FEIER.flasche), nur Geschichte. S.gesch.gcFlasche merkt das Jahr, 0 heißt noch nicht (alte Stände: altGcFlasche).
+  if(S.gesch.gcFlasche==null) S.gesch.gcFlasche=0;
+  const gcl=!S.gesch.gcFlasche&&S.lots.find(gcFlascheLot); if(gcl){S.gesch.gcFlasche=S.jahr; feierNachDazu({welt:'flasche',id:gcl.sorte,lot:gcl.id})}
   if(S.jahr===START_JAHR&&S.lots.some(l=>l.status==='fass')) dorf('most');
   if(S.monat===0&&S.jahr===START_JAHR+1) dorf('winter1');
   if(S.monat===0&&S.jahr===START_JAHR+3) dorf('wette');
@@ -2979,9 +2991,11 @@ const wfSchau=()=>({bild:'weltweinschau',ort:'🌍 Auf dem Dorfplatz',h:'Die Wel
   'Neun Weingüter aus aller Welt stellen sich der Jury, und mittendrin steht dein Wein.']});
 function weltFeier(){
   const F=S.feier, fl=!!S.flascheAuf;
-  // Seit 13.8.7: erster Grand Cru je Rolle (gc) und der vollendete Weinberg, ohne Schriftstück.
-  if(F.welt==='gc'||F.welt==='vollendet'){const T=F.welt==='gc'?GC_FEIER[F.k]||GC_FEIER.menge:GC_FEIER.vollendet, so=(SORTEN[F.id]||{}).name||'', x=t=>t.replace('{sorte}',so).replace('{ratte}',ratte());
-    return {B:[{bild:T.bild,ort:T.ort,h:x(T.h),konf:14,p:T.p.map(x)}],knopf:'Anstoßen 🥂'}}
+  // Seit 13.8.7: erster Grand Cru je Rolle (gc) und der vollendete Weinberg, ohne Schriftstück. Seit 17.8.3 auch die erste Grand-Cru-Flasche (flasche),
+  // mit Timos Etikett aus 17.8.2 (etikettHtml) oben an der Karte. Ist der Wein bis dahin schon weg, steht das Etikett trotzdem da (Grand Cru, ohne Terroir-Zeile).
+  if(F.welt==='gc'||F.welt==='vollendet'||F.welt==='flasche'){const T=F.welt==='gc'?GC_FEIER[F.k]||GC_FEIER.menge:GC_FEIER[F.welt], so=(SORTEN[F.id]||{}).name||'', x=t=>t.replace('{sorte}',so).replace('{ratte}',ratte());
+    const etik=F.welt==='flasche'?etikettHtml((S.lots||[]).find(l=>l.id===F.lot)||{pfl:PFLEGE_STUFEN.length-1}):'';
+    return {B:[{bild:T.bild,ort:T.ort,h:x(T.h),konf:14,p:T.p.map(x),etik}],knopf:'Anstoßen 🥂'}}
   if(F.welt==='brief') return {B:[{bild:'einladung',ort:'✉️ Im eigenen Hof',h:'Ein Brief für das ganze Dorf',konf:8,p:['Der Bürgermeister steht mit einem Umschlag im Hof, das Siegel ist noch ganz.',
       '„Die Weltweinschau sucht einen Gastgeber. Die wollen diesmal kein Schloss, die wollen ein Dorf.“','„Und ich kenne nur eins, das sich das zutraut.“',
       'Hinter ihm am Zaun steht schon das halbe Dorf und tut so, als wäre es zufällig da.']},...(F.schau?[wfSchau()]:[])],
@@ -2989,7 +3003,7 @@ function weltFeier(){
     P:[['🌍',`Jeden ${MON[WELT_MONAT]} ist Weltweinschau auf dem Dorfplatz`],['👑',`${KRONEN.length} Kronen nacheinander: ${KRONEN.map(K=>K.name).join(', ')}`],['🍷',`Deinen Wein meldest du im ${MON[WELT_ANM]} im Rathaus an`],['🔁','Wer verliert, tritt im nächsten Jahr in derselben Klasse wieder an'],['🎗️',`Alle ${KRONEN.length} Kronen machen dich ${anr('zum Ehrenpräsidenten','zur Ehrenpräsidentin')}`]],
     knopf:'Wir machen das 💪'};
   if(F.welt==='schau') return {B:[wfSchau()],knopf:'Auf zur Schau 🌍'};
-  // Seit 13.6.3: eine Krone, aber noch nicht alle. Wortlaut seit 13.8, die Fahne am Holzbogen ist ein Bild-Platzhalter bis 14.3.
+  // Seit 13.6.3: eine Krone, aber noch nicht alle. Wortlaut seit 13.8. Die Fahnen am Holzbogen wachsen seit 17.8.3 mit den Kronen (bogenBild).
   if(F.welt==='krone'){const K=KRONEN.find(x=>x.k===F.k)||KRONEN[0], N=KRONEN[kroneKl()]; return {B:[{bild:'weltweinschau',ort:'🎉 Auf dem Dorfplatz',h:`Die ${K.name} bleibt im Dorf!`,konf:18,funken:1,p:kroneFeier(K,F.wein)}],
     kopf:'Eine Krone für das Dorf',schrift:kroneUrkHtml(K),titel:'Das bringt dir die Krone',P:[...(F.was||'').split(', ').filter(Boolean).map(x=>[/Ansehen/.test(x)?'⭐':/Qualit/.test(x)?'🍇':'💶',x]),['👑',`${kronen().length} von ${KRONEN.length} Kronen`],...(N?[['🔜',`Nächstes Jahr geht es um die ${N.name}`]]:[])],knopf:'Anstoßen 🥂'}}
   if(F.welt==='sieg') return {B:[{bild:'weltweinschau-sieg',ort:'🎆 Auf dem Dorfplatz, am Abend',h:`Du bist ${ehrP()}!`,konf:26,funken:1,p:kroneFeier(KRONEN[KRONEN.length-1],F.wein)},
