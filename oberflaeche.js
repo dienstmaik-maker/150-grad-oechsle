@@ -1262,19 +1262,19 @@ addEventListener('resize',()=>{if(typeof S!=='undefined'&&S) kbUnten()});
 // hier unten Stimmung im Verband (mit Amt) und die Rangleiter zum Aufklappen, Kasse des Jahres und monatlich Fälliges im Konto der Bank, die Spielzeit in "Dein Spiel".
 // Platzhalter, Wortlaut in Meilenstein 17.8.
 function rangHaken(){const n=RAENGE[S.rang+1]; if(!n) return null;
-  return [n.ans-S.ansehen<=0, Math.round((n.ha-flaecheBep())*10)/10<=0, n.verm-vermoegen()<=0]}
+  return [ansHuerde(S.rang+1)-S.ansehen<=0, Math.round((n.ha-flaecheBep())*10)/10<=0, n.verm-vermoegen()<=0]}
 // Seit 17.6.4.4 (Annahme 9): Braucht der nächste Rang kein Ansehen (Jungwinzer bis Winzermeister), fehlen Häkchen und Balken fürs Ansehen (rangOhneAns).
-const rangOhneAns=()=>{const n=RAENGE[S.rang+1]; return !!n&&!n.ans};
+const rangOhneAns=()=>{const n=RAENGE[S.rang+1]; return !!n&&!ansHuerde(S.rang+1)};   // seit 17.7.8 die Schwelle deiner Spielstufe
 function kbRangKnopf(){const H0=rangHaken(), H=H0&&rangOhneAns()?H0.slice(1):H0, auf=FI_AUF.has('wb:rang'), T=RANG_TEXT, n=H?H.filter(Boolean).length:3;
   const hk=H?`<small aria-hidden="true">${H.map(x=>`<i class="hk ${x?'ok':'nok'}">${x?'✓':'○'}</i>`).join('')}</small>`:'';
   return `<button class="kbrang${auf?' an':''}" id="wb_rang" data-a="kbRang" aria-expanded="${auf}" aria-label="${esc(wbT(H?T.knopfAria:T.knopfAriaTop,{rang:duK(),n,m:H?H.length:3}))}"><span>${esc(duK())} <i>${auf?'▴':'▾'}</i></span>${hk}</button>`}
 function kbRangBlock(){if(!FI_AUF.has('wb:rang')) return '';
   const T=RANG_TEXT, r=S.rang, n=RAENGE[r+1], v=vermoegen(), bep=flaecheBep(), L=rangListe(), platz=L.findIndex(x=>x.du)+1, vor=L[platz-2], H=rangHaken();
   const lang=esc(frau()&&RAENGE[r].w||RAENGE[r].name), bild=`bilder/${wgBild(wgStufe(),JZ[S.monat])}.jpg`, w=(ist,soll)=>soll?clamp(ist/soll*100,0,100):100;
-  const fehlt=!n?T.top:H.every(Boolean)?wbT(T.alles,{ziel:esc(rangN(r+1))}):wbT(T.fehlt,{ziel:esc(rangN(r+1)),was:[!H[0]&&`${num(n.ans-S.ansehen)} ${T.ans}`,!H[1]&&`${(Math.round((n.ha-bep)*10)/10).toLocaleString('de-DE')} ${T.haBep}`,!H[2]&&eur(n.verm-v)].filter(Boolean).join(', ')});
+  const fehlt=!n?T.top:H.every(Boolean)?wbT(T.alles,{ziel:esc(rangN(r+1))}):wbT(T.fehlt,{ziel:esc(rangN(r+1)),was:[!H[0]&&`${num(ansHuerde(r+1)-S.ansehen)} ${T.ans}`,!H[1]&&`${(Math.round((n.ha-bep)*10)/10).toLocaleString('de-DE')} ${T.haBep}`,!H[2]&&eur(n.verm-v)].filter(Boolean).join(', ')});
   const z=(t,bar,zahl)=>`<div class="wbal"><b>${t}</b>${bar}<b class="zahl">${zahl}</b></div>`, bar=(ist,soll)=>wbBalken(w(ist,soll),ist>=soll?'':'gelb');
   const barF=soll=>`<div class="wbbar fl${bep>=soll?'':' gelb'}"><i class="hell" style="width:${w(S.ha,soll)}%"></i><i style="width:${w(bep,soll)}%"></i></div>`;
-  const balken=n?(rangOhneAns()?'':z(T.bAns,bar(S.ansehen,n.ans),`${num(S.ansehen)} / ${num(n.ans)}`))+z(T.bFl,barF(n.ha),`${bep.toLocaleString('de-DE')} / ${n.ha} ha`)+z(T.bVerm,bar(v,n.verm),geldKurz(v))
+  const balken=n?(rangOhneAns()?'':z(T.bAns,bar(S.ansehen,ansHuerde(r+1)),`${num(S.ansehen)} / ${num(ansHuerde(r+1))}`))+z(T.bFl,barF(n.ha),`${bep.toLocaleString('de-DE')} / ${n.ha} ha`)+z(T.bVerm,bar(v,n.verm),geldKurz(v))
     :z(T.bAns,wbBalken(100),num(S.ansehen))+z(T.bFl,wbBalken(100),`${bep.toLocaleString('de-DE')} ha`)+z(T.bVerm,wbBalken(100),geldKurz(v))+(S.amt?z(T.bStimm,wbBalken(stimmZ(),'gelb'),`${stimmZ()} von 100`):'');
   const ges=S.ha*HA_REBEN, frei=ges-rebenGesamt();
   const mehr=`<div class="rgmehr">${wbT(T.flaeche,{ha:wbHa(S.ha),lagen:hangZeile()})}${S.spitze?`, ${SL_NAME} ${SPITZE_HA} ha`:''}${frei>=10?`. ${wbT(T.frei,{n:rbn(frei)})}`:''}</div>`

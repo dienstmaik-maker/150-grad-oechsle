@@ -521,7 +521,7 @@ function aukZeichen(a,x){a=a||S.auktion; const F=aukAufF(a); if(F===1) return ''
 // Was zum nächsten Rang fehlt, als Satz für die Sperre am Deckel.
 function aufstiegFehlt(){
   const n=RAENGE[S.rang+1]; if(!n) return LAND_TEXT.ende;
-  const f=[], a=n.ans-S.ansehen, h=Math.round((n.ha-flaecheBep())*10)/10, v=n.verm-vermoegen();
+  const f=[], a=ansHuerde(S.rang+1)-S.ansehen, h=Math.round((n.ha-flaecheBep())*10)/10, v=n.verm-vermoegen();
   if(a>0) f.push(`${num(a)} Ansehen`); if(h>0) f.push(`${h.toLocaleString('de-DE')} Hektar bepflanzt`); if(v>0) f.push(`${eur(v)} Vermögen`);
   return f.length?`Mehr Land gibt es erst nach dem Aufstieg. Zum Rang ${rangN(S.rang+1)} fehlen dir noch ${f.join(', ').replace(/, ([^,]*)$/,' und $1')}.`:`Mehr Land gibt es nach dem Aufstieg zum Rang ${rangN(S.rang+1)}, der kommt mit dem nächsten Monat.`;
 }
@@ -537,7 +537,7 @@ function aukDeckel(a){a=a||S.auktion; if(!a||a.spitze) return ''; const lg=a.lag
 // S.maklerN zählt die Hektar im Jahr S.maklerJahr. Alte Spielstände kennen nur das Jahr, dort zählt es als ein Hektar.
 function maklerHa(){return HA_NEU?MAKLER_HA[S.rang]||1:1}
 function maklerDiesJahr(){return S.maklerJahr===S.jahr?S.maklerN||1:0}
-function maklerGrund(){if(S.rang<R_MAKLER) return `Der Makler arbeitet erst für dich ab dem Rang ${RAENGE[R_MAKLER].name}.`; const mh=maklerHa(); if(maklerDiesJahr()>=mh) return `Dieses Jahr hat er dir schon ${mh>1?mh+'\u00a0Hektar':'einen Hektar'} verkauft. Nächstes Jahr wieder.`; const n=RAENGE[S.rang+1]; if(!n||S.ha>=n.ha) return 'Für den nächsten Rang hast du genug Land, da verkauft er dir nichts.'; if(landRest('einfach')<1) return `Als ${rangN(S.rang)} darfst du am einfachen Hang höchstens ${landDeckel('einfach')} Hektar besitzen. ${landMehr('einfach')}`; if(S.ansehen<n.ans||vermoegen()<n.verm) return 'Dir fehlt für den nächsten Rang nicht nur Land. Erst wenn Ansehen und Vermögen reichen, verkauft er dir einen Hektar.'; return ''}
+function maklerGrund(){if(S.rang<R_MAKLER) return `Der Makler arbeitet erst für dich ab dem Rang ${RAENGE[R_MAKLER].name}.`; const mh=maklerHa(); if(maklerDiesJahr()>=mh) return `Dieses Jahr hat er dir schon ${mh>1?mh+'\u00a0Hektar':'einen Hektar'} verkauft. Nächstes Jahr wieder.`; const n=RAENGE[S.rang+1]; if(!n||S.ha>=n.ha) return 'Für den nächsten Rang hast du genug Land, da verkauft er dir nichts.'; if(landRest('einfach')<1) return `Als ${rangN(S.rang)} darfst du am einfachen Hang höchstens ${landDeckel('einfach')} Hektar besitzen. ${landMehr('einfach')}`; if(S.ansehen<ansHuerde(S.rang+1)||vermoegen()<n.verm) return 'Dir fehlt für den nächsten Rang nicht nur Land. Erst wenn Ansehen und Vermögen reichen, verkauft er dir einen Hektar.'; return ''}
 // Sein Angebot je Rang als Satzteil: "ab Jungwinzer 1 Hektar im Jahr, ab Weingutsbesitzer 2, ab Verbandsvorstand 3".
 function maklerStaffel(){const T=[]; for(let i=R_MAKLER;i<R_MAX;i++) if(i===R_MAKLER||MAKLER_HA[i]!==MAKLER_HA[i-1]) T.push(`ab ${RAENGE[i].name} ${MAKLER_HA[i]}${T.length?'':' Hektar im Jahr'}`); return T.join(', ')}
 
@@ -1022,7 +1022,10 @@ function vermoegen(){return Math.round(S.geld-(S.kredit?S.kredit.rest:0)+WEIN_WE
 const gStufe=(j,J)=>J.filter(x=>j>=x).length;
 function gWeinberg(g){const j=S.jahr-START_JAHR; let rest=g.ha, w=0; for(const [rl,n] of GEGNER_FL){const h=Math.min(rest,n); if(h>0) w+=h*haWert(rl,gStufe(j,GEGNER_WB[rl]),gStufe(j,GEGNER_BODEN[GEGNER_LAGE[rl]])); rest-=h} return w}
 function gVerm(g){return Math.round(g.geld-g.kredit+gWeinberg(g))}
-function rangFuer(ab,ans,ha,verm){let r=ab;while(r<R_MAX){const n=RAENGE[r+1];if(ans>=n.ans&&ha>=n.ha&&verm>=n.verm)r++;else break}return r}
+// Seit 17.7.8: hu liefert die Ansehens-Schwelle je Rang, beim Spieler ansHuerde (Schwellen seiner Spielstufe), ohne hu gilt RAENGE[i].ans (die Nachbarn).
+function rangFuer(ab,ans,ha,verm,hu){let r=ab;while(r<R_MAX){const n=RAENGE[r+1];if(ans>=(hu?hu(r+1):n.ans)&&ha>=n.ha&&verm>=n.verm)r++;else break}return r}
+// Seit 17.7.8 (Bauplan 17.7.8 Annahme 1): deine Ansehens-Schwelle für Rang i in deiner Spielstufe (ANS_STUFE), alte Stände ohne Stufe nehmen RAENGE[i].ans.
+function ansHuerde(i){const T=ANS_STUFE[S.schwer]; return T&&T[i]!=null?T[i]:RAENGE[i].ans}
 /* ================= Absatzwege ================= */
 // Seit 7.0 (Schritt H, Maik 16.11.2026): Federweißer nimmt der Weinhändler in jeder Menge zum vollen Inlandspreis ab.
 // Er zählt nicht gegen das Budget des Großhandels (S.absatz) und drückt den Preis nicht. Exporthandel gibt es für ihn nicht.
@@ -2427,7 +2430,7 @@ function monatLauf(){
     // Seit Teil D: derselbe Artikel erklärt auch das verdoppelte Ansehen, die Löhne und den Deckel für die Fläche.
     // Maik 20.11.2026: gekürzt, die Lager-Regel und die Begründung für den Deckel stehen nur noch im Buch.
     const dk=haDeckel(), dkT=dk<Infinity?` Als ${rangK(S.rang)} darfst du höchstens ${dk} ha Land besitzen${S.ha>dk?', was du schon darüber hast, behältst du':''}.`:'';
-    schlag(60,'Neue Regeln für dein Weingut',`Der Weinbauverband hat neue Regeln. Ansehen zählt jetzt doppelt${S.ansehen?`, du hast ${num(S.ansehen)}`:''}, Präsident wird man mit ${num(RAENGE[RAENGE.length-1].ans)}.${dkT} Leute verdienen rund ${eur(lohnF(LOHN_START))} im Monat, Manager ${eur(lohnF(MGR_LOHN[0]))} bis ${eur(lohnF(MGR_LOHN[MGR_LOHN.length-1]))}. ${helferRegel()}.${weg?` ${weg} ${n.h+n.l===1?'ist':'sind'} deshalb ohne Abfindung gegangen.`:''} Deine Manager kommen jetzt mit dem Rang von selbst und steigen mit dir auf.${n.m?' Wer noch gefehlt hat, hat sich schon vorgestellt.':''}`,'arbeit'); S.leuteNeu=null}
+    schlag(60,'Neue Regeln für dein Weingut',`Der Weinbauverband hat neue Regeln. Ansehen zählt jetzt doppelt${S.ansehen?`, du hast ${num(S.ansehen)}`:''}, Präsident wird man mit ${num(ansHuerde(R_MAX))}.${dkT} Leute verdienen rund ${eur(lohnF(LOHN_START))} im Monat, Manager ${eur(lohnF(MGR_LOHN[0]))} bis ${eur(lohnF(MGR_LOHN[MGR_LOHN.length-1]))}. ${helferRegel()}.${weg?` ${weg} ${n.h+n.l===1?'ist':'sind'} deshalb ohne Abfindung gegangen.`:''} Deine Manager kommen jetzt mit dem Rang von selbst und steigen mit dir auf.${n.m?' Wer noch gefehlt hat, hat sich schon vorgestellt.':''}`,'arbeit'); S.leuteNeu=null}
   if(S.mgrLog){const T=['weingut'].filter(b=>(S.mgrLog[b]||[]).length).map(b=>`Dein ${MGR_BEREICHE[b].name} meldet: ${S.mgrLog[b].join(', ')}.`); if(T.length) schlag(15,'Aus dem Gutsbüro',T.join(' '))}
   S.mgrLog=null;
   if(S.dauerLog&&S.dauerLog.length) Z.push(`📋 ${mgrG('handel').Dein} ${MGR_BEREICHE.handel.name}: ${S.dauerLog.join(', ')}.`);
@@ -2602,7 +2605,7 @@ function etappe3Monat(Z){
   if(S.aufBrief){aufBrief(S.aufBrief); S.aufBrief=0}
   // Version 7.7: In der Ausgabe nach der Feier steht je erreichtem Rang eine Nachlese aus dem Dorf.
   if(S.nachlese){for(const i of S.nachlese) dorf('n'+i); S.nachlese=null}
-  const alt=S.rang; S.rang=rangFuer(S.rang,S.ansehen,flaecheBep(),vermoegen());
+  const alt=S.rang; S.rang=rangFuer(S.rang,S.ansehen,flaecheBep(),vermoegen(),ansHuerde);
   if(S.rang>alt){
     const r=RAENGE[S.rang];
     // Seit 8.2: Eine angefangene Spende verfällt mit dem Aufstieg, das Gezahlte bleibt als Steuervorteil.

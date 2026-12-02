@@ -360,6 +360,10 @@ const huerdeF=(i,k)=>HUERDE_FUEHRT[RANG_AKT[i]]===k?1:HUERDE_REST;
 // Ausnahme Winzermeister (Maik 22.11.2026, Platzhalter bis 14.1): ansW 300 gemessen, der Test-Spieler hat um Jahr 26 in Mosel 210 und Pfalz 224 Ansehen,
 // mal 0,7 ergibt die Hürde 210. Ohne das blieb er beim Winzer stecken, weil Kabinett und Landesprämierung erst mit R3 kommen.
 RAENGE.forEach((r,i)=>{for(const k of ['ans','verm']){r[k+'W']=r[k+'W']??r[k]/huerdeF(i,k); Object.defineProperty(r,k,{get:()=>Math.round(r[k+'W']*huerdeF(i,k)),enumerable:true})}});
+// Seit 17.7.8 (Maik 02.12.2026, Antwort A, Bauplan 17.7.8 Annahmen 1 und 2): Jede Spielstufe hat eigene Ansehens-Schwellen der Ränge (Index wie RAENGE),
+// statt eines Faktors auf jedes Ansehen. Sie gelten nur für dich (ansHuerde in kern.js). Die Nachbarn steigen weiter nach RAENGE[i].ans auf (Grundschwelle),
+// weil ihr Ansehen nie über den Faktor lief. Fläche und Vermögen bleiben für alle Stufen gleich (RAENGE).
+const ANS_STUFE={einfach:RAENGE.map(r=>r.ans),mittel:RAENGE.map(r=>r.ans),schwer:RAENGE.map(r=>r.ans)};
 // Ab welcher Stufe (Index in RAENGE) etwas geht. RANG_ALT rechnet die sechs Ränge alter Spielstände um.
 // Seit 13.3.4 kommen die Ränge aus FREI, dort stehen auch Makler, Weinbotschafter und Kontrollen.
 const R_MAX=RAENGE.length-1, R_AUKTION=FREI.auktion.r, R_MAKLER=FREI.makler.r, R_LAND=FREI.land.r, R_BUND=FREI.bund.r, R_LADEN=FREI.laden.r, R_BOTSCHAFT=FREI.botschafter.r,
