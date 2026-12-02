@@ -225,10 +225,11 @@ const spBankTafel=()=>`<div class="spmessing">Ein Platz zum Verweilen,<br>gestif
 function spEhrHtml(s,kl,e){
   const D=SPENDEN[s]; e=e||(S.spenden||[]).find(x=>x.s===s)||{j:S.jahr,m:S.monat,n:S.ich||'',w:frau()?1:0};
   if(s<=4) return `<div class="spschild m-${D.ehre} ${kl||''}"><small>Die Gemeinde dankt</small><b>${esc(D.kurz)}</b><i>${e.j}</i></div>`;
-  const wer=e.n||S.name, inh=e.n?`<p>${e.w?'Inhaberin':'Inhaber'} von ${esc(S.name)}</p>`:'';
-  const mitte=s===8?`<p>Der Gemeinderat ernennt</p><b class="uname">${esc(wer)}</b>${inh}<p>${e.w?"zur":"zum"}</p><b class="urang">${e.w?"Ehrenbürgerin":"Ehrenbürger"}</b>`
-    :`<p>Die Gemeinde dankt</p><b class="uname">${esc(wer)}</b>${inh}<p>für die Spende für</p><b class="urang lang">${esc(D.z)}</b>`;
-  return `<div class="urk ${kl||''}"><div class="utext"><div class="utitel">${s===8?'Ehrenbrief':'Dankesurkunde'}</div>${mitte}<small>${MON[e.m]} ${e.j} · ${esc(REGIONEN[S.region].name)}</small></div><div class="usiegel"></div></div>`;
+  // Seit 17.8.3 (Bauplan 17.8.3, Annahme 4): im Hochformat (urkHochHtml), der Anlass im verzierten Feld, darunter der Name, unten Inhaber, Monat und Gebiet.
+  const wer=e.n||S.name, unten=`${e.n?`${e.w?'Inhaberin':'Inhaber'} von ${esc(S.name)}<br>`:''}${MON[e.m]} ${e.j} · ${esc(REGIONEN[S.region].name)}`;
+  const kopf=s===8?`<div class="utitel">Ehrenbrief</div><p>Der Gemeinderat ernennt ${e.w?'zur':'zum'}</p><b class="urang">${e.w?'Ehrenbürgerin':'Ehrenbürger'}</b>`
+    :`<p>Die Gemeinde dankt für die Spende für</p><b class="urang lang">${esc(D.z)}</b>`;
+  return urkHochHtml(kopf,`<b class="uname">${esc(wer)}</b>`,unten,kl);
 }
 // Seit 12.3 (Maik 20.11.2026) steht "Familie …" in Alegreya SC fett statt Fraktur, seit 12.3.5 geschnitzt: Gold mit Verlauf, Ranken und feine Goldlinie.
 // Namenstafel unter dem Holzbogen: alle Generationen aus der Chronik und die heutige, die Ehrenbürger-Generation mit Stern.
@@ -767,24 +768,27 @@ function feierKapitel(F){
 }
 // Kurzer Schnitt aus Schwarz beim Wechsel zwischen Zeitung, Feier und Aktuelles.
 function schnitt(){const s=document.createElement('div');s.className='schnitt';document.body.appendChild(s);setTimeout(()=>s.remove(),600)}
-// Die Urkunde selbst: Papier mit Rand, Text in der freien Mitte, Siegel im Kreis unten.
+// Die Urkunde zum Rang. Seit 17.8.3 (Bauplan 17.8.3, Entscheidung 5 und Annahme 4) im Hochformat auf Timos Blatt (urkHochHtml), der Rangname steht im verzierten Feld,
+// darunter der Name, unten Inhaber, Monat und Gebiet. Bis 17.8.2 quer auf urkunde.webp mit "Urkunde" als Titel, "Der Weinbauverband ernennt", Name und "zum Rang".
+// Seit 7.9 steht der eigene Name auf der Urkunde. p ist der Stand beim Stempeln (Name und Anrede), alte Urkunden ohne Namen nennen den Inhaber des Weinguts.
+const urkHoch=(kopf,name,unten,kl,w)=>urkHochHtml(kopf,name?`<b class="uname">${esc(name)}</b>`:`${w?'die Inhaberin':'den Inhaber'} von<br><b>${esc(S.name)}</b>`,
+  `${name?`${w?'Inhaberin':'Inhaber'} von ${esc(S.name)}<br>`:''}${unten}`,kl);
 function urkHtml(i,m,j,kl,p){
-  // Seit 7.9 steht der eigene Name auf der Urkunde. p ist der Stand beim Stempeln (Name und Anrede), alte Urkunden ohne Namen bleiben beim alten Text.
   p=p||{n:S.ich||'',w:frau()?1:0};
-  const rn=p.w&&RAENGE[i].w||RAENGE[i].name, wer=p.n?`<p>Der Weinbauverband ernennt</p><b class="uname">${esc(p.n)}</b><p>${p.w?'Inhaberin':'Inhaber'} von ${esc(S.name)}</p>`
-    :`<p>Der Weinbauverband ernennt ${p.w?'die Inhaberin':'den Inhaber'} von</p><b class="uname">${esc(S.name)}</b>`;
+  const rn=p.w&&RAENGE[i].w||RAENGE[i].name;
   // Seit 8.3 steht auf der Urkunde zum Präsidenten die Spielzeit bis dahin.
-  const z=i===R_MAX&&(S.zeitRang||[]).find(x=>x.r===i), zt=z?`<small class="uzeit">Spielzeit ${zeitTxt(z.s)}${S.zeitAlt?' (seit 8.3)':''}</small>`:'';
-  return `<div class="urk ${kl||''}"><div class="utext${zt?' mz':''}"><div class="utitel">Urkunde</div>${wer}<p>zum Rang</p><b class="urang${rn.length>20?' lang':''}">${esc(rn)}</b><small>${MON[m]} ${j} · ${esc(REGIONEN[S.region].name)}</small>${zt}</div><div class="usiegel"></div></div>`;
+  const z=i===R_MAX&&(S.zeitRang||[]).find(x=>x.r===i), zt=z?`<br><i>Spielzeit ${zeitTxt(z.s)}${S.zeitAlt?' (seit 8.3)':''}</i>`:'';
+  return urkHoch(`<p>Der Weinbauverband ernennt ${p.w?'zur':'zum'}</p><b class="urang${rn.length>20?' lang':''}">${esc(rn)}</b>`,p.n,`${MON[m]} ${j} · ${esc(REGIONEN[S.region].name)}${zt}`,kl,p.w);
 }
 // Seit 17.3.7.2 (Bauplan 17.3.7, Annahme 1): Baustein für die Urkunde im Hochformat auf Timos leerem Blatt (Bild 25, bilder/vertrag-leer.webp).
 // kopf steht im Rahmen unter dem Band (Titel, Anlass, Name), mitte darunter über der Zierlinie (zwei Zeilen), unten unter der Zierlinie (bis drei Zeilen).
-// Das rote Siegel fällt wie bei der alten Urkunde auf das gemalte Siegel. Die übrigen Urkunden ziehen in 17.8 um und nutzen dann diesen Baustein.
+// Das rote Siegel fällt wie bei der alten Urkunde auf das gemalte Siegel. Seit 17.8.3 nutzen ihn alle Urkunden: Rang, Spenden ab dem Gemeindehaus, Ehrenbürger,
+// Kronen und Ehrenpräsident. Nur der Brief der Weltweinschau bleibt quer auf urkunde.webp, weil er eine Einladung ist und auf dem Blatt "Urkunde" im Band steht.
 const urkHochHtml=(kopf,mitte,unten,kl)=>`<div class="urk hoch${kl?' '+kl:''}"><div class="utext">${kopf}</div><div class="umitte"><p>${mitte}</p></div><div class="uunten"><p>${unten}</p></div><div class="usiegel"></div></div>`;
 // Version 7.7: Kaufvertrag beim Spielstart, seit 17.3.7.2 auf dem leeren Blatt im Hochformat (urkHochHtml) mit denselben Angaben wie bisher: im Rahmen der Name,
-// darüber das Weingut, Gebiet und Datum, unter der Zierlinie, was gekauft ist. Platzhalter, Wortlaut in Meilenstein 17.8.
+// darüber das Weingut, Gebiet und Datum, unter der Zierlinie, was gekauft ist. Seit 17.8.3 (Annahme 5): Ohne deinen Namen steht dort der Name des Weinguts, nie eine leere Stelle.
 function vertragHtml(){
-  return urkHochHtml(`<div class="utitel">Kaufvertrag</div><p>Verkauft an</p><b class="uname">${esc(S.ich||S.name)}</b>`,
+  return urkHochHtml(`<div class="utitel">Kaufvertrag</div><p>Verkauft an</p><b class="uname">${esc(S.ich||S.name||'dein Weingut')}</b>`,
     `${S.ich?`<b>Weingut ${esc(S.name)}</b><br>`:''}${esc(REGIONEN[S.region].name)} · Sommer ${START_JAHR-1}`,'drei Hektar Weinberg, ein alter Gewölbekeller und eine Untermieterin im Keller','vertrag neu');
 }
 // Seit 10.2: funken = goldene Funken statt bunter Schnipsel, beim Sieg der Weltweinschau.
@@ -838,11 +842,10 @@ const wfBild=(b,kl)=>`<div class="fbild ${kl}" style="background-image:url(bilde
 function briefHtml(){
   return `<div class="urk vertrag neu"><div class="utext"><div class="utitel">Einladung</div><p>Die Weltweinschau bittet</p><b class="uname">${esc(S.ich||S.name)}</b><p>${S.ich?esc(S.name)+' und das ganze Dorf':'und das ganze Dorf'}<br>um die Ehre, Gastgeber zu sein</p><small>${weltAus()?'':`Jeden ${MON[WELT_MONAT]} ab ${wettNaechst('welt').split(' ')[1]} · `}${esc(REGIONEN[S.region].name)}</small></div><div class="usiegel"></div></div>`;
 }
-// Seit 13.6.3: Urkunde zu einer Krone der Weltweinschau, Wortlaut seit 13.8.
-function kroneUrkHtml(K){return `<div class="urk neu"><div class="utext"><div class="utitel">${esc(K.name)}</div><p>Die Weltweinschau ehrt</p><b class="uname">${esc(S.ich||S.name)}</b><p>${S.ich?esc(S.name):''}</p><small>${MON[S.monat]} ${S.jahr} · Weltweinschau im eigenen Dorf</small></div><div class="usiegel"></div></div>`}
-function ehrUrkHtml(){
-  const w=frau(), wer=S.ich?`<p>Der Weinbauverband ernennt</p><b class="uname">${esc(S.ich)}</b><p>${w?'Inhaberin':'Inhaber'} von ${esc(S.name)}</p>`:`<p>Der Weinbauverband ernennt ${w?'die Inhaberin':'den Inhaber'} von</p><b class="uname">${esc(S.name)}</b>`;
-  return `<div class="urk neu"><div class="utext"><div class="utitel">Urkunde</div>${wer}<p>${w?'zur':'zum'}</p><b class="urang">${esc(ehrP())}</b><small>${MON[S.monat]} ${S.jahr} · Weltweinschau im eigenen Dorf</small></div><div class="usiegel"></div></div>`;
+// Seit 13.6.3: Urkunde zu einer Krone der Weltweinschau, Wortlaut seit 13.8. Seit 17.8.3 beide im Hochformat (urkHoch), Krone und Titel im verzierten Feld.
+function kroneUrkHtml(K){return urkHoch(`<p>Die Weltweinschau ehrt mit der</p><b class="urang">${esc(K.name)}</b>`,S.ich,`${MON[S.monat]} ${S.jahr} · Weltweinschau im eigenen Dorf`,'neu',frau())}
+function ehrUrkHtml(){const w=frau();
+  return urkHoch(`<p>Der Weinbauverband ernennt ${w?'zur':'zum'}</p><b class="urang">${esc(ehrP())}</b>`,S.ich,`${MON[S.monat]} ${S.jahr} · Weltweinschau im eigenen Dorf`,'neu',w);
 }
 function vWeltFeier(){
   const C=weltFeier(), n=C.B.length, last=FSTUFE>=n-1;
