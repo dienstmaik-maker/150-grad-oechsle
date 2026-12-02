@@ -3463,7 +3463,8 @@ const fuStufeOk=id=>{const b=FUEHRER[id]; return !!b&&(!b.st||b.st.includes(fuSt
 function fuStufeText(b,k){const t=b[k]||b.t, z=b.z, st=fuSt(); return !z||st==='einfach'?t:st==='schwer'?z:t+' '+z}
 // Seit 17.8.4.7 (Maik 02.12.2026): Monatsbremse für alle Arten. S.fu.mz {m, n} zählt die Blasen, die im Monat m aufgingen. Herbst-Blasen von August bis Dezember
 // zählen nicht und sind frei, die Warnungen aus FU_SOFORT sind frei und zählen. Die alte Bremse unten bleibt für Rang-Neuheiten und Kniffe untereinander.
-const fuMonMax=()=>{const m=monatNr(); return m>=0&&m<FU_PRO_MON_START.length?FU_PRO_MON_START[m]:FU_PRO_MON};
+// Die Ausnahme am Anfang gilt nur in den Lehrjahren (Maik 02.12.2026: "Beim Gesellen ... schafft man einen pro Monat"), Gesellen und Meister von Anfang an FU_PRO_MON.
+const fuMonMax=()=>{const m=monatNr(); return fuSt()==='einfach'&&m>=0&&m<FU_PRO_MON_START.length?FU_PRO_MON_START[m]:FU_PRO_MON};
 const fuHerbstFrei=id=>FU_HERBST.includes(id)&&S.monat>=7;
 const fuMonFrei=id=>FU_SOFORT.includes(id)||fuHerbstFrei(id);
 const fuMonN=()=>S.fu.mz&&S.fu.mz.m===monatNr()?S.fu.mz.n:0;

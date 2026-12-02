@@ -1347,9 +1347,10 @@ const FU_WANN={
   'e1-0a':()=>monatNr()===0,
   // Seit 10.3 (Frage 11): e1-0b steckt in e1-0a.
   // Seit 17.8.4 (Bauplan 17.8.4, Annahme 3): e1-0b erzählt den Hang aus der ersten Ausgabe des Winzerboten, danach geht es mit e1-01 los.
-  // Seit 17.8.4.7 (Monatsbremse): erst e1-01 und der Weg in den Weinberg, die Geschichte e1-0b danach, in den Lehrjahren im Februar,
-  // weil der Start-Januar dort mit e1-0a, e1-01 und e1-03 voll ist. e1-0b ist Kern-Blase und wartet, bis sie dran war.
-  'e1-0b':()=>fuGes('e1-01')&&(fuSt()!=='einfach'||monatNr()>=1),
+  // Seit 17.8.4.7 (Monatsbremse): In den Lehrjahren erst e1-01 und der Weg in den Weinberg, die Geschichte e1-0b im Februar, weil der Start-Januar
+  // dort mit e1-0a, e1-01 und e1-03 voll ist. Gesellen und Meister haben im Januar nur e1-0a (eine Blase je Monat, e1-01 nur in den Lehrjahren),
+  // e1-0b ist Kern-Blase und rückt in den Februar nach.
+  'e1-0b':()=>fuSt()==='einfach'?fuGes('e1-01')&&monatNr()>=1:fuGes('e1-0a'),
   'e1-01':()=>monatNr()===0&&fuGes('e1-0a'),
   // Seit 12.6: Bei neuen Partien erst, wenn im Arbeitsamt Erntehelfer oder Lagerarbeiter zu sehen sind.
   // Seit 12.8 (Maik 21.11.2026): erst bei echtem Bedarf (fuLeuteBedarf), das Fenster geht weiter mit dem Jungwinzer auf.
@@ -1431,7 +1432,7 @@ const FU_KNIFF={
 // Fahrplan der ersten zwei Jahre (Paket A), nur diese Blasen fallen bei alten Spielständen nach der Zeit weg.
 const FU_PLAN=['e1-0a','e1-0b','e1-01','e1-02','e1-03','e1-04','e1-05','e1-06','e1-13','e1-14','e1-15','e1-16','e1-19','k01',...Object.keys(FU_MON)];
 // Seit 17.8.4.7 (Maik 02.12.2026): Monatsbremse für alle Blasen. "Höchstens einen pro Monat, außer am Anfang", in den ersten vier Spielmonaten
-// FU_PRO_MON_START (Januar 3, Februar bis April 2), danach FU_PRO_MON. Wer nicht mehr passt, rückt in den nächsten Monat nach (S.fu.nr), außer FU_NUR_MON.
+// der Lehrjahre FU_PRO_MON_START (Januar 3, Februar bis April 2), sonst und in Gesellenjahren und Meisterprüfung immer FU_PRO_MON. Wer nicht mehr passt, rückt in den nächsten Monat nach (S.fu.nr), außer FU_NUR_MON.
 const FU_PRO_MON=1, FU_PRO_MON_START=[3,2,2,2];
 // Ausnahme Herbst: Lese, Minispiel und der Weg bis zur ersten verkauften Flasche kommen von August bis Dezember ohne Bremse und zählen nicht mit.
 const FU_HERBST=['e1-12','h1','e1-13','e1-14','e1-15','e1-16','e1-17','z2-07','e1-18'];
