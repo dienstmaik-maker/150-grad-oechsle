@@ -1320,6 +1320,8 @@ const FU_SPRECHER={winzer:{name:'Der alte Winzer',rolle:'Dein Nachbar',bild:'fue
   keller:{get name(){return fuTitel(this,'lagerarb')},titel:['Der Kellerhelfer','Der Kellergeselle','Der Kellermeister'],get rolle(){return LEUTE_GRUPPE.lagerarb},bild:'manager-keller'},
   aussen:{get name(){return fuTitel(this,'helfer')},titel:['Die Erntehelferin','Die Winzergesellin','Die Rebmeisterin'],get rolle(){return LEUTE_GRUPPE.helfer},bild:'leute-erntehelferin',sym:'🧑‍🌾'},
   weingut:{name:'Der Weingut-Manager',rolle:'Plan und Einkauf',bild:'manager-weingut'},
+  // Seit 17.8.3 (Bauplan 17.8.3, Annahme 6): Vater oder Mutter aus S.eltern mit Timos Gesicht (elternGesicht), für die Blasen beim Übergang (Wortlaut 17.8.5).
+  eltern:{get name(){return elternGesicht().name},rolle:'Hat dir das Gut übergeben',get bild(){return elternGesicht().bild}},
   // Seit 10.3: Tipp ohne Gesicht, falls nach der ersten Übergabe noch kein Manager da ist.
   gut:{name:'Dein Weingut',rolle:'Notiz aus dem Büro',bild:''}};
 // Vorstellung je Manager. Vorher spricht der alte Winzer mit dem Ersatz-Text.

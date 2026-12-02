@@ -351,6 +351,13 @@ function aukGlueck(){const G=S.gesch=S.gesch||{}; if(G.suedAuk) return; G.suedAu
 // Seit 13.8.7 (Maik 22.11.2026): Der Spielstand merkt je Akt, ob du Vater (v) oder Mutter (m) warst, beim Start und bei jeder Übergabe. Die Stimmen der Eltern nutzen es in 14.4.
 // Alte Spielstände ohne S.eltern laden ohne Fehler, die Lücke bleibt leer.
 function elternMerk(){(S.eltern=S.eltern||{})[genNr()]=frau()?'m':'v'}
+// Seit 17.8.3 (Bauplan 17.8.3, Annahme 6): das Gesicht der Eltern beim Übergang. g ist die Generation, die gerade übernimmt (sonst genNr()), es spricht die
+// Generation davor (S.eltern[g-1], v Vater, m Mutter, alte Stände ohne Eintrag die Mutter, damit es nie leer ist). Timos Bilder: -2 beim Übergang in den 2. Akt,
+// -3 ab dem 3. Akt. Genutzt im Fenster der Übergabe (zeigeErbe) und vom Sprecher eltern des Spielführers (FU_SPRECHER), dessen Texte schreibt 17.8.5.
+function elternGesicht(g){g=g||genNr(); const v=((S&&S.eltern||{})[g-1]||'m')==='v'; return {v,name:v?'Dein Vater':'Deine Mutter',bild:`fuehrer-${v?'vater':'mutter'}-${Math.min(3,Math.max(2,g))}`}}
+// Seit 17.8.3 (Annahme 7): das Gesicht der Gründer-Generation in der Generationen-Chronik, Timos alter Winzer (Design 33) als Opa. Eine Gründerin bekommt
+// mangels eigenem Bild die ältere Mutter (fuehrer-mutter-3), Annahme von Claude. art wie in S.chronik ('t' Tochter oder Gründerin, 's' Sohn oder Gründer).
+const gruenderBild=art=>(art||((S.eltern||{})[1]==='m'?'t':'s'))==='t'?'fuehrer-mutter-3':'fuehrer-opa';
 const siegJh=()=>!!(S.amt&&S.amt.ehren&&S.amt.ehren.jh);
 const kroneFeier=(K,wein)=>(KRONE_FEIER[K.k]||[]).map(x=>x.replace('{wein}',wein||'Dein Wein'));
 function rbn(n){return num(Math.round(n*STOCK_F))}
