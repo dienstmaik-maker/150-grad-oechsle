@@ -365,10 +365,12 @@ RAENGE.forEach((r,i)=>{for(const k of ['ans','verm']){r[k+'W']=r[k+'W']??r[k]/hu
 // weil ihr Ansehen nie über den Faktor lief. Fläche und Vermögen bleiben für alle Stufen gleich (RAENGE).
 // Werte: Grundschwelle geteilt durch den alten Faktor (Lehrjahre 1,25, Gesellenjahre 1,2, Meisterprüfung 1,12, Stand 17.7.5), unter 1.000 auf volle 10,
 // darüber auf volle 50 gerundet. Jeder Wein bringt seitdem in jeder Stufe genau die Punkte aus ANSEHEN17. Stellschraube fürs Tempo je Stufe.
+// Seit 17.7.9 (ANS_F weg, Bauplan 17.7.9 Annahme 3): Werte aus 17.7.8 mal (1 minus 0,286 mal Anteil der Wettbewerbe am Ansehen im Kurzlauf r178),
+// Anteil Lehrjahre 34,4 %, Gesellenjahre 32,1 %, Meisterprüfung 29,7 %, gleich gerundet. Bis 17.7.9: 480 … 6.800, 500 … 7.100, 540 … 7.600.
 const ANS_STUFE={
-  einfach:[0,0,0,0,480,800,1200,3200,4800,6800],
-  mittel: [0,0,0,0,500,830,1250,3350,5000,7100],
-  schwer: [0,0,0,0,540,890,1350,3550,5350,7600]
+  einfach:[0,0,0,0,430,720,1100,2900,4350,6150],
+  mittel: [0,0,0,0,450,750,1150,3050,4550,6450],
+  schwer: [0,0,0,0,490,810,1250,3250,4900,6950]
 };
 // Ab welcher Stufe (Index in RAENGE) etwas geht. RANG_ALT rechnet die sechs Ränge alter Spielstände um.
 // Seit 13.3.4 kommen die Ränge aus FREI, dort stehen auch Makler, Weinbotschafter und Kontrollen.
