@@ -2038,13 +2038,13 @@ const HAGEL={chance:10,mon:[6,9],staerke:[20,40]};
 const KARTEN_WETTER={regen:2,sonnig:3,kalt:2};
 // Platzhalter-Texte zum Jahrgang (Annahme 10 im Bauplan 17.4.1, Wortlaut in 17.8): Titel, was das Jahr bringt, was es für die Lese heißt.
 // Seit 17.4.4.6 zeigt das Spiel sie nicht mehr: Der Jahrgang bleibt im Januar still (Maiks Entscheidung 5 vom 01.12.2026), die Texte bleiben für den Siebenschläfer in 17.5.
-// Bis dahin standen sie im Info-Fenster am 1. Januar (zeigeJahrgang) und zeile auf dem Klemmbrett unter "Lage" (kbLage), sym war das Zeichen davor, bild das Bild bis Timos jahrgang.
+// Bis dahin standen sie im Info-Fenster am 1. Januar (zeigeJahrgang) und zeile auf dem Klemmbrett unter "Lage" (kbLage), sym war das Zeichen davor. bild ist seit 17.8.2.5 Timos jahrgang, ein Bild für alle fünf Jahrgänge (Maik 01.12.2026), bis dahin herbst und beim Jahrhundertjahrgang supersommer.
 const JAHRGANG_TEXT={
-  normal:{sym:'🍇',name:'normaler Jahrgang',t:'Ein normaler Jahrgang',x:'Die Alten erwarten ein Jahr wie viele andere, ohne große Ausreißer. Im Herbst entscheiden die Wochen selbst, wann du liest.',bild:'herbst'},
-  warm:{sym:'☀️',name:'warmer Jahrgang',t:'Ein warmer Jahrgang',x:'Die Alten erwarten einen warmen Herbst mit weniger Regen. Die Trauben werden süß, warte nicht zu lange mit der Lese.',bild:'herbst',zeile:'Warmer Jahrgang: weniger Regen, mehr Sonne im Herbst.'},
-  kuehl:{sym:'🌙',name:'kühler Jahrgang',t:'Ein kühler Jahrgang',x:'Die Alten erwarten einen kühlen Herbst mit vielen kalten Nächten. Die Säure bleibt hoch, und im Dezember friert es eher.',bild:'herbst',zeile:'Kühler Jahrgang: kalte Nächte, im Dezember öfter Frost.'},
-  nass:{sym:'🌧',name:'nasser Jahrgang',t:'Ein nasser Jahrgang',x:'Die Alten erwarten einen nassen Herbst. Regen kostet Trauben, lies lieber etwas früher.',bild:'herbst',zeile:'Nasser Jahrgang: viel Regen im Herbst.'},
-  jh:{sym:'🌟',name:'Jahrhundertjahrgang',t:'Ein Jahrhundertjahrgang',x:'So ein Jahr gab es seit hundert Jahren nicht: ein goldener Herbst ohne Graufäule. Wer jetzt Geduld hat, holt den Wein seines Lebens.',bild:'supersommer',zeile:'Jahrhundertjahrgang: goldener Herbst ohne Graufäule.'}};
+  normal:{sym:'🍇',name:'normaler Jahrgang',t:'Ein normaler Jahrgang',x:'Die Alten erwarten ein Jahr wie viele andere, ohne große Ausreißer. Im Herbst entscheiden die Wochen selbst, wann du liest.',bild:'jahrgang'},
+  warm:{sym:'☀️',name:'warmer Jahrgang',t:'Ein warmer Jahrgang',x:'Die Alten erwarten einen warmen Herbst mit weniger Regen. Die Trauben werden süß, warte nicht zu lange mit der Lese.',bild:'jahrgang',zeile:'Warmer Jahrgang: weniger Regen, mehr Sonne im Herbst.'},
+  kuehl:{sym:'🌙',name:'kühler Jahrgang',t:'Ein kühler Jahrgang',x:'Die Alten erwarten einen kühlen Herbst mit vielen kalten Nächten. Die Säure bleibt hoch, und im Dezember friert es eher.',bild:'jahrgang',zeile:'Kühler Jahrgang: kalte Nächte, im Dezember öfter Frost.'},
+  nass:{sym:'🌧',name:'nasser Jahrgang',t:'Ein nasser Jahrgang',x:'Die Alten erwarten einen nassen Herbst. Regen kostet Trauben, lies lieber etwas früher.',bild:'jahrgang',zeile:'Nasser Jahrgang: viel Regen im Herbst.'},
+  jh:{sym:'🌟',name:'Jahrhundertjahrgang',t:'Ein Jahrhundertjahrgang',x:'So ein Jahr gab es seit hundert Jahren nicht: ein goldener Herbst ohne Graufäule. Wer jetzt Geduld hat, holt den Wein seines Lebens.',bild:'jahrgang',zeile:'Jahrhundertjahrgang: goldener Herbst ohne Graufäule.'}};
 // Platzhalter (Wortlaut 17.8): die Klimagruppen in Worten für "Dein Gebiet", die Gebietswahl und das Lexikon.
 const KLIMA_NAME={kuehl:'kühl',mittel:'mittel',warm:'warm'};
 // Lexikon-Kapitel Gebiet, Eintrag Klimagruppe (Fenster-Plan, Neue Fenster Nr. 5). {liste} sind die Gruppen mit ihren Gebieten, {du} dein Gebiet mit Gruppe.
@@ -2173,7 +2173,7 @@ const VH_QUELLEN={
   warte:{sym:'🔭',name:'Wetterwarte',kurz:'Wetterwarte',satz:'Die Wetterwarte meldet: Es wird ein {name}.',fragen:'Sie schickt dir ihre Ansage.'}};
 const SIEBEN_UI={bote:'☀️ Siebenschläfer: Die Bauernregel sagt „{spruch}“',zeile:'Siebenschläfer:',titel:'Siebenschläfer',bauer:'Die Bauernregel',
   kauf:'Bis Ende Juli kannst du einmal nachfragen.',vorbei:'Gefragt wird nur im Juli.',nicht:'nicht gefragt',fragen:'Fragen',geld:'Zu wenig Geld',
-  bild:'herbst',herbst:'Das haben sie im Sommer gesagt:'};
+  bild:'jahrgang',herbst:'Das haben sie im Sommer gesagt:'};   // bild seit 17.8.2.5 Timos jahrgang (Bauplan 17.8.2 Annahme 8, die Meldung am 1. Januar gibt es seit 17.4.4.6 nicht mehr), bis dahin herbst
 // Weinlexikon, Kapitel Gebiet neben "Jahrgang" (Annahme 13), ohne Quoten.
 const SIEBEN_WISSEN='Am Siebenschläfer, dem 27. Juni, sagt eine alte Bauernregel den Jahrgang voraus, sie steht im Winzerboten vom Juli. Im Juli kannst du zusätzlich den Wetterfrosch und die Wetterwarte fragen, das kostet Geld. Alle drei können sich irren, auch wenn sie dasselbe sagen. Was sie gesagt haben, steht bis Dezember auf dem Klemmbrett unter „Lage“.';
 // --- Minispiel "Noch warten?" (seit 17.5.2, Bauplan 17.5.2, Teil 1 Abschnitte 2 und 7, Teil 3 Abschnitt 2) ---
@@ -2181,8 +2181,8 @@ const SIEBEN_WISSEN='Am Siebenschläfer, dem 27. Juni, sagt eine alte Bauernrege
 // Goldener Herbst herbst, Regen hagel (Gewitter mit Pfützen), Graufäule mehltau (befallene Trauben). Abweichend vom Vorschlag im Bauplan nimmt der
 // Nachtfrost frost (gefrorene Trauben am Stock, das Bild zum Eiswein) und Kühle Nächte spaetfrost (Feuerkörbe gegen die kalte Nacht), bis Timo eigene malt.
 const WOCHE_BILD={sonne:'supersommer',gold:'herbst',kuehl:'spaetfrost',regen:'hagel',faeule:'mehltau',frost:'frost'};
-// Verdeckte Wochen: leerer Holzrahmen mit Traube, bis Timos woche-rueckseite da ist (bestellt bei Timo, Mail 3, Bildliste 17). Danach hier den Namen eintragen.
-const WOCHE_RUECK=null, WOCHE_RUECK_SYM='🍇';
+// Verdeckte Wochen: seit 17.8.2.5 Timos woche-rueckseite im Holzrahmen des Spiels (Bauplan 17.8.2 Annahme 7), bis dahin der leere Rahmen mit Traube (WOCHE_RUECK_SYM, bleibt als Rückfall).
+const WOCHE_RUECK='woche-rueckseite.jpg', WOCHE_RUECK_SYM='🍇';
 // Platzhalter-Texte (Annahmen 1, 4, 5, 9, 12, 13, Wortlaut 17.8, Regel 12). haengen und haengenDez: der leise Knopf nach der vierten Woche (Annahme 4).
 // klemm: die Zeile auf dem Klemmbrett (Annahme 9). wetterVor und progHerbst: was Kopfzeile, Wetter-Fenster und Winzerbote im Herbst statt des Kartenwetters
 // sagen (Annahme 13). rueck: Vorsatz für die Rückblicke der Gegner im Winzerboten des Folgemonats (Annahme 12).

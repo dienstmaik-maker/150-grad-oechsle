@@ -197,6 +197,8 @@ const DATEIEN = [
   'bilder/spenden.jpg',
   'bilder/stiftung.jpg',
   'bilder/anleitung.jpg',
+  'bilder/jahrgang.jpg',   // seit 17.8.2.5 Siebenschläfer-Fenster (Bauplan 17.8.2 Annahme 8)
+  'bilder/woche-rueckseite.jpg',   // seit 17.8.2.5 verdeckte Wochen im Minispiel (Annahme 7)
   'bilder/buero-familie.webp',
   'bilder/buero-einst.webp',
   'bilder/siegelbrett-rahmen.webp',
