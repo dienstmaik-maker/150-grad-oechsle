@@ -192,6 +192,11 @@ const DATEIEN = [
   'bilder/stadtplatz.webp',
   'bilder/buero-erfolge.webp',
   'bilder/buero-wissen.webp',
+  'bilder/leute-start.jpg',   // seit 17.8.2.4 Timos Fenster-Bilder aus 17.3 (Bildliste Mail 1)
+  'bilder/makler.jpg',
+  'bilder/spenden.jpg',
+  'bilder/stiftung.jpg',
+  'bilder/anleitung.jpg',
   'bilder/buero-familie.webp',
   'bilder/buero-einst.webp',
   'bilder/siegelbrett-rahmen.webp',

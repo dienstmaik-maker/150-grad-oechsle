@@ -1941,22 +1941,22 @@ const FENSTER_BILD={
   k_schatz:'schatzkammer.jpg',   // seit 17.6.5.5 Schatzkammer (Regel 13 der Meilenstein-Notiz 17.6), seit 17.8.2.3 Timos eigenes Bild statt panorama-keller-teil-4
   k_ausbau:'*keller',   // seit 17.3.5.3 k_ausbau (bis dahin l_ausbau), seit 17.8.2.3 der Keller wächst mit (KELLER_BILD), bis dahin die Notlösung aus dem alten Lager
   // Leute und Maschinen
-  leute:'panorama-weingut-sommer-teil-2.jpg',   // Platzhalter, bestellt bei Timo: leute-start, Mail 1
+  leute:'leute-start.jpg',   // seit 17.8.2.4 Timos Innenhof mit vier Leuten (Annahme der Lenk-Sitzung 17.8, Maik entscheidet bei der Probe), bis dahin panorama-weingut-sommer-teil-2
   kopf_handel:'manager-handel.jpg', kopf_weingut:'manager-weingut.jpg', leute_helfer:'leute-erntehelferin.jpg', leute_lagerarb:'manager-keller.jpg',   // seit 17.3.4.1
   gaestehaus:'nah-gaestezimmer.jpg',   // seit 17.5.4.3, Platzhalter nach dem Fenster-Plan 17 (Neue Fenster Nr. 8), bis Timo ein eigenes malt
   ein_maschinen:'maschinen-von-hand.webp',   // seit 17.3.4.2 Timos Feld mit Rebenbündeln (1000137385, Maik 01.12.2026), bis dahin maschine.jpg
   // Stadt: Rathaus
   verband:'wahl.jpg', weltschau:'weltweinschau.jpg', anmelden:'amt.jpg', wettb:'praemierung.jpg', auktionen:'auktion.jpg', anreg:'kontrolle.jpg', fest:'hoffest.jpg', ein_rathaus:'amt.jpg',
-  makler:'panorama-stadt-teil-1.jpg',   // Platzhalter, bestellt bei Timo: makler, Mail 1
-  spenden:'panorama-stadt-teil-1.jpg',   // Platzhalter, bestellt bei Timo: spenden, Mail 1
-  stiftung:'panorama-stadt-teil-1.jpg',   // Platzhalter, bestellt bei Timo: stiftung, Mail 1
+  makler:'makler.jpg',   // seit 17.8.2.4 Timos Bild, bis dahin panorama-stadt-teil-1
+  spenden:'spenden.jpg',   // seit 17.8.2.4 Timos Bild, bis dahin panorama-stadt-teil-1
+  stiftung:'stiftung.jpg',   // seit 17.8.2.4 Timos Bild, bis dahin panorama-stadt-teil-1
   // Stadt: Großhandel, Weinhandel, Bank, Arbeitsamt
   markt:'panorama-stadt-teil-2.jpg', ein_gross:'panorama-stadt-teil-2.jpg', gh_weine:'kellerbuch.jpg',
   laeden:'weinhandlung.jpg', regalRein:'laden.jpg', regal:'flasche-regal.jpg', ein_handel:'panorama-stadt-teil-3.jpg',
   konto:'bank.jpg', kredit:'panorama-stadt-teil-4.jpg', ein_amt:'arbeit.jpg',
   // Büro
   rangliste:'*hof', ehrungen:'ehrung-saal.jpg', ruf:'ehrung-hof.jpg', botschafter:'weinbotschafter.jpg', urkunden:'urkunde.webp', brett:'siegelbrett-rahmen.webp',
-  anleitung:'buero-wissen.webp',   // Platzhalter, bestellt bei Timo: anleitung, Mail 1
+  anleitung:'anleitung.jpg',   // seit 17.8.2.4 Timos Notizbuch des alten Winzers, bis dahin buero-wissen
   lexikon:'buero-wissen.webp', namen:'buero-familie.webp', meingut:'*hof', chronik:'erbschaft.jpg', besten:'buero-erfolge.webp',
   ton:'buero-einst.webp', fuehrer:'fuehrer-winzer.jpg', spiel:'titel.jpg', idee:'einladung.jpg',
   // Vor der Partie (seit 17.3.7.1): Namen, Gebiete, Mitspieler, Schwierigkeit und ein alter Stand. Die Speicherplätze nehmen ihr Weingut (vSlots, o.bild).
