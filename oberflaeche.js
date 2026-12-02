@@ -2767,7 +2767,7 @@ function fuBlase(){
       <div class="fknopf"><button class="klein sec" data-a="fuZu">Zuklappen</button></div>`;
     return fuLage();
   }
-  const b=FUEHRER[x.id], P=FU_SPRECHER[x.s]||FU_SPRECHER.winzer, text=fuText(b[x.k]||b.t,x.c), akt=x.id===FU_AKT;
+  const b=FUEHRER[x.id], P=FU_SPRECHER[x.s]||FU_SPRECHER.winzer, text=fuText(fuStufeText(b,x.k),x.c), akt=x.id===FU_AKT;
   // Entscheidung 11: Die Leiste mit den Gesichtern erst ab zwei Sprechern, nur wer schon gesprochen hat.
   const sp=[...new Set(FU_VL.map(v=>v.s))];
   const leiste=sp.length<2?'':`<div class="fleiste"><button class="alle${FU_FILTER==='alle'?' an':''}" data-a="fuFilter" data-id="alle">Alle</button>${sp.map(s=>{const Q=FU_SPRECHER[s]||FU_SPRECHER.winzer;

@@ -3453,13 +3453,19 @@ function fuRangWeg(f){if(typeof FUEHRER==='undefined') return; for(const id in F
 function fuPaketB(){const f=S.fu; if(f.rm) return; f.rm={}; f.km=-99; f.nur=f.nur||0; fuRangWeg(f)}
 // Mit Spielführer ("alle Tipps") gibt es "Weiter bis etwas ansteht" erst ab dem Januar des zweiten Jahres (k01 stellt den Knopf vor).
 // Seit 12.6: bei neuen Partien schon ab April des ersten Jahres (e1-19 und k01).
-function fuSperre(){return !!(S&&S.fu&&S.fu.an&&!S.fu.nur&&monatNr()<(S.ein?3:12))}
+// Seit 17.8.4: nicht in der Meisterprüfung, dort kommen e1-19 und k01 nicht (Bauplan 17.8.4, Frage 1 A).
+function fuSperre(){return !!(S&&S.fu&&S.fu.an&&!S.fu.nur&&fuSt()!=='schwer'&&monatNr()<(S.ein?3:12))}
+// Seit 17.8.4 (Bauplan 17.8.4, Frage 1 A): eine Blase, je Spielstufe anders gezeigt. Lehrjahre nur der erklärende Text, Gesellenjahre Text und Zahlen-Satz (z),
+// Meisterprüfung nur der Zahlen-Satz, ohne ihn der Text. Blasen mit st kommen nur in diesen Spielstufen (Meisterprüfung nur Einstieg, Neuheiten je Rang und Geschichte).
+const fuSt=()=>S&&S.schwer||'mittel';
+const fuStufeOk=id=>{const b=FUEHRER[id]; return !!b&&(!b.st||b.st.includes(fuSt()))};
+function fuStufeText(b,k){const t=b[k]||b.t, z=b.z, st=fuSt(); return !z||st==='einfach'?t:st==='schwer'?z:t+' '+z}
 // Bremse: Rang-Neuheiten und Kniffe höchstens eine je Monat. Kern-Blasen, Warnungen, Einstieg und der Fahrplan der ersten zwei Jahre sind ausgenommen (Annahme Claude),
 // k01 kommt fest gleich nach z2-01.
 // Seit 10.3 (C30): r3-4 hängt am November und ist von der Bremse ausgenommen.
 const fuBremse=id=>{const b=FUEHRER[id]; return (b.a==='rang'||b.a==='kniff')&&!b.k&&id!=='k01'&&id!=='r3-4'};
 function fuBereit(){return !!(S&&S.fu&&S.fu.an&&typeof FUEHRER!=='undefined')}
-function fuErlaubt(id){const b=FUEHRER[id]; return !!b&&(!S.fu.nur||b.a==='rang'||b.a==='warnung'||FU_IMMER.includes(id))}
+function fuErlaubt(id){const b=FUEHRER[id]; return !!b&&fuStufeOk(id)&&(!S.fu.nur||b.a==='rang'||b.a==='warnung'||FU_IMMER.includes(id))}
 // Hält die Blase das Vorspulen an? k11 hält nur mit der Ankündigung im Winzerboten (Text "nein, mit der Ankündigung ja").
 const fuH=id=>!!(FUEHRER[id].h||id==='k11'&&fuGenAnk());
 // Seit 10.3 (C4): Passt der Anlass einer wartenden Blase noch? Kern-Blasen mit festem Monat warten, bis sie gelesen sind (Maik 19.11.2026).
@@ -3493,7 +3499,7 @@ function fuehrerPruef(){
   // Kniffe: immer nur einer in der Warteschlange. Die Ankündigung des Generationswechsels holt k11 sofort.
   const m=monatNr(), K=Object.keys(FU_KNIFF);
   if(!S.fu.nur&&m>=FU_KNIFF_AB&&!S.fu.q.some(id=>FU_KNIFF[id])){
-    const frei=id=>FUEHRER[id]&&!S.fu.ges.includes(id)&&(!FU_VOR[FUEHRER[id].s]||fuGes(FU_VOR[FUEHRER[id].s])||!!FUEHRER[id].e);
+    const frei=id=>FUEHRER[id]&&fuStufeOk(id)&&!S.fu.ges.includes(id)&&(!FU_VOR[FUEHRER[id].s]||fuGes(FU_VOR[FUEHRER[id].s])||!!FUEHRER[id].e);
     let id=frei('k11')&&fuGenAnk()?'k11':null;
     if(!id&&m-(S.fu.km??-99)>=FU_KNIFF_ABSTAND) id=K.find(k=>{if(!frei(k)) return false; try{return !!FU_KNIFF[k]()}catch(e){return false}})||null;
     if(id){S.fu.q.push(id); neu=1}
