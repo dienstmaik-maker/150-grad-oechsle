@@ -199,6 +199,9 @@ const DATEIEN = [
   'bilder/anleitung.jpg',
   'bilder/jahrgang.jpg',   // seit 17.8.2.5 Siebenschläfer-Fenster (Bauplan 17.8.2 Annahme 8)
   'bilder/woche-rueckseite.jpg',   // seit 17.8.2.5 verdeckte Wochen im Minispiel (Annahme 7)
+  'bilder/etikett-terroir.webp',   // seit 17.8.2.6 Etiketten in der Großansicht eines Weins (Annahme 6)
+  'bilder/etikett-premier.webp',
+  'bilder/etikett-grandcru.webp',
   'bilder/buero-familie.webp',
   'bilder/buero-einst.webp',
   'bilder/siegelbrett-rahmen.webp',

@@ -2418,6 +2418,12 @@ function wkZeile(l,o){
   return `<button class="bzeile wkz" data-a="${o.akt||'buchDetail'}" data-id="${l.id}"><div class="bz1"><b>${was} <small class="mut">${klein}</small>${l.pansch?' 🤫':''}${l.regal?' 🏪':''}${l.barr?KELLER17_TEXT.barrZ:''}${l.schatzJ?KELLER17_TEXT.schatzZ:''}${l.med&&l.med.length?' 🏅':''}</b><span>${pr}${fl?wkSiegel(l.stufe):''}</span></div>
       <div class="bz2">${num(l.liter)} ${fl?'Flaschen':'l im Fass'} · Qualität ${l.qp}${l.sekt&&hefeLang(l)?` · ${l.hefe} Monate Hefelager`:''}${jhWein(l)?' · Jahrhundertwein':''}</div>
       ${wkReife(l).bar}<div class="bz3 ${kid?'dws ':''}${wkReife(l).rot?'rot':''}">${kid?`<span>${wkReife(l).t}</span>${kompSiegel(kompSt(kid),'klein')}`:wkReife(l).t}</div></button>${o.kn?o.kn(l):''}`}
+// Seit 17.8.2.6 (Bauplan 17.8.2 Annahme 6): Timos Etikett zur höchsten Stufe, die auf der Flasche steht (weinZusatz): Grand Cru, Premier Cru, sonst vom Terroir.
+// Der Name der Stufe steht in der leeren Mitte in der Schrift der Knöpfe, ist der Wein zusätzlich vom Terroir, klein darunter. Rebstock und Jungrebe haben keins.
+// Nur in der Großansicht eines Weins (buchDetail), in den schmalen Listen bleibt der Text. 17.8.3 nimmt es für die Feier "Erste Grand-Cru-Flasche".
+function etikettHtml(l){const p=l.pfl||0, t=(l.bst||0)>=NAME_BODEN_AB, gc=p>=PFLEGE_STUFEN.length-1, art=gc?'grandcru':p>=NAME_PFLEGE_AB?'premier':t?'terroir':'';
+  if(!art) return ''; const haupt=art==='terroir'?BODEN_STUFEN[l.bst]:PFLEGE_STUFEN[p], unter=art!=='terroir'&&t?'vom '+BODEN_STUFEN[l.bst]:'';
+  return `<div class="wetik" style="background-image:url(bilder/etikett-${art}.webp)" aria-hidden="true"><b>${esc(haupt)}</b>${unter?`<small>${esc(unter)}</small>`:''}</div>`}
 function weinKarten(ls,o={}){
   const T=WB_TEXT.wein, pre=o.pre||'wl';
   ls=ls.slice().sort(wkSort);   // seit 17.3.5.4 nach der Ordnung (wkSort), in Kellerbuch und Großhandel gleich
@@ -3139,7 +3145,7 @@ const AKT={
     if(!fl&&l.stufe) kn.push(`<button data-a="abfuellen" data-id="${l.id}">Abfüllen (${num(l.liter)} Flaschen)</button>`);
     if(fl&&ladenFrei()) kn.push(l.regal?`<button data-a="regalRaus" data-id="${l.id}">Aus dem Regal nehmen</button>`:p?`<button data-a="regal" data-id="${l.id}">Ins Regal stellen</button>`:'');
     if(W.length&&!l.regal) kn.push(`<button data-a="verkaufen" data-id="${l.id}">Verkaufen ${W[0].flag} ${eur2(W[0].p)}</button>`);
-    openSheet(`${sbild('kellerbuch')}<h3>${dot(l.sorte)}${esc(lotName(l))}</h3>${l.stufe?'':'<div class="mut">Noch nicht angemeldet</div>'}${l.pansch?'<div class="rot">🤫 gepanscht</div>':''}${l.regal?'<div class="mut">🏪 Steht im Regal deiner Weinhandlung</div>':''}${medHtml(l)}${kompLotZeile(l)}
+    openSheet(`${sbild('kellerbuch')}${etikettHtml(l)}<h3>${dot(l.sorte)}${esc(lotName(l))}</h3>${l.stufe?'':'<div class="mut">Noch nicht angemeldet</div>'}${l.pansch?'<div class="rot">🤫 gepanscht</div>':''}${l.regal?'<div class="mut">🏪 Steht im Regal deiner Weinhandlung</div>':''}${medHtml(l)}${kompLotZeile(l)}
     <div class="kv"><span>Menge</span><span>${num(l.liter)} ${fl?'Flaschen':'l'}</span></div>
     <div class="kv"><span>Lagerort</span><span>${fl?'Flasche':'Fass'}</span></div>
     <div class="kv"><span>Lagert seit</span><span>${fl?l.flMonate:l.fassMonate} Monaten</span></div>
