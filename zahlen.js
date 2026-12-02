@@ -1988,12 +1988,19 @@ const STAPEL={
   7:{sonne:6,gold:2,kuehl:1,regen:1},                    // August, alle Gebiete
   8:{sonne:4,gold:2,kuehl:2,regen:2},                    // September, alle Gebiete
   9:{sonne:4,gold:2,kuehl:2,regen:2},                    // Oktober, alle Gebiete
-  10:{kuehl:{sonne:3,kuehl:4,regen:3,faeule:0},          // November je Klimagruppe
-      mittel:{sonne:3,kuehl:3,regen:3,faeule:1},
-      warm:{sonne:4,kuehl:3,regen:2,faeule:1}},
-  11:{kuehl:{sonne:2,kuehl:3,regen:3,faeule:1,frost:1},  // Dezember je Klimagruppe
-      mittel:{sonne:2,kuehl:3,regen:3,faeule:1,frost:1},
-      warm:{sonne:3,kuehl:3,regen:2,faeule:1,frost:1}}};
+  // Seit 17.7.9.7 (Maiks Antwort B vom 02.12.2026, Abweichung vom Konzept): November und Dezember so, dass der Königswein am Südhang so oft möglich ist, wie Teil 1
+  // Abschnitt 6 als Ziel nennt (warm Trockenbeerenauslese ~28 %, Eiswein ~6 %, mittel je ~15 %, kühl ~6 % und ~28 %). Die Karten des Konzepts ergaben warm 56 und 26 %,
+  // mittel 40 und 25 %, kühl 39 und 31 % (Stapel-Prüfung _k1779.html, mit Vorwissen, Spieljahr 61 bis 120). Gesucht mit _k1779s.html, möglichst wenige Karten:
+  // warm 2 Regen im November und der Nachtfrost im Dezember werden Graufäule (Eiswein nur im kühlen Jahrgang und im Jahrhundertjahr), mittel je eine Sonne und
+  // Kühle Nacht im November werden Regen und Graufäule, im Dezember 2 Sonne werden Graufäule, kühl im November eine Sonne Regen, im Dezember 2 Sonne und 3 Kühle Nächte
+  // werden 2 Regen, 2 Graufäule und ein zweiter Nachtfrost. Bis 17.7.9.7: November kühl 3/4/3/0, mittel 3/3/3/1, warm 4/3/2/1 (Sonne, Kühle Nächte, Regen, Graufäule),
+  // Dezember kühl 2/3/3/1/1, mittel 2/3/3/1/1, warm 3/3/2/1/1 (dazu Nachtfrost).
+  10:{kuehl:{sonne:2,kuehl:4,regen:4,faeule:0},          // November je Klimagruppe
+      mittel:{sonne:2,kuehl:2,regen:4,faeule:2},
+      warm:{sonne:4,kuehl:3,regen:0,faeule:3}},
+  11:{kuehl:{sonne:0,kuehl:0,regen:5,faeule:3,frost:2},  // Dezember je Klimagruppe
+      mittel:{sonne:0,kuehl:3,regen:3,faeule:3,frost:1},
+      warm:{sonne:3,kuehl:3,regen:2,faeule:2,frost:0}}};
 // Jahrgangs-Tausch (Teil 1 Abschnitt 6, Jahrgänge): je Regel aus der Karte aus höchstens n Stück, jede durch die Karte ein[i] (fehlt sie, fällt die Karte ersatzlos weg).
 // mon begrenzt auf Monate im Code (11 Dezember). Liegt weniger von aus im Stapel als n, wird getauscht, was da ist, in der Reihenfolge von ein (Annahme 6).
 // Im Jahrhundertjahr fällt die Graufäule ersatzlos weg, der Stapel hat dann 9 Karten.
