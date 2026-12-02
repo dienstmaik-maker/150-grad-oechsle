@@ -187,7 +187,7 @@ function schildPasst(t,text){
 // Zähler der Meldungen, damit "Weiter, bis was passiert" und "Mehr" nach einer Meldung anhalten wie bis 16.7, als jede Meldung ein Fenster war.
 let MELD_N=0;
 // Karte "Ruf des Hauses" im Büro bei den Erfolgen (seit 16.7.2 im Kartenbaustein, Bauplan 16.7, Entscheidung 2). Zu: Stufe und Zuschlag, Balken der Siegel bis zur nächsten Stufe.
-// Auf: die erreichten Stufen und die nächste, der Knopf zum Siegelbrett. Platzhalter, Wortlaut in Meilenstein 17.
+// Auf: die erreichten Stufen und die nächste, der Knopf zum Siegelbrett.
 function rufFenster(){
   const n=rufStufe(), z=kompZahlen(), S7=RUF_STUFEN.length, nx=RUF_STUFEN[n], J=S.rufJ||[], von=n?RUF_STUFEN[n-1]:0;
   const kopf=kHin(n?'gruen':'grau',n?`Stufe ${n} von ${S7}: ${rufProz(n)} % mehr beim Verkauf`:'Noch keine Stufe')
@@ -250,10 +250,10 @@ function dot(id){return `<i class="dot ${SORTEN[id].farbe==='weiss'?'weiss':'rot
 // Seit 8.0: Satz zur Handlese für Felder mit Edelfäulnis, vor leer.
 function handText(f,vor){
   if(!handFeld(f)||!(f.menge>0)||f.gelesen) return '';
-  // Seit 14.2.4 auch für Weinberge ohne Maschine (Platzhalter, Wortlaut in Meilenstein 17).
+  // Seit 14.2.4 auch für Weinberge ohne Maschine.
   const n=handBedarf(f), w='Diesen Weinberg'; // seit 17.4.3 nur noch nach der Erziehungsform (handFeld)
-  if(handFehlt(f)) return `${vor}<b>✋ Handlese:</b> <span class="rot">${w} liest man von Hand, dafür brauchst du ${n} Erntehelfer, du hast ${S.helfer}. Liest du so, liest die Maschine, und es gibt höchstens Tafelwein.</span>`;
-  return `${vor}<b>✋ Handlese:</b> ${w} liest man von Hand. ${n?`Dafür brauchst du ${n} Erntehelfer, ${S.helfer>=n?`deine ${S.helfer} reichen`:`du hast ${S.helfer}, mehr Trauben bleiben hängen`}`:'Dieses Feld schafft deine Familie allein'}.`;
+  if(handFehlt(f)) return `${vor}<b>✋ Handlese:</b> <span class="rot">${w} liest man von Hand, dafür brauchst du ${n} Erntehelferinnen, du hast ${S.helfer}. Liest du so, liest die Maschine, und es gibt höchstens Tafelwein.</span>`;
+  return `${vor}<b>✋ Handlese:</b> ${w} liest man von Hand, mit seiner Erziehungsform darf gerade keine Maschine hinein. ${n?`Dafür rechnet man ${n} ${n===1?'Erntehelferin':'Erntehelferinnen'}, du hast ${S.helfer}`:'Das schafft deine Familie allein'}.`;
 }
 // Von 17.4.2 bis 17.4.4.4 stand hier reifeZeile, eine schlichte Zeile mit Öchsle, Säure und reifen Trauben unter der Lese-Hilfe (Annahme 14 im Bauplan 17.4.2),
 // bis die Balken kamen. Seitdem steht die Reife als eigener Abschnitt mit zwei Balken im Info-Panel des Weinbergs (wbReifePanel).
@@ -261,7 +261,7 @@ function handText(f,vor){
 // und Siegel am Öchsle-Balken rechnen damit. Bis 17.4.2 über die drei Lesearten (Weitergabe 2 aus 17.4.2).
 function besteJetzt(f){const z=leseZeilen(feldId(f)); return {best:z?z.zeilen[0].stil:null}}
 // Lese-Hilfe im Info-Panel (seit 17.4.3): was die Lese jetzt brächte, die Zeilen wie im Lese-Fenster, in den Gesellenjahren dazu "noch X Grad bis …",
-// in der Meisterprüfung mit dem Reife-Treffer. Gerechnet mit dem Stand von jetzt, die Lese deckt vorher die restlichen Wochen des Monats auf. Platzhalter, Wortlaut 17.8.
+// in der Meisterprüfung mit dem Reife-Treffer. Gerechnet mit dem Stand von jetzt, die Lese deckt vorher die restlichen Wochen des Monats auf.
 function leseHilfe(f){
   const id=feldId(f);
   if(sektSorte(id)&&!S.sektkeller) return '<b>Ohne Sektkeller kein Sekt.</b> Die Sekt-Sorte liest du erst mit Sektkeller.';
@@ -365,7 +365,7 @@ function kompZeile(id){
 // Je Sorte aus KOMP_BRETT ein Abschnitt mit einem Raster runder Felder, je Eintrag eins: das höchste Siegel als Wachs- (Bronze rot, Silber violett, darunter die drei kleinen Siegel)
 // beziehungsweise Gold-Siegel, noch keins als leere Prägung. Ein Tipp öffnet den Eintrag (kompEintrag, unverändert). Unter jedem Raster "Als Nächstes" mit kompNaechst() des
 // nächsten Eintrags, die Balken je Eintrag stehen im Eintrag. Der Ruf des Hauses steht nur in seiner Karte direkt darüber (Entscheidung 3.2), die Album-Fußnote bleibt unten.
-// Bis 16.7.3 war jeder Eintrag eine Zeile mit Balken (kompBrettZeile, kompEtikett), das Gold-Etikett steht im Eintrag. Platzhalter, Wortlaut in Meilenstein 17.
+// Bis 16.7.3 war jeder Eintrag eine Zeile mit Balken (kompBrettZeile, kompEtikett), das Gold-Etikett steht im Eintrag.
 // Das Motiv im Feld: das Qualitätssiegel der Stufe aus Bild 24 (bilder/siegel-<Stufe>.webp), ohne eigenes Siegel ein Zeichen (SB_SYM).
 // Seit 16.7.8 (Maiks Wunsch 25.11.2026): zwei Reihen zu je fünf Feldern, oben die Menge (Federweißer bis Spätlese), unten die Kür (Spitze von Auslese bis Eiswein und
 // der Sekt). Je Feld drei Zustände, nur Anzeige (kompSt, kompNaechst unverändert): geholt = Wachs- oder Gold-Siegel wie bisher, als Nächstes dran (.dran) = der Eintrag, den
@@ -394,7 +394,7 @@ function vBrett(){
     i:`Für die neun Stufen und den Sekt gibt es je drei Siegel, und jeder Eintrag hängt an einer deiner Rebsorten: Federweißer bis Spätlese an der Menge-Sorte, Auslese bis Eiswein an der Spitzen-Sorte, der Sekt an der Sekt-Sorte. Bronze und Silber bringen verkaufte Flaschen, Gold viele Flaschen oder eine Goldmedaille. Mit allen drei Siegeln bekommt der Wein sein Gold-Etikett${fr?', ein Silvaner in Franken den Bocksbeutel':''}. Bei ${RUF_STUFEN.slice(0,-1).join(', ')} und ${RUF_STUFEN[S7-1]} Siegeln steigt der Ruf des Hauses um eine Stufe, jede bringt ${rufProz(1)} % mehr bei jedem Verkauf. Ein Tipp auf ein Siegel zeigt die Geschichte des Weins und was noch fehlt. Die Siegel zählen je Partie, das Album merkt sich deine besten über alle Partien.`});
 }
 // Seit 16.7.4 (Bauplan 16.7, Entscheidung 5): Das Weinlexikon ist eine Karte unter Wissen im Büro (Kennung 'lexikon'), aufgeklappt die Kapitel-Chips (kompKap) und die Seiten
-// (kompZeile) wie bis 16.7.3 im Weinarchiv. Neue Seiten zeigen "Neu" am Titel der Karte und klein an der Kachel Wissen. Platzhalter, Wortlaut in Meilenstein 17.
+// (kompZeile) wie bis 16.7.3 im Weinarchiv. Neue Seiten zeigen "Neu" am Titel der Karte und klein an der Kachel Wissen.
 function vLexikon(){
   lexInit();
   if(!KOMP_KAP.some(k=>k[0]===KOMP_AKT)) KOMP_AKT='sorte';
@@ -403,7 +403,7 @@ function vLexikon(){
     `<div class="chips kchips">${KOMP_KAP.map(k=>`<button class="chip ${k[0]===KOMP_AKT?'an':''}" data-a="kompKap" data-id="${k[0]}">${k[1]} ${k[2]}${lexSeiten(k[0]).some(lexNeu)?'<i class="lpunkt"></i>':''}</button>`).join('')}</div>
     <h4 class="gk">${K[1]} ${K[3]} · ${L.length} ${L.length===1?'Seite':'Seiten'}</h4><div class="fzl">${L.map(kompZeile).join('')}</div>`,{sym:'📚',buch:'buch',iName:'Weinlexikon',
     z:wbKv('Seiten',lexAlle().length)+(nz?wbKv('Neu',nz):''),
-    i:'Alles zum Nachlesen, ohne Siegel: deine Rebsorten, die Edelfäulnis und die Regeln zur Reifezeit, Gebiet und Lagen und die Gefahren. Oben wählst du ein Kapitel, ein Tipp auf eine Seite zeigt ihre Geschichte und was im Spiel gilt. Neue Seiten, zum Beispiel ein Schädling nach dem ersten Schädlingsjahr, tragen ein gelbes „Neu“, bis du sie einmal geöffnet hast.'});
+    i:'Alles zum Nachlesen, ohne Siegel: deine Rebsorten, die Edelfäulnis und die Regeln zur Reifezeit, Gebiet und Lagen und die Gefahren. Oben wählst du ein Kapitel, ein Tipp auf eine Seite zeigt ihre Geschichte und was im Spiel gilt. Neue Seiten tragen ein gelbes „Neu“, bis du sie einmal geöffnet hast.'});
 }
 // Eine Seite: Geschichte, die Zeile "Im Spiel" und bei Einträgen mit Siegeln die drei Bedingungen. Die Geschichte gibt es mit dem ersten Siegel, auf Wissens-Seiten sofort.
 // Seit 17.4.5: Seiten aus dem Kapitel "technik" nehmen KOMP_KAP_TECHNIK (zahlen.js), vorher brach kompEintragHtml('form') ab.
@@ -573,7 +573,7 @@ function neuLies(){const a=$('#nm'), b=$('#nmI'); if(a) NEU.name=a.value; if(b) 
 // Seit 17.3.7.1 (Bauplan 17.3.7, Annahme 5, Fenster-Plan "Info-Fenster"): Die Fenster vor der Partie sind Bedienfenster im Grundmuster (sKarte, Bild aus FENSTER_BILD),
 // ohne Sichtbarkeit je Spielstufe. Namen sind beim Start aufgeklappt (AKT.slotNeu), Anrede und Spielstufe zeigen die Wahl wie im Fenster von unten (Rahmen in Weinrot und ✓).
 // Je Gebiet eine Karte mit dem Bild gebiet-<Gebiet> links (Vollbild per Tipp), ein Tipp auf den Text wählt das Gebiet und klappt seinen Steckbrief auf (o.textA 'region'),
-// das gewählte hat den Rahmen in Weinrot. Kennungen (neu_namen, g_<Gebiet>, neu_mit, neu_schwer) und Befehle (region, neuOpt, start) wie bisher. Platzhalter, Wortlaut in Meilenstein 17.8.
+// das gewählte hat den Rahmen in Weinrot. Kennungen (neu_namen, g_<Gebiet>, neu_mit, neu_schwer) und Befehle (region, neuOpt, start) wie bisher.
 function vStart(){
   const namen=`<label class="feld">Dein Name<input type="text" id="nmI" maxlength="30" placeholder="Vorname Nachname" autocomplete="off" value="${esc(NEU.ich||'')}"></label>
     <label class="feld">Name des Weinguts<input type="text" id="nm" maxlength="${NAME_MAX}" placeholder="Rebenreich" autocomplete="off" value="${esc(NEU.name)}"></label>
@@ -582,7 +582,7 @@ function vStart(){
     // Seit 13.4.1: statt der Schilder leicht, mittel, riskant der Satz zur Spielweise und bei der Pfalz der Hinweis für die erste Partie.
     const G=GEBIET_TEXT[id], an=NEU.region===id, sb=steckbrief(id,{fen:1,neu:!!ROLLEN_NEU}), kuehl=gebietKlima(r)==='kuehl';
     const hin=an?kHin('gruen','Gewählt'):kuehl?kHin('','Spielt sich schwerer'):G.erst?kHin('grau','Für die erste Partie'):kHin('grau','Tippen zum Wählen');
-    return sKarte('g_'+id,r.name,hin+`<div class="wbunter">🎯 ${G.spiel}</div>`,(kuehl?'<div class="wbklein">❄️ Kühles Gebiet, spielt sich schwerer</div>':'')+`<div class="sb">${sb.rumpf}</div>`,
+    return sKarte('g_'+id,r.name,hin+`<div class="wbunter">🎯 ${G.spiel}</div>`,(kuehl?'<div class="wbklein">❄️ Kühles Gebiet: langsamer Öchsle, dafür der beste Eiswein</div>':'')+`<div class="sb">${sb.rumpf}</div>`,
       {klein:sb.art,kl:an?'gan':'',textA:'region',textId:id,buch:'',sym:'🗺️',i:'Das Gebiet bestimmt deine Rebsorten, das Wetter und was sich besonders lohnt. Ein Tipp auf den Namen wählt das Gebiet und zeigt seinen Steckbrief. Gewechselt wird später nicht mehr.'})}).join('');
   const Dn=DIFF[NEU.schwer]||DIFF.mittel;
   return `<div id="top"><div><b>150 Grad Öchsle</b><small>Neues Spiel auf Spielstand ${SLOT+1}</small></div></div><main>
@@ -601,7 +601,7 @@ function vStart(){
 // Liste der drei Speicherplätze: weiterspielen, neu anfangen, als Datei sichern, aus Datei laden, löschen.
 // Seit 17.3.7.1 (Bauplan 17.3.7, Annahme 5): je Platz eine Karte im Grundmuster (Kennung slot_<Platz>), links das Weingut des Spielstands in seiner Stufe und Jahreszeit,
 // ein leerer Platz zeigt den Torbogen, ein Stand vor 13 die Erbschaft. Zugeklappt Name, Gebiet und Stand, aufgeklappt die Knöpfe wie bisher (Befehle unverändert).
-// Darunter Bestenliste und Ton als Karten wie im Büro, die Fußnoten in heller Schrift auf dem Holz. Platzhalter, Wortlaut in Meilenstein 17.8.
+// Darunter Bestenliste und Ton als Karten wie im Büro, die Fußnoten in heller Schrift auf dem Holz.
 function vSlots(){
   const titelVon=o=>o.amt&&o.amt.ehren?(o.anrede==='w'?'Ehrenpräsidentin':'Ehrenpräsident'):o.amt&&!o.amt.im?(o.anrede==='w'?'Altpräsidentin':'Altpräsident'):(RAENGE[o.rang]||RAENGE[0]).kurz;
   const slot=i=>{const o=lies(i), alt=liesAlt(i), id='slot_'+i, T=`Spielstand ${i+1}`, si={buch:'',sym:'💾',i:'Gespeichert wird von selbst nach jedem Monat. Mit „Als Datei sichern“ bekommst du eine Datei, die du aufheben oder auf ein anderes Gerät mitnehmen kannst.'};
@@ -633,7 +633,7 @@ function weltZeile(){
 // Seit 16.6.3 (Bauplan 16.6, Entscheidungen 4 und 5.1, 5.2): Karte "Weltweinschau" im Kartenbaustein, die Schau steht nur noch hier (nicht mehr in "Wettbewerbe").
 // Zu: Hinweis (Rot "Anmelden nur diesen Monat" unter derselben Bedingung wie bisher die rote Zeile), Balken der Kronen. Auf: die drei Kronen mit Jahr und Generation,
 // welche dran ist, Favorit, und direkt über dem Anmelde-Knopf (schau, unverändert) der Kronen-Hinweis aus kroneFehltText: Rot, solange angemeldet werden kann,
-// sonst grau, leer, wenn nichts fehlt (Maik 25.11.2026, Entwurf Punkt 7). Platzhalter, Wortlaut in Meilenstein 17.
+// sonst grau, leer, wenn nichts fehlt (Maik 25.11.2026, Entwurf Punkt 7).
 function vWeltschau(){
   const A=S.amt; if(!A||!A.brief) return '';
   const T=WB_TEXT.stadt, H=T.hin, kl=A.ehren?null:S.schau?S.schau.kl:kroneKl(), s=S.schau, K=kl!=null?KRONEN[kl]:null, an=schauAnm(), nk=kronen().length;
@@ -671,7 +671,7 @@ function vVerband(){
       +kKn(pk('stimmKauf',T.stimmKauf,eur(KAUF_PREIS),{klein:`+${KAUF_PLUS} Stimmung`,wag:1,aus:frei<=0,arm:S.geld<KAUF_PREIS})):'');
   return sKarte('verband',T.verband,kopf,auf,{buch:'wahl',
     z:wbKv(T.stimmung,`${s} von 100`)+wbKv(A.im?'Am Wahltag brauchst du':'Für die Rückkehr',A.marke),k:kampf?wbKv(T.stimmKauf,eur(KAUF_PREIS)):'',
-    i:`Als ${anr('Präsident','Präsidentin')} musst du dein Amt alle ${WAHL_JAHRE} Jahre verteidigen. Es zählt die Stimmung im Verband: Liegt sie am Wahltag auf oder über der Marke (der Strich im Balken), bleibst du im Amt. Gewürfelt wird nicht.<br><br><b>Was die Stimmung hebt:</b> alles, was Ansehen bringt, zum Beispiel Medaillen, ein Hoffest, Sekt oder eine saubere Weinkontrolle. Von jedem gewonnenen Ansehen gehen ${pz(STIMM_PLUS)} auf die Stimmung. Nur das Ansehen aus der Stiftung fürs Dorf zählt nicht.<br><b>Was sie drückt:</b> Jeder Monat kostet ${String(STIMM_MONAT).replace('.',',')}, und jeder Abzug beim Ansehen schlägt voll durch.<br><br><b>Die Marke:</b> Dein Herausforderer ist der stärkste Gegner. Bei der ersten Wahl brauchst du ${MARKE_START}, nach jeder gewonnenen Wahl ${MARKE_PLUS} mehr, höchstens ${MARKE_MAX}. Nach jeder gewonnenen Wahl startet die Stimmung wieder bei ${STIMM_START}. Als ${anr('Ehrenbürger','Ehrenbürgerin')} startest du immer ${SP_STIMM} Punkte höher.<br><br><b>Wahlkampf:</b> Ein Jahr vor der Wahl bringt der Winzerbote die Umfrage. Ab dann kannst du hier Stimmen kaufen: ${eur(KAUF_PREIS)} vom Konto für ${KAUF_PLUS} Punkte, höchstens ${KAUF_MAX} Mal je Wahl. Jeder Kauf fliegt mit ${pz(KAUF_SKANDAL)} auf, dann ist das Geld weg und die Stimmung fällt um ${KAUF_STRAFE}. Auch der Herausforderer spielt im Wahlkampf nicht immer sauber.<br><br><b>Abgewählt:</b> Der Herausforderer übernimmt den Stuhl, du behältst alles andere. Die Stimmung startet dann bei ${STIMM_ALT}, die Marke sinkt um ${MARKE_ABWAHL} (nie unter ${MARKE_START}), und bei der nächsten Wahl kannst du dir den Stuhl zurückholen.<br><br><b>Weltweinschau:</b> Mit zwei Schlüsseln holst du sie ins Dorf. Dorf: alle ${SPENDEN.length-1} Spenden, verpasste holt die Stiftung fürs Dorf nach. Verband: eine gewonnene Wahl, auch eine Rückkehr zählt. Dann ist jeden August Schau, und du meldest in der Karte „Weltweinschau“ einen verkaufsreifen Prädikatswein oder Sekt an, gern auch jedes Jahr denselben. Platz 1 macht dich ${anr('zum Ehrenpräsidenten','zur Ehrenpräsidentin')}.<br><br><b>Übergabe:</b> Als ${anr('Präsident','Präsidentin')} übergibst du nur noch einmal, danach endet die Partie mit der Chronik. Die Familie wartet damit bis zum Januar nach deiner zweiten Wahl. Mit „Weingut übergeben“ gehst du früher, wann du willst. Erbschaftssteuer fällt dabei nicht an.`});
+    i:`Als ${anr('Präsident','Präsidentin')} musst du dein Amt alle ${WAHL_JAHRE} Jahre verteidigen. Es zählt die Stimmung im Verband: Liegt sie am Wahltag auf oder über der Marke (der Strich im Balken), bleibst du im Amt. Gewürfelt wird nicht.<br><br><b>Was die Stimmung hebt:</b> alles, was Ansehen bringt, zum Beispiel Medaillen, ein Hoffest, Sekt oder eine saubere Weinkontrolle. Von jedem gewonnenen Ansehen gehen ${pz(STIMM_PLUS)} auf die Stimmung. Nur das Ansehen aus der Stiftung fürs Dorf zählt nicht.<br><b>Was sie drückt:</b> Jeder Monat kostet ${String(STIMM_MONAT).replace('.',',')}, und von jedem Abzug beim Ansehen gehen ${pz(STIMM_MINUS)} auf die Stimmung.<br><br><b>Die Marke:</b> Dein Herausforderer ist der stärkste Gegner. Bei der ersten Wahl brauchst du ${MARKE_START}, nach jeder gewonnenen Wahl ${MARKE_PLUS} mehr, höchstens ${MARKE_MAX}. Nach jeder gewonnenen Wahl startet die Stimmung wieder bei ${STIMM_START}. Als ${anr('Ehrenbürger','Ehrenbürgerin')} startest du immer ${SP_STIMM} Punkte höher.<br><br><b>Wahlkampf:</b> Ein Jahr vor der Wahl bringt der Winzerbote die Umfrage. Ab dann kannst du hier Stimmen kaufen: ${eur(KAUF_PREIS)} vom Konto für ${KAUF_PLUS} Punkte, höchstens ${KAUF_MAX} Mal je Wahl. Jeder Kauf fliegt mit ${pz(KAUF_SKANDAL)} auf, dann ist das Geld weg und die Stimmung fällt um ${KAUF_STRAFE}. Auch der Herausforderer spielt im Wahlkampf nicht immer sauber.<br><br><b>Abgewählt:</b> Der Herausforderer übernimmt den Stuhl, du behältst alles andere. Die Stimmung startet dann bei ${STIMM_ALT}, die Marke sinkt um ${MARKE_ABWAHL} (nie unter ${MARKE_START}), und bei der nächsten Wahl kannst du dir den Stuhl zurückholen.<br><br><b>Weltweinschau:</b> Mit zwei Schlüsseln holst du sie ins Dorf. Dorf: alle ${SPENDEN.length-1} Spenden, verpasste holt die Stiftung fürs Dorf nach. Verband: eine gewonnene Wahl, auch eine Rückkehr zählt. Dann ist jeden ${MON[WELT_MONAT]} Schau, und du meldest in der Karte „Weltweinschau“ einen verkaufsreifen Prädikatswein oder Sekt an, gern auch jedes Jahr denselben. Platz 1 macht dich ${anr('zum Ehrenpräsidenten','zur Ehrenpräsidentin')}.<br><br><b>Übergabe:</b> Als ${anr('Präsident','Präsidentin')} übergibst du nur noch einmal, danach endet die Partie mit der Chronik. Die Familie wartet damit bis zum Januar nach deiner zweiten Wahl. Mit „Weingut übergeben“ gehst du früher, wann du willst. Erbschaftssteuer fällt dabei nicht an.`});
 }
 function ranglisteHtml(){
   return rangListe().map((x,i)=>`<div class="rl ${x.du?'du':''}"><span>${i+1}.</span><div><b>${esc(x.name)}</b><span class="mut">${esc(x.sub)}<br>${x.du?duK():x.stuhl?(x.w?'Präsidentin':'Präsident'):x.rang===R_MAX?(x.w?'Herausforderin':'Herausforderer'):x.w&&RAENGE[x.rang].kw||RAENGE[x.rang].kurz} · ${num(x.ans)} Ansehen · ${x.ha} ha · ${eur(x.verm)}<br>${x.du&&S.amt?`🗳️ Stimmung ${stimmZ()} · ${wahlAus()?'keine Wahl mehr':'Wahl im '+monJahr(S.amt.wahl)}`:x.stuhl?'🪑 sitzt auf dem Stuhl im Festsaal':bisZiel(x.rang)}</span></div></div>`).join('');
@@ -680,7 +680,7 @@ function ranglisteHtml(){
 // Seit 17.3.6.1 (Bauplan 17.3.6, Maik 26.11.2026 "Unter Erfolge gehört es aber nicht", Entscheidung 6 vom 01.12.2026): nur noch die Rangliste mit dem Platz unter den anderen Winzern.
 // Rang, Balken und Abstand zur nächsten Stufe stehen im Rang-Block auf dem Klemmbrett, Stimmung im Verband und Rangleiter ebenda. Makler-Hinweis und Knopf zum Weinbauverband
 // entfallen (Annahme 1), beide stehen im Rathaus. Zu: Platz und wer vor dir steht. Auf: was die Gegner treiben, der Stuhl im Festsaal und die ganze Liste (ranglisteHtml).
-// Das i nennt die Generation wie bisher. Platzhalter, Wortlaut in Meilenstein 17.8.
+// Das i nennt die Generation wie bisher.
 function bueroRang(){
   const T=RANG_TEXT, L=rangListe(), platz=L.findIndex(x=>x.du)+1, vor=L[platz-2];
   const kopf=`<div class="wbunter">📊 ${wbT(T.platz,{p:platz,n:L.length})}${vor?`, ${wbT(T.vor,{name:esc(vor.name)})}`:`, ${T.fuehrst}`}</div>`;
@@ -698,7 +698,7 @@ function lohnAngebot(k){const n=S.angebot[k], lage=lohnLage(n);return `<span cla
 function marktBericht(){
   const z=[];
   if(S.monat<=2) z.push(['Reben',proz(S.rebenF||1)+(S.rebenAng?`, ${SORTEN[S.rebenAng].name} ${proz(1-REBEN_ANGEBOT)}`:'')]);
-  z.push(['Fassraum',`${eur2(fassPreis())} je Liter, ${proz(S.fassF||1)}`],['Flaschen',`${eur2(flaschePreis())} je Stück, ${proz(S.flaschF||1)}`],['Erntehelfer',eur(S.angebot.helfer)+' im Monat'],['Kellerleute',eur(S.angebot.lagerarb)+' im Monat'],['Weinpreise',proz(S.markt)]); if((DIFF[S.schwer]||{}).land) z.push(['Landpreise',proz(S.landF||1)]);
+  z.push(['Fassraum',`${eur2(fassPreis())} je Liter, ${proz(S.fassF||1)}`],['Flaschen',`${eur2(flaschePreis())} je Stück, ${proz(S.flaschF||1)}`],['Erntehelferinnen',eur(S.angebot.helfer)+' im Monat'],['Kellerleute',eur(S.angebot.lagerarb)+' im Monat'],['Weinpreise',proz(S.markt)]); if((DIFF[S.schwer]||{}).land) z.push(['Landpreise',proz(S.landF||1)]);
   if(S.lage) z.push([S.lage.typ==='mode'?SORTEN[S.lage.sorte].name:'Weinskandal',`${proz(S.lage.f)}, noch ${S.lage.rest} ${S.lage.rest===1?'Monat':'Monate'}`]);
   return '<h4>Marktbericht</h4>'+z.map(x=>`<div class="zz"><b>${x[0]}</b>${x[1]}</div>`).join('');
 }
@@ -956,10 +956,10 @@ const sterne=n=>`<span class="sterne">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}<
 function steckbrief(id,o={}){
   const neu=o.neu??rollenAn(), r=REG(id,neu), [sym,art]=gebietArt(r), mi=r.min, pz=x=>Math.round(x*100)+'\u00a0%';
   // Seit 17.4.1.6 (Maik 01.12.2026): statt der alten Boni nur die Klimagruppe (gebietArt) und bei Mosel und Rheinhessen ihre 10 % (GEBIET_PLUS). Seit 17.4.2 ohne den Weg im Herbst.
-  // Platzhalter, Wortlaut 17.8. Bis 17.4.1.5 standen hier Stärke und Problem aus den Boni in REGIONEN.
+  // Bis 17.4.1.5 standen hier Stärke und Problem aus den Boni in REGIONEN.
   const P=GEBIET_PLUS[id], bonus=P?P[0]:'';
-  const stark=[r.klima==='warm'?'Die Trauben reifen im warmen Klima schneller.':r.klima==='kuehl'?'Im November gibt es keine Graufäule.':'',P?P[1]:'',r.sektPreisF>1?`Sekt bringt ${pz(r.sektPreisF-1)} mehr Geld.`:''].join(' ').trim();
-  const schwach=[    r.klima==='kuehl'?'Die Trauben reifen im kühlen Klima langsamer.':'',r.ertragF<1?`Die Reben tragen ${pz(1-r.ertragF)} weniger.`:'',r.sektPreisF<1?`Sekt bringt ${pz(1-r.sektPreisF)} weniger Geld.`:''].join(' ').trim();
+  const stark=[r.klima==='warm'?'Die Trauben sammeln schnell Öchsle, von der Spätlese bis zur Trockenbeerenauslese gelingen hier alle Prädikatsweine leichter.':r.klima==='kuehl'?'Im November kommt hier keine Graufäule, deshalb gelingt der Eiswein, der König der Weine, hier am besten.':'Edelsüße Weine und Eiswein gelingen beide ordentlich, keins besonders.',P?P[1]:'',r.sektPreisF>1?`Sekt bringt ${pz(r.sektPreisF-1)} mehr Geld.`:''].join(' ').trim();
+  const schwach=[    r.klima==='kuehl'?'Die Trauben sammeln langsamer Öchsle.':r.klima==='warm'?'Eiswein ist schwer, weil der Winter selten richtig kalt wird.':'',r.ertragF<1?`Die Reben tragen ${pz(1-r.ertragF)} weniger.`:'',r.sektPreisF<1?`Sekt bringt ${pz(1-r.sektPreisF)} weniger Geld.`:''].join(' ').trim();
   const G=gebietText(id,neu), lohnt=G.lohnt, SF=sortenFolge(id,neu);
   const stars=SF.filter(s=>SORTEN[s].sektStar).map(s=>SORTEN[s].name);
   const sekt=`<span class="sterne">${'🍾'.repeat(G.sekt)}<i>${'🍾'.repeat(3-G.sekt)}</i></span>`;
@@ -985,7 +985,7 @@ const mib=id=>`<span class="mib" data-a="buch" data-id="${id}">📖 Mehr im Buch
 function gebieteGenauer(){
   const h=m=>REIHE.filter(st=>m[st]).map(st=>`${STUFEN[st].name} ${m[st]}°`).join(', ');
   return `<details open><summary>Genauer</summary><ul><li>Hürden in allen Gebieten: ${h(MIN_NORMAL)}.</li>
-    <li>${rollenAn()?`Jedes Gebiet hat drei Rebsorten mit festen Rollen. Wie viel Zucker die Trauben bilden, hängt an Lage und Sorte, mehr im Weinkompendium unter „Klima je Weinberg“ (seit dem Nachtrag zu 14.5.4, Platzhalter, Wortlaut in Meilenstein 17). Spielstände von vor Version 11.4 behalten ihre alten Sorten mit Sternen.`:`Die Sorte mit ★★★ startet mit dem vollen Zucker, die anderen mindestens 1° darunter.${sternPreisText()}`}</li></ul>${Object.keys(REGIONEN).map(id=>steckbrief(id)).join('')}</details>`;
+    <li>${rollenAn()?`Jedes Gebiet hat drei Rebsorten mit festen Rollen. Wie schnell die Trauben Öchsle sammeln, hängt am Hang, am Klima des Gebiets und am Wetter, mehr im Weinlexikon unter „Klima je Weinberg“. Spielstände von vor Version 11.4 behalten ihre alten Sorten mit Sternen.`:`Die Sorte mit ★★★ startet mit dem vollen Zucker, die anderen mindestens 1° darunter.${sternPreisText()}`}</li></ul>${Object.keys(REGIONEN).map(id=>steckbrief(id)).join('')}</details>`;
 }
 function buchZeig(){
   const b=$('#buch'); if(BUCH==null){b.className=''; b.innerHTML=''; return}
@@ -1009,7 +1009,7 @@ const wbHa=x=>String(x).replace('.',',');
 function vLeute(){return leuteHtml()}
 const LEUTE_BILD={helfer:'leute-erntehelferin.jpg',lagerarb:'manager-keller.jpg'};
 // Titel einer Gruppe nach ihrer Stufe (WB_TEXT.leute.stufeTitel, seit 17.3.4.1 auch drinnen einzeln), ohne Stufe der ersten. Im Ort Leute und im Arbeitsamt gleich.
-// Seit 16.9.6 (Bauplan 16.9, Entscheidung 14) draußen weiblich. Nur Anzeige, Platzhalter, Wortlaut in Meilenstein 17.8.
+// Seit 16.9.6 (Bauplan 16.9, Entscheidung 14) draußen weiblich. Nur Anzeige
 function leuteTitel(k){const st=leuteSt(k), W=WB_TEXT.leute.stufeTitel[k]; return W?W[Math.max(1,st)-1]||W[0]:st?leuteStName(k,st):LEUTE_ST[k].name}
 // Reihenfolge der Köpfe: zuerst die Handels-Managerin, dann der Weingut-Manager (Maik 01.12.2026, wie sie freigeschaltet werden).
 const KOPF_FOLGE=['handel','weingut'];
@@ -1024,7 +1024,7 @@ function leuteKopfKarte(b){
   const kopf=st?`<div class="hinw gruen"><i></i><em>${K.dienst}</em></div><div class="wbunter">${wbT(T.stufe,{st,n:E.length})} · ${wbT(T.lohn,{lohn:eur(mgrEintrag(b,st).lohn)})}</div>`
     :kommt?`<div class="hinw grau"><i></i><em>${K.kommt}</em></div><div class="wbunter">${K.vonSelbst}</div>`
     :wbGrauKopf(E[0].rang)+`<div class="wbunter">${K.vonSelbst}</div>`;
-  const I=b==='weingut'?[aufgabeAktiv('helfer')&&`${M.sym} ${G.Dein} ${M.name} stellt fehlende Erntehelfer beim Weiterblättern ein.`,aufgabeAktiv('lager')&&`${M.sym} ${G.Dein} ${M.name} stellt fehlende Kellerleute beim Weiterblättern ein.`]:[];
+  const I=b==='weingut'?[aufgabeAktiv('helfer')&&`${M.sym} ${G.Dein} ${M.name} stellt fehlende Erntehelferinnen beim Weiterblättern ein.`,aufgabeAktiv('lager')&&`${M.sym} ${G.Dein} ${M.name} stellt fehlende Kellerleute beim Weiterblättern ein.`]:[];
   const auf=st?I.filter(Boolean).map(x=>wbInfo(x,'mgr')).join('')+`<div class="wbklein">${wbT(K.tut,{was:was(E.filter(e=>e.stufe<=st))})}${spaeter.length?wbT(K.spaeter,{was:was(spaeter)}):''}${K.ab}</div>`
       +`<div class="wbkn">${pk('mgr',K.einst,'',{id:b,sec:1})}</div>`
     :`<div class="wbklein">${wbT(K.wird,{rang:rangN(E[0].rang),was:was(E)})}</div>`;
@@ -1041,8 +1041,8 @@ function leuteGruppe(k){
   if(h){add(T.reichen.replace(' {n} Reben',''),`${rbn(helferReben())} Reben`,fe?'rot':''); add(T.leistung.replace(' {n} Reben',''),`${rbn(leistung())} Reben`,leseFaktor()<1?'rot':'');
     if(ms) add(T.maschDeckt,haWort(ms))}
   else{add('Fassraum betreut bis',`${num(fassKap())} l`); add('Leere Flaschen betreut bis',num(flKap()))}
-  const I=[h?aufgabeAktiv('helfer')&&`${WM} stellt fehlende Erntehelfer beim Weiterblättern ein.`:aufgabeAktiv('lager')&&`${WM} stellt fehlende Kellerleute beim Weiterblättern ein.`,csChef('leute')].filter(Boolean).map(x=>wbInfo(x,'mgr')).join('');
-  const text=h?`Fest angestellt, pflegen die Reben und lesen die Trauben. Einer je ${haWort(REBEN_JE_HELFER/HA_REBEN)} Reben${ALLEIN_HA?`, die ersten ${ALLEIN_HA} Hektar schafft deine Familie`:''}${ms?`, deine Erntemaschinen im Einsatz decken ${haWort(ms)} ab`:''}. ${S.rang>=R_STREU?'Sie fahren auch die Maschinen und lesen':'Sie lesen auch'} Edelfäulnis und Eiswein von Hand.`
+  const I=[h?aufgabeAktiv('helfer')&&`${WM} stellt fehlende Erntehelferinnen beim Weiterblättern ein.`:aufgabeAktiv('lager')&&`${WM} stellt fehlende Kellerleute beim Weiterblättern ein.`,csChef('leute')].filter(Boolean).map(x=>wbInfo(x,'mgr')).join('');
+  const text=h?`Fest angestellt, pflegen die Reben und lesen die Trauben. Eine je ${haWort(REBEN_JE_HELFER/HA_REBEN)} Reben${ALLEIN_HA?`, die ersten ${ALLEIN_HA} Hektar schafft deine Familie`:''}${ms?`, deine Erntemaschinen im Einsatz decken ${haWort(ms)} ab`:''}. ${S.rang>=R_STREU?'Sie fahren auch die Maschinen und lesen von Hand, wo gerade keine Maschine hinein darf':'Bis zur ersten Maschine lesen sie alles von Hand'}.`
     :`Betreuen Fassraum und leere Flaschen. Einer je ${num(FASS_JE_LAGERARB)} l Fassraum und ${num(flJeLager())} Flaschen${bonusMasch('abfuell')?', mit der Abfüllanlage':''}${ALLEIN_FASS||ALLEIN_FL?`, ${num(ALLEIN_FASS)} l und ${num(ALLEIN_FL)} Flaschen betreust du selbst`:''}.${maschFrei('abfuell')||S.maschinen.some(x=>x.typ==='abfuell')?' Einer bedient auch die Abfüllanlage.':''}`;
   const auf=I+`<dl class="wbfakt">${L.join('')}</dl>`+(fe?`<div class="wbklein rot">${hw[1]}, ${T.sperre}.</div>`:'')+`<div class="wbklein">${text}</div><div class="wbklein">${leuteStufeText(k)}</div>`+leuteZumAmt();
   return wbKarte('leute_'+k,leuteTitel(k),`${T.gruppe[k]}${st?', '+wbT(T.stufe,{st,n:LEUTE_ST[k].stufen.length}):''}`,kopf,auf,{iId:'leute_'+k,iName:leuteTitel(k)});
@@ -1121,7 +1121,7 @@ function mgrSchalter(b){
     +ab(T.verkauf,(st?`<div class="mut" style="margin:0 0 6px">${verkaufText('grenze')}</div>`:'')   // seit 14.7.6, Annahme 24
       +(aufgabeAktiv('laeden')||aufgabeAktiv('handel')||aufgabeAktiv('regal')?`<div class="mut" style="margin:8px 0 6px">${T.reserve}</div>${reserveChips()}`:'')+puffer);
 }
-// Seit 14.7.2 (Annahme 5): wofür der Weingut-Manager seine Geldgrenze nimmt. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 14.7.2 (Annahme 5): wofür der Weingut-Manager seine Geldgrenze nimmt.
 function mgrPufferFuer(){return [(aufgabeAktiv('fass')||aufgabeAktiv('flaschen'))&&'Fassraum und Flaschen',(aufgabeAktiv('helfer')||aufgabeAktiv('lager'))&&'das Einstellen'].filter(Boolean)}
 function wortListe(L){return L.length>1?L.slice(0,-1).join(', ')+' und '+L[L.length-1]:L.join('')
 }
@@ -1135,7 +1135,7 @@ function mgrFenster(b){
   const was=neu?E.filter(e=>e.stufe>neu.von&&e.stufe<=st).flatMap(e=>mgrAufg(e).map(k=>MGR_AUFGABEN[k].kurz)):[];
   const vor=!neu?'':(neu.von?`<p><b>${G.Dein} ${M.name} ist mit dir aufgestiegen und jetzt auf Stufe ${st}.</b> ${was.length?`Neu dazu: ${was.join(', ')}. `:''}${G.Er} bekommt jetzt ${lohn} im Monat.</p>`
     :`<p><b>${G.Dein} ${M.name} stellt sich vor.</b> Mit deinem Rang gehört ${G.er} ab jetzt fest zu deinem Weingut${was.length?` und übernimmt: ${was.join(', ')}`:''}. ${G.Er} bekommt ${lohn} im Monat.</p>`)
-    +`<p class="mut">Alles Neue ist eingeschaltet. Was du lieber selbst machst, schaltest du hier oder später im Betrieb ab, der Lohn läuft trotzdem weiter.</p>`;
+    +`<p class="mut">Alles Neue ist eingeschaltet. Was du lieber selbst machst, schaltest du hier oder später unter Betrieb bei den Leuten ab, der Lohn läuft trotzdem weiter.</p>`;
   return `<div class="mgrfen">${M.bild?`<div class="mgrportraet" style="background-image:url(bilder/${M.bild})"></div>`:''}<h3>${M.sym} ${st?G.Dein+' '+M.name:M.name}</h3>
   ${vor}<div class="mut" style="margin-bottom:8px">${st?`Stufe ${st} von ${E.length}. ${G.Er} erledigt beim Weiterblättern, was du hier einschaltest, und berichtet im Winzerboten. Einkäufe zahlt ${G.er} aus deiner Kasse.`:`${G.Er} kommt mit dem Rang ${RAENGE[E[0].rang].name} von selbst.`}</div>
   ${st?`<div class="kv"><span>Lohn im Monat</span><span>${lohn}</span></div>`:''}
@@ -1198,7 +1198,7 @@ function fz(name,angaben,zustand,...kn){return `<div class="fz"><b>${name}</b>${
 // Seit 16.3.2 (Bild 05 und 13): Holzrahmen, Klemme, Papier, Banner "Klemmbrett, <Monat>" und ein Streifen vom Weingut der eigenen Stufe in der Jahreszeit.
 // Die Aufgaben sind die Zeilen aus aufgaben(), unverändert: links Timos Symbol nach Ort (KB_SYM), Punkt und Schrift in Rot, Gelb oder Grau wie bisher, rechts der Pfeil,
 // ein Tipp führt an denselben Ort wie bisher. "Aufgaben (N)" zählt wie der Reiter die Zeilen ohne ruhig, die grauen Hinweise stehen darunter ohne Zahl (Annahme 2).
-// Keine Kästchen zum Abhaken, das Spiel hakt selbst ab (Maik 25.11.2026, 18:49 Uhr). Texte sind Platzhalter, Wortlaut in Meilenstein 17.
+// Keine Kästchen zum Abhaken, das Spiel hakt selbst ab (Maik 25.11.2026, 18:49 Uhr). Texte sind
 const KB_SYM={berg:'traube',gut:'traktor',keller:'fass',stadt:'haendler'};
 const kbSym=a=>KB_SYM[a.tab==='gut'&&a.sub==='berg'?'berg':a.tab]||'traktor';
 const kbZeile=a=>`<button class="kbz ${a.rot?'rot':a.ruhig?'hin':'gelb'}" data-a="${a.akt||'tab'}" data-id="${a.tab||''}" data-sub="${a.sub||''}"><img src="bilder/aufg-${kbSym(a)}.webp" alt=""><i></i><span>${esc(a.t)}</span><b>›</b></button>`;
@@ -1207,7 +1207,7 @@ const kbTitel=t=>`<div class="kbtitel"><span class="kbranke">❧</span><h3>${t}<
 // Seit 17.3.3.3 (Klemmbrett A, Maik 26. und 30.11.2026, klemmbrett.html): darunter die Lage. Von August bis November die Öchsle je Weinberg mit Reben (wie wbZuZeile),
 // dann der Markt mit denselben Grenzen wie die Karte "Markt diesen Monat" im Großhandel (über 1,04 gut, unter 0,96 schwach) und dem Budget des Großhandels.
 // Die Schlagzeile steht nur noch im Monat eines Aufstiegs ("Aufgestiegen zum …"), Wetter und Vorhersage stehen in Kopfzeile und Winzerbote. Nur lesen, ohne Zufall.
-// "Winzerbote lesen" öffnet den ganzen Winzerboten. Platzhalter, Wortlaut in Meilenstein 17.8.
+// "Winzerbote lesen" öffnet den ganzen Winzerboten.
 function kbLage(){
   const T=KB_TEXT, Z=[], auf=S.rangNeu===S.jahr*12+S.monat, m=S.monat;
   // Seit 17.5.2.7: Bildname nur aus Buchstaben, Ziffern und Bindestrich, sonst ein Zeichen. Bis dahin galt jedes sym länger als 2 als Bild, Emoji mit
@@ -1221,16 +1221,16 @@ function kbLage(){
   // Von 17.4.1.7 bis 17.4.4.5 stand hier eine Zeile zum Jahrgang, wenn er nicht normal war. Seit 17.4.4.6 bleibt der Jahrgang still (Maiks Entscheidung 5).
   // Seit 17.5.1 (Annahme 7 im Bauplan 17.5.1): von Juli bis Dezember die Bauernregel, darunter, was Wetterfrosch und Wetterwarte gesagt haben, ein Tipp öffnet ihr Fenster (vhAuf).
   // Seit 17.5.2 (Bauplan 17.5.2 Annahme 9, Fenster-Plan Nr. 3): Ist im Lesemonat (August bis Dezember, im Code 7 bis 11) mindestens eine Woche aufgedeckt,
-  // die Zeile "Lesewoche 2 von 4: Regen" mit der zuletzt aufgedeckten Karte. Mit dem neuen Monat (S.woche 0) geht sie wieder. Platzhalter, Wortlaut 17.8.
+  // die Zeile "Lesewoche 2 von 4: Regen" mit der zuletzt aufgedeckten Karte. Mit dem neuen Monat (S.woche 0) geht sie wieder.
   {const K=leseKarten(); if(K.length){const k=K[K.length-1]; Z.push(zeile(KARTEN[k][0],LESE_SPIEL.klemm.replace('{w}',K.length),KARTEN[k][1]))}}
-  // Seit 17.5.4.2 (Annahme 4): von August bis Dezember (im Code 7 bis 11), solange ein Weinberg hängt, die freien Lesetrupps. Platzhalter, Wortlaut 17.8.
+  // Seit 17.5.4.2 (Annahme 4): von August bis Dezember (im Code 7 bis 11), solange ein Weinberg hängt, die freien Lesetrupps.
   if(m>=7&&m<=11&&feldHaengt().length) Z.push(zeile('🧺',TRUPP_TEXT.klemm,wbT(TRUPP_TEXT.klemmZ,{f:truppFrei(),n:truppMax()})));
   if(vhZeile()) Z.push(vhKbZeile());
   const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
   Z.push(zeile('⚖️',wbT(T.markt,{lage:T[lg]}),wbT(T.preise,{p:proz(S.markt)}),'',wbT(T.budget,{r:eur(mr),f:eur(mf)})));
   return kbTitel(T.lage)+`<div class="kbneu">${Z.join('')}</div><button class="kbmehr" data-a="tab" data-id="monat">${T.bote} <b>›</b></button>`;
 }
-// Seit 17.5.1: die Zeile des Siebenschläfers als Knopf im Aussehen der Lage-Zeilen, kurz die Ansage der Bauernregel, klein die gekauften Ansagen (Platzhalter, Wortlaut 17.8).
+// Seit 17.5.1: die Zeile des Siebenschläfers als Knopf im Aussehen der Lage-Zeilen, kurz die Ansage der Bauernregel, klein die gekauften Ansagen.
 function vhKbZeile(){jgSetzen(); const K=vhKauf(), g=['frosch','warte'].filter(q=>K[q]).map(q=>`${VH_QUELLEN[q].sym} ${VH_QUELLEN[q].kurz}: ${esc(vhName(S.jg[q]))}`).join(' · ');
   return `<button class="kbn kbvh" data-a="vhAuf"><span class="kbsym">🌦️</span><div><b>${SIEBEN_UI.zeile}</b> <em>${esc(SIEBEN_TEXT[S.jg.bauer].kurz)}</em>${g?`<small>${g}</small>`:''}</div><i class="kbpfeil">›</i></button>`}
 // Seit 17.3.3.3 (Maik 30.11.2026, Antwort 5A, Annahme 6): Hat der Spielführer einen Tipp, der noch nicht gelesen ist, steht er als grüne Zeile bei den Hinweisen.
@@ -1243,7 +1243,7 @@ function kbFuZeile(){if(!fuBereit()) return ''; const da=FU_AKT&&!FU_WO, q=S.fu.
 // darunter die Lage. Die Monatsknöpfe stehen fest über der Leiste (kbUnten), damit man nicht rollen muss.
 function vKlemm(){
   const A=aufgaben(), K=A.filter(a=>!a.ruhig), H=A.filter(a=>a.ruhig), an=stehtAn()||fuSperre(), auf=FI_AUF.has('ansteht'), fz_=kbFuZeile();
-  const i='Hier steht, was diesen Monat zu tun ist. Ein Tipp führt dich direkt an den Ort. <b>Rot</b> kann nicht warten, <b>Gelb</b> hat Zeit, <b>Grün</b> ist nur ein Hinweis. Die Punkte an den Reitern zeigen dasselbe, Hinweise bekommen keinen Punkt.<br><br>⏩ „Weiter, bis was passiert“ blättert am Stück, höchstens zwölf Monate. Es hält bei Rot, bei Schlagzeilen, die dich selbst betreffen, und wenn der Spielführer einen neuen Tipp für dich hat. Bei Gelb und bei Hinweisen blättert es weiter. Ausnahme ist die Lese: Von September bis Dezember hält es einmal im Monat, solange Trauben hängen.<br><br>Unter „Lage“ stehen von August bis November die Öchsle deiner Weinberge und immer der Markt. Geboten und eingereicht wird im Rathaus, der Tipp hier führt dich hin. „Winzerbote lesen“ zeigt die letzte Ausgabe noch einmal. Tipps gibt dir der Spielführer in der Sprechblase.'+(fuSperre()?(S.ein?'<br><br>Mit dem Spielführer gibt es ⏩ ab April, bis dahin zeigt dir der alte Winzer das Pflanzen.':'<br><br>Mit dem Spielführer gibt es ⏩ erst ab dem Januar des zweiten Jahres, im ersten Jahr kommt fast jeden Monat ein Tipp.'):'');
+  const i='Hier steht, was diesen Monat zu tun ist. Ein Tipp führt dich direkt an den Ort. <b>Rot</b> kann nicht warten, <b>Gelb</b> hat Zeit, <b>Grün</b> ist nur ein Hinweis. Die Punkte unten an der Leiste zeigen dasselbe, Hinweise bekommen keinen Punkt.<br><br>⏩ „Weiter, bis was passiert“ blättert am Stück, höchstens zwölf Monate. Es hält bei Rot, bei Schlagzeilen, die dich selbst betreffen, und wenn der Spielführer einen neuen Tipp für dich hat. Bei Gelb und bei Hinweisen blättert es weiter. Ausnahme ist die Lese: Von September bis Dezember hält es einmal im Monat, solange Trauben hängen.<br><br>Unter „Lage“ stehen von August bis November die Öchsle deiner Weinberge, in der Lesezeit die Lesewoche und deine freien Lesetrupps, ab Juli die Bauernregel und immer der Markt. „Winzerbote lesen“ zeigt die letzte Ausgabe noch einmal. Tipps gibt dir der Spielführer in der Sprechblase.'+(fuSperre()?(S.ein?'<br><br>Mit dem Spielführer gibt es ⏩ ab April, bis dahin zeigt dir der alte Winzer das Pflanzen.':'<br><br>Mit dem Spielführer gibt es ⏩ erst ab dem Januar des zweiten Jahres, im ersten Jahr kommt fast jeden Monat ein Tipp.'):'');
   // Die i-Taste behält die Kennung 'ansteht', damit Spielführer (e1-05) und Buch sie weiter finden. fi() sucht das nächste .fen.
   return `<section class="fen klemmbrett">
     <div class="kbmon"><div><h2>${MON[S.monat]} ${S.jahr}</h2>${wetterBes()?`<small>${wetterText()}</small>`:''}</div>${kbRangKnopf()}</div>${kbRangBlock()}
@@ -1267,7 +1267,6 @@ addEventListener('resize',()=>{if(typeof S!=='undefined'&&S) kbUnten()});
 // Hof-Bild mit Vollbild, Rang und Platz, was bis zur nächsten Stufe fehlt, drei Balken, die Lagen und der Name des Gebiets mit dem Weg zum Steckbrief.
 // Das Rang-Schild der Kopfzeile öffnet ihn von überall (rangSchild). Seit 17.3.6.1 (Maik 01.12.2026, Entscheidung 6) ist "Dein Stand" (geldInfo) aufgeteilt:
 // hier unten Stimmung im Verband (mit Amt) und die Rangleiter zum Aufklappen, Kasse des Jahres und monatlich Fälliges im Konto der Bank, die Spielzeit in "Dein Spiel".
-// Platzhalter, Wortlaut in Meilenstein 17.8.
 function rangHaken(){const n=RAENGE[S.rang+1]; if(!n) return null;
   return [ansHuerde(S.rang+1)-S.ansehen<=0, Math.round((n.ha-flaecheBep())*10)/10<=0, n.verm-vermoegen()<=0]}
 // Seit 17.6.4.4 (Annahme 9): Braucht der nächste Rang kein Ansehen (Jungwinzer bis Winzermeister), fehlen Häkchen und Balken fürs Ansehen (rangOhneAns).
@@ -1299,9 +1298,9 @@ function gebietPanel(){const G=steckbrief(S.region,{fen:1}); return wbPanelRahme
 // Was der Rang noch sperrt, ist seit 10.6 ausgeblendet (bis 10.5 zugeklappt mit Schloss unten): die kleine Maschine ab Winzermeister, der Vollernter ab Gutsherr.
 // Seit 16.4.6 (Bild 22, Annahmen 1 bis 4): je eigene Maschine eine Karte im Kartenbaustein mit Timos Bild, Hinweis-Zeile und Zustandsbalken, darunter der Knopf
 // "Maschine kaufen" für das Fenster mit allen Maschinen (bis 16.4.5 je Typ eine Kauf-Karte). Die Befehle heißen wie bisher: maschWarten, maschVerkauf, maschKauf, abfAusbau.
-// Hinweis aus den Bedingungen, die das Spiel schon nutzt (maschStatus, MASCH_GELB, MASCH_ROT, maschPasst). Platzhalter, Wortlaut in Meilenstein 17.
-const MASCH_TEXT_I=()=>`Kaufen und verkaufen kannst du von Januar bis März, warten das ganze Jahr.<br><br>🚜 <b>Keine Leute, keine Bewegung:</b> Jede Maschine braucht ihre Leute: die Erntemaschine ${MASCH.klein.fahrer} Fahrer, der Vollernter ${MASCH.gross.fahrer}, Düngerstreuer und Laubschneider je ${MASCH.duenger.fahrer}, die Abfüllanlage ${MASCH.abfuell.fahrer} Kellermensch. Fahrer sind deine Erntehelfer, wer welche Maschine fährt, ist egal. Reichen sie nicht für alle, bekommen erst die Erntemaschinen ihre Fahrer, die großen zuerst. Eine Maschine ohne Fahrer steht still: Eine Erntemaschine zählt dann weder als Helfer noch bei der Ernteleistung, bei den anderen fällt der Bonus weg.<br><br>🔧 <b>Abnutzung:</b> Eine Maschine nutzt sich nur im Einsatz ab. Eine Erntemaschine verliert voll ausgelastet im Jahr rund ${ABNUTZ_VOLL} Prozentpunkte, halb ausgelastet rund die Hälfte, und mit dem Zustand sinkt ihre Leistung bei der Lese. Der Düngerstreuer verliert rund ${STREU_ABN} je Düngung, der Laubschneider rund ${LAUB_ABN} je Sommer, die Abfüllanlage rund ${ABF_ABN} je ${num(ABF_NORM)} Flaschen. Unter ${MASCH_GELB} % lohnt sich das Warten, unter ${MASCH_ROT} % fällt sie ganz aus, bis sie gewartet ist. Bei Düngerstreuer, Laubschneider und Abfüllanlage hält dich das nicht auf, dann fehlt nur der Bonus.<br><br>✨ <b>Pflege lohnt sich:</b> Steht sie vor dem Einsatz bei ${PFLEGE[0][0]} % oder mehr, nutzt sie sich um ein Fünftel weniger ab, bei den Erntemaschinen zählt der Stand vor der ersten Lese des Jahres. Unter ${PFLEGE[1][0]} % nutzt sie sich um zwei Fünftel mehr ab.`;
-const MASCH_WIE={duenger:`Er hilft beim Düngen, von Hand und bei deinem Weingut-Manager.`,laub:'Er läuft im Juni von selbst, sobald er da ist und einen Fahrer hat.',abfuell:'Sie hilft beim Abfüllen, von Hand und bei deinen Kellergesellen.'};
+// Hinweis aus den Bedingungen, die das Spiel schon nutzt (maschStatus, MASCH_GELB, MASCH_ROT, maschPasst).
+const MASCH_TEXT_I=()=>`Kaufen und verkaufen kannst du von Januar bis März, warten das ganze Jahr.<br><br>🚜 <b>Keine Leute, keine Bewegung:</b> Jede Maschine braucht ihre Leute: die Erntemaschine ${MASCH.klein.fahrer} am Steuer, der Vollernter ${MASCH.gross.fahrer}, Düngerstreuer und Laubschneider je ${MASCH.duenger.fahrer}, die Abfüllanlage ${MASCH.abfuell.fahrer} aus deinen Kellerleuten. Am Steuer sitzen deine Erntehelferinnen, wer welche Maschine fährt, ist egal. Reichen sie nicht für alle, bekommen erst die Erntemaschinen ihre Fahrerinnen, die großen zuerst. Eine Maschine ohne Fahrerin steht still: Eine Erntemaschine zählt dann weder als Helfer noch bei der Ernteleistung, bei den anderen fällt der Bonus weg.<br><br>🔧 <b>Abnutzung:</b> Eine Maschine nutzt sich nur im Einsatz ab. Eine Erntemaschine verliert voll ausgelastet im Jahr rund ${ABNUTZ_VOLL} Prozentpunkte, halb ausgelastet rund die Hälfte, und mit dem Zustand sinkt ihre Leistung bei der Lese. Der Düngerstreuer verliert rund ${STREU_ABN} je Düngung, der Laubschneider rund ${LAUB_ABN} je Sommer, die Abfüllanlage rund ${ABF_ABN} je ${num(ABF_NORM)} Flaschen. Unter ${MASCH_GELB} % lohnt sich das Warten, unter ${MASCH_ROT} % fällt sie ganz aus, bis sie gewartet ist. Bei Düngerstreuer, Laubschneider und Abfüllanlage hält dich das nicht auf, dann fehlt nur der Bonus.<br><br>✨ <b>Pflege lohnt sich:</b> Steht sie vor dem Einsatz bei ${PFLEGE[0][0]} % oder mehr, nutzt sie sich um ein Fünftel weniger ab, bei den Erntemaschinen zählt der Stand vor der ersten Lese des Jahres. Unter ${PFLEGE[1][0]} % nutzt sie sich um zwei Fünftel mehr ab.`;
+const MASCH_WIE={duenger:`Er hilft beim Düngen, von Hand und bei deinem Weingut-Manager.`,laub:'Er läuft im Juni von selbst, sobald er da ist und eine Fahrerin hat.',abfuell:'Sie hilft beim Abfüllen, von Hand und bei deinen Kellergesellen.'};
 function maschHin(ma){const H=WB_TEXT.masch.hin, st=maschStatus(ma);
   return ma.zustand<MASCH_ROT?['rot',H.rot]:!maschPasst(ma)?['grau',H.still]:st!=='im Einsatz'?['rot',mTyp(ma).leute==='lagerarb'?H.keller:H.fahrer]:ma.zustand<MASCH_GELB?['gelb',H.gelb]:['gruen',H.einsatz]}
 // Zeile der Kellerhelfer zum Warten (bis 16.4.5 einmal im Fenster "Deine Maschinen", seit 16.4.6 auf jeder Karte) und der Schalter vor dem Weingut-Manager.
@@ -1327,7 +1326,7 @@ function maschKarteTeile(ma,i){
   return {titel:T.name+nr,typ,kopf,auf};
 }
 // Info-Panel einer Maschine: Zustand, Kosten, als Tipp die Regeln aus dem i des alten Fensters.
-const maschKaufSatz=id=>{const T=MASCH[id]; return (T.bonus?'':`Deckt übers Jahr ${T.helfer} Hektar Reben ab. `)+`Zu kaufen ${maschFreiText(id)} für ${eur(T.preis)}.`};   // seit 17.3.5.6, Platzhalter
+const maschKaufSatz=id=>{const T=MASCH[id]; return (T.bonus?'':`Deckt übers Jahr ${T.helfer} Hektar Reben ab. `)+`Zu kaufen ${maschFreiText(id)} für ${eur(T.preis)}.`};   // seit 17.3.5.6
 function wbPanelMasch(i){
   const ma=S.maschinen[+i]; if(!ma) return ''; const T=mTyp(ma), M=WB_TEXT.masch, st=maschStatus(ma), ein=st==='im Einsatz';
   const z=wbKv(M.zustand,`${ma.zustand} %${ma.zustand<MASCH_ROT?'':ma.zustand<MASCH_GELB?', '+M.hin.gelb:''}`,ma.zustand<MASCH_ROT?'rot':'')+wbKv(M.einsatzL,st,ein?'':'rot')
@@ -1366,13 +1365,13 @@ function wbPanelMaschHand(){const H=WB_TEXT.masch.hand;
 function maschKaufFenster(){
   const M=WB_TEXT.masch, saison=S.monat<=2, Z=[];
   for(const [id,T] of Object.entries(MASCH)){
-    const lw=T.leute==='lagerarb'?(T.fahrer===1?'Kellermensch':'Kellerleute'):'Fahrer', hat=maschEins(id)&&S.maschinen.some(x=>x.typ===id), bild=`<img src="bilder/maschkarte-${id}.webp" alt="">`;
+    const lw=T.leute==='lagerarb'?(T.fahrer===1?'Kellermensch':'Kellerleute'):(T.fahrer===1?'Fahrerin':'Fahrerinnen'), hat=maschEins(id)&&S.maschinen.some(x=>x.typ===id), bild=`<img src="bilder/maschkarte-${id}.webp" alt="">`;
     if(!maschFrei(id)){Z.push(`<div class="mkz gesperrt">${bild}<div><b>🔒 ${T.name}</b><span>${maschFreiText(id)}</span></div></div>`); continue}
     const was=(T.bonus?`${MASCH_BONUS[id]()}. ${MASCH_WIE[id]}`:`${M.leistung}: ${rbn(T.leist)} Reben. ${M.deckt}: ${T.helfer} Hektar Reben.${T.eins?` Mehr als ${T.f?'eine':'einen'} gibt es nicht.`:''}`)
       +` Braucht ${T.fahrer} ${lw}. ${M.wartung}: ${wbT(M.jeP,{p:eur(T.wart)})}.`
       // Seit 14.6.8 (Antwort zu D3): in Lehr- und Gesellenjahren ein Satz, wie viele deiner Reben die Erntemaschine lesen darf.
       +(T.ernte&&MASCH_FORM_STUFEN.includes(S.schwer)?' '+MASCH_FORM_TEXT.kauf.replace('{er}',maschEr({typ:id})).replace('{formen}',MASCH_FORM_TEXT.formen[id]).replace('{g}',rbn(rebenGesamt())).replace('{n}',rbn(maschFormReben(T))):'')
-      // Seit 15.1.1 (Bauplan 15.1 Annahme 1): derselbe Satz beim Laubschneider, wie viele deiner Reben er schneiden darf. Platzhalter, Wortlaut in Meilenstein 17.
+      // Seit 15.1.1 (Bauplan 15.1 Annahme 1): derselbe Satz beim Laubschneider, wie viele deiner Reben er schneiden darf.
       +(T===MASCH.laub&&MASCH_FORM_STUFEN.includes(S.schwer)?' '+MASCH_FORM_TEXT.kaufLaub.replace('{formen}',MASCH_FORM_TEXT.formen.laub).replace('{g}',rbn(rebenGesamt())).replace('{n}',rbn(laubFormReben())):'');
     Z.push(`<div class="mkz" id="mk_${id}">${bild}<div><b>${T.name}</b><span>${was}</span>${hat?`<span class="mut">${wbT(M.hat,{ein:T.f?'eine':'einen'})}</span>`:''}</div>
       <div class="mkkn">${pk('maschKauf','Kaufen',eur(T.preis),{id,aus:!saison||hat,arm:S.geld<T.preis,vb:1})}</div></div>`);
@@ -1407,7 +1406,7 @@ function bueroKacheln(){const BB=bueroBer();
 // Seit 16.7.4 (Entscheidung 5): neue Seiten im Weinlexikon zeigen "Neu" klein an der Kachel Wissen.
 const bueroNeu=k=>k==='wissen'&&(lexInit(),lexNeuZahl())?'<span class="lneu">Neu</span>':'';
 // Seit 16.7.2 (Bauplan 16.7, Entscheidungen 2 und 3): Die Erfolge sind Karten im Kartenbaustein (sKarte), Kennungen wie die alten Fenster, offen ist immer nur eine.
-// Reihenfolge nach Briefing Entscheidung 18: Dein Rang, Ehrungen, Ruf des Hauses, Weinbotschafter, Deine Urkunden, Siegelbrett (16.7.3). Platzhalter, Wortlaut in Meilenstein 17.
+// Reihenfolge nach Briefing Entscheidung 18: Dein Rang, Ehrungen, Ruf des Hauses, Weinbotschafter, Deine Urkunden, Siegelbrett (16.7.3).
 function bueroErfolge(){
   const E=(S.ehrungen||[]).slice().reverse(), wein=E.filter(e=>!e.a), sz=kompZahlen(), U=(S.ehrungen||[]).filter(e=>e.a&&urkRang(e)>=0).length;
   const zeile=e=>`<div class="rl"><span>${esc(e.i)}</span><div><b>${esc(e.t)}</b>${e.j?`<span class="mut">${MON[e.m]} ${e.j}</span>`:''}</div></div>`;
@@ -1439,18 +1438,18 @@ function bKarte(id,titel,inhalt,o={}){
   return sKarte(id,titel,o.kopf||(o.links?`<div class="wbunter">${o.links}</div>`:''),auf,{sym:o.sym,buch:o.buch,i:o.i,z:o.z,unter:o.unter,klein:o.klein,kl:o.kl,iName:o.iName,bild:o.bild,bildArt:o.bildArt});
 }
 // Seit 16.7.4 (Bauplan 16.7, Entscheidung 5, Briefing Konflikt 2): Wissen hat die Spielanleitung und das Weinlexikon. Die Karte "Weinarchiv" (kompFenster) entfällt,
-// ihr Siegel-Zähler steht beim Siegelbrett, das Lexikon ist hier eine Karte (vLexikon). Der Spielführer steht in den Einstellungen. Platzhalter, Wortlaut in Meilenstein 17.
+// ihr Siegel-Zähler steht beim Siegelbrett, das Lexikon ist hier eine Karte (vLexikon). Der Spielführer steht in den Einstellungen.
 function bueroWissen(){
   return bKarte('anleitung','Spielanleitung',`<div class="wbklein">„Aufschlagen“ öffnet das Buch vorn, „Mehr im Buch“ in den Info-Panels schlägt das passende Kapitel auf.</div>`,{sym:'📖',
       kopf:`<div class="wbunter">Alles zum Nachschlagen in ${buchKap().length} kurzen Kapiteln, von der Bedienung bis zum Spielführer.</div>`,unter:kKn(pk('buch','Aufschlagen','')),
-      i:'Das Büro öffnet mit vier Kacheln, ein Tipp öffnet den Bereich, oben wechselst du zwischen ihnen, die Zunge Büro bringt dich zu den Kacheln zurück. <b>Erfolge:</b> die Rangliste, Ehrungen, Ruf des Hauses, Urkunden und das Siegelbrett. <b>Wissen:</b> Spielanleitung und Weinlexikon. <b>Familie:</b> Mein Weingut, Chronik und Bestenliste. <b>Einstellungen:</b> Ton, Spielführer, dein Spiel mit den Spielständen und deine Idee. Das kleine i erklärt jede Karte kurz, „Mehr im Buch“ schlägt das passende Kapitel auf.'})
+      i:'Das Büro öffnet mit vier Kacheln, ein Tipp öffnet den Bereich. Danach wechselst du unten über die Zungen, ein Tipp auf Büro in der Leiste bringt dich zu den Kacheln zurück. <b>Erfolge:</b> deine Rangliste, Ehrungen, Ruf des Hauses, Weinbotschafter, Urkunden und das Siegelbrett. <b>Wissen:</b> Spielanleitung und Weinlexikon. <b>Familie:</b> die Namenstafel, Mein Weingut, Chronik und Bestenliste. <b>Einstellungen:</b> Ton, Spielführer, dein Spiel mit den Spielständen und deine Idee. Das kleine i erklärt jede Karte kurz, „Mehr im Buch“ schlägt das passende Kapitel auf.'})
     +vLexikon();
 }
 // Seit 16.7.4 (Bauplan 16.7, Entscheidungen 6 und 8): Einstellungen als Karten in der Reihenfolge Ton, Spielführer, Dein Spiel, Deine Idee, darunter die Fußnote zu den Bildern.
-// "Neues Spiel" bleibt der Knopf neuFrage, seit 16.8 mit dem roten Warnknopf. Platzhalter, Wortlaut in Meilenstein 17.
+// "Neues Spiel" bleibt der Knopf neuFrage, seit 16.8 mit dem roten Warnknopf.
 function bueroEinst(){
   return bKarte('ton','Ton',tonZeilen(),{sym:'🎵',kopf:`<div class="wbunter">🎵 Musik ${musikText()} · 🔔 Geräusche ${TON.fx?'an':'aus'}</div>`,
-      i:'Musik „an“ spielt durchgehend, „kurz“ spielt beim Wechsel zwischen Weingut, Kellerei und Stadt ein paar Sekunden, „aus“ ist still. Feiern, Wettbewerbe und Pfändung laufen auch bei „kurz“ in voller Länge. Mit den Reglern stellst du Musik und Geräusche getrennt leiser oder lauter.'})
+      i:'Musik „an“ spielt durchgehend, „kurz“ spielt beim Wechsel zwischen den Orten ein paar Sekunden, „aus“ ist still. Feiern, Wettbewerbe und Pfändung laufen auch bei „kurz“ in voller Länge. Mit den Reglern stellst du Musik und Geräusche getrennt leiser oder lauter.'})
     +fuFenster()
     +bKarte('spiel','Dein Spiel',`<div class="kv"><span>Speicherplatz</span><span>Spielstand ${SLOT+1}</span></div><div class="kv"><span>Schwierigkeit</span><span>${DIFF[S.schwer].name}</span></div><div class="wbklein">${DIFF[S.schwer].kurz}</div>`
       // Seit 8.5.1: Knopf "Spiel laden" statt "Spielstände", die Erklärung steht sichtbar beim passenden Knopf.
@@ -1468,14 +1467,14 @@ function bueroEinst(){
 // Seit 14.2.4: Erziehungsform. Gefragt wird beim ersten Pflanzen in einen leeren Weinberg, nicht in den Lehrjahren (Entscheidung 19), ohne Wahl gilt die passende.
 // Seit 14.5.3 (Annahme 11): Die Formwahl kommt in allen Spielstufen, in den Lehrjahren mit der empfohlenen Form als Vorauswahl.
 const formFrage=id=>!(S.felder[id]||{}).reben&&formenFuer(id).length>1;
-// Wer liest in diesem Weinberg mit dieser Form. Platzhalter, Wortlaut in Meilenstein 17.
+// Wer liest in diesem Weinberg mit dieser Form.
 // Seit 14.5.3 (Entscheidungen 40 und 42): für jede Sorte gleich, der Kordon nur mit dem Vollernter.
-const formLese=(id,fm)=>{const F=FORMEN[fm]; return F.masch===1?'jede Erntemaschine erlaubt':F.masch==='voll'?(vollDa()?'der Vollernter liest':'von Hand, bis der Vollernter kommt'):'nur von Hand'};
+const formLese=(id,fm)=>{const F=FORMEN[fm]; return F.masch===1?'mit jeder Erntemaschine':F.masch==='voll'?(vollDa()?'mit dem Vollernter':'von Hand, bis der Vollernter kommt'):'nur von Hand'};
 // Steckbrief einer Form für die Wahl und das Umstellen.
-const formSteck=(id,fm)=>{const F=FORMEN[fm]; return `${Math.round(F.menge*100)} % Menge${F.schutz!=null?`, halber Verlust bei Spätfrost und Oktoberregen`:''}, ${F.qual} Punkte Qualität, ${epT(F.ep)} Punkte im Jahr, Rebschnitt ${eur(F.haErz)} je Hektar${F.ha!==F.haErz?` bis zum Rebstock, danach ${eur(F.ha)}`:''}, Lese ${formLese(id,fm)}`};
+const formSteck=(id,fm)=>{const F=FORMEN[fm]; return `${Math.round(F.menge*100)} % Menge${F.schutz!=null?`, halber Verlust bei Spätfrost und bei Regen in der Lesezeit`:''}, ${F.qual} Punkte Qualität, ${epT(F.ep)} Punkte im Jahr, Rebschnitt ${eur(F.haErz)} je Hektar${F.ha!==F.haErz?` bis zum Rebstock, danach ${eur(F.ha)}`:''}, Lese ${formLese(id,fm)}`};
 // Seit 14.7.4 (Bauplan 14.7, Annahmen 8 bis 16): Inhalt des Einsatzplans, je Weinberg mit Reben Rebschnitt und Düngen (der Chef-Weinberg), Laubschnitt
 // ab dem Winzermeister und Ausdünnen ab dem Gutsherrn, je Chefsache oder Automatik. Ohne Erntehelfer und in den Lehrjahren ohne Wahl beim Chef-Weinberg,
-// ohne die Stufe der Leute Chefsache ohne Wahl. Steht im Weinberg und als Sheet aus dem Fenster des Weingut-Managers. Platzhalter, Wortlaut in Meilenstein 17.
+// ohne die Stufe der Leute Chefsache ohne Wahl. Steht im Weinberg und als Sheet aus dem Fenster des Weingut-Managers.
 function einsatzInhalt(){
   const T=EINSATZ_TEXT, chip=(id,art,w,an)=>`<button class="chip ${an?'an':''}" data-a="planSetz" data-id="${id}" data-art="${art}" data-w="${w}">${T[w]}</button>`, wahl=(id,art,a)=>`<div class="chips">${chip(id,art,'chef',a==='chef')}${chip(id,art,'auto',a==='auto')}</div>`;
   return chefKandidaten().map(id=>{const sa=helferSchneidet(id)?'auto':'chef', frei_=helferKann(1)&&!chefStill();
@@ -1491,7 +1490,7 @@ const einsatzSheet=()=>`<div class="einsatzSh"><h3>📋 Einsatzplan</h3><p class
 const einsatzAuf=()=>$('#sheet').classList.contains('an')&&!!$('#sheet .einsatzSh');
 // Seit 14.7.5 (Bauplan 14.7, Annahmen 14 bis 16): Chefsache für Keller, Einkauf und Einstellen. Ab dem Weingut-Manager der Block "Chefsache" in seinem Fenster
 // (csInhalt, Muster wie der Einsatzplan), an der Arbeit nur die Info-Zeile (csZeile). Vorher sitzen die Schalter der Keller-Arbeiten an der Arbeit (csKnopf, csIst),
-// Einkauf und Einstellen macht der Chef dann ohne Schalter (Annahme 15). Platzhalter, Wortlaut in Meilenstein 17.
+// Einkauf und Einstellen macht der Chef dann ohne Schalter (Annahme 15).
 function csVorwahl(){const T=CHEFSACHE_TEXT, v=sektVorwahl(), chip=(h,t)=>`<button class="chip ${v===h?'an':''}" data-a="sektWahl" data-h="${h}">${t.replace('{h}',h)}</button>`;
   return `<div class="mut" style="margin-top:4px">${T.vorwahl}</div><div class="chips">${chip(SEKT_REIFE,T.reif)}${chip(HEFE_LANG,T.hefe)}</div>`}
 function csInhalt(){
@@ -1508,7 +1507,7 @@ function csKnopf(k){if(csBeiMgr()||!CS_STUFE[k]||!csKann(k)) return ''; const T=
   return `<button class="klein" data-a="csSetz" data-id="${k}" data-w="${c?'auto':'chef'}">${T.knopf.replace('{arbeit}',T.kurz[k]||T[k]).replace('{stellung}',c?EINSATZ_TEXT.auto:T.selbst)}</button>`}
 // Seit 16.1 (Bauplan 16.1 Weinberg, Timos Bild 1): je Sorte eine Karte zum Auf- und Zuklappen. Zu: Hinweis, Sorte mit Lage, Öchsle-Balken oder Stand.
 // Auf: drei Balken mit Timos Symbolen, Fakten in zwei Spalten, ganz unten die Knöpfe. Offen ist immer nur eine (FI_AUF 'wb:<Sorte>', beim Ortswechsel alle zu).
-// Texte in WB_TEXT, Platzhalter, Wortlaut in Meilenstein 17.
+// Texte in WB_TEXT
 // Seit 17.8.2.2 (Bauplan 17.8.2, Maiks Entscheidung 1 vom 26.11.2026, Annahme 1): Jede Lage zeigt Timos Bild ihrer Jahreszeit, gleicher Blickwinkel,
 // <Lage>-<Jahreszeit>.jpg nach WB_JZ[S.monat] wie zuvor der einfache Hang. Bis 17.8.2.1 nahm der einfache Hang die vier alten Jahreszeit-Bilder der Karte "Boden und Düngung", die Höhenlage fruehling,
 // der Südhang nah-steillage und die Spitzenlage spitzenlage (alle fest).
@@ -1520,7 +1519,7 @@ const wbT=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
 // Seit 17.6.2.2 (Entwurf kellerbuch.html Variante A, Bauplan 17.6.2 Annahmen 2, 3 und 10): der Weinprüfer im Anmelde-Fenster. Reife zeigt die Öchsle mit dem
 // Siegel des Weinstils aus der Lese und den Sternen aus dem Reife-Treffer, Qualität die Punkte gegen die Anspruch-Leiter, je mit Strich bei der nächsten Stufe
 // (prueferSagt). Darunter ein Satz nach der ersten Lücke. Lehr- und Gesellenjahre mit Zahlen, die Meisterprüfung ohne Strich, ohne die Werte der nächsten Stufe
-// und ohne fehlende Zahlen (Meisterprüfung ohne Rat, Konzept Teil 1 Abschnitt 7). Gärt das Fass, sagt er nur das. Sekt prüft er nicht. Platzhalter bis 17.8.
+// und ohne fehlende Zahlen (Meisterprüfung ohne Rat, Konzept Teil 1 Abschnitt 7). Gärt das Fass, sagt er nur das. Sekt prüft er nicht.
 function prueferBox(l){
   if(l.sekt||l.stil==='sekt') return '';
   const P=prueferSagt(l), T=PRUEFER_TEXT, ohne=S.schwer==='schwer', {b,n,q}=P, N=n?STUFEN[n].name:'';
@@ -1535,10 +1534,11 @@ function prueferBox(l){
     +`<div class="wbunter">${l.stil?wbT(T.reifeZeile,{oe,stil:stilName(l.stil)}):wbT(T.reifeOhne,{oe})}${l.rt!=null&&!l.sekt?' '+sterneH(sterneVon(l.rt)):''}${n?nz(mindest(n)+'°',!rRot):''}</div>`;
   const qual=bar(T.qual,l.qp||0,100,n?ANSPRUCH[n]:null,qRot,qSt)+`<div class="wbunter">${wbT(T.qualZeile,{qp:l.qp||0})}${n?nz(ANSPRUCH[n],!qRot):''}</div>`;
   let satz;
-  if(P.luecke==='gaert') satz=wbT(T.gaert,{mon:gaerMon(l)});
+  if(P.luecke==='gaert') satz=wbT(rolleDarf(l.sorte,'feder')&&!pruefeAnmeldung(l,'feder').length?T.gaertFeder:T.gaert,{mon:gaerMon(l)});   // seit 17.8.7: Federweißer-Vorschlag nicht mehr gegen "danach prüfe ich"
   else{const L=P.luecke, s=L==='oben'?T.oben:L==='rang'?wbT(T.rang,{stufe:N,rang:rangN(stufeFreiAb(n))})
       :L==='reife'?(ohne?wbT(T.reifeM,{stufe:N}):q.oe>0?wbT(T.reifeOe,{stufe:N,n:q.oe,min:mindest(n)}):wbT(T.reifeStil,{stufe:N,stil:stilName(l.stil)}))
-      :L==='qual'?wbT(ohne?T.qualM:T.qualN,{stufe:N,n:q.qp}):L==='masch'?T.masch:'';
+        +(q.qp>0?' '+wbT(ohne?T.qualAuchM:q.qp===1?T.qualAuch1:T.qualAuch,{n:q.qp}):'')   // seit 17.8.7 auch die zweite Lücke
+      :L==='qual'?wbT(ohne?T.qualM:q.qp===1?T.qualN1:T.qualN,{stufe:N,n:q.qp}):L==='masch'?T.masch:'';
     satz=(s?s+' ':'')+(b?wbT(T.best,{stufe:`<b>${STUFEN[b].name}</b>`}):T.keine)}
   return `<div class="pruef"><h4>${T.kopf}</h4>${reife}${qual}<p>${satz}</p></div>`}
 // Stufe mit zwei Angaben (Entscheidung 3): wo man steht und was bis zur nächsten Stufe fehlt, dazu die Füllung des Balkens innerhalb der Stufe.
@@ -1589,7 +1589,7 @@ function wbInfo(t,wer,kl){if(!t) return ''; const s=String(t), m=/^([^\p{L}\d<(�
 // Seit 17.3.3.1 (Bauplan 17.3.3, Weinbergkarte A, Maiks Reihenfolge vom 26.11.2026): aufgeklappt fünf gleich lange Balken, je der Knopf direkt daneben:
 // Öchsle mit Lesen, Pflege mit Schneiden, Dünger mit Düngen, Bodenstufe und Qualität ohne Knopf. Macht die Arbeit jemand anderes, steht statt des Knopfs klein,
 // wer sie macht. Die Werte sind dieselben wie bis 17.3.2 (Annahme 2), Qualität aus qualTeile wie im Info-Panel. Der Öchsle-Balken wird in 17.4 zum Reifebalken.
-// kn: {lesen, schneiden, duengen} als fertige Knöpfe aus vBerg. Platzhalter, Wortlaut in Meilenstein 17.8.
+// kn: {lesen, schneiden, duengen} als fertige Knöpfe aus vBerg.
 const wbStufeRest=(st,z,SW,N,fmt)=>st>=N.length-1?WB_TEXT.hoechste:wbT(WB_TEXT.unter,{n:fmt(Math.max(0,SW[st+1]-z)),next:N[st+1]});
 const wbAuto=t=>`<span class="wbauto"><img src="bilder/leute-erntehelferin.jpg" alt="">${t}</span>`;
 // Seit 17.4.4.2 (Bauplan 17.4.4, Maiks Entscheidungen 2 und 3, Entwurf weinberg.html Variante A): die Reihe "Öchsle" als Reife-Balken mit dem Siegel des Weinstils,
@@ -1625,7 +1625,7 @@ function wbMengeReihe(id,z){const W=wbReife(id); if(!W) return ''; const A=wbAnt
   const bar=`<div class="wbbar menge" role="img" aria-label="${esc(WB_TEXT.menge)}"><i class="u" style="width:${A.u}%"></i><i class="r" style="width:${A.r}%"></i><i class="ue" style="width:${A.ue}%"></i></div>`;
   return z('aufg-traube',WB_TEXT.menge,wbMengeText(W),bar,'',wbT(WB_TEXT.anteile,A)+(A.w?wbT(WB_TEXT.weg,A):''))}
 // Seit 17.5.4.2 (Annahme 2): Tipp auf den grauen Knopf Lesen. Die Kurzmeldung "Lesetrupps unterwegs", ab dem Weinbaurat ohne Gästehaus statt dessen ein Info-Panel
-// mit dem Satz zum Gästehaus und einem leisen Sprung zum Ort Leute (Stilfibel: mit Bild oder mehr als einer Zeile kein Schild). Platzhalter, Wortlaut 17.8.
+// mit dem Satz zum Gästehaus und einem leisen Sprung zum Ort Leute (Stilfibel: mit Bild oder mehr als einer Zeile kein Schild).
 function truppUnterwegs(){const T=TRUPP_TEXT, w=wbT(T.wieder,{mon:MON[(S.monat+1)%12]});
   if(S.gaestehaus||!frei('gaestehaus')) return meldung(T.unterwegs,w);
   openSheet(`${sbild('nah-gaestezimmer')}<h3>${esc(T.unterwegs)}</h3><p>${esc(w)} ${esc(T.gast)}</p><div class="btns lleise"><button class="leise" data-a="zumGaestehaus">${esc(T.gastSprung)}</button></div><div class="btns"><button class="sec" data-a="close">Okay</button></div>`)}
@@ -1687,7 +1687,7 @@ const wbPflanz=id=>S.monat<=2&&sorteFrei(id)&&!(sektSorte(id)&&!S.sektkeller)&&!
 // Seit 17.6.1: Prüfung vor dem Rebschnitt des Chefs, wie bis 17.6.1 im Knopf "Schneiden" (offen, Geld, Chef-Grenze). true, wenn er schneiden darf, sonst kommt die Meldung.
 function schnittPruef(id){if(!schnittOffen(id)) return false; const k=schnittKosten(id);
   if(S.geld<k){meldung('Zu wenig Geld',`Der Rebschnitt kostet ${eur(k)}.`); return false}
-  chefNorm(); if(chefSchnitte()>=CHEF_SCHNITT_MAX){const sc=weinberge().filter(x=>S.felder[x].schnitt===S.jahr&&S.felder[x].schnittWer!=='helfer'&&S.felder[x].schnittWer!=='kauf').map(x=>SORTEN[x].name).join(' und '); meldung('Keine Zeit mehr',`${CHEF_SCHNITT_MAX===1?'Mehr als einen Weinberg':`Mehr als ${CHEF_SCHNITT_MAX} Weinberge`} schaffst du in einem Winter nicht selbst. Diesen Winter hast du schon den ${sc} geschnitten.`); return false} // Platzhalter, Wortlaut in Meilenstein 17
+  chefNorm(); if(chefSchnitte()>=CHEF_SCHNITT_MAX){const sc=weinberge().filter(x=>S.felder[x].schnitt===S.jahr&&S.felder[x].schnittWer!=='helfer'&&S.felder[x].schnittWer!=='kauf').map(x=>SORTEN[x].name).join(' und '); meldung('Keine Zeit mehr',`${CHEF_SCHNITT_MAX===1?'Mehr als einen Weinberg':`Mehr als ${CHEF_SCHNITT_MAX} Weinberge`} schaffst du in einem Winter nicht selbst. Diesen Winter hast du schon den ${sc} geschnitten.`); return false}
   return true}
 // Seit 17.6.1 (Bauplan 17.6.1 Annahmen 4 bis 6, Entwurf konzept17.html Variante A): Fenster "Schneiden" (modus 'chef', Siegel und Kosten) oder "Anschnitt festlegen"
 // (modus 'helfer', aus "Mehr"). Oben, wer schneidet und wie stark der Anschnitt deshalb wirkt, darunter drei Zeilen mit der Wirkung schon mal dem Können,
@@ -1712,13 +1712,13 @@ function anschnittSheet(id,modus){const f=S.felder[id], T=ANSCHNITT_TEXT, K=anKo
   const knopf=chef?`<button class="pk vb" id="wahlok" data-a="wahlOk"${vw}><span>${T.knopfChef}</span><b>${eur(schnittKosten(id))}</b></button>`
     :`<button id="wahlok" data-a="wahlOk"${vw}>${T.knopfHelfer}</button>`;
   frageSheet(h+`<div class="btns unten"><button class="sec" data-a="${chef?'close':'bMehr'}" data-id="${id}">${chef?'Abbrechen':'Zurück'}</button>${knopf}</div></div>`)}
-// Inhalt von "Mehr": Form ändern, der Einsatzplan dieses Weinbergs (beim Weingut-Manager nur der Weg dorthin) und Roden. Platzhalter, Wortlaut in Meilenstein 17.
+// Inhalt von "Mehr": Form ändern, der Einsatzplan dieses Weinbergs (beim Weingut-Manager nur der Weg dorthin) und Roden.
 // Seit 17.6.1 (Annahme 4): an Weinbergen der Erntehelfer "Anschnitt festlegen" von Januar bis April, danach zeigt "Mehr" den gewählten Anschnitt nur an.
 function wbMehrListe(id){const f=S.felder[id], L=[], E=EINSATZ_TEXT, b=(x,txt,kl,da='')=>`<button class="${kl||''}" data-a="mehrTu" data-x="${x}" data-id="${id}"${da}>${txt}</button>`;
   if(!f||!f.reben) return L;
   if(helferSchneidet(id)){const an=ANSCHNITT_TEXT.kurz[anWahl(f)];
     L.push(S.monat<=SCHNITT_BIS?b('anschnittWahl',wbT(ANSCHNITT_TEXT.mehr,{an}),'sec'):`<p class="mut anzeig">${wbT(ANSCHNITT_TEXT.zeig,{jahr:S.jahr,an})}</p>`)}
-  if(!istSL(id)&&S.monat<=SCHNITT_BIS&&formenFuer(id).length>1) L.push(b('formAendern','Form ändern','sec'));
+  if(!istSL(id)&&S.schwer!=='einfach'&&S.monat<=SCHNITT_BIS&&formenFuer(id).length>1) L.push(b('formAendern','Form ändern','sec'));   // seit 17.8.7 nicht in den Lehrjahren, dort bricht formUm ab
   if(planBeiMgr()) L.push(b('einsatz',WB_TEXT.einsatz,'sec'));
   else{if(helferKann(1)&&!chefStill()) L.push(b('schneider',helferSchneidet(id)?WB_TEXT.chefMachen:WB_TEXT.chefAbgeben,'sec'));
     for(const art of ['laub','ausd']) if(planAutoKann(art)&&(art==='laub'?frei('laub_hand'):ausdFrei())){const au=planArt(id,art)==='auto';
@@ -1729,7 +1729,7 @@ function wbMehrListe(id){const f=S.felder[id], L=[], E=EINSATZ_TEXT, b=(x,txt,kl
 function wbFeldI(id){const wm=`Dein ${MGR_BEREICHE.weingut.name}`, mr=aufgabeAktiv('reben');
   return `${!S.felder[id].reben&&!sorteFrei(id)?sorteSchild(id)+'. ':''}Gepflanzt und gerodet wird nur von Januar bis März, gelesen ab August. Je länger die Trauben hängen, desto mehr Öchsle und desto höher die Weinstufe. Aber Regen und Graufäule können viel kosten. ${S.rollen?'Jede Sorte hat ihre Rolle: Die Menge-Sorte trägt viel, die Sekt-Sorte gibt den besten Sekt, die Spitzen-Sorte die besten Weine.':'Die Sterne zeigen, wie gut die Sorte in dein Gebiet passt.'}${mr?` ${wm} pflanzt von Januar bis März nach, was über den Winter eingegangen ist.`:''}`}
 // Seit 16.1.4 (Entscheidung 7, Timos Bild 3): Info-Panel von unten mit Zustand, Kosten und Tipps. Wischen nach unten oder ein Tipp auf den Rand schließt es.
-// Inhalt aus dem, was bis 16.1.2 in der Karte stand, und dem i-Text. iId ist 'feld_<Sorte>' oder 'duengung'. Platzhalter, Wortlaut in Meilenstein 17.
+// Inhalt aus dem, was bis 16.1.2 in der Karte stand, und dem i-Text. iId ist 'feld_<Sorte>' oder 'duengung'.
 const wbKv=(k,v,kl)=>`<div class="kv"><span>${k}</span><span${kl?` class="${kl}"`:''}>${v}</span></div>`;
 function wbAbschnitt(sym,titel,inhalt){return inhalt?`<section class="iab"><div class="isym">${sym}</div><div><h4>${titel}</h4>${inhalt}</div></section>`:''}
 function wbPanel(iId){
@@ -1775,12 +1775,12 @@ function wbBodenZustand(id){const f=S.felder[id]; if(!f.reben) return ''; const 
     +wbKv('Boden',`${f.boden} %, ${bodenText(f.boden)}, ${wbT(T.jahr,{n:bodenSchnitt(id)})}, ${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}`,bodenSchnitt(id)<BODEN_GUT?'rot':'')
     +(istSL(id)?'':wbKv('Gutes Bodenjahr',wbT(T.gutJahr,{n:epT(BODEN_PUNKTE[lageVon(id)]*wbZd(id))})))
     +wbKv('Rebensterben',wbT(T.sterben,{von:v[1]+fp,bis:v[2]+fp}))}
-// Annahme 4: Platzhalter-Satz, was die eigene Form für Menge und Qualität bringt, darunter die Formen dieses Weinbergs im Vergleich. Wortlaut in Meilenstein 17.8.
+// Annahme 4: Satz, was die eigene Form für Menge und Qualität bringt, darunter die Formen dieses Weinbergs im Vergleich.
 function wbFormVergleich(id){const fm=formVon(id), F=FORMEN[fm];
   return `<p style="margin:0 0 6px">${wbT(WB_TEXT.formSatz,{form:F.name,m:Math.round(formMenge(id)*100),q:F.qual})}</p>`
     +formenFuer(id).map(k=>wbKv(`${k===fm?'✓ ':''}${FORMEN[k].name}`,`${Math.round(FORMEN[k].menge*100)} % Menge, ${FORMEN[k].qual} Punkte Qualität`)).join('')}
 // Tipps zum Boden, wörtlich aus dem Info-Panel der Karte "Boden und Düngung" (bis 17.3.2, wbPanelBoden).
-const wbBodenTipp=()=>`Jeder Weinberg hat seinen eigenen Boden. Er verliert jeden Monat ${BODEN_MONAT} Punkte, in einem Regenmonat ${BODEN_REGEN}, und mit jeder Lese 4. Einmal Düngen bringt ${DUENG_PLUS}, mit dem Düngerstreuer ${STREU_PLUS} und ${Math.round(STREU_RABATT*100)} % billiger, höchstens ${DUENG_MAX} Mal im Jahr je Weinberg, bezahlt nach seinen Hektar. Ein guter Boden bringt mehr Trauben, bessere Weine und weniger tote Reben: Je besser der Bodenschnitt des Jahres, desto weniger Reben gehen zum Jahreswechsel ein. Deinen Chef-Weinberg düngst du selbst auf seiner Karte, die Weinberge auf Automatik düngen deine Erntehelfer, sobald der Boden auf ${HELFER_DUENG} % fällt, im August schon unter 90 %.`;
+const wbBodenTipp=()=>`Jeder Weinberg hat seinen eigenen Boden. Er verliert jeden Monat ${BODEN_MONAT} Punkte, in einem Regenmonat ${BODEN_REGEN}, und mit jeder Lese 4. Einmal Düngen bringt ${DUENG_PLUS}, mit dem Düngerstreuer ${STREU_PLUS} und ${Math.round(STREU_RABATT*100)} % billiger, höchstens ${DUENG_MAX} Mal im Jahr je Weinberg, bezahlt nach seinen Hektar. Ein guter Boden bringt mehr Trauben, bessere Weine und weniger tote Reben: Je besser der Bodenschnitt des Jahres, desto weniger Reben gehen zum Jahreswechsel ein. Deinen Chef-Weinberg düngst du selbst auf seiner Karte, die Weinberge auf Automatik düngen deine Erntehelferinnen, sobald der Boden auf ${HELFER_DUENG} % fällt, im August schon unter 90 %.`;
 const wbPanelRahmen=(titel,inhalt)=>`<div class="ipanel"><i class="igriff"></i><h3 class="iband">${wbT(WB_TEXT.panel,{titel:esc(titel)})}</h3>${inhalt}<p class="iwisch">${WB_TEXT.wisch}</p><div class="btns"><button class="sec" data-a="close">Zurück</button></div></div>`;
 // Jahreszeit je Monat für die Bilder des einfachen Hangs (bis 17.3.2 das Bild der Karte "Boden und Düngung"): Dezember bis Februar Winter, März bis Mai Frühling,
 // Juni bis August Sommer, sonst Herbst. wbZd ist der Zuwachs beim Düngen je nachdem, wer düngt.
@@ -1810,7 +1810,7 @@ function vBerg(){
     if(sv==='grau'){zu+=wbKarte(id,titel,klein,wbGrauKopf(sorteAb(id)),'',{gesperrt:1,iName:so.name}); continue}   // seit 17.3.2.2 der graue Zustand des Grundmusters
     const sektOhne=sektSorte(id)&&!S.sektkeller, kannLesen=m>=7&&f.menge>0&&!f.gelesen&&!sektOhne /* seit 17.4.3 auch im Dezember jeder hängende Weinberg */, pflanz=m<=2&&sorteFrei(id)&&!sektOhne&&!(istSL(id)&&slPlatz()<10), schnitt=schnittOffen(id), haengt=f.reben&&f.menge>0&&!f.gelesen&&m>5&&m<7;
     // Seit 16.1.3 (Entscheidung 8): ein Hinweis je Karte, der wichtigste zuerst. Rot vor Düngen, Schneiden, Sommerarbeit, Pflanzen, Eiswein und Überreif, Lesen, erledigt.
-    // Sommerschnitt, Ausdünnen und Pflanzen sind zwischen Schneiden und Überreif eingeordnet (Annahme der Bau-Sitzung 16.1).
+    // Laubschnitt, Ausdünnen und Pflanzen sind zwischen Schneiden und Überreif eingeordnet (Annahme der Bau-Sitzung 16.1).
     const H=WB_TEXT.hin, platz=platzFuer(id)>=10, chefD=f.reben&&!helferDuengt(id), dueng=f.reben&&duengOffen(id), lf=f.reben&&leuteFehlen().helfer;
     const fass=f.gelesen&&S.lots.some(l=>l.status==='trauben'&&l.sorte===id), knapp=kannLesen&&leseFaktor()<1;
     const hw=fass?['rot',H.fass]:lf?['rot',H.leute]:knapp?['rot',H.leistung]
@@ -1819,13 +1819,13 @@ function vBerg(){
       :kannLesen&&truppFrei()<=0?['grau',TRUPP_TEXT.unterwegs]   /* seit 17.5.4.2 (Annahme 2): kein Lesetrupp frei */
       :kannLesen&&wbUeber(id)?['gelb',H.ueber]:kannLesen?['gelb',H.lesen]
       :!f.reben?['grau',H.leer]:f.gelesen?['grau',H.gelesen]:['gruen',H.fertig];
-    // Graue Info-Zeilen (Entscheidungen 13, 14, 21): Macht jemand anderes die Arbeit, steht statt des Knopfs die Zeile. Platzhalter, Wortlaut in Meilenstein 17.
+    // Graue Info-Zeilen (Entscheidungen 13, 14, 21): Macht jemand anderes die Arbeit, steht statt des Knopfs die Zeile.
     const I=[], mg=x=>I.push(wbInfo(x,'mgr')), le=x=>I.push(wbInfo(x,'leute')), so_=(x,kl)=>I.push(wbInfo(x,'',kl)), wer=leuteStName('helfer',leuteSt('helfer'));
     if(fass) so_('Die Trauben müssen diesen Monat im Keller ins Fass.','rot');
-    if(lf) so_(`Es fehlen ${lf} Erntehelfer, ohne sie geht es nicht in den nächsten Monat. Einstellen im Arbeitsamt.`,'rot');
+    if(lf) so_(`${lf===1?'Es fehlt 1 Erntehelferin':`Es fehlen ${lf} Erntehelferinnen`}, ohne sie geht es nicht in den nächsten Monat. Einstellen im Arbeitsamt.`,'rot');
     if(knapp) so_(`Bei der Lese bleiben ${100-Math.round(leseFaktor()*100)} % hängen, die Ernteleistung reicht nicht.`,'rot');
     if(mr&&m<=2&&S.verlust&&S.verlust[id]>0) mg(`${WM} pflanzt beim Weiterblättern nach.`);
-    if(helferKann(3)&&pflanzPlan(id)>=10) le(`Deine Erntehelfer pflanzen bis März ${rbn(pflanzPlan(id))} Reben nach.${pflanzPlan(id)<pflanzSoll(id)&&!pflanzMitA(id)?' Den übrigen Platz bekommt dein Auftrag.':''}`);
+    if(helferKann(3)&&pflanzPlan(id)>=10) le(`Deine Erntehelferinnen pflanzen bis März ${rbn(pflanzPlan(id))} Reben nach.${pflanzPlan(id)<pflanzSoll(id)&&!pflanzMitA(id)?' Den übrigen Platz bekommt dein Auftrag.':''}`);
     if(helferSchneidet(id)&&schnitt) le(`Deine ${wer} schneiden beim Weiterblättern, sobald das Geld reicht.`);
     // Seit 16.2.1: dieselbe Bedingung wie helferArbeit in kern.js (bis 16.1 stand hier Boden unter 80).
     if(dueng&&!chefD&&helferDuengBoden(id)) le(wbT(WB_TEXT.helferDuengenJetzt,{wer,geld:S.geld<duengKosten(id)?WB_TEXT.helferDuengenGeld:''}));
@@ -1849,7 +1849,7 @@ function vBerg(){
     if(kannLesen){const tf=truppFrei(); kn.lesen=pk('lesen','Lesen','',{id,vb:tf>0,arm:tf<=0,klein:wbT(TRUPP_TEXT.knopf,{f:tf,n:truppMax()}).replace(/ (\S+ \S+)$/,'<br>$1')})}   // zweizeilig, "1 von 2" und "Trupps frei", neben dem Siegel ist eine Zeile zu kurz
     if(schnitt&&!helferSchneidet(id)) kn.schneiden=pk('schneiden','Schneiden',eur(schnittKosten(id)),{id,arm:arm(schnittKosten(id))});
     if(dueng&&chefD) kn.duengen=pk('duengen','Düngen',eur(duengKosten(id)),{id,arm:arm(duengKosten(id))});
-    if(laubHandOffen(id)&&!autoLaub(id)) K.push(pk('sommerHand','Sommerschnitt',eur(laubHandKosten(id)),{id,arm:arm(laubHandKosten(id))}));
+    if(laubHandOffen(id)&&!autoLaub(id)) K.push(pk('sommerHand','Laubschnitt',eur(laubHandKosten(id)),{id,arm:arm(laubHandKosten(id))}));
     if(ausdOffen(id)&&!autoAusd(id)) K.push(pk('ausduennen','Ausdünnen',eur(ausdKosten(id)),{id,arm:arm(ausdKosten(id))}));
     if(pflanz&&platz) K.push(helferKann(3)?`<button class="klein" data-a="${formFrage(id)?'formWahl':'pflanzAuftrag'}" data-id="${id}" data-weiter="pflanzAuftrag">Auftrag</button>`:`<button class="klein" data-a="${formFrage(id)?'formWahl':'pflanzen'}" data-id="${id}" data-weiter="pflanzen">Pflanzen</button>`);
     if(wbMehrListe(id).length) K.push(`<button class="klein sec" data-a="bMehr" data-id="${id}">${WB_TEXT.mehr}</button>`);
@@ -1870,7 +1870,7 @@ function vBerg(){
 // Seit 16.5.2 (Bauplan 16.5, Entscheidung 1, Timos Bild 23): Karten im Kartenbaustein auf dem Holzbrett, von oben Wein keltern, Fässer, Sektkeller, Wein abfüllen
 // und Vorrat. Zu: Hinweis mit Punkt und Balken, auf: die Zeilen, Knöpfe und Info-Zeilen der alten Fenster mit denselben Bedingungen und Befehlen (keltern, abfuellen,
 // anmelden, sektKeller, sektUmlagern, sektAbfuellen, sektAnlage, csSetz). Der ruhige Einstieg gilt wie bisher über einZu (keltern, abfuellen, vorrat).
-// Kennungen der Karten k_<arbeit>, das i öffnet das Info-Panel (wbPanelKeller) mit den Texten der alten i. Platzhalter, Wortlaut in Meilenstein 17.
+// Kennungen der Karten k_<arbeit>, das i öffnet das Info-Panel (wbPanelKeller) mit den Texten der alten i.
 // Seit 17.3.5.1 setzt vKellerei (kern.js) die Kellerei aus kellerArbeit, kellerUnten und dem Kellerbuch zusammen (bis dahin vKellerStart und vLager).
 const kMon=n=>n===1?'Monat':'Monaten', kHin=(kl,t)=>`<div class="hinw ${kl}"><i></i><em>${t}</em></div>`;
 const kBal=(t,p,kl,unter)=>`<div class="wbal"><b>${t}</b>${wbBalken(p,kl)}</div>${unter?`<div class="wbunter">${unter}</div>`:''}`;
@@ -1882,7 +1882,7 @@ const kKarte=(k,titel,kopf,auf,o={})=>wbKarte('k_'+k,titel,o.klein||'',kopf,auf,
 const K_I={
   keltern:()=>{const KM=MGR_BEREICHE.weingut.name, mk=aufgabeAktiv('fass'); return `Frisch gelesene Trauben müssen im Monat der Lese ins Fass. Sie brauchen freien Fassraum, was nicht hineinpasst, geht verloren.${mk?` Dein ${KM} kauft fehlenden Fassraum dazu.`:''}${kellerMacht('keltern')?' Deine Kellerleute keltern von selbst, sobald genug Fassraum frei ist. Von Hand keltern kannst du trotzdem jederzeit.':''}`},
   abfuellen:()=>{const KM=MGR_BEREICHE.weingut.name, mf=aufgabeAktiv('flaschen'); return `Der Wein bleibt mindestens einen Monat im Fass und höchstens sieben, danach verdirbt er. Abfüllen geht erst nach der Anmeldung im Rathaus. Abgefüllt wird immer das ganze Fass, ein Liter je Flasche. Mit der Abfüllanlage geht nichts daneben, dann kommen ${Math.round(ABF_PLUS*100)} % mehr Flaschen heraus, dafür brauchst du auch so viele leere.${mf?` Dein ${KM} kauft die Flaschen für angemeldete Fässer, anmelden musst du selbst.`:''}${kellerMacht('abfuellen')?' Deine Kellerleute füllen angemeldete Fässer von selbst ab.':''}`},
-  sekt:()=>{const an=!!S.sektAnlage, ak=!an&&fuR65Zeit(), sektI=`Die ${ROLLEN.sekt.name} macht nur Sekt. Nach der Lese legst du die Trauben noch im selben Monat in den Sektkeller, ohne Grundwein, und ist die Hefezeit um, füllst du ihn ab. Ab dem Kellermeister macht das dein Kellermeister. Er reift ${SEKT_REIFE} Monate, mit ${HEFE_LANG} Monaten auf der Hefe kostet er ${HEFE_LANG_P} % mehr und bekommt bei der Jury ${HEFE_LANG_P} Punkte mehr. Das Hefelager wählst du bei der Lese.`;
+  sekt:()=>{const an=!!S.sektAnlage, ak=!an&&fuR65Zeit(), sektI=`Die ${ROLLEN.sekt.name} macht nur Sekt. Nach der Lese gärt der Most erst im Fass, danach legst du ihn in den Sektkeller, und ist die Hefezeit um, füllst du ihn ab. Ab dem Kellermeister macht das dein Kellermeister. Er reift ${SEKT_REIFE} Monate, mit ${HEFE_LANG} Monaten auf der Hefe kostet er ${HEFE_LANG_P} % mehr und bekommt bei der Jury ${HEFE_LANG_P} Punkte mehr. Das Hefelager wählst du bei der Lese.`;
     return !S.sektkeller?`Im Sektkeller gärt dein Wein ein zweites Mal, diesmal in der Flasche. Du kaufst ihn einmal für ${eur(SEKTKELLER_PREIS)}, danach machst du hier Sekt. ${sektI} Sektflasche, Korken und Agraffe kosten ${eur2(sektKosten())} je Flasche.`
       :`${sektI} Sektflasche, Korken und Agraffe kosten ${eur2(sektKosten())} je Flasche${an?`, dank der ${SEKT_ANLAGE_NAME} nur die Hälfte`:ak?`. Mit der ${SEKT_ANLAGE_NAME} wird nicht mehr von Hand degorgiert und verkorkt, dann kostet jede Flasche die Hälfte`:''}.`},
   // Seit 16.5.4 die i-Texte der drei Fenster der Hintertür.
@@ -1920,7 +1920,7 @@ function kFass(){
   const kopf=kHin(...hw)+kBal(K.faesser,S.fassraum?Math.min(100,bel/S.fassraum*100):0,bald?'rot':'fass',wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}))+tb+gz;
   const Z=fa.map(l=>{const rest=8-l.fassMonate, ga=gaert(l)&&!l.stufe, gT=ga?wbT(TAKT_TEXT.gaert,{mon:gaerMon(l)}):''; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
-      `${ga?gT[0].toUpperCase()+gT.slice(1)+'. ':l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen.</span>`:''}`,
+      `${ga?gT[0].toUpperCase()+gT.slice(1)+'. ':l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">${abfFl(l)-S.flaschen===1?'Es fehlt 1 leere Flasche':`Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen`}.</span>`:''}`,
       ...(l.stufe?[`<button class="klein" data-a="abfFenster" data-id="${l.id}">Abfüllen</button>`]:ga&&pruefeAnmeldung(l,'feder').length?[]:[`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.keller.imRathaus}</button>`]))});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus
   const raum=`<div class="wbtrenn">❦</div><h4 class="kanl">${K.fassraumT}</h4>`+kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
     +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`
@@ -2044,11 +2044,11 @@ function wbPanelKeller(k){
 }
 // Lager (seit 7.4 auf dem Fenster-Baustein, seit 16.5.6 Karten l_fassraum, l_flaschen, l_ausbau): seit 17.3.5 aufgelöst (Bauplan 17.3.5, Entscheidung 1).
 // Fassraum steht in der Karte Fässer, die leeren Flaschen in der Karte Flaschen (17.3.5.1), der Kellerausbau als Karte k_ausbau unter dem Sektkeller (17.3.5.3).
-// Die Erklärtexte L_I bleiben die Tipps in den Info-Panels dieser Karten. Platzhalter, Wortlaut in Meilenstein 17.
+// Die Erklärtexte L_I bleiben die Tipps in den Info-Panels dieser Karten.
 const L_I={
   fassraum:()=>{const KM=MGR_BEREICHE.weingut.name, mk=aufgabeAktiv('fass'), la=aufgabeAktiv('lager'); return `Fassraum brauchst du zum Keltern, kauf ihn am besten vor der Lese. ${ALLEIN_FASS?`${num(ALLEIN_FASS)} l betreust du selbst, jeder Kellermensch ${num(FASS_JE_LAGERARB)} l dazu`:`Ein Kellermensch betreut ${num(FASS_JE_LAGERARB)} l Fassraum`}. Der Preis schwankt jeden Monat.${mk?` Dein ${KM} kauft beim Keltern nur so viel, wie gerade fehlt.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
   flaschen:()=>{const KM=MGR_BEREICHE.weingut.name, mf=aufgabeAktiv('flaschen'), la=aufgabeAktiv('lager'); return `Leere Flaschen brauchst du zum Abfüllen, ein Liter je Flasche. Kauf sie am besten vor dem Abfüllen. ${ALLEIN_FL?`${num(ALLEIN_FL)} leere Flaschen betreust du selbst, jeder Kellermensch ${num(FLASCHEN_JE_LAGERARB)} dazu`:`Ein Kellermensch betreut ${num(FLASCHEN_JE_LAGERARB)} leere Flaschen`}, mit der Abfüllanlage im Einsatz ${num(ABF_FLASCHEN)}. Der Preis schwankt jeden Monat.${mf?` Dein ${KM} kauft beim Abfüllen nur so viele, wie gerade fehlen.${la?' Fehlen dafür Kellerleute, stellt er sie ein.':' Fehlen dafür Kellerleute, kauft er nichts.'}`:''}`},
-  ausbau:()=>'Jede Stufe lässt Prädikatsweine und Eiswein einen Monat früher verkaufsreif werden, und jeder Wein gewinnt beim Reifen in der Flasche schneller an Wert. Dazu bringt jede Stufe etwas Eigenes: '+KELLER17_TEXT.stufe.map((t,i)=>`${KELLER_NAMEN[i]}: ${t}`).join('. ')+'.'+kellerRangText()};   // seit 17.6.5.5 mit der Wirkung je Stufe, Platzhalter
+  ausbau:()=>'Jede Stufe lässt Prädikatsweine und Eiswein einen Monat früher verkaufsreif werden, und jeder Wein gewinnt beim Reifen in der Flasche schneller an Wert. Dazu bringt jede Stufe etwas Eigenes: '+KELLER17_TEXT.stufe.map((t,i)=>`${KELLER_NAMEN[i]}: ${t}`).join('. ')+'.'+kellerRangText()};   // seit 17.6.5.5 mit der Wirkung je Stufe
 // Kellerausbau: vor der ersten Freigabe ausgeblendet wie bisher (das Fenster war zu und damit unsichtbar), sonst Stand, Schloss oder Ausbauen.
 // Seit 17.3.5.3 eine Karte der Kellerei (k_ausbau, bis dahin l_ausbau im Lager), Bild nach FENSTER_BILD (seit 17.8.2.3 wächst es mit S.keller, KELLER_BILD), Befehl kellerAus wie bisher.
 function kAusbau(){
@@ -2060,7 +2060,7 @@ function kAusbau(){
   // Seit 17.6.5.5 (Bauplan 17.6.5 Annahme 10): je Stufe eine Zeile mit ihrer Wirkung (KELLER17_TEXT.stufe), gebaute mit Haken.
   const auf=KELLER_NAMEN.map((n,i)=>`<div class="kv"><span>${i<K?'✅':'▫️'} ${n}</span><span></span></div><div class="wbunter">${KELLER17_TEXT.stufe[i]}</div>`).join('')
     +(K?`<div class="kv"><span>Prädikat und Eiswein</span><span>${K} ${K===1?'Monat':'Monate'} früher reif</span></div>`:'')
-    +(fertig?`<div class="fleer" style="margin-top:6px">Dein Keller ist fertig ausgebaut.</div>`:zu?`<div class="fleer" style="margin-top:6px">🔒 Stufe ${K+1} (${KELLER_NAMEN[K]}) kannst du mit ${kellerMit(K)} im Kellerbuch ausbauen.</div>`
+    +(fertig?`<div class="fleer" style="margin-top:6px">Dein Keller ist fertig ausgebaut.</div>`:zu?`<div class="fleer" style="margin-top:6px">🔒 Stufe ${K+1} (${KELLER_NAMEN[K]}) kannst du ${KELLER_RANG[K]!=null?`ab ${kellerMit(K)}`:`mit ${kellerMit(K)} im Kellerbuch`} ausbauen.</div>`
       :kKn(pk('kellerAus','Ausbauen',eur(pr),{klein:KELLER_NAMEN[K],arm:S.geld<pr})));
   return kKarte('ausbau',T.ausbau,kopf,auf,{klein:wbT(T.stufe,{k:K,n:N})});
 }
@@ -2069,7 +2069,7 @@ function kAusbau(){
 // "Einlagern" öffnet das Mengen-Fenster), darunter jeder gelagerte Wein mit Balken bis SCHATZ_JAHRE und "Holen", unten die Regel. Bild seit 17.8.2.3 Timos schatzkammer, bis dahin panorama-keller-teil-4 (Regel 13).
 function kSchatz(){const T=KELLER17_TEXT.schatz, KS=KELLER17, fr=schatzFrei(), sv=sicht('schatz',fr); if(sv==='aus') return '';
   const grau=t=>`<div class="hinw grau wbgrau"><i></i><img src="bilder/sym-schloss.webp" alt="Gesperrt"><em>${t}</em></div>`;
-  if(sv!=='da'||!fr) return wbKarte('k_schatz',T.titel,T.kleinZu,grau(S.rang>=KELLER_RANG[1]?T.zuAusbau:T.zu),'',{gesperrt:1,iId:'k_schatz',iName:T.titel});
+  if(sv!=='da'||!fr) return wbKarte('k_schatz',T.titel,T.kleinZu,grau(S.rang>=KELLER_RANG[1]?T.zuAusbau:wbT(T.zu,{rang:rangN(KELLER_RANG[1])})),'',{gesperrt:1,iId:'k_schatz',iName:T.titel});
   const W=schatzWeine().sort((a,b)=>a.schatzAb-b.schatzAb), N=new Map();
   for(const l of S.lots) if(schatzDarf(l)){const o=N.get(l.jahrgang); if(!o||weinWert(l.stufe,l)*l.liter>weinWert(o.stufe,o)*o.liter) N.set(l.jahrgang,l)}
   const neu=[...N.values()].sort((a,b)=>b.jahrgang-a.jahrgang).slice(0,3), max=Math.round(KS.SCHATZ_JE_JAHR*KS.SCHATZ_JAHRE*100), sg=l=>wkSiegel(l.sekt?'':l.stufe)||'';
@@ -2084,7 +2084,7 @@ function kSchatz(){const T=KELLER17_TEXT.schatz, KS=KELLER17, fr=schatzFrei(), s
 // Seit 16.5.4 (Bauplan 16.5, Entscheidung 2): Karten im Kartenbaustein unten im Keller, Kennungen k_zuckern und k_pruefer (k_verschneiden fällt beim Zusammenführen
 // nach 15.6.9 weg), Befehle unverändert (zuckern mit data-k wasser oder zucker). Bilder: Bild 23 hat keine dafür, deshalb Ausschnitte aus Timos Bildern sabotage.jpg und kontrolle.jpg (Design
 // entschieden). Die roten Zeilen des Weinprüfers (gepanschte Weine, Kontrolle, Strafe, Warnung, Kieker) stehen immer sichtbar im Kopf und darunter (o.unter),
-// aufgeklappt nur der Erklärtext, das Info-Panel hat das Buchkapitel hintertuer. Freischaltung und ruhiger Einstieg wie bisher. Platzhalter, Wortlaut in Meilenstein 17.
+// aufgeklappt nur der Erklärtext, das Info-Panel hat das Buchkapitel hintertuer. Freischaltung und ruhiger Einstieg wie bisher.
 // Seit 14.4.6: Was der Weinprüfer zeigt, je Spielstufe (KONTR_ZEIGE): Lehrjahre die Warnung des alten Winzers in Zahlen, Gesellenjahre Strafe und Abstand, Meisterprüfung keine Zahlen.
 const kKontr=()=>{const scharf=S.kontr.scharf>0, kA=kontrAbstand();
   return {kz:KONTR_ZEIGE[S.schwer], kA, scharf, abst:scharf?'jedes Jahr':`alle ${kA[0]} bis ${kA[1]} Monate`, strafe:KONTR_TEXT.strafe.replace('{min}',eur(STRAFE_MIN))+(strafeAns()?`, ${strafeAns()} Ansehen`:'')}};
@@ -2107,7 +2107,7 @@ function kPruefer(){
 }
 // Seit 17.3.5.3 heißt vSabotage nach ihrem Inhalt vHintertuer (Bauplan 17.3.5, Annahme 6). Die Karten stehen in keiner Spielstufe grau (Entscheidung 6).
 function vHintertuer(){
-  // Seit 14.4.6: Im 1. Akt ist die Hintertür zu, sie geht mit dem Rang FREI.hintertuer auf. Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 14.4.6: Im 1. Akt ist die Hintertür zu, sie geht mit dem Rang FREI.hintertuer auf.
   // Seit 16.5.1 steht vorher im Keller nichts davon, auch keine Karte "Die Hintertür ist zu" (KONTR_TEXT.zu bleibt für Buch und Spielführer).
   if(!hinterOffen()) return '';
   return (einZu('zuckern')?'':kZuckern())+(einZu('pruefer')?'':kPruefer());
@@ -2127,7 +2127,7 @@ function wbPanelStadt(id){const P=ST_PANEL[id];
   return P?wbPanelRahmen(P.titel,wbAbschnitt(P.sym,WB_TEXT.zustand,P.z)+wbAbschnitt('🪙',WB_TEXT.kosten,P.k)+wbAbschnitt('💡',WB_TEXT.tipps,`<div style="margin:0 0 6px">${P.t}</div>${P.buch?mib(P.buch):''}`)):''}
 // Seit 16.6.1 (Bauplan 16.6, Entscheidungen 1, 2 und 10, Timos Bild 08): der Stadtplatz als Startansicht der Stadt. Das Bild über die volle Breite, darauf je Gebäude
 // eine Tippfläche (STADT_PLATZ, mindestens 44 Pixel hoch) mit dem Namen für Bildschirmleser, ein Tipp öffnet das Gebäude wie die Zunge (data-a="sub").
-// Wartet dort etwas, sitzt am Schild der Punkt aus badges(), Rot oder Gelb wie an den Zungen. Platzhalter, Wortlaut in Meilenstein 17.
+// Wartet dort etwas, sitzt am Schild der Punkt aus badges, Rot oder Gelb wie an den Zungen.
 function vPlatz(){
   const B=badges();
   return `<section class="fen stadtplatz" aria-label="Stadtplatz"><div class="spbild">${STADT_PLATZ.map(([s,x,y,w,h])=>{const b=B['stadt/'+s];
@@ -2141,7 +2141,7 @@ function vStadt(){
   // Seit 16.6.2 (Bauplan 16.6, Entscheidungen 4 und 5): auf dem Holzbrett, Karten im Kartenbaustein ohne Bild (sKarte), Kennungen wie die alten Fenster, Reihenfolge wie bisher:
   // Verband und Weltweinschau (mit Amt), Wein anmelden, Wettbewerbe, Auktionen, Makler, Kontrolle anregen, Spenden, Stiftung. Zu: Hinweis mit Punkt, wo sinnvoll ein Balken,
   // auf: die Zeilen und Knöpfe der alten Fenster mit denselben Bedingungen und Befehlen (anmelden, wettbewerb, auktion, makler, anreg, spenden, stiften, spBank, spBogen).
-  // Die Weltweinschau steht seit 16.6.3 nur noch in ihrer eigenen Karte (Entscheidung 5.1). Platzhalter, Wortlaut in Meilenstein 17.
+  // Die Weltweinschau steht seit 16.6.3 nur noch in ihrer eigenen Karte (Entscheidung 5.1).
   if(SUB==='amt'){
     const T=WB_TEXT.stadt, H=T.hin, fa=S.lots.filter(l=>l.status==='fass'&&!l.stufe).sort(BSORT_F.dringend), mon=n=>n===1?'Monat':'Monaten';
     // Seit 10.0: Mit Amt steht der Weinbauverband ganz oben.
@@ -2151,11 +2151,11 @@ function vStadt(){
     {const fw=fa.filter(anmeldbar), bald=fw.some(l=>l.fassMonate>=5);
       h+=sKarte('anmelden',T.anmelden,kHin(...(fw.length?[bald?'rot':'gelb',fw.length===1?H.fass1:wbT(H.fassN,{n:fw.length})]:['grau',H.fassKein])),
         kZeilen(fa.map(l=>{const rest=8-l.fassMonate; return fz(dot(l.sorte)+lotName(l),
-          `${num(l.liter)} l · ${l.oe}° Öchsle · ${LESE[l.leseart]} · Edelfäulnis ${l.edel?'ja':'nein'}${mani(l)?' · 🤫 '+maniText(l):''}`,
+          `${num(l.liter)} l · ${l.oe}° Öchsle · gelesen als ${stilName(l.stil)}${mani(l)?' · 🤫 '+maniText(l):''}`,
           `<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${mon(rest)}.</span>`,
           `<button class="klein" data-a="anmelden" data-id="${l.id}">Anmelden</button>`)}),'Kein Fasswein wartet auf die Anmeldung.'),{
         z:wbKv(T.fassweine,fa.length),
-        i:'Im Rathaus meldest du deinen Fasswein an. Erst dann bekommt er seine Stufe und darf in die Flasche. Welche Stufen für einen Wein möglich sind, siehst du nach dem Tipp auf „Anmelden“. Was zuerst verdirbt, steht oben.'});}
+        i:'Im Rathaus meldest du deinen Fasswein an. Erst dann bekommt er seine Stufe und darf in die Flasche. Nach dem Tipp auf „Anmelden“ sagt dir der Weinprüfer, welche Stufe er bestätigt. Was zuerst verdirbt, steht oben.'});}
     // Seit 7.9: Wettbewerbe und Auktionen. Einreichen und Bieten gehen hier, die Tipps im Klemmbrett führen her.
     // Wettbewerbe (Entscheidung 5.1 und 5.3): nur Landesprämierung und Bundeswettbewerb, Rot "Einreichen nur diesen Monat" unter derselben Bedingung wie die rote Zeile.
     const wI=`Bei der Landesprämierung im Februar treten die Winzer deines Gebiets mit Prädikatsweinen vom letzten Jahrgang an.${S.rang>=R_BUND?' Der Bundeswettbewerb ist alle drei Jahre im Juni, mit verkaufsreifen Prädikatsweinen und Sekten aus der Flasche.':''} Eingereicht wird im Monat der Ausschreibung, das Ergebnis steht im nächsten Winzerboten. Ein Platz auf dem Treppchen bringt Ansehen und Punkte für den Wein.`;
@@ -2239,7 +2239,7 @@ function vStadt(){
   // von marktFrei()), darunter der Kopf "Deine Weine" und je Sorte eine Weinkarte aus dem Baustein von 16.5 (weinKarten mit o.pre 'wg', o.kopf, o.zeile), nur Flaschenwein
   // ohne Regal wie bisher, fest nach Dringlichkeit. Je Wein eine Zeile mit dem Preis des besten Absatzwegs, "noch N zum vollen Preis" oder "Markt satt", Haltbarkeit,
   // ein Tipp öffnet buchDetail, darunter der Knopf Verkaufen (verkaufen, unverändert). Verkauft die Handels-Managerin, steht im Kopf ihr Satz zur Grenze und nach dem
-  // letzten Weiterblättern die Wartezeile (Entscheidung 6.2, beide aus VERKAUF_TEXT). Platzhalter, Wortlaut in Meilenstein 17.
+  // letzten Weiterblättern die Wartezeile (Entscheidung 6.2, beide aus VERKAUF_TEXT).
   if(SUB==='handel'){
     const T=WB_TEXT.stadt, H=T.hin, G=T.gh, fl=S.lots.filter(l=>l.status==='flasche'&&!l.regal).sort(BSORT_F.dringend), exSt=exportStufen(), pzx=f=>`+${Math.round((f-1)*100)} %`, D=dauerInfo('handel');
     const mi=`Der Großhandel zahlt jeden Monat nur bis zu seinem Budget den vollen Preis. Was über das Budget geht, drückt den Preis, und was du an Weinhandlungen verkaufst, zählt nicht mit. Jeder Rang hebt das Budget um ${eur(MARKT_RANG)}, jeder bepflanzte Hektar über ${HA_FREI} um ${eur(MARKT_HA)}.
@@ -2254,7 +2254,7 @@ function vStadt(){
     const erst=fl.length&&!fl.some(l=>preis(l))?fl.map(l=>({l,n:lager(l).min-l.flMonate})).sort((a,b)=>a.n-b.n)[0]:null;
     // Wartezeile: nach dem letzten Weiterblättern, aus dem Bericht der Handels-Managerin (VERKAUF_TEXT.wartet, gerechnet in dauerAuftrag).
     const M=(S.manager||{}).handel, wq=verkaufText('wartet','§').split('§'), wm=M&&M.zm===S.jahr*12+S.monat-1&&M.zuletzt?new RegExp('([\\d.]+)'+wq[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).exec(M.zuletzt):null;
-    const gi=`Antippen zeigt alle Angaben, Verkaufen verkauft. Der Preis je Flasche gilt für den besten Absatzweg, Zoll ist abgezogen. Darunter steht, wie viele Flaschen der Großhandel diesen Monat noch zum vollen Preis nimmt. „Markt satt 📉“ heißt: Das Budget ist weg, jede weitere Flasche drückt den Preis. Was zuerst verdirbt, steht oben.${ladenFrei()?' Weine im Regal deiner Weinhandlung fehlen hier.':''} Wein aus dem Fass meldest du im Rathaus an und füllst ihn danach im Keller ab. Tafelwein ist zwei Monate danach verkaufsreif.${D.text}`;
+    const gi=`Antippen zeigt alle Angaben, Verkaufen verkauft. Der Preis je Flasche gilt für den besten Absatzweg, Zoll ist abgezogen. Darunter steht, wie viele Flaschen der Großhandel diesen Monat noch zum vollen Preis nimmt. „Markt satt 📉“ heißt: Das Budget ist weg, jede weitere Flasche drückt den Preis. Was zuerst verdirbt, steht oben.${ladenFrei()?' Weine im Regal deiner Weinhandlung fehlen hier.':''} Wein aus dem Fass meldest du im Rathaus an und füllst ihn danach in der Kellerei ab. Tafelwein ist zwei Monate danach verkaufsreif.${D.text}`;
     if(!einZu('weine')){
       const reif=fl.filter(l=>wege(l).length);
       ST_PANEL.wg_alle={titel:WB_TEXT.wein.titel,z:wbKv(G.weine,fl.length)+wbKv(G.reifL,num(reif.reduce((a,l)=>a+l.liter,0))),k:wbKv(G.budget,`${eur(mr)} von ${eur(mf)}`),t:gi,buch:'handel',sym:'⚖️'};
@@ -2273,7 +2273,7 @@ function vStadt(){
   // die Weinhandlungen der anderen Gebiete mit ihrem Wunsch des Monats, dann "Ins Regal stellen" und "Dein Regal" der eigenen Weinhandlung (ab R_LADEN).
   // Vorher ist "Eigene Weinhandlung" wie seit 10.6 ausgeblendet. Die beiden kleinen Bilder sind raus, sie kommen in den Fenstern von unten.
   // Seit 16.6.5 (Bauplan 16.6, Entscheidung 7): auf dem Holzbrett, drei Karten im Kartenbaustein (laeden, regalRein, regal), Befehle ladenAngebot, regal, buchDetail wie bisher.
-  // Der Hinweis der Weinhandlungen ist Gelb unter derselben Bedingung wie der Punkt an Zunge und Schild (ladenPunkt ohne das Regal). Platzhalter, Wortlaut in Meilenstein 17.
+  // Der Hinweis der Weinhandlungen ist Gelb unter derselben Bedingung wie der Punkt an Zunge und Schild (ladenPunkt ohne das Regal).
   if(SUB==='laeden'){
     const T=WB_TEXT.stadt, W=T.wh, n=S.lots.filter(ladenOk).length, D=dauerInfo('laeden'), HM=`${mgrG('handel').Dein} ${MGR_BEREICHE.handel.name}`, mr=aufgabeAktiv('regal'), mehr=Math.round((LADEN_EIGEN_F-1)*100);
     // Ohne passenden Wein sagt ein Hinweis, was fehlt und ab wann es geht (seit 5.0). Wie man zu Kabinett kommt, steht im i.
@@ -2288,7 +2288,7 @@ function vStadt(){
           d.rest<=0?'Nimmt diesen Monat nichts mehr.':`Nimmt noch ${num(d.rest)} Flaschen, ${k?`${k} ${k===1?'Wein passt':'Weine passen'}`:'du hast keinen passenden Wein'}.`,
           `<button class="klein" data-a="ladenAngebot" data-id="${r}"${d.rest>0&&k?'':' disabled'}>Anbieten</button>`)}),'Gerade gibt es hier nichts zu tun.'),{
       z:wbKv(W.passend,n)+wbKv(W.offen,`${offen} von ${LA.length}`),
-      i:`Weinhandlungen in den anderen Anbaugebieten zahlen mehr als der Großhandel. Sie nehmen aber nur Prädikatswein und Sekt, jede nur das, was sie gerade sucht, und jeden Monat nur eine kleine Menge. Für Kabinett liest du reife Trauben ab ${R().min.kab}° ohne Edelfäulnis, anmelden darfst du ab Januar, danach reift er je nach Sorte noch einige Monate in der Flasche (📜 Weinarchiv, Lexikon).${D.text}`});
+      i:`Weinhandlungen in den anderen Anbaugebieten zahlen mehr als der Großhandel. Sie nehmen aber nur Prädikatswein und Sekt, jede nur das, was sie gerade sucht, und jeden Monat nur eine kleine Menge. Für Kabinett brauchen deine Trauben ab ${R().min.kab}° Öchsle, anmelden darfst du frühestens im Januar nach der Lese, danach reift er je nach Sorte noch einige Monate in der Flasche (mehr im Weinlexikon im Büro).${D.text}`});
     const regalI=`Was im Regal steht, verkauft sich jeden Monat von selbst, das Teuerste zuerst, bis ${eur(ladenEigen())} Listenwert. Dafür bekommst du ${mehr} % mehr als den Listenpreis. Regalweine fehlen im Großhandel.`;
     if(ladenFrei()){
       const rg=regalWeine(), kann=S.lots.filter(l=>l.status==='flasche'&&!l.regal&&preis(l)>0).sort((a,b)=>preis(b)-preis(a)), imR=rg.reduce((a,l)=>a+l.liter,0);
@@ -2308,7 +2308,7 @@ function vStadt(){
   // Bank (seit 7.4 auf dem Fenster-Baustein): "Dein Konto" mit dem, was zuletzt abgebucht wurde, darunter der Kredit.
   // Seit 7.9.2 steht dort der Spielraum bis zur Mahnung: Kreditrahmen minus Schulden, der Kredit für die Erbschaftssteuer zählt nicht mit.
   // Seit 16.6.5 (Bauplan 16.6, Entscheidung 8): auf dem Holzbrett, Karten "Dein Konto" (Hinweis Rot bei Minus oder Mahnung wie die roten Zeilen) und "Kredit" mit dem
-  // Spielraum bis zur Mahnung als Balken, Knöpfe kredit und tilgen wie bisher. Die zweistufige Auswahl der Laufzeit baut 16.8. Platzhalter, Wortlaut in Meilenstein 17.
+  // Spielraum bis zur Mahnung als Balken, Knöpfe kredit und tilgen wie bisher. Die zweistufige Auswahl der Laufzeit baut 16.8.
   if(SUB==='bank'){
     const T=WB_TEXT.stadt, B=T.bank, k=S.kredit, K=kosten(), ab=S.bericht&&S.bericht.k, kv=(a,x)=>x?`<div class="kv"><span>${a}</span><span>${eur(x)}</span></div>`:'';
     const kvF=(a,x,c)=>`<div class="kv"><span>${a}</span><span class="${c||''}">${x}</span></div>`;
@@ -2321,12 +2321,12 @@ function vStadt(){
       <div class="kv"><span>Schulden gesamt</span><span class="${schulden()>rahmen()?'rot':''}">${eur(schulden())}</span></div>
       ${luft<0?`<div class="kv"><span>Über dem Rahmen</span><span class="rot">${eur(-luft)}</span></div>`:`<div class="kv"><span>Bis zur Mahnung</span><span>${eur(luft)}</span></div>`}
       ${S.mahnung?`<div class="rot" style="font-size:14px;margin-top:4px">⚠️ ${S.mahnung}. Mahnung in Folge. Beim dritten Mal kommt der Gerichtsvollzieher.</div>`:''}
-      ${stund?`<div style="font-size:14px;margin-top:4px">🕊️ Die Bank stundet noch ${S.stundBis-monatNr()} Monate, so lange mahnt sie nicht.</div>`:''}
+      ${stund?`<div style="font-size:14px;margin-top:4px">🕊️ Die Bank stundet noch ${S.stundBis-monatNr()} ${S.stundBis-monatNr()===1?'Monat':'Monate'}, so lange mahnt sie nicht.</div>`:''}
       ${ab?`<h4 class="gk">Zum letzten Monatswechsel abgebucht</h4>
       ${kv('Betriebskosten',ab.basis)}${kv('Löhne',ab.loehne)}${kv('Kreditrate',ab.rate)}${kv('Überziehungszinsen',ab.ueberz)}${kv('Steuer auf den Jahresgewinn',ab.steuer)}
       <div class="kv"><span><b>Zusammen</b></span><span>${eur(ab.basis+ab.loehne+ab.rate+ab.ueberz+ab.steuer)}</span></div>`:''}`
       // Seit 17.3.6.1 (Maik 01.12.2026, Entscheidung 6): aus "Dein Stand" die Kasse des Jahres und was jeden Monat fällig ist (bis dahin die eine Zeile "Kosten im Monat").
-      // Die Restschuld steht nur in der Karte Kredit darunter (eine Funktion an einer Stelle). Platzhalter, Wortlaut in Meilenstein 17.8.
+      // Die Restschuld steht nur in der Karte Kredit darunter (eine Funktion an einer Stelle).
       +`<h4 class="gk">${B.jahr}</h4>${kvF('📈 '+B.ein,eur(S.jahrEin),'gruen')}${kvF('📉 '+B.aus,eur(S.jahrAus),'rot')}${kvF('⚖️ '+B.erg,eur(S.jahrEin-S.jahrAus),S.jahrEin>=S.jahrAus?'gruen':'rot')}
       <h4 class="gk">${B.faellig}</h4>${kvF(B.loehne,eur(K.loehne))}${kvF(B.fest,eur(K.basis))}${k?kvF(B.zins,eur(K.zins))+kvF(B.tilg,eur(K.tilgung)):''}${kvF('<b>'+B.zus+'</b>',eur(K.basis+K.loehne+K.zins+K.tilgung))}`,{
       z:wbKv('Kontostand',eur(S.geld),S.geld<0?'rot':'')+wbKv('Schulden gesamt',eur(schulden()))+wbKv(luft<0?'Über dem Rahmen':'Bis zur Mahnung',eur(Math.abs(luft)),luft<0?'rot':''),
@@ -2351,17 +2351,17 @@ function vStadt(){
   // (LEUTE_BILD), Titel der Stufenname (leuteStName), Hinweis Rot "Es fehlt einer" wie bisher die rote Warnung, Balken Ernteleistung von Bedarf beziehungsweise
   // Angestellt von Gebraucht, Knöpfe Einstellen und Entlassen (helfer, unverändert) immer sichtbar darunter. Die Löhne stehen aufgeklappt als eigene Zeile unter
   // dem Etikett (bis 16.6.5 brach "Ihre Löhne" um). Karte "Köpfe" (mgr_amt) mit den Zeilen aus "Deine Leute" (leuteKopf, ein Tipp öffnet das Fenster des Kopfs)
-  // und aufgeklappt der nächsten Stufe. Eingestellt und entlassen wird nur hier. Platzhalter, Wortlaut in Meilenstein 17.
+  // und aufgeklappt der nächsten Stufe. Eingestellt und entlassen wird nur hier.
   if(SUB==='arbeit'){
     const T=WB_TEXT.stadt, A=T.amt, L=WB_TEXT.leute, bed=rebenGesamt(), lei=leistung(), fe=leuteFehlen(), ms=maschErnte().length, WM=MGR_BEREICHE.weingut.name;
-    const ohneGeld=k=>fe[k]?`<div class="rot" style="font-size:14px;margin:4px 0">${fe[k]===1?'Es fehlt einer':'Es fehlen '+fe[k]}, vorher geht es nicht in den nächsten Monat. Einstellen geht jetzt auch ohne Geld, dein Konto rutscht dann ins Minus.</div>`:'';
+    const ohneGeld=k=>fe[k]?`<div class="rot" style="font-size:14px;margin:4px 0">${fe[k]===1?(k==='helfer'?'Es fehlt eine':'Es fehlt einer'):'Es fehlen '+fe[k]}, vorher geht es nicht in den nächsten Monat. Einstellen geht jetzt auch ohne Geld, dein Konto rutscht dann ins Minus.</div>`:'';
     const lohnTeil=k=>{const a=S.loehne[k];
       return `<div class="kv"><span>Angestellt</span><span>${S[k]}</span></div>
       ${a.length?`<div class="wbreihe"><div class="wbkv"><b>${A.loehne}</b></div><div class="wbunter">${lohnListe(k)}</div></div><div class="kv"><span>Lohnkosten im Monat</span><span>${eur(lohnSumme(k))}</span></div>`:''}
       <div class="kv"><span>Angebot diesen Monat</span>${lohnAngebot(k)}</div>`};
     const lohnKnoepfe=k=>{const a=S.loehne[k];
       return [pk('helfer','Einstellen',eur(VERMITTLUNG),{id:k,n:1,arm:S.geld<VERMITTLUNG&&!leuteFehlen()[k],klein:`+${eur(S.angebot[k])} Lohn`}),pk('helfer','Entlassen','',{id:k,n:-1,sec:1,aus:S[k]<1,klein:a.length?`−${eur(a[a.length-1])} Lohn`:''})]};
-    const amtI=`Der Lohn beim Arbeitsamt schwankt jeden Monat zwischen ${eur(lohnF(LOHN_MIN))} und ${eur(lohnF(LOHN_MAX))}. Wer eingestellt ist, behält seinen Lohn. Die Vermittlung kostet einmalig ${eur(VERMITTLUNG)}. Entlassen wird immer der teuerste. Deine Leute brauchst du das ganze Jahr: Fehlt jemand, geht es nicht in den nächsten Monat.`;
+    const amtI=`Der Lohn beim Arbeitsamt schwankt jeden Monat zwischen ${eur(lohnF(LOHN_MIN))} und ${eur(lohnF(LOHN_MAX))}. Wer eingestellt ist, behält seinen Lohn. Die Vermittlung kostet einmalig ${eur(VERMITTLUNG)}. Entlassen wird immer, wer am meisten verdient. Deine Leute brauchst du das ganze Jahr: Fehlt jemand, geht es nicht in den nächsten Monat.`;
     const lb=k=>LEUTE_BILD[k].replace(/\.\w+$/,''), la=k=>(LEUTE_BILD[k].match(/\.(\w+)$/)||[])[1]||'jpg', nm=leuteTitel;   // seit 16.9.6 (Entscheidung 14): draußen weiblich
     // Seit 17.3.4.3 (Bauplan 17.3.4, Annahme 4): Titel, Bild und Stufe wie im Ort Leute (leuteTitel, LEUTE_BILD), darunter "einstellen, für …" statt Draußen und Drinnen.
     const fehlt=k=>fe[k]===1?L.fehlt1:wbT(L.fehltN,{n:fe[k]});
@@ -2369,10 +2369,10 @@ function vStadt(){
     // Draußen
     const hwH=fe.helfer?['rot',fehlt('helfer')]:lei<bed?['rot',L.hin.leistung]:['gruen',A.reicht];
     h+=sKarte('helfer',nm('helfer'),kHin(...hwH)+kz_('helfer')+kBal(A.leistung,bed?Math.min(100,lei/bed*100):100,lei<bed?'rot':'',`${rbn(lei)} von ${rbn(bed)} Reben`),
-      kInfo([aufgabeAktiv('helfer')&&`${MGR_BEREICHE.weingut.sym} Dein ${WM} stellt fehlende Erntehelfer beim Weiterblättern ein.`,csChef('leute')])
+      kInfo([aufgabeAktiv('helfer')&&`${MGR_BEREICHE.weingut.sym} Dein ${WM} stellt fehlende Erntehelferinnen beim Weiterblättern ein.`,csChef('leute')])
       +lohnTeil('helfer')
       +(ms?`<div class="kv"><span>Erntemaschinen</span><span>${ms}, ${maschEinsatz().length} im Einsatz, ${maschEinsatz().length===1?'deckt':'decken'} ${haWort(maschHelfer())} ab</span></div>`:'')
-      +(fahrerFehlen()?`<div class="kv"><span>Fahrer fehlen</span><span class="rot">${fahrerFehlen()}</span></div>`:'')
+      +(fahrerFehlen()?`<div class="kv"><span>Fahrerinnen fehlen</span><span class="rot">${fahrerFehlen()}</span></div>`:'')
       +(ALLEIN_HA?`<div class="kv"><span>Deine Familie schafft</span><span>${rbn(alleinReben())} Reben</span></div>`:'')
       +`<div class="kv"><span>Gebraucht für ${rbn(bed)} Reben</span><span class="${fe.helfer?'rot':''}">${helferBedarf()}</span></div>
       <div class="kv"><span>Deine Leute reichen für</span><span>${rbn(helferReben())} Reben</span></div>
@@ -2381,7 +2381,7 @@ function vStadt(){
       klein:A.einH,unter:kKn(lohnKnoepfe('helfer')),kl:'leutek',sym:`<img src="bilder/${LEUTE_BILD.helfer}" alt="">`,bild:lb('helfer'),bildArt:la('helfer'),
       z:wbKv('Angestellt',S.helfer)+wbKv('Gebraucht',helferBedarf(),fe.helfer?'rot':'')+wbKv(A.leistung,`${rbn(lei)} von ${rbn(bed)} Reben`,lei<bed?'rot':''),
       k:wbKv('Lohnkosten im Monat',eur(lohnSumme('helfer')))+wbKv('Vermittlung',eur(VERMITTLUNG)),
-      i:`${helferRegel()}. Eine Erntemaschine im Einsatz deckt ${MASCH_HELFER} Hektar ab, ein Vollernter ${VOLL_HELFER}. Das gilt nur mit Fahrern: Die Erntemaschine braucht ${MASCH.klein.fahrer}, der Vollernter ${MASCH.gross.fahrer}, gefahren wird von deinen Erntehelfern. Düngerstreuer und Laubschneider brauchen je ${MASCH.duenger.fahrer}, sie bekommen ihre Fahrer erst nach den Erntemaschinen. Trauben mit Edelfäulnis liest man von Hand, dafür brauchst du je ${rbn(HAND_REBEN)} Reben des Felds einen Erntehelfer${ALLEIN_HA?`, die ersten ${rbn(alleinReben())} liest deine Familie`:''}, sonst liest die Maschine und es gibt höchstens Tafelwein. Pflanzen kannst du nur so viel, wie deine Leute schaffen. Bei der Lese leistet eine abgenutzte Maschine weniger. ${amtI}${aufgabeAktiv('helfer')?` Dein ${WM} stellt zum Angebot des Monats ein, entlassen musst du selbst. Nur die Helfer für die Handlese schickt er nach der Lese wieder heim.`:''}`});
+      i:`${helferRegel()}. Eine Erntemaschine im Einsatz deckt ${MASCH_HELFER} Hektar ab, ein Vollernter ${VOLL_HELFER}. Das gilt nur mit Fahrerinnen: Die Erntemaschine braucht ${MASCH.klein.fahrer}, der Vollernter ${MASCH.gross.fahrer}, gefahren wird von deinen Erntehelferinnen. Düngerstreuer und Laubschneider brauchen je ${MASCH.duenger.fahrer}, sie bekommen ihre Fahrerinnen erst nach den Erntemaschinen. Weinberge, in die mit ihrer Erziehungsform gerade keine Maschine darf, liest man von Hand, dafür rechnet man je ${rbn(HAND_REBEN)} Reben eine Erntehelferin${ALLEIN_HA?`, die ersten ${rbn(alleinReben())} liest deine Familie`:''}. Pflanzen kannst du nur so viel, wie deine Leute schaffen. Bei der Lese leistet eine abgenutzte Maschine weniger. ${amtI}${aufgabeAktiv('helfer')?` Dein ${WM} stellt zum Angebot des Monats ein, entlassen musst du selbst. Nur die Erntehelferinnen für die Handlese schickt er nach der Lese wieder heim.`:''}`});
     // Drinnen
     const lbd=lagerBedarf();
     h+=sKarte('lagerarb',nm('lagerarb'),kHin(...(fe.lagerarb?['rot',fehlt('lagerarb')]:['gruen',A.genug]))+kz_('lagerarb')+kBal(A.gebraucht,lbd?Math.min(100,S.lagerarb/lbd*100):100,fe.lagerarb?'rot':'',`${S.lagerarb} von ${lbd}`),
@@ -2396,8 +2396,8 @@ function vStadt(){
       k:wbKv('Lohnkosten im Monat',eur(lohnSumme('lagerarb')))+wbKv('Vermittlung',eur(VERMITTLUNG)),
       i:`${lagerRegel()}, mit der Abfüllanlage im Einsatz ${num(ABF_FLASCHEN)} Flaschen. Einer deiner Kellerleute bedient sie. Mehr Fassraum oder Flaschen kaufen kannst du erst mit mehr Leuten. ${amtI}${aufgabeAktiv('lager')?` Dein ${WM} stellt zum Angebot des Monats ein, entlassen musst du selbst.`:''}`});
     // Seit 12.6.4 (Entscheidung 4): Solange die Familie alles schafft, steht hier nur eine Karte.
-    // Seit 17.3.4.3: Titel "Die Familie packt an", weil "Noch packt die Familie an" bei 375 nicht einzeilig passt (Platzhalter, Wortlaut 17.8).
-    if(einZu('helfer')&&einZu('lagerarb')) h+=einKarte('amt','Die Familie packt an',`Noch packst du mit deiner Familie allein an. Ab ${ALLEIN_HA} Hektar brauchst du Helfer, dann geht hier die Tür auf.`);
+    // Seit 17.3.4.3: Titel "Die Familie packt an", weil "Noch packt die Familie an" bei 375 nicht einzeilig passt.
+    if(einZu('helfer')&&einZu('lagerarb')) h+=einKarte('amt','Die Familie packt an',`Noch packst du mit deiner Familie allein an. Ab ${ALLEIN_HA} Hektar brauchst du Erntehelferinnen, dann geht hier die Tür auf.`);
     // seit 17.3.1 ohne Köpfe-Karte (mgrAmt), die Köpfe stehen im Ort Leute
   }
   return h;
@@ -2411,7 +2411,7 @@ function kompLotZeile(l){const id=kompLotId(l); return id?`<div class="kv"><span
 // Siegel des Kompendiums), Eiswein und Sekt als eigene Zeilen, Wein im Fass als Zeile "Im Fass". Ein Tipp auf die Zeile öffnet wie bisher buchDetail.
 // Reihenfolge wie bisher nach BSORT_F.dringend: die Karte mit dem Wein, der zuerst verdirbt, steht oben, in der Karte ebenso.
 // Baustein für Lager und Großhandel (Entscheidung 5): weinKarten(ls,o) mit o.pre (Kennung, 'wl' im Lager), o.kn (Knöpfe je Wein, 16.6 Verkaufen) und o.akt (Befehl der Zeile).
-// Gleiche Jahrgänge und Stufen bleiben eigene Zeilen, weil buchDetail, Verkauf und Spielführer je Wein arbeiten (Design entschieden). Platzhalter, Wortlaut in Meilenstein 17.
+// Gleiche Jahrgänge und Stufen bleiben eigene Zeilen, weil buchDetail, Verkauf und Spielführer je Wein arbeiten (Design entschieden).
 const WK_BILD={menge:'weinkarte-menge',sekt:'weinkarte-sekt',spitze:'weinkarte-spitze'};
 const wkBild=(id,ls)=>WK_BILD[(SORTEN[id]||{}).rolle]||(ls.some(l=>l.sekt)?WK_BILD.sekt:SORTEN[id].farbe==='rot'?WK_BILD.spitze:WK_BILD.menge);
 const wkSg=st=>st&&STUFEN[st]&&(st==='eis'||STUFEN[st].rang>=STUFEN.kab.rang)?st:null; // seit 17.4.3 ab Kabinett, gleich wie vorher ab Qualitätswein
@@ -2901,7 +2901,7 @@ const wahlKnopf=(t,vor)=>`<button class="vb" id="wahlok" data-a="wahlOk"${vor?` 
 // Wischen nach unten oder Tipp neben das Fenster, nie beim Pflichtfenster.
 function sheetWeg(){if(SART==='pflicht'||!$('#sheet').classList.contains('an')) return; const f=SZU; if(f) f(); else closeSheet()}
 // Seit dem Nachtrag zu 14.5.2 (Annahme 34): Nachfrage im Sommer, Lehrjahre mit Rat in Zahlen, Gesellenjahre mit kurzem Hinweis (SOMMER_FRAGE).
-// Je Weinberg ein Knopf für die Arbeit, darunter "Weiter ohne". Platzhalter, Wortlaut in Meilenstein 17.
+// Je Weinberg ein Knopf für die Arbeit, darunter "Weiter ohne".
 function zeigeSommerFrage(F){const A=SOMMER_ARBEIT[F[0].art], rat=SOMMER_FRAGE[S.schwer]==='rat', pz=x=>`${Math.round(x*100)} %`;
   const satz=x=>(rat?SOMMER_RAT:SOMMER_HINWEIS).replace('{sorte}',SORTEN[x.id].name).replace('{arbeit}',A.name).replace('{q}',x.q).replace('{vor}',x.vor)
     .replace('{stufe}',STUFEN[x.st].name).replace('{ans}',ANSPRUCH[x.st]).replace('{kosten}',eur(x.kosten)).replace('{menge}',A.menge.replace('{m}',pz(x.art==='laub'?LAUB_MENGE:AUSD_MENGE)));
@@ -2934,7 +2934,7 @@ function slUpd(){if(!SL)return;const n=+$('#slr').value;$('#slv').innerHTML=SL.i
 // Hinweis mit dem direkten Weg zum Arbeitsamt, für alles, was an fehlenden Leuten scheitert. text ist fertiges HTML.
 // Seit 16.9.6 (Bauplan 16.9, Fund 3): als Rückfrage (frageSheet) wie in Maiks Liste "Was wohin gehört", Knöpfe unverändert.
 function leuteSheet(titel,text){frageSheet(`${sbild('arbeit')}<h3>${esc(titel)}</h3>${text}
-  <div class="kv"><span>Angebot Erntehelfer</span>${lohnAngebot('helfer')}</div><div class="kv"><span>Angebot Kellerleute</span>${lohnAngebot('lagerarb')}</div>
+  <div class="kv"><span>Angebot Erntehelferinnen</span>${lohnAngebot('helfer')}</div><div class="kv"><span>Angebot Kellerleute</span>${lohnAngebot('lagerarb')}</div>
   <div class="btns"><button class="sec" data-a="close">Zurück</button><button data-a="arbeitsamt">Zum Arbeitsamt</button></div>`)}
 
 /* ================= Aktionen ================= */
@@ -3021,7 +3021,7 @@ const AKT={
     }else{
       a.gebot=x; a.fuehrer='du'; a.ende='du'; S.geld-=px; a.preisDu=px; landDazu(a.lage||'einfach',a.ha); if(a.lage==='sued') aukGlueck(); fx('hammer',3);
       a.text=`Zum Ersten, zum Zweiten, zum Dritten! ${losText(a)} gehören dir für ${eur(px)}. +${ruhm(2*(3+Math.min(a.ha,7)))} Ansehen. Dein Weingut hat jetzt ${S.ha}\u00a0Hektar.`;
-      // Seit 14.4.4: Die Spitzenlage ist ein eigener Weinberg (slKauf), fertig bepflanzt. Platzhalter, Wortlaut in Meilenstein 17.
+      // Seit 14.4.4: Die Spitzenlage ist ein eigener Weinberg (slKauf), fertig bepflanzt.
       if(a.spitze){S.spitze=1; slKauf(); a.text+=` Die Spitzenlage gehört dir: +${ruhm(SPITZE_ANS)} Ansehen. Sie steht fertig bepflanzt als eigener Weinberg da, dort ist es ${KLIMA_WORT.spitzenlage} als am einfachen Hang.`}
       if(S.geld<0) a.text+=` Dein Konto steht jetzt im Minus, das kostet 1 % Zinsen im Monat. Ein Kredit bei der Bank kostet nur ${Math.round(ZINS*100)} % im Jahr.`;
     }
@@ -3264,10 +3264,10 @@ const AKT={
     // Leute-Regel: Ohne genug Erntehelfer und Lagerarbeiter geht es nicht in den nächsten Monat.
     const fl=fehlText(), fe=leuteFehlen();
     if(fl) return leuteSheet('⚠️ Zu wenig Leute',`<p>${fl}. Vorher geht es nicht in den nächsten Monat.</p>
-      ${fe.helfer?`<p class="mut">${helferRegel()}. Du hast ${rbn(rebenGesamt())} Reben, deine Leute reichen für ${rbn(helferReben())}. ${S.monat<=2?`Statt einzustellen, kannst du bis März auch Reben roden${maschFrei('klein')&&!S.maschinen.some(x=>x.typ==='klein')?' oder eine Erntemaschine kaufen':''}.`:''}${maschOhneFahrer().length||S.maschinen.some(m=>m.zustand<MASCH_ROT)?` Eine Maschine zählt nur im Einsatz, also mit Fahrer und ab ${MASCH_ROT}\u00a0% Zustand.`:''}</p>`:''}
+      ${fe.helfer?`<p class="mut">${helferRegel()}. Du hast ${rbn(rebenGesamt())} Reben, deine Leute reichen für ${rbn(helferReben())}. ${S.monat<=2?`Statt einzustellen, kannst du bis März auch Reben roden${maschFrei('klein')&&!S.maschinen.some(x=>x.typ==='klein')?' oder eine Erntemaschine kaufen':''}.`:''}${maschOhneFahrer().length||S.maschinen.some(m=>m.zustand<MASCH_ROT)?` Eine Maschine zählt nur im Einsatz, also mit Fahrerin und ab ${MASCH_ROT}\u00a0% Zustand.`:''}</p>`:''}
       ${fe.lagerarb?`<p class="mut">${lagerRegel(flSperre())}. Du hast ${num(S.fassraum)}\u00a0l Fassraum und ${num(S.flaschen)} leere Flaschen.</p>`:''}
       <p class="mut">Einstellen geht auch ohne Geld, dein Konto rutscht dann ins Minus.</p>`);
-    // Seit dem Nachtrag zu 14.5.2 (Annahme 34): Nachfrage zum Sommerschnitt und zum Ausdünnen, nur wenn die Arbeit die nächste Weinstufe bringt.
+    // Seit dem Nachtrag zu 14.5.2 (Annahme 34): Nachfrage zum Laubschnitt und zum Ausdünnen, nur wenn die Arbeit die nächste Weinstufe bringt.
     const sf=sommerFrage(); if(sf.length) return zeigeSommerFrage(sf);
     const v=verfallListe(), t=S.monat===11?steuerSchau():null, st=!!(t&&t.steuer>0);
     if(v.length||st) frageSheet(`<h3>⚠️ Letzte Warnung</h3>${v.length?`<p>Wenn du jetzt weiterblätterst, geht das verloren:</p><ul class="kl">${v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${st?`<p>💶 Zum Jahreswechsel zahlst du rund ${eur(t.steuer)} Steuer auf rund ${eur(t.gew)} Gewinn. Was du jetzt noch kaufst, senkt die Steuer.</p>`:''}<div class="btns"><button ${v.length?'':'class="sec" '}data-a="close">Zurück</button><button ${v.length?'class="leise" ':''}data-a="weiterJa">${v.length?'Trotzdem weiter':'Weiter'}</button></div>`);
@@ -3349,7 +3349,7 @@ const AKT={
   },
   // Seit 17.5.1 (Annahme 8 im Bauplan 17.5.1): Fenster von unten zum Siebenschläfer. Oben ein Wetterbild, das nichts verrät (immer herbst), der Spruch der Bauernregel,
   // dann je eine Zeile Wetterfrosch und Wetterwarte: im Juli mit Preis und Siegel-Knopf, gekauft mit ihrer Ansage, ab August nur, was sie gesagt haben.
-  // Kein Wort zu Trefferquoten (Maiks Entscheidung 3). Platzhalter, Wortlaut 17.8.
+  // Kein Wort zu Trefferquoten (Maiks Entscheidung 3).
   vhAuf(){
     if(!vhZeile()) return; jgSetzen(); const U=SIEBEN_UI, K=vhKauf(), juli=vhKaufZeit();
     const quelle=q=>{const Q=VH_QUELLEN[q], p=vhPreis(q), gr=vhGrund(q);
@@ -3385,7 +3385,7 @@ const AKT={
       info:n=>wbT(T.mengeInfo,{n:num(n),rest:num(l.liter-n)}),
       ok:n=>{fx('korken'); schatzEin(l,n)}})},
   schatzHolen(d){const l=lot(d.id); if(!inSchatzkammer(l)) return; schatzHolen(l); fx('korken'); save(); render();
-    meldung(KELLER17_TEXT.schatz.titel,wbT(KELLER17_TEXT.schatz.geholt,{name:lotName(l),n:num(l.liter),p:Math.round((schatzPreisF(l)-1)*100)}),'schatzkammer')},
+    {const p=Math.round((schatzPreisF(l)-1)*100); meldung(KELLER17_TEXT.schatz.titel,wbT(p>0?KELLER17_TEXT.schatz.geholt:KELLER17_TEXT.schatz.geholt0,{name:lotName(l),n:num(l.liter),p}),'schatzkammer')}},
   regalRaus(d){const l=lot(d.id); if(!l) return; l.regal=false; weinZusammen(l); closeSheet(); save(); render()},
   // Seit 14.7.4 je Weinberg (d.id).
   duengen(d){
@@ -3399,15 +3399,15 @@ const AKT={
   schneiden(d){if(schnittPruef(d.id)) anschnittSheet(d.id,'chef')},
   schneidenJa(d){closeSheet(); if(!schnittPruef(d.id)) return; const k=schnittKosten(d.id), an=ANSCHNITT.wahl[d.an]?d.an:anWahl(S.felder[d.id]);
     schneide(d.id,'chef',an);fx('schere');save();render();
-    meldung('Geschnitten',`Der ${SORTEN[d.id].name} ist für dieses Jahr geschnitten, für ${eur(k)}. Zum Jahreswechsel bringt das Entwicklungspunkte.${wbT(ANSCHNITT_TEXT.geschnitten,{an:ANSCHNITT_TEXT.kurz[an]})}`); // Platzhalter, Wortlaut in Meilenstein 17
+    meldung('Geschnitten',`Der ${SORTEN[d.id].name} ist für dieses Jahr geschnitten, für ${eur(k)}. Zum Jahreswechsel bringt das Entwicklungspunkte.${wbT(ANSCHNITT_TEXT.geschnitten,{an:ANSCHNITT_TEXT.kurz[an]})}`);
   },
   // Seit 17.6.1 (Annahme 4): Anschnitt am Weinberg der Erntehelfer aus "Mehr", von Januar bis April, ohne Siegel und ohne Kosten. Danach kommt "Mehr" wieder.
   anschnittWahl(d){const f=S.felder[d.id]; if(!f||!f.reben||S.monat>SCHNITT_BIS) return; anschnittSheet(d.id,'helfer')},
   anschnittJa(d){const f=S.felder[d.id]; closeSheet(); if(!f||!ANSCHNITT.wahl[d.an]||S.monat>SCHNITT_BIS) return; f.an=d.an; anSetz(f); save(); render(); AKT.bMehr({id:d.id})},
   // Seit 14.2.3: Rebschnitt je Weinberg abgeben oder selbst machen, Düngen für das ganze Weingut.
   // Seit 14.4.3 (Chef-Grenze): "Selbst schneiden" teilt den Chef diesem Weinberg zu, der bisherige geht mit einem Hinweis an die Leute. Hat der Chef diesen Winter
-  // schon geschnitten, kommt der neue erst im nächsten Winter dran (Platzhalter, Wortlaut in Meilenstein 17). In den Lehrjahren teilt das Spiel selbst zu.
-  // Seit 14.7.4 (Annahme 9): Rebschnitt und Düngen zusammen, der Chef-Weinberg. Der Hinweis nennt den abgegebenen Weinberg (Platzhalter, Wortlaut in Meilenstein 17).
+  // schon geschnitten, kommt der neue erst im nächsten Winter dran. In den Lehrjahren teilt das Spiel selbst zu.
+  // Seit 14.7.4 (Annahme 9): Rebschnitt und Düngen zusammen, der Chef-Weinberg. Der Hinweis nennt den abgegebenen Weinberg.
   // Aus dem Einsatzplan aufgerufen, kommt das Sheet danach wieder, wenn es keinen Hinweis gibt. Das Düngen fürs ganze Gut (duengWer) ist weg.
   schneider(d){const f=S.felder[d.id]; if(!f||!helferKann(1)||chefStill()) return; const y=window.scrollY, sh=einsatzAuf();
     if(f.schneider==='helfer'){const weg=chefZuteilen(d.id), voll=chefSchnitte()>=CHEF_SCHNITT_MAX&&schnittOffen(d.id); save(); render(); window.scrollTo(0,y);
@@ -3427,7 +3427,6 @@ const AKT={
   // Seit 14.2.4: Wahl der Erziehungsform beim ersten Pflanzen, als halbhohes Fenster. Seit 14.5.3 (Annahme 11) je Spielstufe: In den Lehrjahren ist die
   // empfohlene Form vorausgewählt (d.sel, änderbar), der alte Winzer nennt Empfehlung, Wahl fürs Leben und Maschinen-Regel. In den Gesellenjahren nennt das
   // Fenster Wahl fürs Leben und Maschinen-Regel mit dem Rat, ohne Vorauswahl. In der Meisterprüfung nur die Steckbriefe, beides steht im Weinkompendium.
-  // Platzhalter, Wortlaut in Meilenstein 17.
   formWahl(d){const id=d.id, rl=rolleK(id), lehr=S.schwer==='einfach', rat=S.schwer!=='schwer', weiter=d.weiter==='pflanzAuftrag'?'pflanzAuftrag':'pflanzen', F=formenFuer(id);
     const sel=lehr?(F.includes(d.sel)?d.sel:F.includes(FORM_PASST[rl])?FORM_PASST[rl]:F[0]):null;
     // Seit 16.8.5 (Entscheidung 5): die Formen als Zeilen, gepflanzt wird erst mit dem Knopf mit Wachssiegel. In den Lehrjahren ist die empfohlene Form vorgewählt.
@@ -3443,7 +3442,7 @@ const AKT={
       ${andere.map(fm=>`<div class="kv"><span><b>${FORMEN[fm].name}</b></span><span>${formSteck(id,fm)}</span></div><div class="mitte"><button data-a="formUmFrage" data-id="${id}" data-form="${fm}">${FORMEN[fm].name}</button></div>`).join('')}
       <div class="btns"><button class="sec" data-a="close">Abbrechen</button></div>`)},
   // Seit 14.5.3 (Bauplan 14.5, Unteretappe 3): Die Abfrage nennt in allen Spielstufen die drei Verluste in Zahlen: alle Entwicklungspunkte, die Jahre mit
-  // halber Ernte bis zum Rebstock und die Weinstufen, deren Anspruch (ANSPRUCH) der Weinberg danach nicht mehr erreicht. Platzhalter, Wortlaut in Meilenstein 17.
+  // halber Ernte bis zum Rebstock und die Weinstufen, deren Anspruch (ANSPRUCH) der Weinberg danach nicht mehr erreicht.
   formUmFrage(d){const id=d.id, f=S.felder[id], k=formUmKosten(id,d.form), qa=qualWb(id), qn=qualTeile(id,{ep:0,pflSt:0,form:d.form,laub:0}).q,
       weg=Object.keys(STUFEN).filter(st=>ANSPRUCH[st]<=qa&&ANSPRUCH[st]>qn).map(st=>STUFEN[st].name);
     frageSheet(`<h3>Auf ${FORMEN[d.form].name} umstellen?</h3><p>Der ${esc(SORTEN[id].name)} fängt mit der Erziehung von vorn an. Du verlierst:</p>
@@ -3453,10 +3452,10 @@ const AKT={
   formUm(d){const id=d.id, f=S.felder[id]; if(!f||!f.reben||S.schwer==='einfach'||S.monat>SCHNITT_BIS||!formenFuer(id).includes(d.form)||d.form===formVon(id)) return closeSheet();
     const k=formUmKosten(id,d.form); if(S.geld<k) return meldung('Zu wenig Geld',`Das Umstellen kostet ${eur(k)}.`);
     formUmstellen(id,d.form); fx('schere'); save(); render(); meldung('Umgestellt',`Der ${SORTEN[id].name} steht jetzt am ${FORMEN[d.form].name} und fängt als ${PFLEGE_STUFEN[0]} von vorn an.`)},
-  // Seit 14.2.4: Sommerschnitt von Hand im Juni (Annahme 18). Platzhalter, Wortlaut in Meilenstein 17.
-  sommerHand(d){const id=d.id; if(!laubHandOffen(id)) return; const k=laubHandKosten(id); if(S.geld<k) return meldung('Zu wenig Geld',`Der Sommerschnitt von Hand kostet ${eur(k)}.`);
-    const a=laubHand(id); fx('schere'); save(); render(); meldung('Sommerschnitt',`Der ${SORTEN[id].name} ist für ${eur(k)} von Hand geschnitten: Die Lese ${S.jahr} bekommt ${LAUB_QP} Punkte Qualität und ${Math.round(LAUB_MENGE*100)} % mehr Menge${a?`, dazu +${a} Ansehen`:''}.`)},
-  // Seit dem Nachtrag zu 14.5.2 (Annahmen 31 bis 34): Ausdünnen von Hand im August, ab dem Gutsherrn. Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 14.2.4: Laubschnitt von Hand im Juni (Annahme 18).
+  sommerHand(d){const id=d.id; if(!laubHandOffen(id)) return; const k=laubHandKosten(id); if(S.geld<k) return meldung('Zu wenig Geld',`Der Laubschnitt von Hand kostet ${eur(k)}.`);
+    const a=laubHand(id); fx('schere'); save(); render(); meldung('Laubschnitt',`Der ${SORTEN[id].name} ist für ${eur(k)} von Hand geschnitten: Die Lese ${S.jahr} bekommt ${LAUB_QP} Punkte Qualität und ${Math.round(LAUB_MENGE*100)} % mehr Menge${a?`, dazu +${a} Ansehen`:''}.`)},
+  // Seit dem Nachtrag zu 14.5.2 (Annahmen 31 bis 34): Ausdünnen von Hand im August, ab dem Gutsherrn.
   ausduennen(d){const id=d.id; if(!ausdOffen(id)) return; const k=ausdKosten(id); if(S.geld<k) return meldung('Zu wenig Geld',`Das Ausdünnen kostet ${eur(k)}.`);
     ausduennen(id); fx('schere'); save(); render();
     meldung('Ausdünnen',AUSD_MELDUNG.replace('{sorte}',SORTEN[id].name).replace('{kosten}',eur(k)).replace('{jahr}',S.jahr).replace('{qp}',AUSD_QP).replace('{m}',`${Math.round(AUSD_MENGE*100)} %`))},
@@ -3466,13 +3465,13 @@ const AKT={
     if(!sorteFrei(d.id)) return meldung('Noch nicht',`${SORTEN[d.id].name} kannst du ab dem Rang ${RAENGE[sorteAb(d.id)].name} pflanzen.`);
     if(sektSorte(d.id)&&!S.sektkeller) return meldung('Erst der Sektkeller',`Die ${ROLLEN.sekt.name} macht nur Sekt. Kauf erst den Sektkeller im Keller.`);
     // Seit 13.4.9: Die Spitzen-Sorte nur auf freiem Südhang. Seit dem Nachtrag zu 14.5 (jede Lage eine Sorte) jede Sorte nur auf freiem Land ihrer Lage (platzFuer).
-    if(!istSL(d.id)&&platzFuer(d.id)<10) return meldung(`Kein Platz: ${LAGEN[lageVon(d.id)].kurz}`,lageKeinSatz(d.id)); // Platzhalter, Wortlaut in Meilenstein 17
-    if(istSL(d.id)&&slPlatz()<10) return meldung('Kein Platz',`Auf deiner ${SL_NAME} stehen alle Reben, nachgepflanzt wird nur, was eingegangen ist.`); // Platzhalter, Wortlaut in Meilenstein 17
+    if(!istSL(d.id)&&platzFuer(d.id)<10) return meldung(`Kein Platz: ${LAGEN[lageVon(d.id)].kurz}`,lageKeinSatz(d.id));
+    if(istSL(d.id)&&slPlatz()<10) return meldung('Kein Platz',`Auf deiner ${SL_NAME} stehen alle Reben, nachgepflanzt wird nur, was eingegangen ist.`);
     const so=SORTEN[d.id], pr=rebenPreis(d.id), frei=platzFuer(d.id), kap=helferReben()-rebenGesamt(), max=Math.min(frei,kap,Math.floor(S.geld/pr/10)*10);
-    if(frei>=10&&kap<10) return leuteSheet('Zu wenige Erntehelfer',`<p>${helferRegel()}. Deine Leute reichen für ${rbn(helferReben())} Reben, gepflanzt sind ${rbn(rebenGesamt())}.</p><p class="mut">Stell erst beim Arbeitsamt ein${maschFrei('klein')&&!S.maschinen.some(x=>x.typ==='klein')?` oder kauf eine Erntemaschine, mit ${MASCH.klein.fahrer} Fahrer deckt sie ${MASCH_HELFER} Hektar ab`:''}.</p>`);
-    if(max<10) return meldung('Geht gerade nicht',`Dir fehlt das Geld oder der Platz für ${rbn(10)} Reben.`);
-    mengeSheet({titel:`${so.name} pflanzen`,text:`${eur2(pr/STOCK_F)} je Rebe${pr!==so.preis?`, üblich sind ${eur2(so.preis/STOCK_F)}`:''}. Neue Reben übernehmen die Pflegestufe der Sorte, verdünnen aber ihre Punkte.${rueckfallAb(d.id)!=null?' ⚠️ '+rueckfallSatz(d.id)+'.':''} Deine Erntehelfer reichen noch für ${rbn(kap)} Reben${kap<frei?', für mehr musst du erst einstellen':''}.${istSL(d.id)?'':' '+lageNurSatz(d.id)}`,max,step:10,start:Math.min(max,1000),okText:'Pflanzen',zahl:rbn,
-      info:n=>`<b>${rbn(n)} Reben</b>kostet ${eur(n*pr)}${rueckfallAb(d.id)!=null&&n>=rueckfallAb(d.id)?` · ⚠️ dann fällt er auf ${PFLEGE_STUFEN[stufeNach(d.id,n)]} zurück`:''}`,   // seit 15.6.5
+    if(frei>=10&&kap<10) return leuteSheet('Zu wenige Erntehelferinnen',`<p>${helferRegel()}. Deine Leute reichen für ${rbn(helferReben())} Reben, gepflanzt sind ${rbn(rebenGesamt())}.</p><p class="mut">Stell erst beim Arbeitsamt ein${maschFrei('klein')&&!S.maschinen.some(x=>x.typ==='klein')?` oder kauf eine Erntemaschine, mit ${MASCH.klein.fahrer} Fahrerin deckt sie ${MASCH_HELFER} Hektar ab`:''}.</p>`);
+    if(max<10) return meldung('Geht gerade nicht',`Dir fehlt das Geld für ${rbn(10)} Reben.`);
+    mengeSheet({titel:`${so.name} pflanzen`,text:`${eur2(pr/STOCK_F)} je Rebe${pr!==so.preis?`, üblich sind ${eur2(so.preis/STOCK_F)}`:''}. Neue Reben übernehmen die Pflegestufe der Sorte, verdünnen aber ihre Punkte.${rueckfallAb(d.id)!=null?' ⚠️ '+rueckfallSatz(d.id)+'.':''} Deine Erntehelferinnen reichen noch für ${rbn(kap)} Reben${kap<frei?', für mehr musst du erst einstellen':''}.${istSL(d.id)?'':' '+lageNurSatz(d.id)}`,max,step:10,start:Math.min(max,1000),okText:'Pflanzen',zahl:rbn,
+      info:n=>`<b>${rbn(n)} Reben</b>kostet ${eur(n*pr)}${rueckfallAb(d.id)!=null&&n>=rueckfallAb(d.id)?` · ⚠️ dann droht zum Jahreswechsel ${PFLEGE_STUFEN[stufeNach(d.id,n)]}`:''}`,   // seit 15.6.5
       ok:n=>{fx('stempel');zahle(Math.round(n*pr*100)/100);const f=S.felder[d.id];rebenDazu(d.id,n);if(S.verlust&&S.verlust[d.id])S.verlust[d.id]=Math.max(0,S.verlust[d.id]-n)}});
   },
   // Seit 13.5.3: Ab Erntehelfer Stufe 3 gibt der Spieler nur noch den Auftrag, Sorte und Menge. Gepflanzt wird beim Weiterblättern bis März.
@@ -3483,8 +3482,8 @@ const AKT={
     // Seit 13.5.8 (Entscheidung 11): Der Platz eingegangener Reben anderer Sorten ohne Auftrag zählt mit, der Auftrag bekommt ihn zuerst.
     const fremd=R().sorten.filter(x=>x!==d.id&&!pflanzMitA(x)).reduce((a,x)=>a+((S.verlust||{})[x]||0),0);
     if(max<10&&!f.auftrag&&!v&&!istSL(d.id)) return meldung(`Kein Platz: ${LAGEN[lageVon(d.id)].kurz}`,lageKeinSatz(d.id));
-    if(max<10&&!f.auftrag) return meldung('Kein Platz',`Auf deinem Land ist kein Platz mehr frei${v?`, deine Erntehelfer pflanzen nur die ${rbn(v)} eingegangenen Reben nach`:''}.`);
-    mengeSheet({titel:`Auftrag: ${SORTEN[d.id].name}`,text:`Deine Erntehelfer pflanzen bis März, ${mgrSt('weingut')?`die Reben kauft ${mgrG('weingut').dein} ${MGR_BEREICHE.weingut.name} so günstig wie möglich`:'die Reben kaufen sie gleich zum Preis des Monats'}.${v?` Die ${rbn(v)} eingegangenen Reben pflanzen sie sowieso nach.`:''}${fremd>=10?` Dein Auftrag bekommt den Platz eingegangener Reben anderer Sorten zuerst, ohne Auftrag pflanzen sie dort die alte Sorte nach.`:''}`,
+    if(max<10&&!f.auftrag) return meldung('Kein Platz',`Auf deinem Land ist kein Platz mehr frei${v?`, deine Erntehelferinnen pflanzen nur die ${rbn(v)} eingegangenen Reben nach`:''}.`);
+    mengeSheet({titel:`Auftrag: ${SORTEN[d.id].name}`,text:`Deine Erntehelferinnen pflanzen bis März, ${mgrSt('weingut')?`die Reben kauft ${mgrG('weingut').dein} ${MGR_BEREICHE.weingut.name} so günstig wie möglich`:'die Reben kaufen sie gleich zum Preis des Monats'}.${v?` Die ${rbn(v)} eingegangenen Reben pflanzen sie sowieso nach.`:''}${fremd>=10?` Dein Auftrag bekommt den Platz eingegangener Reben anderer Sorten zuerst, ohne Auftrag pflanzen sie dort die alte Sorte nach.`:''}`,
       max,step:10,start:Math.min(max,f.auftrag||1000),okText:'Auftrag geben',zahl:rbn,
       info:n=>`<b>${rbn(n)} Reben</b>${String(Math.round(n/HA_REBEN*10)/10).replace('.',',')}\u00a0Hektar, heute ${eur(n*rebenPreis(d.id))}`,
       ok:n=>{fx('stempel');f.auftrag=n}});
@@ -3661,7 +3660,7 @@ const AKT={
     if(S.flaschen<n) return meldung('Zu wenige Flaschen',`Abgefüllt wird immer das ganze Fass. Du brauchst ${num(n)} Flaschen${n>l.liter?' (mit der Abfüllanlage)':''} und hast ${num(S.flaschen)}. Es fehlen ${num(n-S.flaschen)}.`);
     fuelleAb(l);fx('korken');save();render();
   },
-  // Seit 17.5.4.3 (Annahme 3): Gästehaus bauen wie den Sektkeller, Rückfrage mit Siegel, gebaut über gaestehausBauen (kern.js). Platzhalter, Wortlaut 17.8.
+  // Seit 17.5.4.3 (Annahme 3): Gästehaus bauen wie den Sektkeller, Rückfrage mit Siegel, gebaut über gaestehausBauen (kern.js).
   gaestehaus(){const K=TRUPP_TEXT.karte, P=eur(GAESTEHAUS_PREIS); if(S.gaestehaus||!frei('gaestehaus')) return;
     if(S.geld<GAESTEHAUS_PREIS) return meldung('Zu wenig Geld',wbT(K.geld,{preis:P}),'nah-gaestezimmer');
     frageSheet(`${sbild('nah-gaestezimmer')}<h3>${esc(K.frage)}</h3><p>${esc(wbT(K.frageText,{preis:P}))}</p><p class="mut">${esc(K.frageKlein)}</p><div class="btns"><button class="sec" data-a="close">${esc(K.nein)}</button><button class="vb" data-a="gaestehausJa">${esc(K.bauen)}</button></div>`)},
@@ -3721,7 +3720,7 @@ const AKT={
     zahle(T.preis);S.maschinen.push({typ:id,zustand:100});fx('stempel');
     if(erst){MB[id]=1; boteMerk(`Neue${T.f?'':'r'} ${T.name} bei ${S.name}`,MASCH_BOTE[id],'masch-'+id)}
     save();render();
-    meldung(`${T.f?'Die':'Der'} ${T.name} ist da`,`${MASCH_KAUF[id]} ${T.f?'Sie':'Er'} braucht ${T.fahrer} ${T.leute==='helfer'?'Erntehelfer als Fahrer':'Kellerleute'}.`,'masch-'+id);
+    meldung(`${T.f?'Die':'Der'} ${T.name} ist da`,`${MASCH_KAUF[id]} ${T.f?'Sie':'Er'} braucht ${T.leute==='helfer'?(T.fahrer===1?'eine Erntehelferin am Steuer':`${T.fahrer} Erntehelferinnen am Steuer`):(T.fahrer===1?'einen Kellermenschen':`${T.fahrer} Kellerleute`)}.`,'masch-'+id);
   },
   abfAusbau(){
     const ma=S.maschinen.find(x=>x.typ==='abfuell'&&abfStufe(x)<2); if(!ma||S.monat>2||!frei('masch_abfuell2')) return;

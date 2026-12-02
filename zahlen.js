@@ -44,14 +44,14 @@ const MIN_NORMAL={tafel:0,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
 // Der Aufschlag auf den Lohn der Handlese (handLohnF) steht an der Mosel seitdem neutral auf 1, sonst wäre sie doppelt bestraft. Die Konstante bleibt als Stellschraube für 14.2. spiel ist der Satz zur Spielweise, erst der Hinweis für die erste Partie.
 // Seit 17.4.1.6 (Maik 01.12.2026, Entscheidung 6 im Bauplan 17.4.1): Die alten Gebiets-Boni oben (preisF, wettPlus, aukPreisF, reifeF, festF, handLohnF, aukF, steil)
 // und das Feld warm sind weg, es gilt nur noch die Klimagruppe (klima) nach Konzept 17. ertragF 1,1 trägt jetzt Rheinhessen (+10 % Menge), die Mosel bekommt +10 % Ansehen in 17.6.4.
-// Texte sind Platzhalter, Wortlaut 17.8. Seit 17.4.1.2: klima ist die Klimagruppe nach Konzept 17 Teil 1 Abschnitt 6 (Maik 01.12.2026, Frage 2 im Bauplan 17.4.1): warm, mittel oder kuehl.
+// Texte sind Seit 17.4.1.2: klima ist die Klimagruppe nach Konzept 17 Teil 1 Abschnitt 6 (Maik 01.12.2026, Frage 2 im Bauplan 17.4.1): warm, mittel oder kuehl.
 const REGIONEN={
-  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],klima:'mittel',text:'Steile Schieferhänge, Riesling-Land, mittleres Klima. Alles Ansehen ist hier 10 % mehr wert.',min:MIN_NORMAL},
-  rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],klima:'warm',text:'Berühmtes Riesling-Land mit warmem Klima.',min:MIN_NORMAL},
-  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],klima:'mittel',ertragF:1.1,text:'Silvaner-Land mit mittlerem Klima: Die Reben tragen 10 % mehr.',min:MIN_NORMAL},
-  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],klima:'warm',text:'Warmes Riesling-Land mit milden Wintern.',min:MIN_NORMAL},
-  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],klima:'kuehl',text:'Kühle Silvaner-Heimat mit kalten Wintern.',min:MIN_NORMAL},
-  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],klima:'kuehl',text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern.',min:MIN_NORMAL}
+  mosel:{name:'Mosel',sorten:['riesling','mueller','spaetb'],klima:'mittel',text:'Steile Schieferhänge, Riesling-Land, mittleres Klima. Edelsüße Weine und Eiswein gelingen beide ordentlich, keins besonders. Dafür ist an der Mosel alles Ansehen 10 % mehr wert.',min:MIN_NORMAL},
+  rheingau:{name:'Rheingau',sorten:['riesling','spaetb','silvaner'],klima:'warm',text:'Berühmtes Riesling-Land mit warmem Klima. Die Trauben sammeln schnell Öchsle, von der Spätlese bis zur Trockenbeerenauslese gelingen hier alle Prädikatsweine leichter. Dafür ist Eiswein schwer, weil der Winter selten richtig kalt wird.',min:MIN_NORMAL},
+  rheinhessen:{name:'Rheinhessen',sorten:['mueller','silvaner','portug'],klima:'mittel',ertragF:1.1,text:'Silvaner-Land mit mittlerem Klima. Edelsüße Weine und Eiswein gelingen beide ordentlich, keins besonders. Dafür trägt Rheinhessen als großes Weinbaugebiet 10 % mehr.',min:MIN_NORMAL},
+  pfalz:{name:'Pfalz',sorten:['riesling','mueller','portug'],klima:'warm',text:'Warmes Land an der Weinstraße mit milden Wintern. Die Trauben sammeln schnell Öchsle, von der Spätlese bis zur Trockenbeerenauslese gelingen hier alle Prädikatsweine leichter. Dafür ist Eiswein schwer, weil der Winter selten richtig kalt wird.',min:MIN_NORMAL},
+  franken:{name:'Franken',sorten:['silvaner','mueller','spaetb'],klima:'kuehl',text:'Kühle Silvaner-Heimat mit kalten Wintern. Die Trauben sammeln langsamer Öchsle. Dafür bleiben die Trauben im kalten Herbst gesund, und der Eiswein, der König der Weine, gelingt hier am besten.',min:MIN_NORMAL},
+  wuerttemberg:{name:'Württemberg',sorten:['troll','riesling','spaetb'],klima:'kuehl',text:'Kühles Rotwein-Land mit Trollinger und kalten Wintern. Die Trauben sammeln langsamer Öchsle. Dafür bleiben die Trauben im kalten Herbst gesund, und der Eiswein, der König der Weine, gelingt hier am besten.',min:MIN_NORMAL}
 };
 // Version 7.0 (Schritt I): Texte für den Steckbrief. stufe aus den Messungen von Schritt H (Präsident auf Mittel in der Mitte: Rheinhessen und Pfalz
 // um Jahr 100, Rheingau und Mosel 108 bis 122, Franken und Württemberg 116 bis 117 mit großer Streuung und weniger Geld). Franken und Württemberg
@@ -59,39 +59,39 @@ const REGIONEN={
 // lohnt und strat (zwei bis drei Schritte) stehen im Steckbrief bei "Neues Spiel" und unter "Dein Gebiet".
 // Seit 13.4.1: Die Schilder leicht, mittel, riskant (stufe, stil, GEBIET_STUFE) sind weg. spiel ist der Satz zur Spielweise aus dem Bauauftrag,
 // erst der Hinweis bei der Gebietswahl. Wortlaut seit 13.8, ebenso lohnt und strat.
-// Seit 17.4.5 ohne die Sätze zu Wegen, Edelfäulnis und Eiswein je Gebiet, Platzhalter, Wortlaut 17.8 (alter Wortlaut in _geschichte entwurf.md).
-// Seit 17.4.1.6: spiel, lohnt und strat nennen statt der alten Boni die Klimagruppe, bei Mosel und Rheinhessen ihre 10 % (Platzhalter, Wortlaut 17.8).
+// Seit 17.4.5 ohne die Sätze zu Wegen, Edelfäulnis und Eiswein je Gebiet (alter Wortlaut in _geschichte entwurf.md).
+// Seit 17.4.1.6: spiel, lohnt und strat nennen statt der alten Boni die Klimagruppe, bei Mosel und Rheinhessen ihre 10 %.
 // Plus der mittleren Gebiete als Satz für den Steckbrief (GEBIET_PLUS), die 10 % Ansehen der Mosel rechnet das Spiel erst ab 17.6.4.
 const GEBIET_PLUS={mosel:['10 % mehr Ansehen','Alles Ansehen ist hier 10 % mehr wert.'],rheinhessen:['10 % mehr Menge','Die Reben tragen 10 % mehr.']};
 const GEBIET_TEXT={
-  mosel:{spiel:'Mittleres Klima, 10 % mehr Ansehen',sekt:3,lohnt:'Auf Riesling-Auslese setzen, Sekt in kühlen Jahren',
+  mosel:{spiel:'Ausgewogen: edelsüße Weine und Eiswein gelingen beide ordentlich',sekt:3,lohnt:'Auf Riesling-Auslese setzen, Sekt in kühlen Jahren',
     strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer bringt im Herbst schnelles Geld für den Notfall.','Mittleres Klima: Die Trauben reifen normal, dafür ist alles Ansehen hier 10 % mehr wert.','Ab Winzer Sekt aus Riesling machen, er ist ein Sekt-Star.']},
-  rheingau:{spiel:'Warmes Klima',sekt:3,lohnt:'Riesling darf lange reifen',
+  rheingau:{spiel:'Prädikatsweine gelingen leichter, Eiswein ist schwer',sekt:3,lohnt:'Riesling darf lange reifen',
     strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Nicht zu viel Land auf einmal kaufen.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Spätburgunder kommt schon als Jungwinzer, mit dem Riesling hast du zwei Sekt-Stars.']},
-  rheinhessen:{spiel:'Mittleres Klima, 10 % mehr Menge',sekt:1,lohnt:'Auf große Mengen setzen',
+  rheinhessen:{spiel:'Ausgewogen: edelsüße Weine und Eiswein gelingen beide ordentlich',sekt:1,lohnt:'Auf große Mengen setzen',
     strat:['Silvaner bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Mittleres Klima: Die Reben tragen hier 10 % mehr.','Sekt nur nebenbei, hier wächst keine Sekt-Star-Sorte.']},
-  pfalz:{spiel:'Warmes Klima',erst:'Empfohlen für die erste Partie',sekt:2,lohnt:'Riesling darf lange reifen, auch als Sekt',
+  pfalz:{spiel:'Prädikatsweine gelingen leichter, Eiswein ist schwer',erst:'Empfohlen für die erste Partie',sekt:2,lohnt:'Riesling darf lange reifen, auch als Sekt',
     strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer hilft im Herbst über die Runden.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Die Pfalz verzeiht viele Fehler, gut für den Anfang.']},
-  franken:{spiel:'Kühles Klima',sekt:1,lohnt:'Geduld, die Trauben reifen langsam',
+  franken:{spiel:'Die Trauben sammeln langsamer Öchsle, dafür gelingt Eiswein am besten',sekt:1,lohnt:'Geduld, die Trauben reifen langsam',
     strat:['Silvaner bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Kühles Klima: Die Trauben reifen langsamer als in den warmen und mittleren Gebieten.','Für Könner: Franken bringt weniger Geld als die anderen Gebiete, jeder Fehler wiegt schwerer.']},
-  wuerttemberg:{spiel:'Kühles Klima, Rotwein-Land',sekt:2,lohnt:'Auf Rotwein setzen',
+  wuerttemberg:{spiel:'Rotwein-Land, Eiswein gelingt hier am besten',sekt:2,lohnt:'Auf Rotwein setzen',
     strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer als in den warmen und mittleren Gebieten.','Für Könner: Württemberg bringt weniger Geld als die warmen Gebiete, jeder Fehler wiegt schwerer.']}
 };
 // Version 11.4: Sorten nach Rollen je Gebiet (Menge, Sekt, Spitze, in dieser Reihenfolge kommen sie auch) und die zweite Fassung von lohnt und strat.
 // REGIONEN_ROLLEN erbt alles andere vom Gebiet, eine umgestellte Zahl in REGIONEN gilt also für beide.
 const GEBIET_ROLLEN={
   mosel:{sorten:['me_mueller','se_elbling','sp_riesling'],lohnt:'Auf Ansehen setzen',
-    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Mittleres Klima: Die Trauben reifen normal, dafür ist alles Ansehen hier 10 % mehr wert.','Der Elbling kommt als Weingutsbesitzer für den Sekt, der Riesling als Gutsherr auf den Südhang.']},
+    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Mittleres Klima: Edelsüße Weine und Eiswein gelingen beide ordentlich, keins besonders. Dafür ist hier alles Ansehen 10 % mehr wert.','Der Elbling kommt als Weingutsbesitzer für den Sekt, der Riesling als Weinbaurat auf den Südhang.']},
   rheingau:{sorten:['me_weissb','se_riesling','sp_spaetb'],lohnt:'Das warme Klima nutzen, die Trauben reifen schnell',
-    strat:['Weißburgunder trägt viel und ist nach 6 Monaten verkaufsreif, der Start ist entspannt.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Riesling kommt als Weingutsbesitzer für den Sekt, der Spätburgunder als Gutsherr auf den Südhang.']},
+    strat:['Weißburgunder trägt viel und ist nach 6 Monaten verkaufsreif, der Start ist entspannt.','Warmes Klima: Die Trauben sammeln schnell Öchsle, von der Spätlese bis zur Trockenbeerenauslese gelingen hier alle Prädikatsweine leichter. Dafür ist Eiswein schwer, weil der Winter selten richtig kalt wird.','Der Riesling kommt als Weingutsbesitzer für den Sekt, der Spätburgunder als Weinbaurat auf den Südhang.']},
   rheinhessen:{sorten:['me_silvaner','se_graub','sp_scheu'],lohnt:'Viel ernten, die Reben tragen 10 % mehr',
-    strat:['Silvaner trägt viel und bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Mittleres Klima: Die Reben tragen hier 10 % mehr. Also viel lesen und viel verkaufen.','Der Grauburgunder kommt als Weingutsbesitzer für den Sekt, die Scheurebe als Gutsherr auf den Südhang.']},
+    strat:['Silvaner trägt viel und bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Mittleres Klima: Edelsüße Weine und Eiswein gelingen beide ordentlich, keins besonders. Dafür trägt Rheinhessen als großes Weinbaugebiet 10 % mehr, also viel lesen und viel verkaufen.','Der Grauburgunder kommt als Weingutsbesitzer für den Sekt, die Scheurebe als Weinbaurat auf den Südhang.']},
   pfalz:{sorten:['me_dornf','se_chard','sp_gewuerz'],lohnt:'Das warme Klima nutzen, die Trauben reifen schnell',
-    strat:['Dornfelder trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Der Chardonnay kommt als Weingutsbesitzer für den Sekt, der Gewürztraminer als Gutsherr auf den Südhang.']},
-  franken:{sorten:['me_mueller','se_bacchus','sp_silvaner'],lohnt:'Geduld, die Trauben reifen langsam',
-    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer, dafür gibt es im November keine Graufäule.','Der Bacchus kommt als Weingutsbesitzer für den Sekt, der Silvaner als Gutsherr auf den Südhang.']},
-  wuerttemberg:{sorten:['me_troll','se_schwarzr','sp_lemb'],lohnt:'Rotwein-Land, die Trauben reifen langsam',
-    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer, dafür gibt es im November keine Graufäule.','Der Schwarzriesling kommt als Weingutsbesitzer für den Sekt, der Lemberger als Gutsherr auf den Südhang.']}
+    strat:['Dornfelder trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Warmes Klima: Die Trauben sammeln schnell Öchsle, von der Spätlese bis zur Trockenbeerenauslese gelingen hier alle Prädikatsweine leichter. Dafür ist Eiswein schwer, weil der Winter selten richtig kalt wird.','Der Chardonnay kommt als Weingutsbesitzer für den Sekt, der Gewürztraminer als Weinbaurat auf den Südhang.']},
+  franken:{sorten:['me_mueller','se_bacchus','sp_silvaner'],lohnt:'Geduld, am Ende lockt der Eiswein',
+    strat:['Müller-Thurgau trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben sammeln langsamer Öchsle. Dafür bleiben die Trauben im kalten Herbst gesund, und der Eiswein, der König der Weine, gelingt hier am besten.','Der Bacchus kommt als Weingutsbesitzer für den Sekt, der Silvaner als Weinbaurat auf den Südhang.']},
+  wuerttemberg:{sorten:['me_troll','se_schwarzr','sp_lemb'],lohnt:'Rotwein-Land, am Ende lockt der Eiswein',
+    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben sammeln langsamer Öchsle. Dafür bleiben die Trauben im kalten Herbst gesund, und der Eiswein, der König der Weine, gelingt hier am besten.','Der Schwarzriesling kommt als Weingutsbesitzer für den Sekt, der Lemberger als Weinbaurat auf den Südhang.']}
 };
 const REGIONEN_ROLLEN={};
 for(const r of Object.keys(REGIONEN)) REGIONEN_ROLLEN[r]=Object.assign(Object.create(REGIONEN[r]),{sorten:GEBIET_ROLLEN[r].sorten});
@@ -138,9 +138,9 @@ const LADEN_AB=3, LADEN_BIS=7, EXPORT_SPAET=5, AUK_ERST_AB=2;
 //    (fest Thema 14). Hat ein Ereignis auch eine Tat, kommt es mit der Tat oder spätestens als Ereignis (der Export). Der Rangtext nennt Ereignisse nicht vorab.
 // Nur die Manager hängen bis zur Etappe für Köpfe und Helfer noch an Rang plus Abstand (r und ab ohne ev, Annahme 28), ihr Abstand steht weiter im Rangtext.
 // name steht im Rangtext der Manager und in freiText, bote ist die Zeile im Winzerboten, wenn Verdientes, ein Ereignis oder ein Manager nach dem Abstand kommt.
-// Beim Export gibt es zwei Zeilen: bote mit der Medaille, boteEv als Ereignis. Neue Zeilen sind Platzhalter, Wortlaut in Meilenstein 17.
+// Beim Export gibt es zwei Zeilen: bote mit der Medaille, boteEv als Ereignis. Neue Zeilen sind
 // Beerenauslese und Eiswein kommen nur über den Weg des Gebiets im Herbst (weg_eigen), die Trockenbeerenauslese nur über das Wagnis (weg_tba), dazu der fremde Weg (weg_fremd).
-// Feder-, Tafel- und Qualitätswein gelten für jede Rolle, die sie machen darf. laub_hand ist der Sommerschnitt von Hand, masch_laub nur noch die Maschine.
+// Feder-, Tafel- und Qualitätswein gelten für jede Rolle, die sie machen darf. laub_hand ist der Laubschnitt von Hand, masch_laub nur noch die Maschine.
 // hintertuer ist seit 14.4.6 gebaut, presse (Rang 9, seit 14.5) ist seit 17.6.2.1 weg (Annahme 4). ausduennen seit dem Nachtrag zu 14.5.2 am Gutsherrn (Annahme 32).
 // Seit 17.4.3 (Annahme 9 im Bauplan 17.4.3): Die Wege des Gebiets sind Weinstufen am Rang, an denselben Rängen wie bisher: Beerenauslese und Eiswein mit dem
 // Verbandsvorstand (bis dahin eigener Weg, Rang 7), Trockenbeerenauslese mit dem Vizepräsidenten (bis dahin Wagnis, Rang 8). Der fremde Weg (Rang 8) fällt weg,
@@ -152,7 +152,7 @@ const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_kab:{r:2},wein_spat:{r:3},wei
   // Leute fallen nie zurück (S.leuteSt). Namen und Arbeiten bleiben bis zur Etappe für Köpfe und Helfer, wie sie sind.
   helfer1:{r:1},helfer2:{r:3},helfer3:{r:5},lagerarb1:{tat:'wein1'},lagerarb2:{r:2},lagerarb3:{tat:'sekt'},
   // Seit 14.7.2 (Bauplan 14.7, Annahmen 1 bis 3): zwei Köpfe, jede Stufe kommt genau mit ihrem Rang, ohne Abstand. Der Kellermeister ist kein Kopf mehr.
-  // Die Rangmeldung nennt sie (RAENGE.neu). bote ist Platzhalter (Wortlaut in Meilenstein 17), der Winzerbote meldet Einträge ohne ab, tat und ev nicht (boteArt).
+  // Die Rangmeldung nennt sie (RAENGE.neu). bote bleibt ungenutzt, der Winzerbote meldet Einträge ohne ab, tat und ev nicht (boteArt).
   mgr_handel1:{r:2,name:'die Handels-Managerin',bote:'🤝 Ab heute arbeitet eine Handels-Managerin für dich. Sie beliefert die Weinhandlungen, auch mit dem Federweißen.'},
   mgr_handel2:{r:4,name:'Stufe 2 für die Handels-Managerin',bote:'🤝 Deine Handels-Managerin verkauft jetzt auch an Großhandel und Export.'},
   mgr_handel3:{r:6,name:'Stufe 3 für die Handels-Managerin',bote:'🤝 Das Regal im eigenen Laden füllt ab jetzt deine Handels-Managerin.'},
@@ -162,7 +162,7 @@ const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_kab:{r:2},wein_spat:{r:3},wei
   masch_duenger:{r:2,name:'der Düngerstreuer',bote:'🚜 Neu bei den Maschinen: der Düngerstreuer. Er spart dir Helfer beim Düngen. Kaufen kannst du ihn von Januar bis März.'},
   masch_klein:{r:3},masch_abfuell:{r:3,name:'die Abfüllanlage'},masch_gross:{r:5},masch_abfuell2:{r:6,name:'der Ausbau der Abfüllanlage'},masch_laub:{r:7,name:'der Laubschneider'},
   // Die Sektanlage kommt mit dem ersten eigenen Sekt, zusammen mit Lagerarbeiter Stufe 3. Preis und Wirkung bleiben.
-  sekt_anlage:{tat:'sekt',name:'die Degorgier- und Abfüllanlage im Sektkeller',bote:'🍾 Dein erster Sekt ist fertig, und gleich steht die Sektanlage bereit. Mit ihr kostet jede Flasche Sekt weniger.'},
+  sekt_anlage:{tat:'sekt',name:'die Degorgier- und Abfüllanlage im Sektkeller',bote:'🍾 Für deinen Sektkeller gibt es jetzt die Degorgier- und Abfüllanlage. Mit ihr kostet jede Flasche Sekt weniger, ausbauen kannst du sie in der Kellerei.'},
   // Ereignisse: Export mit der ersten Medaille, sonst EXPORT_SPAET Jahre nach dem Winzermeister. Weinhandlung LADEN_AB bis LADEN_BIS Jahre nach dem Gutsherrn.
   // Die Spitzenlage kommt einmal, im ersten Auktionsmonat 10 Jahre nach dem Weinbaurat (seit 13.4.9).
   export:{tat:'medaille',r:3,ab:EXPORT_SPAET,ev:1,name:'der Exporthandel',bote:'🚢 Deine Medaille hat sich herumgesprochen: Händler aus dem Ausland fragen nach deinem Wein. Der Export ist offen, er zahlt mehr, vor allem für die guten Stufen.',
@@ -173,8 +173,8 @@ const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_kab:{r:2},wein_spat:{r:3},wei
 // am eigenen Weg des Gebiets oder am fremden Weg, die Trockenbeerenauslese an weg_tba. Bis 14.6.1 fragte die Anmeldung nach wein_ba, wein_eis und wein_tba,
 // die es nicht gibt, und bekam "frei". Ein Schlüssel ohne Eintrag ist seit 14.6.2 gesperrt (frei in kern.js).
 // STUFE_WEG ist seit 17.4.3 weg, jede Weinstufe hat ihren Schlüssel wein_ in FREI.
-// Wann etwas Verdientes oder ein Ereignis kommt, für freiText (Platzhalter, Wortlaut in Meilenstein 17).
-const TAT_TEXT={wein1:'mit deinem ersten angemeldeten Wein als Jungwinzer',medaille:'mit deiner ersten Medaille bei der Landesprämierung',sekt:'mit deinem ersten eigenen Sekt'};
+// Wann etwas Verdientes oder ein Ereignis kommt, für freiText.
+const TAT_TEXT={wein1:'mit deinem ersten angemeldeten Wein ab Tafelwein, sobald du Jungwinzer bist',medaille:'mit deiner ersten Medaille bei der Landesprämierung',sekt:'mit deinem ersten eigenen Sekt'};
 const EV_TEXT={export:'mit deiner ersten Medaille bei der Landesprämierung, sonst irgendwann ab dem Rang {rang}',laden:'irgendwann ab dem Rang {rang}, wenn in der Stadt ein Laden frei wird',spitzenlage:'irgendwann ab dem Rang {rang}'};
 // Seit 13.5.1: Stufen der Erntehelfer und Lagerarbeiter, was sie je Stufe können, die Zeile im Winzerboten je Stufe und die kleine Geschichte des ersten Menschen der Gruppe.
 // Sie steigen von selbst auf, ohne Kauf und ohne höheren Lohn. Wortlaut seit 13.8.
@@ -182,15 +182,15 @@ const EV_TEXT={export:'mit deiner ersten Medaille bei der Landesprämierung, son
 // sicher über BODEN_GUT bleibt und der Boden-Zähler wie bei einem guten Spieler steigt. Startwert, gemessen in 13.5.8 gegen den Test-Spieler.
 // Lagerarbeiter Stufe 3 kommt seit 14.4.2 mit dem ersten eigenen Sekt (bis 14.2 mit dem Rebstock der Sekt-Sorte), bis dahin macht der Spieler den Sekt von Hand.
 const HELFER_DUENG=80;
-// Seit 14.2.3: Erntehelfer schneiden und düngen ab Stufe 1, wenn du es abgibst, mit dem Zuwachs ihrer Stufe (ZUWACHS). Platzhalter, Wortlaut in Meilenstein 17.
-// Seit 14.4.3: Die Stufen der Erntehelfer haben eigene Namen (stufen), Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 14.2.3: Erntehelfer schneiden und düngen ab Stufe 1, wenn du es abgibst, mit dem Zuwachs ihrer Stufe (ZUWACHS).
+// Seit 14.4.3: Die Stufen der Erntehelfer haben eigene Namen (stufen)
 // Seit 14.7.3 (Bauplan 14.7, Annahme 20): Aus den Lagerarbeitern werden die Kellerleute mit Kellerhelfern, Kellergesellen und Kellermeister, der Schlüssel lagerarb bleibt.
-// Kellerhelfer keltern und warten die Maschinen (Annahme 21), Kellergesellen füllen ab, der Kellermeister macht den Sekt. Neue Texte sind Platzhalter, Wortlaut in Meilenstein 17.
-// Seit 14.7.4 (Annahme 22): Draußen bringt jede Stufe eine neue Arbeit, Winzergesellen den Laubschnitt, Rebmeister das Ausdünnen. Platzhalter, Wortlaut in Meilenstein 17.
+// Kellerhelfer keltern und warten die Maschinen (Annahme 21), Kellergesellen füllen ab, der Kellermeister macht den Sekt. Neue Texte sind
+// Seit 14.7.4 (Annahme 22): Draußen bringt jede Stufe eine neue Arbeit, Winzergesellen den Laubschnitt, Rebmeister das Ausdünnen.
 // Seit 17.8.5 (Bauplan 17.8.5, Annahme 4): draußen in weiblicher Mehrzahl (Entscheidung "Draußen arbeiten Frauen, drinnen Männer"), drinnen männlich.
 const LEUTE_ST={helfer:{name:'Erntehelferinnen',stufen:['Erntehelferinnen','Winzergesellinnen','Rebmeisterinnen'],kann:['lesen, düngen und schneiden, beim Schnitt halten sie nur den Stand','dazu der Laubschnitt, beim Schnitt halber Zuwachs','dazu das Ausdünnen und das Nachpflanzen, beim Schnitt fast wie du']},lagerarb:{name:'Kellerleute',stufen:['Kellerhelfer','Kellergesellen','Kellermeister'],kann:['keltern und die Maschinen warten','abfüllen und Etiketten kleben','den Sekt machen']}};
-const LEUTE_BOTE={helfer:['🧑‍🌾 Deine Erntehelfer schneiden und düngen ab jetzt jeden Weinberg auf Automatik, nur deinen Chef-Weinberg machst du selbst. Sie halten aber nur den Stand.','✂️ Aus deinen Erntehelfern sind Winzergesellen geworden: halber Zuwachs beim Schnitt, dazu der Laubschnitt auf Automatik.','🌱 Deine Rebmeister schneiden fast wie du, dünnen auf Automatik aus und pflanzen nach. Die Reben dafür kauft der Weingut-Manager.'],  // Platzhalter, Wortlaut in Meilenstein 17
-  lagerarb:['🛢️ Dein erster Wein ist angemeldet. Ab jetzt keltern deine Kellerhelfer und warten nach der Lese die Maschinen.','🍾 Aus deinen Kellerhelfern sind Kellergesellen geworden: Sie füllen ab jetzt ab und kleben die Etiketten.','🥂 Dein erster Sekt ist fertig. Ab jetzt macht dein Kellermeister den Sekt, Verfahren und Hefezeit wählst du.']};
+const LEUTE_BOTE={helfer:['🧑‍🌾 Ab jetzt schneiden und düngen Erntehelferinnen jeden Weinberg auf Automatik, nur deinen Chef-Weinberg machst du selbst. Sie halten aber nur den Stand. Hast du noch keine, kommt die erste, sobald deine Familie die Reben nicht mehr allein schafft.','✂️ Aus deinen Erntehelferinnen sind Winzergesellinnen geworden: Beim Schnitt bringen sie halben Zuwachs, dazu machen sie den Laubschnitt auf Automatik.','🌱 Aus deinen Winzergesellinnen sind Rebmeisterinnen geworden: Sie schneiden fast wie du, dünnen auf Automatik aus und pflanzen nach. Die Reben dafür kauft dein Weingut-Manager.'],
+  lagerarb:['🛢️ Dein erster Wein ist angemeldet. Ab jetzt keltern deine Kellerhelfer und warten nach der Lese die Maschinen.','🍾 Aus deinen Kellerhelfern sind Kellergesellen geworden: Ab jetzt füllen sie ab und kleben die Etiketten.','🥂 Dein erster Sekt ist fertig. Ab jetzt macht dein Kellermeister den Sekt, Verfahren und Hefezeit wählst du.']};
 const LEUTE_ERST={helfer:'🧑‍🌾 Der alte Winzer bringt eine junge Frau aus dem Dorf mit, die jeden Hang hier seit der Kindheit kennt. „Die weiß, wo der Dünger hingehört“, sagt er. Das ist deine erste Erntehelferin.',
   lagerarb:'🛢️ Der alte Winzer kommt mit einem großen, stillen Mann durchs Hoftor. „Der kann anpacken. Und er redet wenig.“ Das ist dein erster Kellerhelfer.'};
 const LESE={reif:'nur reife Trauben',ueber:'nur überreife Trauben',alles:'reife und überreife'};
@@ -264,24 +264,24 @@ const EP_SCHNITT=1, EP_BODEN=0, CHEF_SCHNITT_MAX=1;
 const BODEN_PUNKTE={einfach:1.5,hoehe:2,sued:3.5};
 // ANS_JE_QP (1 Ansehen je 10 Punkte Qualität bei der Anmeldung, seit 14.5.6, bis dahin 5) ist seit 17.6.4.1 weg, die Qualität zählt über die Pflegestufe (ANSEHEN17.wein).
 // Seit 17.4.1.4 kommen die Jahrhundertjahre aus dem Jahrgang (JH_PHASEN und JH_PAUSE im Abschnitt Konzept 17). JH_ERST 91 und JH_STREU 2 sind weg.
-// Sommerschnitt von Hand LAUB_HAND_HA Euro je Hektar. Die Skala der Qualitätspunkte (QP_MIN, QP_MAX, QP_MAX_JH, JH_ZUSCHLAG, SONNE_QP_MAX) ist seit 14.5.2 weg.
+// Laubschnitt von Hand LAUB_HAND_HA Euro je Hektar. Die Skala der Qualitätspunkte (QP_MIN, QP_MAX, QP_MAX_JH, JH_ZUSCHLAG, SONNE_QP_MAX) ist seit 14.5.2 weg.
 const LAUB_HAND_HA=500;
 // Seit 14.5.5 (Entscheidungen 19 und 34, Bauplan 14.5): der dritte Schlüssel je Wein, so viele Punkte Qualität braucht die Weinstufe (pruefeQualitaet).
 // Bis 14.5.4 war es der Anspruch aus 14.2.6 (Entscheidung 32: 0, 0, 15, 30, 40, 50, 60, 70, Eiswein 50), ausgeschaltet mit ANSPRUCH_PREIS und ANSPRUCH_ANS 0, beide sind weg.
 const ANSPRUCH={feder:0,tafel:5,qba:10,kab:25,spat:40,aus:55,ba:70,tba:85,eis:70};
-// Seit 14.2.4: Texte zur Erziehungsform und zum Sommerschnitt von Hand. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 14.2.4: Texte zur Erziehungsform und zum Laubschnitt von Hand.
 const FORM_RAT={menge:'Der alte Winzer rät zum Flachbogen: „Der trägt viel, der Schnitt ist billig, und die Maschine darf lesen. Genau das will die Menge-Sorte.“',
-  sekt:'Der alte Winzer rät zum Kordon: „Am Kordon hängen die Trauben gleichmäßig und luftig, das gibt den feinsten Grundwein. Er ist teurer im Schnitt und hält Spätfrost und Oktoberregen besser aus. Lesen darf ihn nur der Vollernter, bis dahin liest die Hand.“',
+  sekt:'Der alte Winzer rät zum Kordon: „Am Kordon hängen die Trauben gleichmäßig und luftig, das gibt den feinsten Sekt. Er ist teurer im Schnitt und hält Spätfrost und Herbstregen besser aus. Lesen darf ihn nur der Vollernter, bis dahin liest die Hand.“',
   spitze:'Der alte Winzer rät zum Einzelpfahl: „Jeder Stock steht für sich, das gibt wenig Menge, aber die besten Trauben, und am Pfahl wächst der Weinberg am schnellsten zum Grand Cru.“'};
 const FORM_PFAHL_HAND='Am Einzelpfahl liest du immer von Hand, eine Maschine passt nicht in den Weinberg.';
 const FORM_WAHL_SATZ='Die Form wählst du einmal für den Weinberg. Wer später umstellt, fängt mit der Erziehung von vorn an.';
-// Seit 14.5.3 (Annahme 11): Maschinen-Regel im Fenster der Formwahl (Lehr- und Gesellenjahre) und im Weinkompendium. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 14.5.3 (Annahme 11): Maschinen-Regel im Fenster der Formwahl (Lehr- und Gesellenjahre) und im Weinkompendium.
 const FORM_MASCH_SATZ='Den Flachbogen darf jede Erntemaschine lesen, den Kordon nur der Vollernter, den Einzelpfahl nie eine Maschine.';
 const FORM_VORAUS='Vorausgewählt ist die Form, die der alte Winzer empfiehlt. Du kannst sie ändern.';
-// Seit 14.2.5: Winzerbote, wenn eine Lage eine neue Boden-Stufe erreicht. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 14.2.5: Winzerbote, wenn eine Lage eine neue Boden-Stufe erreicht.
 const BODEN_LAGE_BOTE='🌱 {lage}: Der Boden ist jetzt {stufe}.';
-const LAUB_HAND_BOTE='✂️ Ab jetzt kannst du im Juni den Sommerschnitt von Hand machen, im Weinberg bei jeder Sorte. Eine Maschine kommt in deine steilen Hänge nicht.';
-const VERSION='17.8.5';   // seit 17.8.5.5 die Etappe 17.8.5, seit 17.8.4.6 die Etappe 17.8.4, seit 17.8.3.6 die Etappe 17.8.3, seit 17.8.2.7 die Etappe 17.8.2 (Regel 13 der Meilenstein-Notiz 17.8), davor 17.7 seit 17.7.9.9 wieder der Meilenstein (während 17.7.9.9 kurz 17.7.9), seit 17.7.9.8 wieder der Meilenstein 17.7 (während 17.7.9.8 kurz 17.7.9), seit 17.7.9.4 wieder der Meilenstein 17.7, seit 17.7.9.1 die Etappe 17.7.9, seit 17.7.7.9 der Meilenstein 17.7 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.7.8.6 die Etappe 17.7.8, seit 17.7.5.2 die Etappe 17.7.5, seit 17.7.4.4 die Etappe 17.7.4 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.6.7 der Meilenstein 17.6, seit 17.6.6.6 die Etappe 17.6.6, seit 17.6.5.6 die Etappe 17.6.5, seit 17.6.4.5 die Etappe 17.6.4, seit 17.6.3.5 die Etappe 17.6.3, seit 17.6.2.5 die Etappe 17.6.2, seit 17.6.1.5 die Etappe 17.6.1 (Regel 12 der Meilenstein-Notiz 17.6), seit 17.5.6.6 der fertige Meilenstein 17.5 (Regel 14), seit 17.5.5.6 die Etappe 17.5.5, seit 17.5.4.5 die Etappe 17.5.4, seit 17.5.3.6 die Etappe 17.5.3, seit 17.5.2.7 die Etappe 17.5.2, seit 17.5.1.6 die Etappe 17.5.1 (Regel 14 der Meilenstein-Notiz 17.5), seit 17.4.6.6 der fertige Meilenstein 17.4 (Regel 12), seit 17.4.5.5 die Etappe 17.4.5, seit 17.4.4.7 die Etappe 17.4.4, seit 17.4.3.6 die Etappe 17.4.3, seit 17.4.2.6 die Etappe 17.4.2 (Regel 12 der Meilenstein-Notiz 17.4), seit 17.4.1.9 die Etappe 17.4.1 (Bauplan 17.4.1, Versionsregel), seit 17.3.8 der fertige Meilenstein (Versionsregel), seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
+const LAUB_HAND_BOTE='✂️ Ab jetzt kannst du im Juni den Laubschnitt von Hand machen, in jedem Weinberg und bei jeder Sorte.';
+const VERSION='17.8.7';   // seit 17.8.7.8 die Etappe 17.8.7, seit 17.8.5.5 die Etappe 17.8.5, seit 17.8.4.6 die Etappe 17.8.4, seit 17.8.3.6 die Etappe 17.8.3, seit 17.8.2.7 die Etappe 17.8.2 (Regel 13 der Meilenstein-Notiz 17.8), davor 17.7 seit 17.7.9.9 wieder der Meilenstein (während 17.7.9.9 kurz 17.7.9), seit 17.7.9.8 wieder der Meilenstein 17.7 (während 17.7.9.8 kurz 17.7.9), seit 17.7.9.4 wieder der Meilenstein 17.7, seit 17.7.9.1 die Etappe 17.7.9, seit 17.7.7.9 der Meilenstein 17.7 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.7.8.6 die Etappe 17.7.8, seit 17.7.5.2 die Etappe 17.7.5, seit 17.7.4.4 die Etappe 17.7.4 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.6.7 der Meilenstein 17.6, seit 17.6.6.6 die Etappe 17.6.6, seit 17.6.5.6 die Etappe 17.6.5, seit 17.6.4.5 die Etappe 17.6.4, seit 17.6.3.5 die Etappe 17.6.3, seit 17.6.2.5 die Etappe 17.6.2, seit 17.6.1.5 die Etappe 17.6.1 (Regel 12 der Meilenstein-Notiz 17.6), seit 17.5.6.6 der fertige Meilenstein 17.5 (Regel 14), seit 17.5.5.6 die Etappe 17.5.5, seit 17.5.4.5 die Etappe 17.5.4, seit 17.5.3.6 die Etappe 17.5.3, seit 17.5.2.7 die Etappe 17.5.2, seit 17.5.1.6 die Etappe 17.5.1 (Regel 14 der Meilenstein-Notiz 17.5), seit 17.4.6.6 der fertige Meilenstein 17.4 (Regel 12), seit 17.4.5.5 die Etappe 17.4.5, seit 17.4.4.7 die Etappe 17.4.4, seit 17.4.3.6 die Etappe 17.4.3, seit 17.4.2.6 die Etappe 17.4.2 (Regel 12 der Meilenstein-Notiz 17.4), seit 17.4.1.9 die Etappe 17.4.1 (Bauplan 17.4.1, Versionsregel), seit 17.3.8 der fertige Meilenstein (Versionsregel), seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
 // Seit 13.3.6 (Maik 21.11.2026): Im Umbau starten neue Partien ohne Spielführer, sonst verspricht er Dinge nach den alten Rängen.
 // Seit 17.8.4 (Bauplan 17.8.4, Annahme 2, Maik 21.11.2026): Neue Partien starten wieder mit Spielführer, alte Spielstände behalten ihren Schalter (S.fu.an).
 // Messläufe stellen ihn nur im Arbeitsspeicher auf 0 (Regel 2 der Meilenstein-Notiz 17.8).
@@ -307,7 +307,7 @@ const START_JAHR=2027, START_GELD=60000;
 // Seit 13.3.8 (Nachtrag 3): Vermögen = Geld minus offener Kredit + Wein im Keller (WEIN_WERT seines Listenwerts, ohne Deckel beim Großhandel) + Weinberge.
 // Maschinen, Gebäude und der feste Landwert je Hektar (bis 13.3.7 LANDWERT 15.000 €) zählen nicht mehr. Ein Hektar Weinberg ist VERM_GRUND mal Sorte (VERM_SORTE
 // je Rolle) mal Pflegestufe (VERM_PFLEGE) mal Boden-Stufe (VERM_BODEN), kahles Land VERM_GRUND mal Boden mal VERM_KAHL. Pflanzen lohnt sich immer (Maik).
-// VERM_GRUND ist ein Platzhalter bis 14.1 (der alte Landwert). Sorten ohne Rolle (Messläufe mit ROLLEN_NEU=0) zählen wie die Menge-Sorte.
+// VERM_GRUND ist der alte Landwert (seit 14.1). Sorten ohne Rolle (Messläufe mit ROLLEN_NEU=0) zählen wie die Menge-Sorte.
 // Die Gegner haben keine Stufen und bekommen eine Schätzung (gVerm): Boden und Pflege nach dem Spieljahr, als wäre jedes Jahr gut, die Fläche zuerst Menge,
 // dann Sekt, dann Spitze nach der Wunschfläche GEGNER_FL (26 Menge, 8 Sekt, der Rest Spitze, Nachtrag 3).
 const VERM_GRUND=15000, VERM_SORTE={menge:1,sekt:1.5,spitze:3}, VERM_PFLEGE=[1,1.25,1.5,2], VERM_BODEN=[1,1.25,1.5,5], VERM_KAHL=.5, GEGNER_FL=[['menge',26],['sekt',8],['spitze',Infinity]];
@@ -337,7 +337,7 @@ const WO={mosel:'an der Mosel',rheingau:'im Rheingau',rheinhessen:'in Rheinhesse
 // auch ansW 0), weil Weine erst ab Spitzenqualität Ansehen bringen (Teil 2). Bis dahin ans 30, 120 und 210 (ansW 300). Fläche und Vermögen bleiben, ab Weingutsbesitzer alles wie bisher.
 const RAENGE=[
   {name:'Neuling',kurz:'Neuling',ans:0,ha:0,verm:0,rahmen:20000,haAlt:0,deckel:5},
-  {name:'Jungwinzer',kurz:'Jungwinzer',w:'Jungwinzerin',kw:'Jungwinzerin',ans:0,ha:3,verm:100000,rahmen:40000,haAlt:3,deckel:9,neu:['ein geschenkter Hang vom alten Winzer','Erntehelfer'],kauf:['Land beim Makler im Rathaus']},
+  {name:'Jungwinzer',kurz:'Jungwinzer',w:'Jungwinzerin',kw:'Jungwinzerin',ans:0,ha:3,verm:100000,rahmen:40000,haAlt:3,deckel:9,neu:['ein geschenkter Hang vom alten Winzer','Erntehelferinnen'],kauf:['Land beim Makler im Rathaus']},
   {name:'Winzer',kurz:'Winzer',w:'Winzerin',kw:'Winzerin',ans:0,ha:7,verm:250000,rahmen:80000,haAlt:4,deckel:17,neu:['Kabinett','Spenden fürs Dorf','dein Kellergeselle füllt ab und klebt die Etiketten','die Handels-Managerin verkauft an die Weinhandlungen'],kauf:['der Düngerstreuer']},
   {name:'Winzermeister',kurz:'Winzermeister',w:'Winzermeisterin',kw:'Winzermeisterin',ans:0,ansW:0,ha:14,verm:600000,rahmen:160000,haAlt:5,deckel:32,neu:['Spätlese','die Landesprämierung','Winzergesellen mit dem Laubschnitt von Hand','der Weingut-Manager schreibt den Einsatzplan fürs Düngen und Schneiden'],kauf:['die Erntemaschine','die Abfüllanlage','mit der ersten Spätlese der Edelstahltank im Keller']},
   {name:'Weingutsbesitzer',kurz:'Gutsbesitzer',w:'Weingutsbesitzerin',kw:'Gutsbesitzerin',ans:600,ha:18,verm:1500000,rahmen:300000,haAlt:6,deckel:42,neu:['{sorte} für den Sekt','das Weinfest','kühle Höhenlagen bei den Auktionen','deine Handels-Managerin verkauft an Großhandel und Export, dein Weingut-Manager kauft Fassraum und Flaschen'],kauf:['der Sektkeller']},
@@ -355,11 +355,11 @@ const HA_NEU=1;
 for(const r of RAENGE){const neu=r.ha; Object.defineProperty(r,'ha',{get:()=>HA_NEU?neu:r.haAlt,enumerable:true})}
 // Seit 13.3.8 (Nachtrag 3): Je Akt führt eine Hürde und gilt ganz (HUERDE_FUEHRT, Faktor 1), die anderen beiden gelten zu HUERDE_REST ihres Wunschwerts.
 // RANG_AKT nennt den Akt je Rang (Neuling zählt zum ersten). Hürde = Wunschwert (ansW, vermW) mal Faktor, gerundet.
-// Platzhalter bis 14.1: Die Wunschwerte für Ansehen und Vermögen sind so gesetzt, dass die Hürden ihre Werte von 13.3.7 behalten (heutiger Wert durch Faktor).
+// Seit 14.1: Die Wunschwerte für Ansehen und Vermögen sind so gesetzt, dass die Hürden ihre Werte von 13.3.7 behalten (heutiger Wert durch Faktor).
 // Die Flächen-Hürden stehen fest in ha (Nachtrag 3), die 0,7 im zweiten und dritten Akt stecken dort schon drin (26, 34, 38 und 40 Hektar Wunschfläche mal 0,7).
 const RANG_AKT=[1,1,1,1,2,2,2,3,3,3], HUERDE_FUEHRT={1:'ha',2:'verm',3:'ans'}, HUERDE_REST=.7;
 const huerdeF=(i,k)=>HUERDE_FUEHRT[RANG_AKT[i]]===k?1:HUERDE_REST;
-// Ausnahme Winzermeister (Maik 22.11.2026, Platzhalter bis 14.1): ansW 300 gemessen, der Test-Spieler hat um Jahr 26 in Mosel 210 und Pfalz 224 Ansehen,
+// Ausnahme Winzermeister (Maik 22.11.2026): ansW 300 gemessen, der Test-Spieler hat um Jahr 26 in Mosel 210 und Pfalz 224 Ansehen,
 // mal 0,7 ergibt die Hürde 210. Ohne das blieb er beim Winzer stecken, weil Kabinett und Landesprämierung erst mit R3 kommen.
 RAENGE.forEach((r,i)=>{for(const k of ['ans','verm']){r[k+'W']=r[k+'W']??r[k]/huerdeF(i,k); Object.defineProperty(r,k,{get:()=>Math.round(r[k+'W']*huerdeF(i,k)),enumerable:true})}});
 // Seit 17.7.8 (Maik 02.12.2026, Antwort A, Bauplan 17.7.8 Annahmen 1 und 2): Jede Spielstufe hat eigene Ansehens-Schwellen der Ränge (Index wie RAENGE),
@@ -409,15 +409,15 @@ const MGR_BEREICHE={
 const MGR_G=[{Dein:'Dein',dein:'dein',Er:'Er',er:'er',ihn:'ihn',ein:'ein',den:'den'},{Dein:'Deine',dein:'deine',Er:'Sie',er:'sie',ihn:'sie',ein:'eine',den:'die'}];
 // Seit 14.7.2 (Bauplan 14.7): Aufgaben der zwei Köpfe. Die Handels-Managerin nimmt nur den Verkauf ab, der Weingut-Manager plant, kauft ein und stellt ein.
 // plan ist der Einsatzplan, sein Fenster kommt in 14.7.4. warten ist keine Aufgabe eines Kopfs mehr, die Maschinen warten ab 14.7.3 die Kellerhelfer.
-// Seit 13.5.4 (Bauplan 13.5) machen die Köpfe nur Büro, Wettbewerbswein und Hoffest wählt immer der Spieler. Neue Texte sind Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 13.5.4 (Bauplan 13.5) machen die Köpfe nur Büro, Wettbewerbswein und Hoffest wählt immer der Spieler. Neue Texte sind
 const MGR_AUFGABEN={
   laeden:{kurz:'Weinhandlungen beliefern',text:'Jeden Monat die Weinhandlungen mit passenden Weinen beliefern, dazu den Federweißen an den Weinhändler'},
   handel:{kurz:'an den Großhandel verkaufen',text:''},   // seit 14.7.6 aus VERKAUF_TEXT.handel (unten bei MGR_PREIS_MIN)
   export:{kurz:'auch in den Export verkaufen',text:'Beim Verkauf auch den Exporthandel nutzen, wenn er mehr zahlt als das Inland'},
   plan:{kurz:'Einsatzplan',text:'Den Einsatzplan fürs Düngen und Schneiden schreiben, je Weinberg'},
   fass:{kurz:'Fassraum kaufen',text:'Nach der Lese fehlenden Fassraum kaufen, damit deine Kellerleute keltern können'},
-  flaschen:{kurz:'Flaschen kaufen',text:'Leere Flaschen für angemeldete Fässer kaufen, abfüllen tun deine Kellerleute'},
-  helfer:{kurz:'Erntehelfer einstellen',text:'Fehlende Erntehelfer einstellen, auch Fahrer für die Maschinen. Vor der Lese die Helfer für die Handlese, danach gehen sie wieder'},
+  flaschen:{kurz:'Flaschen kaufen',text:'Leere Flaschen für angemeldete Fässer kaufen, die deine Kellerleute dann abfüllen'},
+  helfer:{kurz:'Erntehelferinnen einstellen',text:'Fehlende Erntehelferinnen einstellen, auch die Fahrerinnen für die Maschinen. Vor der Lese die Helferinnen für die Handlese, danach gehen sie wieder'},
   lager:{kurz:'Kellerleute einstellen',text:'Fehlende Kellerleute einstellen'},
   regal:{kurz:'Regal füllen',text:'Das Regal deiner Weinhandlung füllen'}
 };
@@ -477,7 +477,7 @@ const KRONEN=[
   {k:'rar',name:'Raritäten-Krone',sym:'💎',stufen:['ba','eis','tba'],sorten:['menge','sekt','spitze'],was:'einer Beerenauslese, einem Eiswein oder einer Trockenbeerenauslese',fav:'Hollóvár Pince, Tokaj',p:135,gesch:'Unter der Rabenburg Hollóvár liegen die Keller so tief im Vulkanstein, dass die Wände schwarz vom Kellerschimmel sind. Die Familie Szalay wartet dort jedes Jahr auf die Edelfäulnis und zählt die Beeren einzeln, wenn sie kommt. Wer gegen Hollóvár um die Raritäten-Krone antritt, braucht schon einen Jahrhundertwein.'}];
 // Nachtrag vor 14.6.1 (Maik 25.11.2026, Entscheidung "Die letzte Krone verlangt alle drei Sorten"): KRONEN[i].sorten nennt die Rollen, von denen
 // vor der Anmeldung zu dieser Krone mindestens ein eigener Jahrgang verkauft sein muss (S.sorteVerk, gemerkt in kompVerkauf). Nur die Raritäten-Krone,
-// die zugleich der Sieg ist. KRONE_SORTE_TEXT: Satz bei der Anmeldung, {krone} die Krone, {fehlt} die fehlenden Sorten. Platzhalter, Wortlaut in Meilenstein 17.
+// die zugleich der Sieg ist. KRONE_SORTE_TEXT: Satz bei der Anmeldung, {krone} die Krone, {fehlt} die fehlenden Sorten.
 const KRONE_SORTE_TEXT={lang:'Für die {krone} brauchst du von jeder deiner drei Sorten einen eigenen verkauften Jahrgang. Es fehlt noch ein verkaufter Jahrgang {fehlt}.',
   kurz:'dir fehlt noch ein verkaufter Jahrgang {fehlt}',
   info:' Für die {krone} brauchst du vorher von jeder deiner drei Sorten einen eigenen verkauften Jahrgang.'};
@@ -612,7 +612,7 @@ const R_ERNTE=FREI.masch_klein.r, R_VOLL=FREI.masch_gross.r;
 // Paket B (Maik 17.11.2026): drei Bonus-Maschinen, je eine im Betrieb, eine Maschine je Rang (Düngerstreuer 2, Erntemaschine 3, Laubschneider 4, Vollernter 5, Abfüllanlage 6).
 // Sie zählen nicht als Helfer und lesen nicht. Bei Rot oder ohne Fahrer gibt es keinen Halt, nur der Bonus fällt weg. Preise sind Vorschlag von Claude.
 // Düngerstreuer: Düngen kostet STREU_RABATT weniger und bringt STREU_PLUS statt DUENG_PLUS Punkte Boden, Abnutzung STREU_ABN je Düngung.
-// Laubschneider: Sommerschnitt im Juni, jede Lese des Jahres bekommt LAUB_QP Punkte Qualität mehr, dazu LAUB_ANS Ansehen. Abnutzung LAUB_ABN je Sommer.
+// Laubschneider: Laubschnitt im Juni, jede Lese des Jahres bekommt LAUB_QP Punkte Qualität mehr, dazu LAUB_ANS Ansehen. Abnutzung LAUB_ABN je Sommer.
 // Abfüllanlage: ABF_PLUS mehr Flaschen aus jedem Fass, ein Lagerarbeiter betreut ABF_FLASCHEN statt FLASCHEN_JE_LAGERARB leere Flaschen.
 // Abnutzung ABF_ABN je ABF_NORM abgefüllte Flaschen (rund ein Jahr auf 10 Hektar). Bedient wird sie von einem Lagerarbeiter.
 const STREU_PREIS=8000, STREU_WARTUNG=30, STREU_ABN=5, DUENG_PLUS=30, STREU_PLUS=40, STREU_RABATT=.3, R_STREU=FREI.masch_duenger.r;
@@ -626,22 +626,22 @@ const ABF_PLUS2=.1, ABF_FLASCHEN2=90000, ABF_PREIS2=ABF_PREIS;
 // Reihenfolge wie die Ränge, so stehen sie auch im Feld Maschinen. f:1 heißt "die" (Dein/Deine, er/sie), ernte:1 liest bei der Lese mit.
 const MASCH={duenger:{name:'Düngerstreuer',preis:STREU_PREIS,leist:0,helfer:0,wart:STREU_WARTUNG,rang:R_STREU,fahrer:1,leute:'helfer',bonus:1,text:'streut den Dünger gleichmäßig'},
   klein:{name:'Erntemaschine',preis:MASCH_PREIS,leist:MASCH_LEISTUNG,helfer:MASCH_HELFER,wart:WARTUNG,rang:R_ERNTE,fahrer:1,leute:'helfer',ernte:1,f:1,eins:MASCH_EINE,text:'die Maschine für die Menge'},
-  laub:{name:'Laubschneider',preis:LAUB_PREIS,leist:0,helfer:0,wart:LAUB_WARTUNG,rang:R_LAUB,fahrer:1,leute:'helfer',bonus:1,text:'macht im Juni den Sommerschnitt'},
+  laub:{name:'Laubschneider',preis:LAUB_PREIS,leist:0,helfer:0,wart:LAUB_WARTUNG,rang:R_LAUB,fahrer:1,leute:'helfer',bonus:1,text:'macht im Juni den Laubschnitt'},
   gross:{name:'Vollernter',preis:VOLL_PREIS,leist:VOLL_LEISTUNG,helfer:VOLL_HELFER,wart:VOLL_WARTUNG,rang:R_VOLL,fahrer:2,leute:'helfer',ernte:1,text:'die große Maschine für weite Lagen'},
   abfuell:{name:'Abfüllanlage',preis:ABF_PREIS,leist:0,helfer:0,wart:ABF_WARTUNG,rang:R_ABF,fahrer:1,leute:'lagerarb',bonus:1,f:1,text:'füllt ab, ohne dass etwas danebengeht'}};
 // Seit 14.6.8 (Maik 25.11.2026, Antwort zu D3): Erntemaschine ohne Weinberg mit passender Form. still: Einsatz im Feld Maschinen, in allen Spielstufen.
 // Seit 15.1.1 (Maik 25.11.2026, Bauplan 15.1 Annahme 1) gilt das auch für den Laubschneider (still, formen.laub, kaufLaub).
 // kauf: Satz im Kauf-Fenster der Erntemaschinen nur in den Spielstufen MASCH_FORM_STUFEN ({n} deine Reben, die sie lesen darf, {g} alle, {formen} die passenden Formen),
-// in der Meisterprüfung steht die Regel nur im Weinkompendium (Entscheidung 42). Platzhalter, Wortlaut in Meilenstein 17.
+// in der Meisterprüfung steht die Regel nur im Weinkompendium (Entscheidung 42).
 const MASCH_FORM_STUFEN=['einfach','mittel'];
-const MASCH_FORM_TEXT={still:'steht still, kein Weinberg mit passender Form',
-  kauf:'Lesen darf {er} nur am {formen}. Von deinen {g} Reben wären das heute {n}.',
+const MASCH_FORM_TEXT={still:'steht still, keiner deiner Weinberge hat die passende Form',
+  kauf:'Lesen darf {er} nur am {formen}, sonst liest die Hand. Von deinen {g} Reben wären das heute {n}.',
   formen:{klein:'Flachbogen',gross:'Flachbogen und am Kordon',laub:'Flachbogen und am Kordon, wenn der Vollernter fährt'},
-  // Seit 15.1.1 (Bauplan 15.1 Annahme 1): derselbe Satz im Kauf-Fenster des Laubschneiders, gleiche Spielstufen. Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 15.1.1 (Bauplan 15.1 Annahme 1): derselbe Satz im Kauf-Fenster des Laubschneiders, gleiche Spielstufen.
   kaufLaub:'Schneiden darf er nur am {formen}. Von deinen {g} Reben wären das heute {n}.'};
 // Bonus der drei neuen Maschinen, für Fenster und Infotafeln.
 const MASCH_BONUS={duenger:()=>`Düngen kostet ${Math.round(STREU_RABATT*100)} % weniger und bringt ${STREU_PLUS} statt ${DUENG_PLUS} Punkte Boden`,
-  laub:()=>`Sommerschnitt im Juni: Jede Lese des Jahres bekommt ${LAUB_QP} Punkte Qualität und ${Math.round(LAUB_MENGE*100)} % mehr Menge, dazu ${LAUB_ANS} Ansehen`,
+  laub:()=>`Laubschnitt im Juni: Jede Lese des Jahres bekommt ${LAUB_QP} Punkte Qualität und ${Math.round(LAUB_MENGE*100)} % mehr Menge, dazu ${LAUB_ANS} Ansehen`,
   abfuell:()=>{const z=S&&S.maschinen.some(x=>x.typ==='abfuell'&&x.stufe>=2); return `${Math.round((z?ABF_PLUS2:ABF_PLUS)*100)} % mehr Flaschen aus jedem Fass, ein Kellermensch betreut ${num(z?ABF_FLASCHEN2:ABF_FLASCHEN)} statt ${num(FLASCHEN_JE_LAGERARB)} leere Flaschen`}};
 // Abnutzung je Lese: ABNUTZ_VOLL Prozentpunkte bei voller Auslastung im Jahr, anteilig darunter, mal Pflege-Faktor aus PFLEGE nach dem Zustand vor der ersten Lese des Jahres.
 // Nie unter MASCH_MIN. Gewartet wird nach der Lese jede Maschine unter MGR_WART_AB auf 100 % (bis 14.7.1 vom Weingut-Manager, ab 14.7.3 von den Kellerhelfern).
@@ -674,8 +674,8 @@ const SUB_NAME={berg:'Weinberg',keller:'Kellerei',leute:'Leute',masch:'Maschinen
 // Seit 13.1 (Maik 21.11.2026): Spielstände von vor dem großen Umbau (bis 12.9.5, Marke v7) laufen nicht weiter. Neue tragen v13, lies gibt nur diese zurück.
 // liesAlt findet alle älteren. Sie bleiben liegen, bis ein neues Spiel den Platz überschreibt oder der Spieler sie löscht. Album und Bestenliste liegen getrennt und bleiben.
 // Davor (seit 7.0, Maik 16.11.2026) galt dasselbe mit der Marke v7 für Stände aus 5.1 und älter.
-// Seit 17.3.7.3 (Bauplan 17.3.7, Annahme 2): Satz beim Überblenden vom Sommerbild in den Startmonat, {jz} ist die Jahreszeit. Platzhalter, Wortlaut in Meilenstein 17.8.
-const START_NOTAR='Bis beim Notar alles fertig war, ist es {jz} geworden. Jetzt gehört er dir.';   // {jz} aus JZ_NAME
+// Seit 17.3.7.3 (Bauplan 17.3.7, Annahme 2): Satz beim Überblenden vom Sommerbild in den Startmonat, {jz} ist die Jahreszeit.
+const START_NOTAR='Bis beim Notar alles fertig war, ist es {jz} geworden. Jetzt gehört das Weingut dir.';   // {jz} aus JZ_NAME
 const ALT_SATZ='Dieser Spielstand stammt aus der Zeit vor dem großen Umbau und läuft hier nicht weiter. Album und Bestenliste bleiben, hier fängt eine neue Familie an.';
 // Seit 12.2 (Maik 20.11.2026, Frage 4): Beim ersten Kauf jeder Maschinenart und beim Sektkeller schreibt der Winzerbote im nächsten Monat einmal einen Artikel mit Bild.
 // Die Käufe merkt sich S.boteKauf bis zur nächsten Ausgabe, S.maschBote welche Maschinenarten schon einen Artikel hatten.
@@ -685,7 +685,7 @@ const MASCH_KAUF={duenger:'Der Düngerstreuer hängt am Schlepper und verteilt d
   gross:'Der Vollernter steht wie ein Tor in der Scheune und wartet auf die nächste Lese.',
   abfuell:'Die Abfüllanlage steht im Keller. Spülen, füllen, verkorken, alles an einem Band.'};
 const MASCH_BOTE={duenger:'Im Dorf hat man es gleich gesehen: Hinter dem Schlepper hängt jetzt ein Düngerstreuer. Die Alten schwören noch auf den Eimer, die Jungen schauen neidisch.',
-  klein:'Ab der nächsten Lese rollt eine Erntemaschine durch die Zeilen. Die Erntehelfer sehen es mit gemischten Gefühlen, edelfaule Trauben bleiben aber ihre Sache.',
+  klein:'Ab der nächsten Lese rollt eine Erntemaschine durch die Zeilen. Die Erntehelferinnen sehen es mit gemischten Gefühlen, doch wo die Maschine nicht hinein darf, lesen weiter sie.',
   laub:'Wo früher im Juni Leute mit der Heckenschere durch die Zeilen liefen, fährt jetzt ein Laubschneider. Oben und an den Seiten, sauber wie beim Gärtner.',
   gross:'Ein Vollernter ist im Dorf noch selten. Er fährt aus eigener Kraft über die Rebzeile, die Kinder laufen hinterher, wenn er zum ersten Mal aus der Scheune kommt.',
   abfuell:'Im Keller läuft jetzt ein Band: spülen, füllen, verkorken, etikettieren. Kein Schluck geht mehr daneben, sagen die Kellerleute, und sie klingen dabei erleichtert.'};
@@ -765,7 +765,7 @@ const RATTE_ORD=['','','die Zweite','die Dritte','die Vierte','die Fünfte','die
 // Gezahlt wird in Raten (S.sp = {r, bez}), die Belohnung kommt erst beim vollen Betrag. Beim Aufstieg verfällt der Rest. S.spJahr sammelt die Raten des Jahres für die Steuer.
 // S.spenden: erledigte Stufen mit Monat, Jahr, Name und Anrede beim Stempeln und Generation g. S.spBote: Artikel für den nächsten Winzerboten.
 const SPENDEN=[null,
-  {b:5000,   z:'Wein fürs Dorffest',             kurz:'Dorffest',      ans:10,  ehre:'holz',   bild:'stadt',   lohn:'Ein Erntehelfer arbeitet im nächsten Oktober umsonst'},
+  {b:5000,   z:'Wein fürs Dorffest',             kurz:'Dorffest',      ans:10,  ehre:'holz',   bild:'stadt',   lohn:'Eine Erntehelferin arbeitet im nächsten Oktober umsonst'},
   {b:25000,  z:'die Freiwillige Feuerwehr',      kurz:'Feuerwehr',     ans:20, ehre:'kupfer', bild:'frost',   lohn:'Frostfeuer retten in Frostnächten die Hälfte der Reben, die sonst erfrieren'},
   {b:100000, z:'die Weinbauschule',              kurz:'Weinbauschule', ans:30, ehre:'bronze', bild:'arbeit',  lohn:'Neue Leute im Arbeitsamt kosten 5 % weniger Lohn'},
   {b:350000, z:'das Kirchenfenster',             kurz:'Kirchenfenster',ans:40, ehre:'silber', bild:'herbst',  lohn:'Im nächsten September etwas mehr Öchsle (Erntedank-Segen)'},
@@ -777,7 +777,7 @@ const SPENDEN=[null,
 // Raten in Zwanzigsteln des Betrags. Belohnungen: Frostfeuer mal SP_FROSTFEUER auf den Frost-Anteil beim Reben-Sterben (seit 13.4.8, Startwert für 14.2), Lohn mal SP_LOHN, Segen +SP_SEGEN Öchsle, Großhandel mal SP_MARKT, Weinhandlung mal SP_LADEN, Hoffest-Ansehen mal SP_HOFFEST.
 // Seit 13.5.6 (Bauplan 13.5): worum es gegen die Gegner geht, je Akt (Generation 1 bis 3, aktNr). Wortlaut seit 13.8.
 // Seit 14.6.8 (Maik 25.11.2026, Antwort zu E3): ohne Akt-Nummer, nur was die Rivalen wollen. Die Gegner zählen intern weiter nach der Generation, dein Akt
-// (Auftakt, Hintertür, Wagnis) nach dem Rang. Bis 14.6.7 stand hier "1. Akt" bis "3. Akt" nach der Generation. Platzhalter, Wortlaut in Meilenstein 17.
+// (Auftakt, Hintertür, Wagnis) nach dem Rang. Bis 14.6.7 stand hier "1. Akt" bis "3. Akt" nach der Generation.
 const GEGNER_AKT=['⚔️ Deine Rivalen wohnen nebenan. Es geht um Land, um Fässer und darum, wer am Stammtisch zuletzt lacht.','🏅 Deinen Rivalen geht es jetzt um Medaillen und Ränge. Wer zuerst oben ankommt, sitzt im Festsaal vorn.','🗳️ Im Verband wird alle fünf Jahre gewählt. Deine Rivalen treten als Gegenkandidaten um den Stuhl im Festsaal an.'];
 const SP_TEIL=20, SP_DECKEL=.2, SP_FROSTFEUER=.5, SP_LOHN=.95, SP_SEGEN=4, SP_MARKT=1.05, SP_LADEN=1.25, SP_HOFFEST=1.25, SP_ERBE=.85, SP_STIMM=5;
 // Maiks Bilder seit 17.11.2026: Holzbogen (Spruch steht im Bild) und die Bank als eigene Nahansicht am Wanderweg (sitzbank, nicht bank.jpg, das ist die Bank in der Stadt).
@@ -837,15 +837,15 @@ const AUK_FRUEH_HA=1, AUK_FRUEH_JAHRE=3, AUK_ERST_JAHRE=4;
 // die Spitzen-Sorte, die Spitzenlage nur die Spitzen-Sorte. Kein Ausweichen in fremde Lagen, kein Mischen, kein Mitteln von Klima und Boden. Damit ist auch der
 // Abzug für Sekt vom einfachen Hang ganz weg (seit 13.4.9 auf die Punkte, in 14.5.7 als Punkte am Sekt), das Hefelager HEFE_LANG_P bleibt.
 // SUED_MAX: höchstens so viele Hektar Südhang besitzt du in der ganzen Partie, die Spitzenlage eingerechnet. Bis sie unter den Hammer kam, bleiben ihre SPITZE_HA dafür frei.
-// satz steht bei der Auktion (Platzhalter bis 14.4).
-// Seit dem Nachtrag zu 14.5 nennen die Sätze die eine Sorte der Lage (Platzhalter, Wortlaut in Meilenstein 17).
+// satz steht bei der Auktion.
+// Seit dem Nachtrag zu 14.5 nennen die Sätze die eine Sorte der Lage.
 const LAGEN={einfach:{name:'einfacher Hang',kurz:'Einfacher Hang',sym:'🌄',satz:'Auf dem einfachen Hang wächst die Menge-Sorte, jede Lage hat ihre Sorte.'},
   hoehe:{name:'kühle Höhenlage',kurz:'Kühle Höhenlage',sym:'🏔️',satz:'Oben in der kühlen Höhenlage wächst die Sekt-Sorte, jede Lage hat ihre Sorte.'},
   sued:{name:'steiler Südhang',kurz:'Steiler Südhang',sym:'☀️',satz:'Nur auf dem steilen Südhang wächst die Spitzen-Sorte, und mehr als 8 Hektar davon bekommt kein Weingut.'}};
 const LAGE_REIHE=['einfach','hoehe','sued'], SUED_MAX=8;
 // Nachtrag zu 14.5 (Maik 25.11.2026): die eine Lage je Rolle. Die Spitzenlage ist ein eigener Weinberg und steht nicht hier.
 const SORTE_LAGE={menge:'einfach',sekt:'hoehe',spitze:'sued'};
-// Lagen der Lose bei der Auktion je Rang, als Anteile (Platzhalter bis 14.2): im ersten Akt nur einfacher Hang, ab dem Weingutsbesitzer vor allem kühle Höhenlage,
+// Lagen der Lose bei der Auktion je Rang, als Anteile: im ersten Akt nur einfacher Hang, ab dem Weingutsbesitzer vor allem kühle Höhenlage,
 // seit 14.4.2 ab dem Weinbaurat auch Südhang (bis 14.2 ab dem Gutsherrn). Es gilt die letzte Zeile, deren Rang erreicht ist.
 const AUK_LAGE=[{r:0,w:{einfach:1}},{r:4,w:{einfach:.3,hoehe:.7}},{r:6,w:{einfach:.2,hoehe:.5,sued:.3}}];
 // Nachtrag zu 14.5 (Maik 25.11.2026, Annahmen 39 und 41): Sichere Auktion, damit niemand ohne Land für seine Sorte dasteht. Nach dem Aufstieg in den Rang r kommt
@@ -853,14 +853,14 @@ const AUK_LAGE=[{r:0,w:{einfach:1}},{r:4,w:{einfach:.3,hoehe:.7}},{r:6,w:{einfac
 // Startwerte für Meilenstein 15.
 // Seit 14.6.8 (Maik 25.11.2026, Antwort zu C2): Wird die Lage bei ihrem sicheren Los nicht gekauft, kommt sie danach nur bei jeder AUK_SICHER_WIEDER-ten Auktion wieder.
 const AUK_SICHER=[{lage:'hoehe',r:4},{lage:'sued',r:6}], AUK_SICHER_JAHRE=[1,2], AUK_SICHER_WIEDER=2;
-// Landpreis je Akt (RANG_AKT) und je Lage als Faktoren auf Startgebot und Gebote. Neutral auf dem heutigen Preis, die Werte setzt 14.2 (Platzhalter).
+// Landpreis je Akt (RANG_AKT) und je Lage als Faktoren auf Startgebot und Gebote. Neutral auf dem heutigen Preis, die Werte setzt 14.2.
 // Seit 14.4.5 (Entscheidung 5): Preisniveau je Lage einfacher Hang 1, Höhenlage 2, Südhang 4, auf Startgebot und alle Gebote (bis 14.4.4 überall 1).
 const AUK_PREIS_AKT={1:1,2:1,3:1}, AUK_PREIS_LAGE={einfach:1,hoehe:2,sued:4};
-// Seit 13.7.5 (Entscheidung 9, Platzhalter bis 14.2): Wert des Loses = Hektar × AUK_WERT_HA × Gebiet × Lage × Akt × Landpreis (S.landF). Auf Stufen mit DIFF.klug
+// Seit 13.7.5 (Entscheidung 9): Wert des Loses = Hektar × AUK_WERT_HA × Gebiet × Lage × Akt × Landpreis (S.landF). Auf Stufen mit DIFF.klug
 // gehen die Gegner bis AUK_KLUG[0] bis [1] davon, statt wie sonst 14.000 bis 26.000 € je Hektar nach Laune. AUK_WERT_HA ist die alte Obergrenze der Laune.
 const AUK_WERT_HA=26000, AUK_KLUG=[.9,1];
 // Sätze zur Lage im Weinberg und beim Pflanzen. Seit dem Nachtrag zu 14.5 (Maik 25.11.2026) für alle drei Lagen gleich gebaut, statt der alten Sätze nur für den Südhang
-// und den Sekt. Platzhalter, Wortlaut in Meilenstein 17.
+// und den Sekt.
 const LAGE_SATZ={
   auf:{einfach:'dem einfachen Hang',hoehe:'der kühlen Höhenlage',sued:'dem steilen Südhang'},
   nur:'Sie wächst nur auf {lage}, jede Lage hat ihre Sorte.',
@@ -897,7 +897,7 @@ const EREIGNIS={
     // Seit 17.4.1.5 ist der Hagel kein Ereignis mehr, er kommt fest aus dem Jahrgang (hagelMonat in kern.js, HAGEL im Abschnitt Konzept 17).
     maschine:{ok:()=>S.maschinen.length,los(){const ma=S.maschinen[rint(0,S.maschinen.length-1)], n=rint(20,40); ma.zustand=Math.max(10,ma.zustand-n); schlag(80,'Maschinenschaden',`Dein${mTyp(ma).f?'e':''} ${mTyp(ma).name} ${MASCH_SCHADEN[ma.typ]||MASCH_SCHADEN.klein}. Der Zustand sinkt um ${n} auf ${ma.zustand}\u00a0%. ${ma.zustand<MASCH_ROT?`Unter ${MASCH_ROT}\u00a0% f\u00e4llt ${maschEr(ma)} aus, bis ${maschEr(ma)} gewartet ist.`:`Eine Wartung bringt ${maschEr(ma)==='er'?'ihn':'sie'} wieder in Schuss.`}`,'maschine',{du:1})}},
     skandal:{ok:()=>!S.lage&&monatNr()>=(S.skAb||0),los(){const f=1-rnd(.2,.35), n=rint(3,5), [t,x]=variante('skandal'); S.lage={typ:'skandal',f,rest:n}; S.skAb=monatNr()+SKANDAL_PAUSE; schlag(80,t,`${x} ${n} Monate lang bringen alle Weine ${Math.round((1-f)*100)}\u00a0% weniger.`,'weinskandal',{du:1})}},
-    helferweg:{ok:()=>S.helfer>0&&S.loehne.helfer[0]<=lohnF(LOHN_BILLIG)&&S.geld>4000,los(){const b=clamp(Math.round(S.geld*rnd(.05,.1)/100)*100,2000,30000); S.loehne.helfer.shift(); S.helfer--; S.geld-=b; schlag(80,'Erntehelfer über alle Berge',`Dein billigster Erntehelfer ist über Nacht verschwunden, und mit ihm ${eur(b)} aus der Kasse. Ersatz findest du beim Arbeitsamt.`,'helferweg',{du:1})}}
+    helferweg:{ok:()=>S.helfer>0&&S.loehne.helfer[0]<=lohnF(LOHN_BILLIG)&&S.geld>4000,los(){const b=clamp(Math.round(S.geld*rnd(.05,.1)/100)*100,2000,30000); S.loehne.helfer.shift(); S.helfer--; S.geld-=b; schlag(80,'Erntehelferin über alle Berge',`Deine am schlechtesten bezahlte Erntehelferin ist über Nacht verschwunden, und mit ihr ${eur(b)} aus der Kasse. Ersatz findest du beim Arbeitsamt.`,'helferweg',{du:1})}}
   }
 };
 // Löhne: Das Arbeitsamt bietet jeden Monat einen neuen Monatslohn zwischen LOHN_MIN und LOHN_MAX, getrennt für Erntehelfer und Lagerarbeiter.
@@ -948,7 +948,7 @@ const MGR_WARN_STUFE={einfach:.3}; // seit 17.4.2 ohne CHANCE_ZEIGE und RAT_WART
 // (Wunschjahre 90, 95, 100, 105). Die ersten JH_VOR sind nur ein Vorgeschmack: Ankündigung und Wetter, aber in keinem Gebiet ein Jahrhundertwein,
 // das Wagnis läuft wie in einem normalen Jahr.
 // Warm (weg edel) bekommt Jahrhundertsommer, kühl (weg frost) Jahrhundertwinter, die Mitte wechselt ab: Sommer, Winter, Sommer, Winter.
-// JH_ART: Name, Weg und die Tendenz, die der Winzerbote in der Mitte im Jahrhundertjahr klar meldet. JH_TEXT: Ankündigung im Januar, Wortlaut seit 13.8.
+// JH_ART: Name, Weg und die Tendenz, die der Winzerbote in der Mitte im Jahrhundertjahr klar meldet.
 // Seit 17.4.1.4 überholt: Zahl, Abstand und Vorgeschmack (JH_ANZAHL 4, JH_ABSTAND 5, JH_VOR 1) sind weg. Die Jahrhundertjahre kommen aus dem Jahrgang (jgArt),
 // nach Phasen und mit Abstand (Konzept 17 Teil 3), jedes ist ein echtes. Sommer oder Winter folgt bis 17.4.2 weiter dem Weg des Gebiets (jhArt, Annahme 9).
 // Seit 13.6.2 (Maik 21.11.2026, Entscheidung 1): Im Jahrhundertjahr ist die Chance überall JH_CHANCE. Sommer: Edelfäulnis sicher, die Trockenbeerenauslese
@@ -960,8 +960,7 @@ const MGR_WARN_STUFE={einfach:.3}; // seit 17.4.2 ohne CHANCE_ZEIGE und RAT_WART
 // Seit 17.6.4.1 ist JH_ANS (100) weg, es wirkte nur bei der Anmeldung und geht im Jahrhundertwein-Siegel auf (ANSEHEN17.jh verdoppelt, Bauplan 17.6.4 Annahme 3).
 // JH_CHANCE (.75) ist seit 17.4.2 weg.
 // Seit 17.4.1.4 ohne sommerVor und winterVor (Vorgeschmack, bis 17.4.1.3), der Wortlaut steht in _geschichte entwurf.md unter "Aus 17.4 für 17.8".
-// Seit 17.4.2 ein Text für jeden Jahrhundertjahrgang (Platzhalter, Wortlaut 17.8), bis 17.4.2.3 je nach Weg Sommer oder Winter.
-const JH_TEXT=['Ein Jahrhundertjahrgang ist da','Die Alten {wo} sind sich einig wie selten: So einen Herbst gab es seit hundert Jahren nicht. Goldene Wochen und keine Graufäule, wer Geduld hat, holt den Wein seines Lebens.'];
+// Seit 17.4.2 ein Text für jeden Jahrhundertjahrgang, bis 17.4.2.3 je nach Weg Sommer oder Winter.
 // Seit 13.4.8 (Maik 21.11.2026): Ein misslungenes Wagnis kostet immer das ganze Feld, auch mit der Spende an die Feuerwehr. Ihre Frostfeuer
 // halbieren stattdessen den Frost-Anteil beim Reben-Sterben zum Jahreswechsel (SP_FROSTFEUER). Satz dazu, Wortlaut seit 13.8.
 const FROST_FEUER='Die Frostfeuer der Feuerwehr haben die Hälfte davon abgewendet';
@@ -988,7 +987,7 @@ const HAND_REBEN=3000;
 // Alle Zahlen hat Maik am 20.11.2026 abgenommen, nach sechs Probepartien mit den neuen Sorten: Kabinett und Spätlese angehoben (vorher 12.000 und 40.000, 15.000 und 50.000),
 // Trockenbeerenauslese und Eiswein gleich schwer mit 250 und 1.000 (vorher 100 und 1.000), Beerenauslese Bronze ab 250 (vorher 200). Federweißer, Tafelwein, Trockenbeerenauslese und Eiswein macht der Test-Spieler nicht, sie sind geschätzt. Gemessen wird in 11.5.
 // Seit 17.4.5 (Maik 01.12.2026, Antwort A, [[Weinbau-Spiel Entscheidungen#Das Siegel Qualitätswein wird Siegel Volltreffer]]): Das Feld qba ist das Siegel Volltreffer
-// (SIEGEL_VOLL, Name Platzhalter bis 17.8). Es zählt verkaufte Flaschen aller eigenen Stillweine mit mindestens SIEGEL_VOLL.sterne Sternen beim Reife-Treffer, jede Sorte,
+// (SIEGEL_VOLL, Name). Es zählt verkaufte Flaschen aller eigenen Stillweine mit mindestens SIEGEL_VOLL.sterne Sternen beim Reife-Treffer, jede Sorte,
 // ohne Sekt und gepanschten Wein. Die Schwellen KOMP_W.rolle.qba (1.000, 6.000, 20.000) bleiben, Kennung stufe_qba auch (Spielstände, Album). Annahme 17.4.5, Stellschraube.
 const SIEGEL_VOLL={name:'Volltreffer',sterne:5};
 const KOMP_W={rolle:{feder:[1000,10000,30000],tafel:[500,3000,10000],qba:[1000,6000,20000],kab:[1000,20000,60000],spat:[1000,20000,75000],
@@ -1016,14 +1015,14 @@ const KOMP_TEXT={
   sekt:'Beim Sekt gärt der fertige Wein ein zweites Mal, diesmal in der Flasche. Dabei entsteht die Kohlensäure, und die Hefe gibt ihm über Monate seine cremige Art. Danach wird jede Flasche Tag für Tag gerüttelt, bis die Hefe im Hals sitzt und herausgeschossen wird. Ein Winzersekt liegt mindestens neun Monate auf der Hefe.',
   stufe_feder:'Traubenmost, der gerade erst zu gären begonnen hat, trüb, süß und prickelnd. Er gärt in der Flasche weiter, deshalb darf sie nie fest verschlossen sein. Nach wenigen Wochen ist der Zauber vorbei. Dazu gehört Zwiebelkuchen.',
   stufe_tafel:'Die einfachste Stufe, heute steht dafür „Deutscher Wein“ auf dem Etikett. Die Trauben dürfen aus dem ganzen Land kommen, die Anforderungen sind niedrig. Kein Wein zum Angeben, aber einer, der auch in schwachen Jahren gelingt.',
-  // stufe_qba ist seit 17.4.5 das Siegel Volltreffer (SIEGEL_VOLL), Platzhalter, Wortlaut 17.8.
-  stufe_qba:'Manchmal stimmt alles: Zucker und Säure liegen genau dort, wo der Wein sie braucht. Wer im richtigen Moment liest, bekommt fünf Sterne.',
+  // stufe_qba ist seit 17.4.5 das Siegel Volltreffer (SIEGEL_VOLL)
+  stufe_qba:'Den richtigen Lesetag zu finden, ist die halbe Kunst des Winzers. Liest er zu früh, schmeckt der Wein grün und sauer, liest er zu spät, wird er breit und müde. Manchmal stimmt alles: Zucker und Säure liegen genau dort, wo der Wein sie braucht. Solche Jahrgänge vergisst ein Winzer sein Leben lang nicht.',
   stufe_kab:'Die erste Stufe der Prädikatsweine, leicht, fein und mit wenig Alkohol. Der Name kommt vom „Cabinet“, dem Keller, in dem Kloster Eberbach seine besten Fässer verwahrte. Zucker zusetzen ist ab hier verboten, der Wein muss aus eigener Kraft gelingen.',
   stufe_spat:'1775 kam der Bote mit der Leseerlaubnis zu spät nach Schloss Johannisberg, die Trauben waren schon überreif. Der Wein daraus wurde der beste, den man dort je getrunken hatte. Seitdem lässt man Trauben mit Absicht länger hängen. Was am Ende zählt, ist das Mostgewicht, nicht der Kalender.',
   stufe_aus:'Hier wird von Hand sortiert. Nur vollreife Trauben kommen in die Bütte, alles Unreife und Kranke bleibt draußen. Das kostet Menge und Zeit. Dafür wird der Wein dicht, lange haltbar und bei Sammlern begehrt.',
   stufe_ba:'Für sie werden überreife, edelfaule Beeren einzeln aus den Trauben gepickt. Die Edelfäule hat ihnen Wasser entzogen, übrig bleiben Zucker und Aroma. Heraus kommt wenig, aber ein honigsüßer Wein, der Jahrzehnte reifen kann.',
   stufe_tba:'Die Spitze der Leiter. Die Beeren sind am Stock fast zu Rosinen geschrumpft, ein Leser schafft an einem Tag oft nur ein paar Handvoll. Der Most ist so dick, dass die Hefe kaum dagegen ankommt. 150 Grad Öchsle braucht es dafür, die Zahl kennst du vom Titelbild.',
-  stufe_eis:'Die Trauben bleiben bis in den Winter hängen und werden bei mindestens sieben Grad unter null gefroren gelesen und sofort gepresst. Das Wasser bleibt als Eis in der Presse, heraus läuft nur süßer, dichter Saft. Echter Eiswein entsteht aus gesunden, gefrorenen Trauben. Das Spiel vereinfacht hier und verlangt Edelfäulnis, damit die Stufen bis zur Trockenbeerenauslese aufeinander aufbauen. Ein Pokerspiel bleibt es so oder so, oft kommt der Frost zu spät oder gar nicht.',
+  stufe_eis:'Die Trauben bleiben bis in den Winter hängen und werden bei mindestens sieben Grad unter null gefroren gelesen und sofort gepresst. Das Wasser bleibt als Eis in der Presse, heraus läuft nur süßer, dichter Saft. Echter Eiswein entsteht aus gesunden, gefrorenen Trauben. Ein Pokerspiel bleibt es trotzdem, oft kommt der Frost zu spät oder gar nicht.',
   gebiet_mosel:'Deutschlands ältestes Weinbaugebiet, schon die Römer pflanzten hier Reben. An Mosel, Saar und Ruwer stehen die steilsten Weinberge Europas, gearbeitet wird fast nur von Hand. Der dunkle Schiefer speichert tagsüber Wärme und gibt sie nachts an die Reben ab. So entstehen leichte, mineralische Rieslinge, die man in der ganzen Welt kennt.',
   gebiet_rheingau:'Bei Wiesbaden fließt der Rhein ein Stück nach Westen, und die Hänge schauen genau nach Süden. Im Norden hält der Taunus den kalten Wind ab. Hier stehen Kloster Eberbach und Schloss Johannisberg, wo die Spätlese erfunden wurde. Riesling und Spätburgunder aus dem Rheingau gelten seit Jahrhunderten als fein und teuer.',
   gebiet_rheinhessen:'Das größte deutsche Anbaugebiet, das „Land der tausend Hügel“ zwischen Bingen, Mainz und Worms. Löss und Kalk, wenig Regen und milde Winter bringen verlässliche Ernten. Die sanften Hügel lassen sich gut mit Maschinen bearbeiten. Lange stand Rheinhessen für Masse, heute kommen von hier einige der spannendsten Weine im Land.',
@@ -1032,7 +1031,7 @@ const KOMP_TEXT={
   gebiet_wuerttemberg:'Am Neckar und seinen Nebenflüssen wächst mehr Rotwein als Weißwein, oft auf alten Terrassen mit Trockenmauern. Die Württemberger trinken ihren Wein am liebsten selbst, kaum etwas verlässt das Land. Ausgeschenkt wird in der Besenwirtschaft. Hängt ein Besen an der Tür, hat der Winzer geöffnet.',
   spitze:'Jedes Gebiet hat diesen einen Hang, über den alle reden: steil, steinig und von morgens bis abends in der Sonne. Die Trauben werden dort reifer als irgendwo sonst. Solche Lagen bleiben über Generationen in einer Familie. Kommt eine unter den Hammer, bietet das halbe Tal mit.',
   keller1:'Der erste Schritt in die Moderne sind Tanks aus Edelstahl mit Kühlung. Darin gärt der Most langsam und sauber bei der Temperatur, die du willst. Die frischen Fruchtaromen bleiben im Wein, statt mit der Wärme zu verfliegen.',
-  keller2:'Ein kühles Gewölbe hinter einer schweren Tür. Hier ruht dein bester Wein eines Jahrgangs bis zu fünf Jahre, ganz ohne Eile. Mit jedem Jahr steigt sein Wert.',   // seit 17.6.5.1 Schatzkammer, Platzhalter, Wortlaut 17.8, der Text zum Großen Holzfass steht in _fuehrer entwurf.md
+  keller2:'Ein kühles Gewölbe hinter einer schweren Tür. Hier ruht von jedem Jahrgang ein ausgesuchter Wein, ganz ohne Eile, und mit jedem Jahr steigt sein Wert. Viele alte Weingüter hüten so eine Kammer, manche Flasche darin ist älter als der Winzer selbst.',   // seit 17.6.5.1 Schatzkammer, der Text zum Großen Holzfass steht in _fuehrer entwurf.md
   keller3:'Ein Gewölbe voller kleiner Eichenfässer mit je 225 Litern, innen über dem Feuer geröstet. Sie geben dem Wein Noten von Vanille, Rauch und Schokolade mit. Nach drei Füllungen ist ein Barrique ausgelaugt und muss ersetzt werden. Teurer geht Ausbau kaum, feiner auch nicht.',
   sektkeller:'Für Sekt bekommt der fertige Grundwein in der Flasche Zucker und Hefe, das heißt Tirage. Die Hefe gärt ein zweites Mal, und weil die Flasche zu ist, bleibt die Kohlensäure im Wein. Danach liegt er auf der Hefe, in Deutschland mindestens neun Monate, gute Sekte oft zwei Jahre und länger. Auf Rüttelpulten wird jede Flasche gedreht, bis die Hefe im Hals sitzt. Beim Degorgieren friert man den Hals ein und lässt den Pfropfen herausschießen, ein Schuss Dosage macht den Sekt trocken oder milder. Zum Schluss kommen Korken und Agraffe drauf, das Drahtkörbchen, das den Druck hält.',
   reife:'Mit dem Abfüllen ist ein Wein nicht fertig. In der Flasche runden sich Säure und Frucht, aus jungen, lauten Aromen werden reife. Am besten liegt er dunkel, kühl und ruhig. Einfache Sorten trinkt man trotzdem jung, ein großer Riesling hält Jahrzehnte.',
@@ -1044,13 +1043,13 @@ const KOMP_TEXT={
   masch_abfuell:'Spülen, füllen, verkorken, etikettieren, alles an einem Band. Von Hand geht bei jeder Flasche ein Schluck daneben, die Anlage füllt auf den Millimeter genau. Und sie arbeitet sauber, kein Keim kommt mit in die Flasche.',
   hagel:'Ein Sommergewitter reicht. In wenigen Minuten zerfetzt Hagel die Blätter und schlägt die Trauben vom Stock. Meist trifft es nur einen schmalen Streifen, der Nachbar bleibt verschont. Angeschlagene Beeren faulen schnell, was noch hängt, will gut beobachtet werden.',
   spaetfrost:'Im Frühjahr treiben die Reben aus, und die jungen Triebe vertragen keinen Frost. Gefürchtet sind die Eisheiligen Mitte Mai. Eine einzige klare Nacht kann einen großen Teil der Ernte kosten, lange bevor eine Traube da ist. Manche Winzer stellen dann Frostkerzen zwischen die Zeilen.',
-  // kaelte seit 17.4.5 Platzhalter zum Nachtfrost, Wortlaut 17.8.
-  kaelte:'Im Dezember kann eine Woche Nachtfrost bringen. Wer die Spitzen-Sorte bis dahin hängen lässt und genau in dieser Woche liest, keltert Eiswein. Regen und Graufäule können die Trauben vorher kosten.',
+  // kaelte seit 17.4.5 zum Nachtfrost, ohne eigene Lexikon-Seite.
+  kaelte:'Im Dezember bringt manchmal eine Woche Nachtfrost. Wer die Spitzen-Sorte bis dahin hängen lässt und genau in dieser Woche liest, keltert Eiswein. Regen und Graufäule können die Trauben vorher kosten.',
   edel:'Der Pilz Botrytis ist Fluch und Segen. Auf unreifen Trauben ist er schlicht Fäule und verdirbt die Ernte. Auf reifen Beeren macht er bei Morgennebel und Nachmittagssonne die Schale durchlässig, das Wasser verdunstet, Zucker und Aroma bleiben. Ohne ihn gäbe es keine Beerenauslese.',
   skandal:'1985 flog auf, dass Weine mit Glykol gesüßt worden waren, einem Stoff, der sonst in Frostschutzmitteln steckt. Über Nacht kaufte kaum noch jemand Wein, auch nicht von den ehrlichen Winzern. Bis das Vertrauen zurück war, vergingen Jahre. Seitdem sind die Weingesetze deutlich strenger.',
   kontrolle:'Weinkontrolleure haben eine feine Nase und das Recht, jeden Keller zu betreten. Sie kommen ohne Anmeldung, ziehen Proben und lesen das Kellerbuch. Wer sauber arbeitet, hat nach einer Stunde wieder seine Ruhe.',
   maschine:'Im Weinberg liegen Steine, stehen Pfähle und spannen sich Drähte, irgendwann erwischt es jede Maschine. Ärgerlich wird es mitten in der Lese, wenn jeder Tag zählt. Wer regelmäßig wartet, steckt einen Schlag besser weg.',
-  helferweg:'Lese ist Knochenarbeit, und gute Leute sind im Herbst überall gefragt. Wer seine Helfer knapp hält, steht eines Morgens mit einem weniger da. Dass dann auch Geld aus der Kasse fehlt, macht es nicht besser. Ein fairer Lohn ist die billigste Versicherung.',
+  helferweg:'Lese ist Knochenarbeit, und gute Leute sind im Herbst überall gefragt. Wer seine Helferinnen knapp hält, steht eines Morgens mit einer weniger da. Dass dann auch Geld aus der Kasse fehlt, macht es nicht besser. Ein fairer Lohn ist die billigste Versicherung.',
   sorte_se_elbling:'Eine der ältesten Rebsorten Europas, schon die Römer bauten sie an der Mosel an. Heute wächst sie fast nur noch an der Obermosel auf Muschelkalk. Ihr Wein ist leicht, trocken und sehr säurebetont. Genau so wünscht man sich einen Grundwein für Sekt.',
   sorte_me_weissb:'Ein Burgunder mit feiner Säure und zartem Duft nach Apfel und Birne. Er ist unkompliziert im Weinberg und verlässlich im Ertrag. Zum Essen passt er fast immer, deshalb verkauft er sich Jahr für Jahr gut.',
   sorte_se_graub:'Eine Spielart des Spätburgunders mit rötlich-grauen Beeren. Früher hieß er Ruländer und wurde süß ausgebaut, heute ist er trocken ein Liebling der Kundschaft. Seine Weine sind kräftig und rund, mit Noten von Birne und Nuss.',
@@ -1094,8 +1093,8 @@ const KOMP_ALBUM=[];
 // Wer alle drei Siegel hat, bekommt das Gold-Etikett, beim Silvaner in Franken ist es der Bocksbeutel (Maik 20.11.2026). Nur zum Ansehen, ohne Wirkung aufs Geld.
 const KOMP_BRETT=[['menge','Menge-Sorte'],['spitze','Spitzen-Sorte'],['sekt','Sekt-Sorte']];
 // Ohne Thema: Titel und Satz je Monat, ohne Foto.
-const FLAUTE=['Stille Wochen in den Weinbergen','Rebschnitt im ganzen Land','Der Saft steigt in die Reben','Die Knospen brechen auf','Die Reben blühen','Kleine Beeren am Stock','Die Trauben werden weich','Die Öchsle steigen','Lese-Zeit im ganzen Land','Goldenes Laub, späte Trauben','Ruhe in den Kellern','Kalte Nächte, ruhige Fässer'];
-const FLAUTE_TEXT=['Die Reben ruhen, die Winzer planen das neue Jahr und schärfen die Scheren.','Überall wird geschnitten und gebunden. Wer jetzt sauber arbeitet, erntet im Herbst besser.','Wenn die Rebe weint, ist der Winter vorbei. Bald zeigen sich die ersten Knospen.','Zartes Grün an den Stöcken. Jede kalte Nacht lässt die Winzer jetzt bangen.','Ein feiner Duft liegt über den Hängen. Jetzt entscheidet sich, wie viele Trauben es gibt.','Aus den Blüten sind kleine, harte Beeren geworden. Der Sommer kann kommen.','Die Beeren färben sich und werden weich. Ab jetzt zählt jede Sonnenstunde.','Mit jeder warmen Woche steigt der Zucker in den Trauben. Die Winzer messen fleißig.','In den Weinbergen wird geschnitten und geschleppt, in den Kellern gärt der junge Most.','Das Laub färbt sich, die späten Trauben hängen noch. Mutige warten auf mehr Öchsle.','Die Lese ist vorbei, in den Fässern reift der neue Jahrgang heran.','Frost in der Nacht, Stille im Keller. Manche hoffen noch auf Eiswein.'];
+const FLAUTE=['Stille Wochen in den Weinbergen','Rebschnitt im ganzen Land','Der Saft steigt in die Reben','Die Knospen brechen auf','Die Reben blühen','Kleine Beeren am Stock','Die Trauben werden weich','Die Öchsle steigen','Lese-Zeit im ganzen Land','Goldenes Laub, späte Trauben','Ruhe in den Kellern','Kurze Tage, ruhige Fässer'];
+const FLAUTE_TEXT=['Die Reben ruhen, die Winzer planen das neue Jahr und schärfen die Scheren.','Überall wird geschnitten und gebunden. Wer jetzt sauber arbeitet, erntet im Herbst besser.','Wenn die Rebe weint, ist der Winter vorbei. Bald zeigen sich die ersten Knospen.','Zartes Grün an den Stöcken. Jede kalte Nacht lässt die Winzer jetzt bangen.','Ein feiner Duft liegt über den Hängen. Jetzt entscheidet sich, wie viele Trauben es gibt.','Aus den Blüten sind kleine, harte Beeren geworden. Der Sommer kann kommen.','Die Beeren färben sich und werden weich. Ab jetzt zählt jede Sonnenstunde.','Mit jeder warmen Woche steigt der Zucker in den Trauben. Die Winzer messen fleißig.','In den Weinbergen wird geschnitten und geschleppt, in den Kellern gärt der junge Most.','Das Laub färbt sich, die späten Trauben hängen noch. Mutige warten auf mehr Öchsle.','Die meisten haben gelesen, in den Fässern gärt der neue Jahrgang. Nur an den besten Hängen hängen noch Trauben.','Die Tage sind kurz, im Keller ist es still. Wer noch Trauben am Stock hat, schaut jeden Morgen in den Himmel.'];
 // Version 4.5 (Paket 6): je Monat zwei weitere ruhige Schlagzeilen. flauteKopf nimmt zufällig eine der drei, nie dieselbe wie beim letzten Mal (S.flauteZ).
 const FLAUTE_MEHR=[
   [['Frostklare Tage im Weinberg','Die Hänge liegen still, nur die Krähen ziehen ihre Runden. In den Stuben wird über Rebsorten und Preise gestritten.'],['Winzer am Ofen','Wer jetzt Zeit hat, rechnet. Die meisten kommen zu dem Schluss, dass das letzte Jahr besser hätte sein können.']],
@@ -1107,9 +1106,9 @@ const FLAUTE_MEHR=[
   [['Farbe kommt in die Trauben','Die roten Sorten färben sich, die weißen werden goldgelb und weich. Ab jetzt zählt jede Sonnenstunde.'],['Hitze in den Steillagen','Wer mittags im Weinberg steht, versteht, warum die Alten um fünf Uhr anfangen.']],
   [['Die Wespen sind da','Sie riechen den Zucker früher als jedes Messgerät. Für die Winzer heißt das: Es geht bald los.'],['Messgerät im Dauereinsatz','Überall stehen Winzer zwischen den Reben und halten Beeren gegen das Licht. Das Öchsle-Fieber ist ausgebrochen.']],
   [['Traktoren auf allen Wegen','Auf den Straßen geht es nur noch im Schritttempo voran. Wer es eilig hat, muss eben warten.'],['Volle Kisten, krumme Rücken','In den Weinbergen wird geschnitten und geschleppt. Abends riecht das ganze Dorf nach frischem Most.']],
-  [['Nebel am Morgen, Sonne am Mittag','Das beste Wetter für späte Trauben. Mancher Winzer hofft jetzt auf die Edelfäulnis.'],['Die Weinfeste sind vorbei','In den Dörfern werden die Bänke weggeräumt, in den Kellern wird es ernst.']],
+  [['Nebel am Morgen, Sonne am Mittag','Das beste Wetter für späte Trauben. Mancher Winzer lässt seine besten Trauben jetzt noch hängen.'],['Die Weinfeste sind vorbei','In den Dörfern werden die Bänke weggeräumt, in den Kellern wird es ernst.']],
   [['Der junge Wein schmeckt','Überall wird probiert, gelobt und geschimpft. Jeder Winzer findet seinen Jahrgang besser als den des Nachbarn.'],['Kahle Stöcke, volle Fässer','Das Laub ist gefallen, die Arbeit wandert in den Keller.']],
-  [['Warten auf den Frost','Ein paar Mutige haben noch Trauben hängen. Sie schauen jeden Abend aufs Thermometer.'],['Stille Nacht im Keller','Die Fässer ruhen, der Wein arbeitet langsam vor sich hin. Für die Winzer die ruhigste Zeit im Jahr.']]
+  [['Die letzten Trauben am Stock','Ein paar Mutige haben noch Trauben hängen. Ob daraus ein Wunder wird oder ein Ärgernis, weiß noch keiner.'],['Stille Nacht im Keller','Die Fässer ruhen, der Wein arbeitet langsam vor sich hin. Für die Winzer die ruhigste Zeit im Jahr.']]
 ];
 // Version 4.5: Die Geschichte aus dem Vorspann geht weiter. Je Partie einmal, gemerkt in S.gesch. Als Artikel mit Wichtigkeit 45, Aufstieg und Wetter bleiben vorn.
 const DORF={
@@ -1169,7 +1168,7 @@ const RUBRIK={
     '„Ich möchte mich beim Hagel entschuldigen. Ich habe ihn im Sommer herbeigewünscht, als es so heiß war.“|Ein reuiger Leser','„Muss der Winzerbote jeden Monat erscheinen? Ich komme mit dem Lesen nicht hinterher.“|Ein gemütlicher Leser']},
   s:{h:'💬 Spruch des Monats',t:['„Im Wein liegt die Wahrheit, im Keller die Arbeit.“','„Gute Trauben warten nicht, gute Winzer schon.“','„Ein Jahr ohne Frost ist wie ein Fass ohne Boden: zu schön, um wahr zu sein.“','„Wer im Herbst jammert, hat im Frühling geschlafen.“','„Erst messen, dann lesen, dann prahlen.“','„Der beste Dünger ist der Schatten des Winzers.“','„Geduld ist das teuerste Gewürz im Keller.“','„Ein guter Jahrgang hat viele Väter, ein schlechter nur das Wetter.“','„Wer jeden Monat verkauft, muss nie alles auf einmal verkaufen.“','„Die Rebe kennt keinen Feierabend, der Winzer auch nicht.“','„Lieber eine Spätlese in der Hand als eine Beerenauslese am Stock.“','„Öchsle zählt man im Herbst, Freunde im Winter.“',
     '„Der Keller vergisst nichts, der Winzer manchmal.“','„Wer den Boden pflegt, erntet mehr als Trauben.“','„Ein Fass ist nie zu groß, nur der Jahrgang zu klein.“',
-    '„Im Juni zählt man Blüten, im Oktober Sorgen.“','„Frost im Dezember ist ein Geschenk, Frost im Mai eine Rechnung.“','„Der Weinberg gehört dem Großvater, die Arbeit dem Enkel.“',
+    '„Im Juni zählt man Blüten, im Oktober Sorgen.“','„Ein Winzer sät Sorgen und erntet Geschichten.“','„Der Weinberg gehört dem Großvater, die Arbeit dem Enkel.“',
     '„Wer alles auf einmal liest, hat hinterher nichts zu erzählen.“','„Guter Wein braucht Sonne, Geduld und einen trockenen Keller.“','„Ein Korken hält den Wein, ein Versprechen die Familie.“',
     '„Das Wetter macht den Jahrgang, der Winzer den Wein.“','„Reich wird man im Keller, nicht am Marktstand.“','„Die Rebe wächst langsam, der gute Ruf noch langsamer.“']}
 };
@@ -1183,8 +1182,8 @@ const RUBRIK={
 const EIS_Z=.5, EIS_PLEITE=.45;
 const EIS_TEXT={
   // Je Fall drei Fassungen im Wechsel (Maik 18.11.2026: "Alle als Abwechslung").
-  // eigen seit 17.4.5 im Januar nach der Lese, Platzhalter, Wortlaut 17.8 (alter Wortlaut in _geschichte entwurf.md, Aus 17.4 für 17.8).
-  eigen:[['Dein Eiswein liegt im Fass','In einer Frostnacht im Dezember hast du gefrorene Trauben gelesen. Jetzt reift dein Eiswein.']],
+  // eigen seit 17.4.5 im Januar nach der Lese (alter Wortlaut in _geschichte entwurf.md, Aus 17.4 für 17.8).
+  eigen:[['Dein Eiswein liegt im Fass','In einer Frostnacht im Dezember hast du gefrorene Trauben gelesen. Jetzt reift im Keller dein Eiswein, der König der Weine.'],['Klamme Finger, goldener Most','Mitten in der Nacht hast du im Dezember die gefrorenen Trauben geholt. Der Most ist dick wie Honig, jetzt hat er alle Zeit der Welt.'],['Der Frost hat sich gelohnt','Du hast gewartet, bis der Nachtfrost kam, und gelesen, bevor es taute. Im Fass liegt jetzt dein Eiswein.']],
   gegner:[['Eiswein-Glück für {n}','Bei klirrender Kälte hat {n} {wo} in der Nacht gefrorene Trauben gelesen. Der Eiswein dürfte ein kleines Vermögen bringen.'],
     ['Nachtlese bei {n}','Mit Stirnlampen und klammen Fingern wurden bei {n} {wo} gefrorene Trauben gelesen. Wer den Mut hat, hängen zu lassen, wird belohnt.'],
     ['{n} lacht über die Kälte','Während andere längst gelesen hatten, hingen bei {n} {wo} noch Trauben. Jetzt sind sie gefroren, und aus ihnen wird Eiswein.']],
@@ -1238,7 +1237,7 @@ const SZENE_VIDEO=[];
 // Kapitel der Geschichte je Szene (von Maik abgenommen am 17.11.2026). 0 ist die Geschichte vom Anfang (GESCHICHTE).
 const KAPITEL=[null,
   ['Der neue Jahrgang liegt im Fass, und auf der Bank vor der Scheune stehen zwei Gläser.','Eins für dich, eins für den alten Winzer von nebenan, der seit dem ersten Tag über den Zaun schaut.','Er probiert, schweigt lange und sagt dann nur: „Hab ich doch gleich gesagt, aus dir wird was.“'],
-  ['Im Gewölbekeller wird das erste Fass Wein angestochen, und die ersten Erntehelfer stoßen mit an.','Die Ratte sitzt oben auf dem Fass, als hätte sie es selbst gefüllt, und bekommt heute ihren Namen: Frau Öchsle.','Ab jetzt gibt es jeden Abend ein Stück Käse, dafür bewacht sie das Korkenlager.'],
+  ['Im Gewölbekeller wird das erste Fass Wein angestochen, und die ersten Erntehelferinnen stoßen mit an.','Die Ratte sitzt oben auf dem Fass, als hätte sie es selbst gefüllt, und bekommt heute ihren Namen: Frau Öchsle.','Ab jetzt gibt es jeden Abend ein Stück Käse, dafür bewacht sie das Korkenlager.'],
   ['Eine Urkunde mit Goldrand, und ab jetzt darfst du bei der Landesprämierung antreten.','Am Stammtisch nimmt keiner mehr Wetten gegen dich an.','Der Bürgermeister kommt persönlich vorbei und trinkt das letzte Glas vom ersten Kabinett aus.'],
   ['Das halbe Dorf feiert in deinem Hof, die Blaskapelle spielt schief, aber laut.','Um Mitternacht knallt der erste Sektkorken, und Frau Öchsle flüchtet empört hinters Rüttelpult.','Der Sekt ist noch vom Bürgermeister, der nächste kommt aus deinem eigenen Keller.'],
   ['Aus dem kleinen Hof ist ein Gut geworden, mit Freitreppe, Wappen und einem Vollernter, so groß wie die alte Scheune.','Jetzt fehlt nur noch ein Stück steiler Südhang, denn nur dort wächst die Spitzen-Sorte.','Abends bringst du Frau Öchsle trotzdem selbst ihren Käse.'],
@@ -1303,7 +1302,7 @@ const BUERO_WO={rangliste:'erfolge',ehrungen:'erfolge',ruf:'erfolge',botschafter
 const BSORT_F={dringend:(a,b)=>lotRest(a)-lotRest(b)||a.jahrgang-b.jahrgang};
 // Seit 11.8 (Maik 20.11.2026): Der Unterreiter heißt Weinarchiv und hat drei Kacheln wie das Büro (W1): Deine Weine, Siegelbrett, Lexikon.
 // Seit 16.7.6 (Bauplan 16.7, Entscheidung 9, Briefing Konflikt 1) gibt es das Weinarchiv nicht mehr, ARCHIV_B ist gelöscht. Das Siegelbrett steht in den Erfolgen,
-// das Weinlexikon unter Wissen im Büro. BUCH_ORT.buch bleibt als Kapitel der Spielanleitung (Wortlaut in Meilenstein 17).
+// das Weinlexikon unter Wissen im Büro. BUCH_ORT.buch bleibt als Kapitel der Spielanleitung.
 // Version 9.0: Beim Jahreszeiten-Wechsel rollt der Winzerbote nur einen schmalen Streifen herunter (Z_TEIL, Maik 18.11.2026), damit das neue Bild zu sehen bleibt.
 // Den Rest holt ein Tipp oder Wischen irgendwo auf der Seite (Maik 18.11.2026). Der Knopf "Weiter" geht trotzdem sofort.
 const Z_TEIL=.12;
@@ -1317,12 +1316,12 @@ const Z_TEIL=.12;
 // Paket A: Einstieg, erstes und zweites Jahr, k01. Paket B: Rang-Neuheiten, Warnungen, Kniffe, Schalter im Büro und beim Start.
 const FU_SPRECHER={winzer:{name:'Der alte Winzer',rolle:'Dein Nachbar',bild:'fuehrer-winzer'},handel:{name:'Die Handels-Managerin',rolle:'Verkauf und Zahlen',bild:'manager-handel'},
   // Seit 14.7.7 (Bauplan 14.7, Annahme 26): keller ist die Figur der Kellerleute mit dem Bild des früheren Kellermeisters, aussen die Figur draußen (Erntehelfer)
-  // ohne Bild bis Meilenstein 17, dafür das Symbol sym. Der Name ist der Titel ihrer Stufe (titel, fuTitel), ein Bild je Figur. Platzhalter, Wortlaut in Meilenstein 17.
+  // ohne Bild bis Meilenstein 17, dafür das Symbol sym. Der Name ist der Titel ihrer Stufe (titel, fuTitel), ein Bild je Figur.
   // Seit 16.2.6 (Timos Bilder 37 bis 41): neue Gesichter unter den alten Namen, aussen bekommt Timos Erntehelferin (leute-erntehelferin), sym bleibt als Ersatz.
   keller:{get name(){return fuTitel(this,'lagerarb')},titel:['Der Kellerhelfer','Der Kellergeselle','Der Kellermeister'],get rolle(){return LEUTE_GRUPPE.lagerarb},bild:'manager-keller'},
   aussen:{get name(){return fuTitel(this,'helfer')},titel:['Die Erntehelferin','Die Winzergesellin','Die Rebmeisterin'],get rolle(){return LEUTE_GRUPPE.helfer},bild:'leute-erntehelferin',sym:'🧑‍🌾'},
   weingut:{name:'Der Weingut-Manager',rolle:'Plan und Einkauf',bild:'manager-weingut'},
-  // Seit 17.8.3 (Bauplan 17.8.3, Annahme 6): Vater oder Mutter aus S.eltern mit Timos Gesicht (elternGesicht), für die Blasen beim Übergang (Wortlaut 17.8.5).
+  // Seit 17.8.3 (Bauplan 17.8.3, Annahme 6): Vater oder Mutter aus S.eltern mit Timos Gesicht (elternGesicht), für die Blasen beim Übergang.
   eltern:{get name(){return elternGesicht().name},rolle:'Hat dir das Gut übergeben',get bild(){return elternGesicht().bild}},
   // Seit 10.3: Tipp ohne Gesicht, falls nach der ersten Übergabe noch kein Manager da ist.
   gut:{name:'Dein Weingut',rolle:'Notiz aus dem Büro',bild:''}};
@@ -1397,7 +1396,7 @@ const FU_EIGEN={
   'r9-2':()=>mgrSt('handel')>=3&&fuGes('r6-4'),
   'l4':()=>aufgabeAktiv('plan')&&fuGes('r6-1'), 'l5':()=>mgrSt('weingut')>=1&&fuGes('l4'),
   // Seit 14.6.7 (Prüfregel F4, jede Blase erst, wenn ihr Thema da ist): Blasen, deren Thema seit 14.4 an einem anderen Rang, einer Tat oder einem Ereignis hängt,
-  // kommen mit ihrer Freischaltung (FREI) statt mit dem Rang aus ihrer Kennung. Kauf-Tipp Laubschneider nur von Januar bis März. Inhalt bleibt, Wortlaut in Meilenstein 17.
+  // kommen mit ihrer Freischaltung (FREI) statt mit dem Rang aus ihrer Kennung. Kauf-Tipp Laubschneider nur von Januar bis März. Inhalt bleibt
   'r3-2':()=>frei('sorte_sekt'), 'r3-3':()=>kellerFrei(0), 'r3-4':()=>frei('spende'), 'r4-2':()=>frei('export'), 'r4-3':()=>sektRang(), 'r5-3':()=>frei('weinfest'),
   'r6-2':()=>frei('sorte_spitze'), 'r6-3':()=>frei('masch_laub')&&fuKauf(monatNr()), 'r7-1':()=>frei('bund'), 'r8-1':()=>frei('laden'), 'r9-3':()=>frei('kontrolle'),
   'r10-1':()=>frei('spitzenlage'),
@@ -1500,49 +1499,50 @@ const IDEE_KEY='oechsle-idee', IDEE_MAX=1000;
 // ihre Punkte mit ▸/▾ auf und zu, immer nur eine ist offen. Die Kopfzeile tut nichts, die Punkte zum Ganzen (p am Block) sind immer zu sehen.
 // Für 1.0 bis 10.5 gab es nie Punkte, dort steht der alte Satz aus der Liste vor 11.7.1 als ein Punkt. Unteretappen (dritte Stelle) kommen nicht hierher.
 // Je Version: [Zeichen, Nummer, Titel, Datum, Punkte]. Kommendes ohne Datum und Punkte.
-// Seit 14.2: Block 14.0. Die Punkte von 14.2 sind Platzhalter, Wortlaut in Meilenstein 17. 14.1 und 14.3 haben keine eigene Version (Messlauf, Klären ohne Code),
-// deshalb stand als Nächstes 14.4. Seit 14.4.9: Version 14.4 mit Platzhalter-Punkten (Wortlaut in Meilenstein 17), als Nächstes 14.5. Seit 14.5.9: Version 14.5 mit
-// Platzhalter-Punkten (Wortlaut in Meilenstein 17), als Nächstes 14.7, danach 14.6 wie im Fahrplan der 14.0. Seit 14.7.9: Version 14.7 mit Platzhalter-Punkten
-// (Wortlaut in Meilenstein 17), als Nächstes 14.6. Seit 14.6.9 (Maiks Antwort 3 im Bauplan 14.6): Version 14.7.1 ohne eigenen Eintrag, die sichtbar geänderten
-// Regeln aus 14.6 stehen als vier Punkte unter 14.7 (Platzhalter, Wortlaut in Meilenstein 17), die Zeile "als Nächstes 14.6" ist weg. Seit 15.1.5 (Bauplan 15.1 Annahme 6): Version 14.7.2 ohne eigenen Eintrag,
-// die zwei sichtbaren Reparaturen aus 15.1 (Laubschneider steht still, Chef-Weinberg bleibt) als zwei weitere Punkte unter 14.7 (Platzhalter, Wortlaut in Meilenstein 17). Meilenstein 13 ist seit 22.11.2026 fertig, seine Kopfzeile trägt deshalb das ✅ (die Abschlussprobe 13.9 bekam keine Version).
-// Seit 16.1.6 (Bauplan 16.1, Zweig design-16): Block 16.0 Design mit Version 16.1, Punkte sind Platzhalter, Wortlaut in Meilenstein 17. Das Kommende bekommt
+// Seit 14.2: Block 14.0. Die Punkte von 14.2 sind 14.1 und 14.3 haben keine eigene Version (Messlauf, Klären ohne Code),
+// deshalb stand als Nächstes 14.4. Seit 14.4.9: Version 14.4 mit Punkten, als Nächstes 14.5. Seit 14.5.9: Version 14.5 mit
+// Punkten, als Nächstes 14.7, danach 14.6 wie im Fahrplan der 14.0. Seit 14.7.9: Version 14.7 mit Punkten
+//, als Nächstes 14.6. Seit 14.6.9 (Maiks Antwort 3 im Bauplan 14.6): Version 14.7.1 ohne eigenen Eintrag, die sichtbar geänderten
+// Regeln aus 14.6 stehen als vier Punkte unter 14.7, die Zeile "als Nächstes 14.6" ist weg. Seit 15.1.5 (Bauplan 15.1 Annahme 6): Version 14.7.2 ohne eigenen Eintrag,
+// die zwei sichtbaren Reparaturen aus 15.1 (Laubschneider steht still, Chef-Weinberg bleibt) als zwei weitere Punkte unter 14.7. Meilenstein 13 ist seit 22.11.2026 fertig, seine Kopfzeile trägt deshalb das ✅ (die Abschlussprobe 13.9 bekam keine Version).
+// Seit 16.1.6 (Bauplan 16.1, Zweig design-16): Block 16.0 Design mit Version 16.1, Punkte sind Das Kommende bekommt
 // erst eine Zeile, wenn 16.2 bis 16.9 aufgeteilt sind. Beim Zusammenführen nach 15.8 die Blöcke 14.0 und 15.0 von Meilenstein 15 übernehmen.
-// Seit 16.2.6 (Bauplan 16.2): Version 16.2 mit Platzhalter-Punkten (Wortlaut in Meilenstein 17), darüber das Kommende 16.3 bis 16.9 nach dem Fahrplan der 16.0.
-// Seit 16.3.6 (Bauplan 16.3): Version 16.3 Klemmbrett mit Platzhalter-Punkten (Wortlaut in Meilenstein 17), als Nächstes 16.4.
-// Seit 16.4.7 (Bauplan 16.4): Version 16.4 Betrieb mit Platzhalter-Punkten (Wortlaut in Meilenstein 17), als Nächstes 16.5.
-// Seit 16.6.7 (Bauplan 16.6): Version 16.6 Stadt mit Platzhalter-Punkten (Wortlaut in Meilenstein 17), als Nächstes 16.7.
-// Seit 16.7.7 (Bauplan 16.7): Version 16.7 Büro mit Platzhalter-Punkten (Wortlaut in Meilenstein 17), als Nächstes 16.8.
-// Seit 16.8.8 (Bauplan 16.8): Version 16.8 Fenster von unten mit Platzhalter-Punkten (Wortlaut in Meilenstein 17), als Nächstes 16.9.
+// Seit 16.2.6 (Bauplan 16.2): Version 16.2 mit Punkten, darüber das Kommende 16.3 bis 16.9 nach dem Fahrplan der 16.0.
+// Seit 16.3.6 (Bauplan 16.3): Version 16.3 Klemmbrett mit Punkten, als Nächstes 16.4.
+// Seit 16.4.7 (Bauplan 16.4): Version 16.4 Betrieb mit Punkten, als Nächstes 16.5.
+// Seit 16.6.7 (Bauplan 16.6): Version 16.6 Stadt mit Punkten, als Nächstes 16.7.
+// Seit 16.7.7 (Bauplan 16.7): Version 16.7 Büro mit Punkten, als Nächstes 16.8.
+// Seit 16.8.8 (Bauplan 16.8): Version 16.8 Fenster von unten mit Punkten, als Nächstes 16.9.
 // Seit 16.9.7 (Bauplan 16.9, Entscheidung 11): Version 16.9 ohne eigenen Eintrag wie bei 14.6.9, die Zeile "als Nächstes 16.9" entfällt. Die weiblichen Namen draußen
 // (16.9.6) stehen als Punkt bei 16.6 Stadt.
 // Seit dem Zusammenführen 15 und 16 (26.11.2026, Z.4): Version 16.9.1 ohne eigenen Eintrag, weil 15 bis 15.8 keine eigene Version hatte (14.7.2). Die Blöcke der Reihe nach:
 // 16.0 Design oben, darunter 14.0 mit den zwei Punkten aus 15.1 unter 14.7, dann 13.0 und älter. Verschneiden fällt im Punkt 16.5 weg (15.6.9).
 // Danach (Lenk-Sitzung 15, 26.11.2026): 16.0 und 14.0 fertig, Meilenstein 15 auf Maiks Wort ohne Probe abgeschlossen, eigener Block 15.0 zwischen 16.0 und 14.0 mit
-// 15.6 und 15.1, die zwei Punkte aus 15.1 ziehen von 14.7 dorthin. Platzhalter, Wortlaut in Meilenstein 17.
+// 15.6 und 15.1, die zwei Punkte aus 15.1 ziehen von 14.7 dorthin.
 // Seit 17.3.1 (Bauplan 17.3.1, Annahme 9, Versionsregel): Block Update 17 oben mit der Kopfzeile "in Arbeit", darunter die kommenden Meilensteine nur mit Titel
-// und die Zeile 17.3, die je Etappe höchstens einen Punkt bekam, in 17.3.8 auf fünf gekürzt. Alles Platzhalter, Wortlaut in Meilenstein 17.8.
-// Seit 17.4.1.9: Zeile 17.4 mit dem Punkt aus 17.4.1, als Nächstes 17.5 (wie 17.3.1). Platzhalter, Wortlaut in 17.8.
-// Seit 17.4.2.6: der Punkt aus 17.4.2 (Reife Woche für Woche). Platzhalter, Wortlaut in 17.8.
-// Seit 17.5.4.5: Zeile 17.5 mit dem Punkt aus 17.5.4 (Lesetrupps und Gästehaus, Regel 14 der Meilenstein-Notiz 17.5). Platzhalter, Wortlaut in 17.8.
-// Seit 17.6.1: Zeile 17.6 mit dem Punkt aus 17.6.1 (Anschnitt, Regel 12 der Meilenstein-Notiz 17.6), 17.5 rückt unter die kommenden. Platzhalter, Wortlaut in 17.8.
-// Seit 17.6.6.6: der Punkt aus 17.6.6 (Anschnitt je Spielstufe, Regel 12 der Meilenstein-Notiz 17.6). Platzhalter, Wortlaut in 17.8.
-// Seit 17.6.7: Zeile 17.6 auf fünf Punkte gekürzt (Anschnitt je Spielstufe im ersten Punkt), Weinprüfer "schlägt vor", Managerin "lässt liegen" (Funde der Stichprobe). Platzhalter, Wortlaut in 17.8.
+// und die Zeile 17.3, die je Etappe höchstens einen Punkt bekam, in 17.3.8 auf fünf gekürzt.
+// Seit 17.4.1.9: Zeile 17.4 mit dem Punkt aus 17.4.1, als Nächstes 17.5 (wie 17.3.1).
+// Seit 17.4.2.6: der Punkt aus 17.4.2 (Reife Woche für Woche).
+// Seit 17.5.4.5: Zeile 17.5 mit dem Punkt aus 17.5.4 (Lesetrupps und Gästehaus, Regel 14 der Meilenstein-Notiz 17.5).
+// Seit 17.6.1: Zeile 17.6 mit dem Punkt aus 17.6.1 (Anschnitt, Regel 12 der Meilenstein-Notiz 17.6), 17.5 rückt unter die kommenden.
+// Seit 17.6.6.6: der Punkt aus 17.6.6 (Anschnitt je Spielstufe, Regel 12 der Meilenstein-Notiz 17.6).
+// Seit 17.6.7: Zeile 17.6 auf fünf Punkte gekürzt (Anschnitt je Spielstufe im ersten Punkt), Weinprüfer "schlägt vor", Managerin "lässt liegen" (Funde der Stichprobe).
 // Seit 17.8.2.7: Zeile 17.8 mit dem Punkt zu Timos Bildern (Regel 13 der Meilenstein-Notiz 17.8), den Wortlaut aller Zeilen schreibt 17.8.7.
-// Seit 17.7.7.9: Zeile 17.7 mit vier Punkten (Tempo und Preise, Schwellen je Stufe, Wettervorhersage, Grand Cru), Zeichen bleiben bis zu Maiks Ja zum Meilenstein. Platzhalter, Wortlaut in 17.8.
+// Seit 17.7.7.9: Zeile 17.7 mit vier Punkten (Tempo und Preise, Schwellen je Stufe, Wettervorhersage, Grand Cru), Zeichen bleiben bis zu Maiks Ja zum Meilenstein.
+// Seit 17.8.7: Wortlaut aller Zeilen, je Meilenstein höchstens fünf Punkte (Versionsregel 5), Kopf mit dem Titel des Konzepts, 17.3 bis 17.8 ohne Zeichen, 17.9 als Nächstes. "fertig" und die Daten setzt 17.9.
 const WAS_NEU=[
-  {k:'🏁 Update 17',d:'in Arbeit',p:['Das Spiel bekommt neue Fenster und eine neue Leiste, danach einen Herbst mit Wetterkarten'],v:[
+  {k:'🏁 Update 17 Drei Generationen, drei Akte',d:'in Arbeit',p:['Neue Fenster und eine neue Leiste, dazu Timos Bilder für Weinberge, Keller, Feiern und Etiketten','Ein Herbst mit Wetterkarten: Woche für Woche entscheidest du, ob du liest oder noch wartest'],v:[
+    ['▶️','17.9','Rüberspielen','',[]],
+    ['','17.8','Bilder und Buch','',['Timos neue Bilder: Jeder Weinberg zeigt seine Jahreszeit, der Keller wächst mit jedem Ausbau, und Premier Cru, Grand Cru und Terroir haben ihr eigenes Etikett','Feiern und Urkunden: Jeder Grand Cru feiert mit eigenem Bild, neu ist die Feier zur ersten Flasche Grand Cru, am Holzbogen wehen Fahnen für deine Kronen, und die Familie hat Gesichter','Der alte Winzer ist zurück: Jede neue Partie startet mit Spielführer, er erzählt, wie du zu deinem Hang gekommen bist, und begleitet dich durch die ersten Jahre und jeden neuen Rang, je Spielstufe anders','Die Spielanleitung ist neu geschrieben, mit dem Herbst, dem Weinprüfer, einer Übersicht, woher das Ansehen kommt, und den Rang-Schwellen je Spielstufe','Winzerbote, Hilfen und Weinlexikon erklären den neuen Stand, und schon bei der Gebietswahl siehst du, was dein Klima im Herbst bringt']],
+    ['','17.7','Messen','',['Weinpreise und Tempo sind neu abgestimmt','Jede Spielstufe hat eigene Schwellen für die Ränge: Ab dem Weingutsbesitzer brauchst du in den Lehrjahren am wenigsten Ansehen, in der Meisterprüfung am meisten','Wetterfrosch und Wetterwarte sind viel günstiger und kosten mit jedem Rang etwas mehr','Ein Grand Cru trägt so viel wie ein Premier Cru','Medaillen bringen genau das Ansehen, das bei ihnen steht']],
     ['','17.6','Pflege und Preise','',['Beim Rebschnitt wählst du je Weinberg den Anschnitt: viel bringt mehr Liter, wenig mehr Öchsle und Qualität, wie stark, hängt davon ab, wer schneidet, und jede Spielstufe zeigt es dir anders','Der Weinprüfer bestätigt nur noch: Er schlägt die beste Stufe vor und zeigt dir Reife und Qualität als zwei Balken, Wagnis und Presse sind weg','Der Preis eines Weins hängt an Weinstil, Reife-Treffer und Qualität, die Lese zeigt dir den Erlös, und deine Managerin lässt liegen, was du behalten willst','Ansehen bringen nur noch gute Weine von gepflegten Weinbergen, je besser Weinstil und Pflegestufe, desto mehr, und die ersten drei Ränge brauchen dafür kein Ansehen mehr','Dein Keller wächst in drei Stufen: Der Edelstahltank gibt Sekt und Menge-Sorte doppelt Gärraum, in der Schatzkammer gewinnt ein Wein je Jahrgang bis zu fünf Jahre an Wert, und der Barrique-Keller macht deinen besten Spitzenwein teurer und berühmter']],
-    ['▶️','17.7','Messen','',['Preise und Tempo neu abgestimmt (Platzhalter, Wortlaut 17.8)','Jede Spielstufe hat eigene Ansehens-Schwellen für die Ränge (Platzhalter, Wortlaut 17.8)','Wetterfrosch und Wetterwarte kosten jetzt so viel, wie sie dir bringen, also viel weniger (Platzhalter, Wortlaut 17.8)','Der Grand Cru erntet so viel wie der Premier Cru (Platzhalter, Wortlaut 17.8)','Medaillen bringen genau das Ansehen, das dabeisteht (Platzhalter, Wortlaut 17.8)']],
-    ['⏳','17.8','Bilder und Buch','',['Timos neue Bilder: Jeder Weinberg zeigt seine Jahreszeit, der Keller wächst mit jedem Ausbau, und Premier Cru, Grand Cru und Terroir haben ihr eigenes Etikett (Platzhalter, Wortlaut 17.8)','Feiern und Urkunden: Jeder Grand Cru feiert mit eigenem Bild, neu ist die Feier zur ersten Flasche Grand Cru, am Holzbogen wehen Fahnen für deine Kronen, die Urkunden stehen im Hochformat, und die Familie hat Gesichter (Platzhalter, Wortlaut 17.8)','Der alte Winzer ist zurück: Jede neue Partie startet mit Spielführer, er erzählt, wie du zu deinem Hang gekommen bist, und erklärt die ersten zwei Jahre samt Herbst mit Wetterkarten, je Spielstufe anders (Platzhalter, Wortlaut 17.8)']],
-    ['⏳','17.9','Rüberspielen','',[]],
     ['','17.5','Noch warten?','',['Am Siebenschläfer sagt eine Bauernregel im Winzerboten den Jahrgang voraus, im Juli kannst du Wetterfrosch und Wetterwarte fragen, doch alle drei können sich irren','Bei der Lese deckst du die Wochen des Monats einzeln als Wetterkarten auf und entscheidest nach jeder Karte: jetzt lesen oder noch eine Woche warten','Je Spielstufe siehst du dabei mehr oder weniger: in den Lehrjahren nur Karten, Sterne und einen Rat des alten Winzers, als Geselle dazu die übrigen Karten und wohin die Öchsle gehen können, in der Meisterprüfung alle Zahlen ohne Rat','Jede Lese braucht einen von zwei Lesetrupps im Monat, der Knopf Lesen zeigt, wie viele frei sind, ab dem Weinbaurat bringt ein Gästehaus bei deinen Leuten einen dritten','Jede Lese gärt im Lesemonat und im Monat danach im Fass, passt sie nicht mehr in deinen freien Fassraum, kaufst du vorher Fässer dazu']],
-    ['','17.4','Herbst mit Wetterkarten','',['Jedes Jahr hat einen geheimen Jahrgang: Ob der Herbst warm, kühl, nass oder ein Jahrhundertjahr wird, zeigen erst die Wochen ab August, und jedes Gebiet ist warm, mittel oder kühl','Ab August reift jeder Weinberg Woche für Woche nach dem Wetter, mit Öchsle, Säure und reifen Trauben, Regen und Graufäule kosten Trauben','Beim Lesen deckst du die Wochen des Monats auf und wählst den Wein: Kabinett, Spätlese oder mehr nur aus reifen Trauben, Tafelwein aus allen, Qualitätswein gibt es nicht mehr','Auf jeder Weinbergkarte stehen ab August Öchsle mit Zielzone, Weinstil und Sterne, darunter die Menge mit unreifen, reifen und überreifen Trauben, ein Tipp zeigt Öchsle und Säure','Neues Siegel Volltreffer für Weine mit fünf Sternen, Texte zum alten Herbst-Wagnis sind raus']],
+    ['','17.4','Herbst mit Wetterkarten','',['Jedes Jahr hat einen geheimen Jahrgang: Ob der Herbst warm, kühl, nass oder ein Jahrhundertjahr wird, zeigen erst die Wochen ab August, und jedes Gebiet ist warm, mittel oder kühl','Ab August reift jeder Weinberg Woche für Woche nach dem Wetter, mit Öchsle, Säure und reifen Trauben, Regen und Graufäule kosten Trauben','Beim Lesen deckst du die Wochen des Monats auf und wählst den Wein: Kabinett, Spätlese oder mehr nur aus reifen Trauben, Tafelwein aus allen, Qualitätswein gibt es nicht mehr','Auf jeder Weinbergkarte stehen ab August Öchsle mit Zielzone, Weinstil und Sterne, darunter die Menge mit unreifen, reifen und überreifen Trauben, ein Tipp zeigt Öchsle und Säure','Neues Siegel Volltreffer für Weine mit fünf Sternen']],
     ['','17.3','Fenster','',['Unten stehen Betrieb, Stadt, Büro und Klemmbrett, Leute und Maschinen haben eigene Orte und kommen nach und nach dazu','Alle Fenster sehen gleich aus und haben ein Bild, ein Tipp darauf zeigt es groß','Jeder Weinberg zeigt Öchsle und Dünger auf einen Blick, das Klemmbrett die Aufgaben zuerst und oben rechts deinen Rang','Die Kellerei zeigt Trauben, Fässer und Flaschen, im Kellerbuch ordnest du deine Weine zum Verkaufen, Behalten oder Reifen','Ein neues Spiel beginnt mit dem Kaufvertrag auf der Urkunde, der erste Winzerbote ist kurz']]]},
   {k:'✅ 16.0 Design',d:'fertig 26.11.2026',p:['Das Spiel bekommt das neue Aussehen nach Timos Entwürfen'],v:[
     ['','16.8','Fenster von unten','25.11.2026',['Alle Fenster kommen von unten im Papyrus-Stil, nach unten wischen schließt sie','Kurze Meldungen erscheinen als kleines Schild unten und verschwinden von selbst','Das Wachssiegel steht nur noch auf Knöpfen, die etwas Verbindliches tun','Beim Kredit wählst du erst die Laufzeit und nimmst ihn dann mit Siegel auf','Auktion, Wettbewerbe und Weinhandlung schließt du mit „Später“, sie bleiben im Klemmbrett']],
     ['','16.7','Büro','25.11.2026',['Das Büro öffnet mit vier großen Kacheln: Erfolge, Wissen, Familie und Einstellungen','Dein Rang zeigt alles zum nächsten Aufstieg mit Balken, dazu Ehrungen, Ruf des Hauses und Urkunden als Karten','Das Siegelbrett hängt jetzt bei den Erfolgen, jedes Siegel ein rundes Feld','Das Weinlexikon steht unter Wissen, das Weinarchiv in der Kellerei gibt es nicht mehr','Oben in der Familie hängt die Namenstafel deines Weinguts']],
-    ['','16.6','Stadt','25.11.2026',['Der Reiter Stadt öffnet den Stadtplatz, ein Tipp auf ein Gebäude führt hinein','Rathaus, Großhandel, Weinhandel, Bank und Arbeitsamt liegen auf dem Holzbrett, je Aufgabe eine Karte','Die Weltweinschau hat ihre eigene Karte, über dem Anmelde-Knopf steht, welche Sorte für die Krone noch fehlt','Im Großhandel Deine Weine wie im Lager, je Wein ein Knopf zum Verkaufen','Im Arbeitsamt Draußen und Drinnen mit Bild, darunter die zwei Köpfe','Draußen arbeiten jetzt Erntehelferin, Winzergesellin und Rebmeisterin, auch bei deinen Leuten im Betrieb']],
+    ['','16.6','Stadt','25.11.2026',['Der Reiter Stadt öffnet den Stadtplatz, ein Tipp auf ein Gebäude führt hinein','Rathaus, Großhandel, Weinhandel, Bank und Arbeitsamt liegen auf dem Holzbrett, je Aufgabe eine Karte','Die Weltweinschau hat ihre eigene Karte, über dem Anmelde-Knopf steht, welche Sorte für die Krone noch fehlt','Im Großhandel Deine Weine wie im Lager, je Wein ein Knopf zum Verkaufen','Im Arbeitsamt Draußen und Drinnen mit Bild, draußen arbeiten jetzt Erntehelferin, Winzergesellin und Rebmeisterin']],
     ['','16.5','Kellerei','25.11.2026',['Der Keller liegt auf dem Holzbrett, je Arbeit eine Karte: Wein keltern, Fässer, Sektkeller, Wein abfüllen und Vorrat','Die Abfüllanlage steht jetzt in der Karte Wein abfüllen, gekauft wird sie weiter im Betrieb','Die Hintertür ist kein eigener Ort mehr, Zuckern und der Weinprüfer stehen unten im Keller','Im Lager oben Deine Weine, je Sorte eine Karte mit Flaschen, Siegel und allen Weinen','Fassraum, Flaschen und Kellerausbau als Karten darunter, im Weinarchiv bleiben Siegelbrett und Lexikon']],
     ['','16.4','Betrieb','25.11.2026',['Der Betrieb liegt auf dem Holzbrett, oben die Karte deines Weinguts mit Fassraum, Flaschen, Löhnen und deinem Gebiet','Deine Leute zeigen deine zwei Köpfe mit Bild und darunter deine Leute draußen und drinnen','Ein Tipp auf einen Kopf öffnet sein Fenster, beim Weingut-Manager stehen Einsatzplan und Chefsache direkt darin','Jede Maschine als Karte mit Timos Bild, Zustand und Hinweis, gekauft wird über „Maschine kaufen“','Der Unterreiter Maschinen entfällt, beim Weingut bleiben Weinberg, Betrieb und Büro']],
     ['','16.3','Klemmbrett','25.11.2026',['Das Klemmbrett ist ein eigener Ort mit deinen Aufgaben, Aktuelles entfällt','Jede Aufgabe mit Timos Bild für Weinberg, Betrieb, Keller oder Stadt','Darunter Neuigkeiten mit Wetter, Vorhersage und den wichtigsten Schlagzeilen','„Nächster Monat“ sitzt unten im Klemmbrett, daneben „Weiter, bis was passiert“','Deinen Rang findest du im Büro']],
@@ -1552,13 +1552,13 @@ const WAS_NEU=[
     ['','15.6','Korrektur-Runde','26.11.2026',['Bei der Gebietswahl steht, dass die kühlen Gebiete sich schwerer spielen','Beim Pflanzen und beim Makler warnt das Spiel, wenn ein Weinberg zurückfallen würde','Vor einem Landkauf, nach dem weniger als ein Jahr Kosten bleiben, kommt ein Hinweis','Deine Kellerleute keltern, was in den freien Fassraum passt, nur der Rest verdirbt','Fässer verschneiden gibt es nicht mehr']],
     ['','15.1','Messumgebung','25.11.2026',['Ein Laubschneider ohne passende Erziehungsform steht still','Dein Chef-Weinberg bleibt, bis du ihn umsetzt, er Grand Cru wird oder wegfällt']]]},
   {k:'✅ 14.0 Pflege-Umbau',d:'fertig 25.11.2026',p:['Wie du deine Reben und deinen Boden pflegst, entscheidet über deinen Wein'],v:[
-    ['','14.7','Köpfe und Helfer','25.11.2026',['Zwei Köpfe statt drei: Die Handels-Managerin verkauft, der Weingut-Manager plant und kauft ein','Erntehelfer und Kellerleute lernen je Stufe eine neue Arbeit, die Kellerhelfer warten die Maschinen','Im Einsatzplan wählst du deinen Chef-Weinberg, dazu Laubschnitt und Ausdünnen je Weinberg','Jede Arbeit ist Chefsache oder Automatik, nur die Lese bleibt immer bei dir','Die Handels-Managerin verkauft keine Flasche unter 85 % vom Listenpreis','Die Raritäten-Krone braucht je einen verkauften Jahrgang von Menge, Sekt und Spitze','Sommerschnitt von Hand im Juni, eine Erntemaschine ohne passende Erziehungsform steht still','Nicht gekaufte Höhenlage kommt nur jede zweite Auktion wieder, dazwischen auch Südhang','Rangmeldung und Rangliste nennen nur, was schon da ist: Export und Laden erst mit ihrem Ereignis, die Rivalen ohne Akt-Nummer']],
+    ['','14.7','Köpfe und Helfer','25.11.2026',['Zwei Köpfe statt drei: Die Handels-Managerin verkauft, nie unter 85 % vom Listenpreis, der Weingut-Manager plant und kauft ein','Erntehelfer und Kellerleute lernen je Stufe eine neue Arbeit, die Kellerhelfer warten die Maschinen','Jede Arbeit ist Chefsache oder Automatik, im Einsatzplan wählst du deinen Chef-Weinberg, nur die Lese bleibt immer bei dir','Laubschnitt und Ausdünnen je Weinberg, den Laubschnitt im Juni auch von Hand','Die Raritäten-Krone braucht je einen verkauften Jahrgang von Menge, Sekt und Spitze']],
     ['','14.5','Qualität und Weinprüfer','25.11.2026',['Jeder Weinberg hat seine Qualität von 0 bis 100: Pflege, Boden, Form, Laubschnitt und Ausdünnen','Jeder Wein braucht drei Schlüssel: Rang, Lesereife und Qualität','Ab dem 2. Akt darfst du beim Weinprüfer wagen, als Präsident lädst du die Presse ein','Der Preis folgt der Qualität, die Jury wertet Qualität, Weinstufe, Flaschenreife und Öchsle','Jede Lage hat ihre Sorte, Höhenlage und Südhang kommen sicher unter den Hammer']],
     ['','14.4','Zeitleiste','25.11.2026',['Jede Neuheit kommt mit einem Rang, als Gelegenheit oder durch deine eigene Arbeit','Die Spitzenlage wird dein vierter Weinberg mit eigenem Boden und eigener Lese','Land wird teurer, je mehr du in einer Lage schon hast, und die Bank stundet einmal je Generation','Hintertür und Weinkontrolle kommen erst im zweiten Akt','Jeder Aufstieg sagt dir, was neu ist und was du jetzt kaufen oder einstellen darfst']],
     ['','14.2','Pflege und Boden','23.11.2026',['Jeder Weinberg sammelt Entwicklungspunkte, von der Jungrebe bis zum Grand Cru','Rebschnitt und Düngen machst du selbst oder gibst sie an die Erntehelfer ab','Drei Erziehungsformen: Flachbogen, Kordon und Einzelpfahl, jede mit eigener Menge und Güte','Jede Lage hat ihren eigenen Boden bis zum Terroir','Qualitätspunkte bis 100 sind das Maß für jeden Wein']]]},
   {k:'✅ 13.0 Der Umbau',d:'fertig 22.11.2026',p:['Drei Generationen, drei Akte: Das Spiel wird von Grund auf neu gebaut'],v:[
     ['','13.8','Geschichte','22.11.2026',['Drei Akte mit eigenem Satz bei jeder Übergabe: pflanzen, reifen lassen, krönen','Neue Momente vom geschenkten Hang bis zum ersten Etikett mit Premier Cru','Eine eigene Feier für den ersten Grand Cru jeder Sorte und für den vollendeten Weinberg','Die drei Favoriten der Weltweinschau haben Namen und Geschichten','Winzerbote, Zeichen und Feiern mit neuen Texten']],
-    ['','13.7','Spielstufen','22.11.2026',['Lehrjahre, Gesellenjahre und Meisterprüfung unterscheiden sich jetzt beim Wagnis im Herbst','Lehrjahre zeigen die Chance als Zahl, Gesellenjahre als Wort, die Meisterprüfung gar nicht','Jedes Jahr ist gut oder schlecht fürs Warten: Sommer, Schädlingsjahr und die Alten im Winzerboten verraten es','Spritzen und Schädlingsschaden sind weg, die Menge-Sorte bleibt sicher','Meisterprüfung: Preise schwanken stärker, die Nachbarn bieten klüger, Herausforderer und Favoriten sind stärker','Die Meisterprüfung öffnet sich nach deiner ersten Übergabe in den Gesellenjahren','Die Sektanlage kommt mit dem Rebstock der Sekt-Sorte, Zucker hebt den Most nur bis zum Deckel']],
+    ['','13.7','Spielstufen','22.11.2026',['Lehrjahre, Gesellenjahre und Meisterprüfung unterscheiden sich beim Wagnis im Herbst, die Chance steht als Zahl, als Wort oder gar nicht da','Jedes Jahr ist gut oder schlecht fürs Warten: Sommer, Schädlingsjahr und die Alten im Winzerboten verraten es','Spritzen und Schädlingsschaden sind weg, die Menge-Sorte bleibt sicher','Die Meisterprüfung öffnet sich nach deiner ersten Übergabe in den Gesellenjahren: Preise schwanken stärker, die Nachbarn bieten klüger, Herausforderer und Favoriten sind stärker','Die Sektanlage kommt mit dem Rebstock der Sekt-Sorte, Zucker hebt den Most nur bis zum Deckel']],
     ['','13.6','Finale','22.11.2026',['Ab dem Terroir kommen vier Jahrhundertjahre, groß im Winzerboten angekündigt','Wer im Jahrhundertjahr sein Wagnis gewinnt, bekommt den Jahrhundertwein','Die Weltweinschau im Juni hat drei Kronen: Sekt, Prädikat und Rarität','Nach der dritten Krone wirst du Ehrenpräsident, erst dann endet die Partie','Ohne alle Kronen übernimmt alle 40 Jahre die nächste Generation und spielt weiter']],
     ['','13.5','Leute, Manager, Maschinen','21.11.2026',['Erntehelfer und Lagerarbeiter steigen in drei Stufen auf und nehmen dir Arbeit ab','Die Manager machen nur noch Büro, Wettbewerb, Hoffest und Anmelden bleiben bei dir','Maschinen lesen nur Menge- und Sekt-Sorte, die Spitzen-Sorte wird immer von Hand gelesen','An der Mosel fahren keine Erntemaschinen, dafür kostet die Handlese dort nicht mehr','Abfüllanlage mit Ausbau, Laubschneider mit mehr Punkten und Menge']],
     ['','13.4','Gebiete und Herbst','21.11.2026',['Jedes Gebiet hat eine Stärke und ein Problem, die Pfalz ist für die erste Partie','Bis Oktober ist dein Spitzenwein sicher, danach wagst du den Weg deines Gebiets','Edelfäulnis im November, Frost im Dezember, an Mosel und Rheingau mit Tendenz','Seltene Jahre öffnen den fremden Weg, die Beerenauslese kann zur Trockenbeerenauslese werden','Am Lese-Knopf steht die Chance, der Weingut-Manager warnt']],
@@ -1634,10 +1634,10 @@ const CHEF_RAT='jung';
 // Ansehen beim Grand Cru SL_ANS_GC und beim Terroir SL_ANS_TERROIR (beim Kauf weiter SPITZE_ANS).
 const SL_EP_START=45, SL_BODEN_START=40, SL_FORM='pfahl', SL_ANS_GC=60, SL_ANS_TERROIR=90;
 // Kennung der Spitzenlage: SL_PRE plus Kennung der Spitzen-Sorte (zum Beispiel sl_sp_riesling), Name der Lage hinter der Sorte (SL_NAME).
-// Meldungen beim Grand Cru und beim Terroir mit dem Besuch von Weinkennern und Weinjournalisten (bis 17.6.6.5 "Presse", Wort frei seit die Presse beim Weinprüfer weg ist). Platzhalter, Wortlaut in Meilenstein 17.
+// Meldungen beim Grand Cru und beim Terroir mit dem Besuch von Weinkennern und Weinjournalisten (bis 17.6.6.5 "Presse", Wort frei seit die Presse beim Weinprüfer weg ist).
 const SL_PRE='sl_', SL_NAME='Spitzenlage';
 const SL_BOTE={gc:'🏆 Deine {lage} ist Grand Cru: Weinkenner und Weinjournalisten kommen zu Besuch, +{ans} Ansehen.',
-  terroir:'🌋 Der Boden deiner {lage} ist Terroir: Weinkenner und Weinjournalisten kommen zu Besuch, +{ans} Ansehen.'}; // Platzhalter, Wortlaut in Meilenstein 17
+  terroir:'🌋 Der Boden deiner {lage} ist Terroir: Weinkenner und Weinjournalisten kommen zu Besuch, +{ans} Ansehen.'};
 // Land mit weichem Deckel je Lage (14.4.5): bis LAND_SCHWELLE Hektar Besitz in der Lage normaler Preis, darüber steigt der Aufschlag im Quadrat bis zum Deckel
 // LAND_DECKEL auf das (1+LAND_AUFSCHLAG)-fache, bis zum Rang LAND_FRUEH_BIS (Winzer) auf das (1+LAND_AUFSCHLAG_FRUEH)-fache. Je Rang (Index in RAENGE) eine Zahl.
 // Der Südhang zählt ohne die 2 Hektar der Spitzenlage, SUED_MAX bleibt die Obergrenze.
@@ -1646,17 +1646,17 @@ const LAND_DECKEL={einfach:[5,9,17,32,32,32,32,32,32,32],hoehe:[16,16,16,16,16,1
 const LAND_AUFSCHLAG=7, LAND_AUFSCHLAG_FRUEH=3, LAND_FRUEH_BIS=2;
 // Preislage beim Land (14.4.5): günstig unter LAND_SATZ[0], teuer ab LAND_SATZ[1], zurück auf normal erst mit LAND_SATZ_PUFFER Abstand (wie beim Markt).
 // Der Satz kommt in den Spielstufen LAND_SATZ_STUFEN in den Winzerboten. Zeichen am Los je Spielstufe (LAND_ZEIGE): Rat des alten Winzers, Aufschlag als Zahl, nichts.
-// Der alte Winzer warnt ab einem Aufschlag von LAND_RAT_AB (1 heißt 100 Prozent). Platzhalter, Wortlaut in Meilenstein 17.
+// Der alte Winzer warnt ab einem Aufschlag von LAND_RAT_AB (1 heißt 100 Prozent).
 const LAND_SATZ=[.92,1.08], LAND_SATZ_PUFFER=.03, LAND_SATZ_STUFEN=['mittel','schwer'], LAND_ZEIGE={einfach:'rat',mittel:'zahl',schwer:'nichts'}, LAND_RAT_AB=1;
-// Seit 14.4.5: Sätze zur Preislage im Winzerboten, zum Los und zum weichen Deckel. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 14.4.5: Sätze zur Preislage im Winzerboten, zum Los und zum weichen Deckel.
 const LAND_SATZ_TEXT={guenstig:['Land ist gerade günstig','Im Rathaus heißt es, Land geht gerade unter Wert weg. Wer kaufen will, sollte jetzt bieten.'],
   normal:['Die Landpreise sind wieder normal','Bei den Auktionen wird wieder gezahlt, was man kennt.'],
   teuer:['Land ist gerade teuer','Bei den Auktionen wird gerade viel geboten. Wer warten kann, kauft lieber später.']};
-const LAND_RAT={teuer:'Der alte Winzer meint: Das ist teuer, ich würde auf den nächsten Rang warten.',geht:'Der alte Winzer meint: Das Land wird teurer, aber es geht noch.'};
+const LAND_RAT={teuer:'Der alte Winzer meint: Das ist teuer, weil du in dieser Lage schon viel Land hast. Ich würde das Geld behalten.',geht:'Der alte Winzer meint: Das Land wird teurer, aber es geht noch.'};
 const LAND_TEXT={satz:'Je mehr Land du in einer Lage schon hast, desto teurer wird jeder weitere Hektar dort: über der Schwelle steigt der Preis bis aufs {f}-fache am Deckel, darüber geht nichts mehr. Als {rang}: {liste}.',
   lage:'{lage} bis {s} Hektar normal, höchstens {d}',
-  auf:'Aufschlag +{p} %', preis:'Dein Preis beim Zuschlag: {preis}', ende:'Mehr Land in dieser Lage gibt es im Verband für niemanden.', spaeter:'Mehr gibt es dort erst als {rang}.'};
-// Seit 14.4.5: Stundung im Winzerboten. Platzhalter, Wortlaut in Meilenstein 17.
+  auf:'Aufschlag +{p} %', preis:'Dein Preis beim Zuschlag: {preis}', ende:'Mehr Land in dieser Lage gibt es auch mit einem höheren Rang nicht.', spaeter:'Mehr gibt es dort erst als {rang}.'};
+// Seit 14.4.5: Stundung im Winzerboten.
 const STUNDUNG_TEXT=['Die Bank stundet','Statt den Gerichtsvollzieher zu schicken, gibt dir die Bank {n} Monate Aufschub. Die Zinsen laufen weiter, danach zählt sie die Mahnungen von vorn. Das gibt es nur einmal je Generation.'];
 // Stundung (14.4.5): Bei der dritten Mahnung in Folge STUNDUNG_MONATE Monate ohne Mahnung statt der Pfändung, ab der Generation STUNDUNG_AB_GEN, einmal je Generation.
 const STUNDUNG_MONATE=12, STUNDUNG_AB_GEN=2;
@@ -1667,7 +1667,7 @@ const STUNDUNG_MONATE=12, STUNDUNG_AB_GEN=2;
 const KONTR_AB_AKT=2, KONTR_ABSTAND={einfach:[24,48],mittel:[24,48],schwer:[12,48]}, KONTR_ZEIGE={einfach:'warnung',mittel:'strafe',schwer:'nichts'};
 const VERWARNUNG={einfach:1,mittel:0,schwer:0}, ANREG_ZEIGE={einfach:'chance',mittel:'wort',schwer:'geruecht'};
 // Seit 14.4.6: Chance bei "Kontrolle anregen" für die Anzeige: ohne Gerücht PANSCH des Gegners, mit Gerücht ANREG_CHANCE_GERUECHT.
-// Der alte Winzer rät zum Hinweis ab einer Chance, bei der er sich lohnt (ANREG_FEHL durch ANREG_ANS plus ANREG_FEHL). Sätze sind Platzhalter, Wortlaut in Meilenstein 17.
+// Der alte Winzer rät zum Hinweis ab einer Chance, bei der er sich lohnt (ANREG_FEHL durch ANREG_ANS plus ANREG_FEHL). Sätze sind
 const ANREG_CHANCE_GERUECHT=.9;
 const KONTR_TEXT={zu:'Hinter dieser Tür geht es nicht ganz sauber zu. Sie geht erst ab dem Rang {rang} auf, bis dahin gibt es auch keine Weinkontrolle.',
   warn:'Der alte Winzer warnt: Findet der Prüfer gepanschten Wein, kostet das das Doppelte seines Werts, mindestens {min}{ans}, und fünf Jahre lang kommt er jedes Jahr.',
@@ -1681,24 +1681,24 @@ const GEGNER_WB={menge:[4,35,62],sekt:[46,64,89],spitze:[71,79,93]}, GEGNER_BODE
 const GEGNER_DECKEL_AN=1, GEGNER_DECKEL=[5,9,17,32,42,47,50,50,50,50], GEGNER_HA_OBEN=56;
 // Seit 14.4.7: Lage je Rolle für die Bodenstufen der Gegner (Annahme 12): Menge am einfachen Hang, Sekt in der Höhenlage, Spitze am Südhang.
 const GEGNER_LAGE={menge:'einfach',sekt:'hoehe',spitze:'sued'};
-// Auftakt der Akte (14.4.8): eigene Schlagzeile im Monat des Aufstiegs in den 2. und 3. Akt. Platzhalter, Wortlaut in Meilenstein 17.
+// Auftakt der Akte (14.4.8): eigene Schlagzeile im Monat des Aufstiegs in den 2. und 3. Akt.
 // Seit 14.4.3: Winzerbote zum Jahreswechsel für einen Weinberg, den nur Erntehelfer (Stufe 1) geschnitten haben, nicht in den Lehrjahren.
-// Rat des alten Winzers zur Chef-Grenze in den Gesellenjahren. Platzhalter, Wortlaut in Meilenstein 17.
-const HELFER_NUR_BOTE='✂️ Deinen {sorte} haben nur Erntehelfer geschnitten. Sie halten die Punkte, besser wird er so nicht. Neue Reben verdünnen sie, dann fällt er zurück.';   // Satz seit 15.6.5, Platzhalter
-const CHEF_RAT_SATZ='Der alte Winzer rät: Schneide den {sorte} selbst, er braucht dich am meisten.';
+// Rat des alten Winzers zur Chef-Grenze in den Gesellenjahren.
+const HELFER_NUR_BOTE='✂️ Den Weinberg mit {sorte} haben nur Erntehelferinnen geschnitten. Sie halten seine Punkte, besser wird er so nicht. Neue Reben verdünnen die Punkte, dann kann er zurückfallen.';   // Satz seit 15.6.5
+const CHEF_RAT_SATZ='Der alte Winzer rät: Schneide den Weinberg mit {sorte} selbst, er hinkt am weitesten hinterher und braucht dich am meisten.';
 // Seit 14.4.8: Rangmeldung in zwei Teilen (Maik 24.11.2026), RAENGE[i].neu und RAENGE[i].kauf, beim Verbandsvorstand und Vizepräsidenten bis 17.4.4 je Weg des Gebiets, seit 17.4.5 nur noch die Fassung beide.
-// Die Überschriften sind Platzhalter, Wortlaut in Meilenstein 17. Ohne Kauf-Stücke fällt der zweite Teil weg.
+// Die Überschriften sind Ohne Kauf-Stücke fällt der zweite Teil weg.
 const RANG_KOPF={neu:'Neu für dich',kauf:'Das darfst du jetzt kaufen oder einstellen'};
 // Seit 14.6.7 (Prüfregel F1, der Rangtext nennt Ereignisse nicht vorab): Stücke, die ein Ereignis nennen (ev), stehen erst, wenn es da ist.
-// Wer schneller aufsteigt, als das Ereignis kommt, liest ohne (Platzhalter, Wortlaut in Meilenstein 17).
+// Wer schneller aufsteigt, als das Ereignis kommt, liest ohne.
 const RANG_EV_STUECK=[
   {t:'deine Handels-Managerin verkauft an Großhandel und Export, dein Weingut-Manager kauft Fassraum und Flaschen',ev:'export',ohne:'deine Handels-Managerin verkauft an den Großhandel, dein Weingut-Manager kauft Fassraum und Flaschen'},
   {t:'deine Handels-Managerin verkauft im eigenen Laden',ev:'laden',ohne:'Stufe 3 für die Handels-Managerin'}];
 // Seit 17.6.2.3 (Bauplan 17.6.2, Annahme 8) ohne das Wagnis beim Weinprüfer und ohne den Einsatz je Akt, bis dahin 2. Akt "Beim Weinprüfer darfst du jetzt auch über deiner
 // Qualität anmelden, jeder fehlende Punkt kostet Chance." und 3. Akt "Ab jetzt setzt du deinen Ruf ein, wenn du etwas wagst." Der 3. Akt nennt jetzt den Ansehens-Abzug
 // der Weinkontrolle (bis 17.6.4.3 STRAFE_ANS_AKT). Seit 17.6.4.3 kostet ein Fund schon im 2. Akt Ansehen (Annahme 7), der Satz steht deshalb beim 2. Akt,
-// der 3. Akt sagt, dass jetzt das Ansehen führt (Teil 2 Abschnitt 6). Platzhalter, Wortlaut in Meilenstein 17.8.
-const AKT_AUFTAKT={2:{t:'Der zweite Akt beginnt',text:'Ab jetzt steht dir die Hintertür offen, aber die Weinkontrolle schaut genauer hin. Findet sie Gepanschtes, kostet es dich auch Ansehen.'},
+// der 3. Akt sagt, dass jetzt das Ansehen führt (Teil 2 Abschnitt 6).
+const AKT_AUFTAKT={2:{t:'Der zweite Akt beginnt',text:'Die Hintertür steht dir jetzt offen, aber ab jetzt kommt auch die Weinkontrolle. Findet sie Gepanschtes, kann dich das auch Ansehen kosten.'},
   3:{t:'Der dritte Akt beginnt',text:'Ab jetzt geht es um deinen Ruf: Für die nächsten Ränge zählt vor allem dein Ansehen.'}};
 const TITEL_NAMEN=[[['Spielidee &amp;','Entwicklung'],'Maik','Dienst'],[['Chef-Tester &amp;','Visuelle Effekte'],'Timo','Dienst']];
 
@@ -1713,12 +1713,12 @@ const QUAL_PFLEGE_AB=10, QUAL_PFLEGE_EP=1/3, QUAL_PFLEGE_MAX=40, QUAL_BODEN=[0,1
 // Seit dem Nachtrag zu 14.5.2 (Maik 25.11.2026, Annahmen 5 und 31 bis 34): Ausdünnen als Handgriff des Chefs je Weinberg, frei am Gutsherrn (FREI.ausduennen).
 // Es bringt AUSD_QP Punkte für den Wein des laufenden Jahres, kostet AUSD_MENGE der Menge und AUSD_HAND_HA Euro je Hektar, im Monat AUSD_MONAT (August).
 const AUSD_QP=3, AUSD_MENGE=.05, AUSD_HAND_HA=500, AUSD_MONAT=7;
-// Nachfrage beim Weiterblättern im Monat des Sommerschnitts von Hand und im Monat des Ausdünnens, nur wenn die Arbeit einem Weinberg die nächste Weinstufe bringt,
+// Nachfrage beim Weiterblättern im Monat des Laubschnitts von Hand und im Monat des Ausdünnens, nur wenn die Arbeit einem Weinberg die nächste Weinstufe bringt,
 // die der Rang schon erlaubt (Öchsle zählen nicht). Je Spielstufe nach dem Muster CHANCE_ZEIGE: Lehrjahre Rat in Zahlen, Gesellenjahre kurzer Hinweis,
 // Meisterprüfung keine Nachfrage. Seit 14.7.4 ist die Nachfrage die Stellung Chefsache im Einsatzplan (Annahme 18), auf Automatik fragt niemand.
-// Texte sind Platzhalter, Wortlaut in Meilenstein 17.
+// Texte sind
 const SOMMER_FRAGE={einfach:'rat',mittel:'hinweis',schwer:''};
-const SOMMER_ARBEIT={laub:{titel:'✂️ Sommerschnitt',name:'Sommerschnitt',menge:'bringt {m} mehr Menge'},
+const SOMMER_ARBEIT={laub:{titel:'✂️ Laubschnitt',name:'Laubschnitt',menge:'bringt {m} mehr Menge'},
   ausd:{titel:'🍇 Ausdünnen',name:'Ausdünnen',menge:'{m} Menge'}};
 const SOMMER_RAT='{sorte}: Mit dem {arbeit} kommst du auf {q} Punkte Qualität statt {vor}, das reicht für {stufe} (ab {ans} Punkten). Es kostet {kosten} und {menge}.';
 const SOMMER_HINWEIS='{sorte}: Mit dem {arbeit} reicht die Qualität für {stufe}.';
@@ -1733,27 +1733,27 @@ const SORTE_PREIS={menge:1,sekt:1,spitze:1.05}, JH_PREIS=.1;
 // Jury: von 14.5.7 bis 17.6.2.3 derselbe Überschuss, höchstens OE_JURY_MAX (10) Punkte, jetzt RT_JURY_MAX (Konzept 17).
 const OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
 // Klima je Weinberg: Seit 17.4.2 rechnen Hang, Klimagruppe und Klimafaktor nach Konzept 17 (Abschnitt Konzept 17). Die festen Grad je Lage, Sorte und Gebiet
-// (KLIMA_LAGE, KLIMA_SORTE, KLIMA_GEBIET) und DECKEL_BASIS sind weg, der Deckel steht in DECKEL17. Die Worte bleiben als Platzhalter bis 17.8.
-// Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz. Platzhalter, Wortlaut in Meilenstein 17.
-const KLIMA_WORT={einfach:'in Ordnung',hoehe:'etwas kühler',sued:'etwas wärmer',spitzenlage:'sehr viel wärmer'},
-  KLIMA_SORTE_WORT={menge:'die Sorte bildet weniger Zucker, weil sie viel trägt',sekt:'',spitze:'die Sorte reift spät'},
+// (KLIMA_LAGE, KLIMA_SORTE, KLIMA_GEBIET) und DECKEL_BASIS sind weg, der Deckel steht in DECKEL17. Die Worte bleiben als
+// Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz.
+const KLIMA_WORT={einfach:'in Ordnung',hoehe:'etwas kühler',sued:'deutlich wärmer',spitzenlage:'deutlich wärmer'},
+  KLIMA_SORTE_WORT={menge:'die Sorte bildet weniger Zucker, weil sie viel trägt',sekt:'',spitze:'die Sorte sammelt Öchsle bis in den Dezember'},
   KLIMA_GEBIET_WORT={kuehl:'das Gebiet ist kühl',mittel:'',warm:'das Gebiet ist warm'},
-  KLIMA_KOMP='Jeder Weinberg hat sein eigenes Klima, die Öchsle hängen an Lage und Sorte. Der einfache Hang ist {einfach}, die kühle Höhenlage {hoehe}, der steile Südhang {sued} und die Spitzenlage {spitzenlage}. Die Menge-Sorte bildet weniger Zucker, weil sie viel trägt, die Spitzen-Sorte reift spät. Wie hoch die Öchsle steigen können, bestimmt weiter die Sorte.';
+  KLIMA_KOMP='Jeder Weinberg hat sein eigenes Klima, es hängt an seiner Lage. Der einfache Hang ist {einfach}, die kühle Höhenlage {hoehe}, der steile Südhang und die Spitzenlage {sued}. Am einfachen Hang und in der Höhenlage kommen ab November keine Öchsle mehr dazu, am Südhang und in der Spitzenlage sammeln die Trauben bis in den Dezember. Wie hoch die Öchsle steigen können, bestimmt die Lage, wie schnell, das Klima deines Gebiets und das Wetter.';
 // Seit 17.6.2.1 (Bauplan 17.6.2, Annahme 4): Wagnis beim Weinprüfer, Urteil, Herabstufen und Presse sind weg, mit ihnen WAGNIS_AB_AKT (2), WAGNIS_JE_PUNKT (0,1),
 // DURCH_PREIS (0,25), DURCH_ANS_AB_AKT (3), DURCH_ANS (0,5), PRUEFER_ZEIGE, PRESSE_RAT_AB (0,8), PRESSE_ERFOLG (2), PRESSE_DURCH (3), PRESSE_JE_JAHR (1),
 // URTEIL_THEMA (15), WAGNIS_MAX_FEHLT (9) und alle Texte (wörtlich in _fuehrer entwurf.md unter "Aus 17.6 für 17.8").
 // Seit 17.6.2.2 (Bauplan 17.6.2, Annahmen 2, 3 und 10): Sätze des Weinprüfers im Anmelde-Fenster, bis dahin PRUEFER_NAECHSTE
-// ('🔍 Weinprüfer, zur nächsten Stufe ({stufe}): {fehlt}.'). Die Sätze mit M am Ende gelten in der Meisterprüfung, ohne Zahlen. Platzhalter, Wortlaut in Meilenstein 17.8.
+// ('🔍 Weinprüfer, zur nächsten Stufe ({stufe}): {fehlt}.'). Die Sätze mit M am Ende gelten in der Meisterprüfung, ohne Zahlen.
 const PRUEFER_TEXT={kopf:'🔍 Der Weinprüfer sagt',reife:'Reife',qual:'Qualität',vorschlag:'Vorschlag',tiefer:'Niedriger anmelden:',andere:'Andere Stufen',
   reifeZeile:'{oe}°, gelesen als {stil}',reifeOhne:'{oe}° Öchsle',qualZeile:'{qp} Punkte Qualität',naechst:' · {stufe} ab {wert}',
-  gaert:'Der Wein gärt noch bis {mon}, danach prüfe ich ihn.',
+  gaert:'Der Wein gärt noch bis {mon}, danach prüfe ich ihn.',gaertFeder:'Der Wein gärt noch bis {mon}. Als Federweißer kannst du ihn schon jetzt anmelden, alles andere prüfe ich danach.',
   rang:'{stufe} gibt es erst als {rang}.',
-  reifeOe:'Für {stufe} fehlen deinen Trauben {n} Grad, {stufe} braucht ab {min}°.',
-  reifeStil:'Die Grad hätten deine Trauben für {stufe}, gelesen wurden sie aber als {stil}.',
+  reifeOe:'Für {stufe} fehlen deinen Trauben {n}° Öchsle, nötig sind {min}°.',
+  reifeStil:'Die Öchsle hätten deine Trauben für {stufe}, gelesen hast du sie aber als {stil}.',
   reifeM:'Für {stufe} reicht die Reife deiner Trauben nicht.',
-  qualN:'Die Reife hätte dein Wein, aber dein Weinberg hat noch nicht die Qualität für {stufe}, es fehlen {n} Punkte.',
-  qualM:'Die Reife hätte dein Wein, aber dein Weinberg hat noch nicht die Qualität für {stufe}.',
-  masch:'Mit der Maschine gelesen gibt es höchstens Tafelwein.',
+  qualN:'Die Reife hätte dein Wein, aber für {stufe} fehlen ihm {n} Punkte Qualität.',qualN1:'Die Reife hätte dein Wein, aber für {stufe} fehlt ihm 1 Punkt Qualität.',
+  qualM:'Die Reife hätte dein Wein, aber für {stufe} fehlt ihm die Qualität.',
+  masch:'Mit der Maschine gelesen gibt es höchstens Tafelwein.', qualAuch:'Dazu fehlen deinem Wein {n} Punkte Qualität.', qualAuchM:'Dazu fehlt deinem Wein die Qualität.', qualAuch1:'Dazu fehlt deinem Wein 1 Punkt Qualität.',
   oben:'Mehr geht aus diesem Wein nicht.',best:'Ich bestätige {stufe}.',keine:'Bestätigen kann ich noch keine Stufe.'};
 const PANSCH_OHNE_ANS=' Gezuckerter oder gewässerter Wein bringt kein Ansehen.';
 // Jury (Entscheidung 36, Maik 25.11.2026): Jahrhundertwein JH_JURY mehr, Sekt mit dem Wert SEKT_JURY, die Felder WETT_FELD_PLUS höher.
@@ -1766,7 +1766,7 @@ const PUNKT_PREIS=.01;
 // Verkauf von selbst (Annahme 24, gebaut in 14.7.6): Die Handels-Managerin verkauft in keinem Kanal eine Flasche unter MGR_PREIS_MIN vom Listenpreis
 // (seit dem Nachtrag vor 14.7.8 jede einzelne Flasche, vorher im Schnitt, Maik 25.11.2026) (Listenpreis ist der Preis ohne Tagespreis). Das Regal im eigenen Laden hat keine Grenze (Annahme 25).
 const MGR_PREIS_MIN=.85;
-// Seit 14.7.6, seit dem Nachtrag vor 14.7.8 je Flasche: Sätze der Handels-Managerin zur Grenze, {p} ist MGR_PREIS_MIN in Prozent, {n} Flaschen. Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 14.7.6, seit dem Nachtrag vor 14.7.8 je Flasche: Sätze der Handels-Managerin zur Grenze, {p} ist MGR_PREIS_MIN in Prozent, {n} Flaschen.
 const VERKAUF_TEXT={
   grenze:'💶 Verkauft wird von selbst nie unter {p} % vom Listenpreis, dem Preis deines Weins ohne den Tagespreis. Fürs Regal deiner Weinhandlung gilt die Grenze nicht.',
   handel:'Jeden Monat an den Großhandel verkaufen, auch über sein Budget hinaus, solange jede Flasche mindestens {p} % vom Listenpreis bringt',
@@ -1781,18 +1781,18 @@ const EINSATZ_RAT={einfach:'still',mittel:'rat',schwer:''};
 // Von sich aus Automatik, nur das Einstellen ist Chefsache (Maik bei der Abnahme, 25.11.2026). Im Spielstand S.chefsache, dazu S.sektWahl für Verfahren und Hefezeit.
 const CHEFSACHE_START={keltern:0,abfuellen:0,sekt:0,warten:0,fass:0,flaschen:0,leute:1};
 // Info-Zeilen an der Arbeit, sobald der Schalter beim Weingut-Manager sitzt (Entscheidung "Delegierte Arbeit zeigt eine Info-Zeile statt Knopf").
-// {wer} ist die Stufe der Leute, die es machen ("deine Kellerhelfer"). Platzhalter, Wortlaut in Meilenstein 17.
+// {wer} ist die Stufe der Leute, die es machen ("deine Kellerhelfer").
 const CHEFSACHE_ZEILE={
   chef:'👤 Chefsache: Das machst du selbst. Umstellen beim Weingut-Manager.',
   keltern:'🍇 Keltern machen {wer}, eingeteilt vom Weingut-Manager.',
   abfuellen:'🍾 Abfüllen und Etiketten machen {wer}, eingeteilt vom Weingut-Manager.',
   sekt:'🥂 Den Sekt machen {wer}, nach deiner Vorwahl beim Weingut-Manager.',
-  warten:'🔧 Die Maschinen warten {wer}, eingeteilt vom Weingut-Manager.',
+  warten:'🔧 Die Wartung der Maschinen machen {wer}, eingeteilt vom Weingut-Manager.',
   fass:'🛢️ Fassraum kauft der Weingut-Manager.',
   flaschen:'🍾 Flaschen kauft der Weingut-Manager.',
   leute:'🧑‍🌾 Leute stellt der Weingut-Manager ein.'};
 // Chefsache (gebaut in 14.7.5): Namen der Arbeiten und Sätze im Block "Chefsache" beim Weingut-Manager und an der Arbeit davor.
-// {wer} ist die Stufe der Leute oder des Kopfs, {h} die Hefezeit. Platzhalter, Wortlaut in Meilenstein 17.
+// {wer} ist die Stufe der Leute oder des Kopfs, {h} die Hefezeit.
 const CHEFSACHE_TEXT={
   titel:'👤 Chefsache',
   kopf:'Je Arbeit: Chefsache machst du selbst, Automatik machen deine Leute oder der Weingut-Manager. Lesen ist immer Chefsache.',
@@ -1801,32 +1801,31 @@ const CHEFSACHE_TEXT={
   vorwahl:'Hefezeit für deinen Kellermeister:', reif:'{h} Monate reifen', hefe:'{h} Monate auf der Hefe',
   knopf:'{arbeit}: {stellung}', kurz:{abfuellen:'Abfüllen',warten:'Warten'}, selbst:'selbst machen', ist:'👤 {arbeit} ist Chefsache, das machst du selbst.',
   lese:'Die Hefezeit hast du vorgewählt, dein Kellermeister hält sich daran. Umstellen {wo}.', woMgr:'beim Weingut-Manager', woKeller:'im Sektkeller'};
-// Namen der zwei Gruppen der Leute (Entscheidung Kellerleute, 24.11.2026). Platzhalter, Wortlaut in Meilenstein 17.
+// Namen der zwei Gruppen der Leute (Entscheidung Kellerleute, 24.11.2026).
 const LEUTE_GRUPPE={helfer:'Außenbetrieb',lagerarb:'Kellerwirtschaft'};
 // Einsatzplan (gebaut in 14.7.4): Namen der Stellungen und Arbeiten, Sätze im Fenster und im Weinberg. {wer} ist die Stufe der Leute, {sorte} der Weinberg.
-// Platzhalter, Wortlaut in Meilenstein 17.
 const EINSATZ_TEXT={
   chef:'Chefsache', auto:'Automatik',
   schnitt:'Rebschnitt und Düngen', laub:'Laubschnitt', ausd:'Ausdünnen',
   kopf:'📋 Je Weinberg: Chefsache machst du selbst, Automatik machen deine Leute. Rebschnitt und Düngen hat nur ein Weinberg als Chefsache, dein Chef-Weinberg. Laubschnitt und Ausdünnen machen deine Leute nur, wo es die nächste Weinstufe bringt.',
-  ohneLeute:'Ohne Erntehelfer machst du alles selbst.',
+  ohneLeute:'Ohne Erntehelferinnen machst du alles selbst.',
   still:'Den Chef-Weinberg wählt der Weingut-Manager.',
-  abLaub:'Automatik ab den Winzergesellen',
-  abAusd:'Automatik ab den Rebmeistern',
+  abLaub:'Automatik ab den Winzergesellinnen',
+  abAusd:'Automatik ab den Rebmeisterinnen',
   zeile:'📋 {arbeit}: {stellung}. Umstellen im Einsatzplan beim Weingut-Manager.',
   autoLaub:'✂️ Laubschnitt auf Automatik: Deine {wer} machen ihn, wenn er die nächste Weinstufe bringt.',
   autoAusd:'🍇 Ausdünnen auf Automatik: Deine {wer} dünnen aus, wenn es die nächste Weinstufe bringt.',
   neuChef:'Den {sorte} machst du ab jetzt selbst, Rebschnitt und Düngen.',
   weg:'{sorte} schneiden und düngen ab jetzt deine {wer}.'};
 // Seit 16.1 (Bauplan 16.1 Weinberg): Texte der Sorten-Karten, der Karte "Boden und Düngung" und des Info-Panels. {st}, {next}, {n} sind Stufe, nächste Stufe und
-// was fehlt. Bilder der Karten: je Lage ein Platzhalter aus den vorhandenen Bildern bis Meilenstein 17. Platzhalter, Wortlaut in Meilenstein 17.
+// was fehlt. Bilder der Karten: je Lage ein Ersatzbild aus den vorhandenen Bildern.
 const WB_TEXT={
   oe:'Öchsle', reb:'Rebstufe', bod:'Bodenstufe', dueng:'Dünger', stand:'Stand',
-  // Seit 17.3.3.1 (Weinbergkarte A, Balkenliste in Maiks Reihenfolge). Platzhalter, Wortlaut in Meilenstein 17.8.
-  formen:'Erziehungsform', formSatz:'Dein {form} bringt {m} % Menge und {q} Punkte Qualität.', pflege:'Pflege', qual:'Qualität', von100:'{n} von 100', hoechste:'höher geht es nicht', abAug:'Lese ab August', geschnitten:'✂️ geschnitten', auto:{schneiden:'Helfer schneiden', duengen:'Helfer düngen'},
+  // Seit 17.3.3.1 (Weinbergkarte A, Balkenliste in Maiks Reihenfolge).
+  formen:'Erziehungsform', formSatz:'Dein {form} bringt {m} % Menge und {q} Punkte Qualität.', pflege:'Pflege', qual:'Qualität', von100:'{n} von 100', hoechste:'höher geht es nicht', abAug:'Lese ab August', geschnitten:'✂️ geschnitten', auto:{schneiden:'Helferinnen schneiden', duengen:'Helferinnen düngen'},
   bis:'{st}, noch {n} bis {next}', top:'{st}, höher geht es nicht', unter:'noch {n} bis {next}', punkte:'{n} Punkte', grad:'{n}°',
   erwartet:'rund {l} l erwartet', gelesen:'Für dieses Jahr gelesen', teil:'Ein Teil ist gelesen, der Rest ist verloren', leer:'Keine Trauben mehr am Stock', nicht:'Nicht angebaut',
-  // Seit 17.4.4 (Bauplan 17.4.4, Annahmen 1 bis 4 und 6): Reife- und Mengenbalken der Weinbergkarte. Platzhalter, Wortlaut in Meilenstein 17.8.
+  // Seit 17.4.4 (Bauplan 17.4.4, Annahmen 1 bis 4 und 6): Reife- und Mengenbalken der Weinbergkarte.
   // Seit 17.4.4.8: zugeklappt passt nur eine kurze Zeile (168 px am Handy), dort nur der Weinstil wie im August, Monat und Liter stehen aufgeklappt.
   zu:{gelesen:'Gelesen: {st}', faul:'Graufäule, alles verloren', teil:'Teils gelesen, Rest verloren'},
   geleseIm:'Gelesen im {m}: {l} {e} {st}', faul:'Die Graufäule hat alle Trauben genommen, die noch hingen', zone:'Zielzone {a} bis {b}°', zoneAb:'Zielzone ab {a}°',
@@ -1837,7 +1836,7 @@ const WB_TEXT={
   gesperrt:'Ab dem Rang {rang}',
   fakt:{reben:'Reben', menge:'Menge am Stock', erwartet:'Erwartete Menge', form:'Erziehungsform', lage:'Lage', eignung:'Eignung', rolle:'Rolle', plan:'Einsatzplan', preis:'Preis je Rebe', ertrag:'Ertrag je Rebe'},
   lage:'{lage}, Platz für {n} Reben', slLage:'{name}, {ha} Hektar, Platz für {n} Reben',
-  // Seit 16.6.2 (Bauplan 16.6, Entscheidungen 4 bis 9): Karten der fünf Gebäude in der Stadt. Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 16.6.2 (Bauplan 16.6, Entscheidungen 4 bis 9): Karten der fünf Gebäude in der Stadt.
   stadt:{anmelden:'Wein anmelden', wettb:'Wettbewerbe', auktionen:'Auktionen', makler:'Makler', anreg:'Kontrolle anregen', spenden:'Spenden', stiftung:'Stiftung fürs Dorf',
     verband:'Weinbauverband', weltschau:'Weltweinschau',
     hin:{fass1:'1 Fass wartet', fassN:'{n} Fässer warten', fassKein:'Kein Fass wartet', eingereicht:'Eingereicht: {name}', einreichen:'Einreichen nur diesen Monat',
@@ -1847,7 +1846,7 @@ const WB_TEXT={
       spStufe:'Spende Stufe {s} offen', spFertig:'Alle Spenden erledigt', stFehlt1:'Eine Spende fehlt dem Dorf', stFehltN:'{n} Spenden fehlen dem Dorf',
       stimmGut:'Die Stimmung reicht', stimmSchlecht:'Die Stimmung reicht nicht', umfrage:'Umfrage im {m}', schauAn:'Angemeldet: {name}', schauJetzt:'Anmelden nur diesen Monat',
       schauKein:'Kein Wein angemeldet', schauIm:'Die Schau ist im {m}', schauNaechst:'Anmeldung im {m}', schauFertig:'Alle Kronen geholt', keineWahl:'Keine Wahl mehr'},
-    fassweine:'Fassweine ohne Anmeldung', zugelassen:'Zugelassene Weine', mitgehen:'Mitgehen bis', flaeche:'Deine Fläche', naechsterRang:'Nächster Rang', maklerJahr:'Dieses Jahr gekauft',
+    fassweine:'Fassweine ohne Anmeldung', zugelassen:'Zugelassene Weine', mitgehen:'Mitgehen bis', flaeche:'Deine Fläche', naechsterRang:'Für den nächsten Rang', maklerJahr:'Dieses Jahr gekauft',
     preisHa:'Ein Hektar beim Makler', gespendet:'Gespendet', eingezahlt:'Eingezahlt', stufe:'Stufe {s}', fuer:'für {z}', erledigt:'Erledigt', stimmung:'Stimmung', kronen:'Kronen',
     gegner:'Gegner', hinweis:'Hinweis dieses Jahr', frei:'frei', gegeben:'gegeben', stimmKauf:'Stimmen kaufen',
     gh:{markt:'Markt diesen Monat', gut:'Marktlage gut', schwach:'Marktlage schwach', normal:'Marktlage normal', lage:'Marktlage', budget:'Budget übrig', weine:'Weine', reifL:'Flaschen verkaufsreif',
@@ -1862,13 +1861,13 @@ const WB_TEXT={
       jahr:'Dieses Jahr bisher', ein:'Einnahmen', aus:'Ausgaben', erg:'Ergebnis', faellig:'Jeden Monat fällig', loehne:'Löhne', fest:'Feste Kosten', zins:'Zinsen', tilg:'Tilgung', zus:'Zusammen'},   // seit 17.3.6.1 aus "Dein Stand"
     amt:{loehne:'Ihre Löhne', angestellt:'angestellt', reicht:'Ernteleistung reicht', leistung:'Ernteleistung', genug:'Genug Kellerleute', gebraucht:'Gebraucht',
       koepfe:'Köpfe', imDienst:'{n} von {m} im Dienst', hoechste:'Höchste Stufe erreicht',
-      // Seit 17.3.4.3 (Fenster-Plan, Arbeitsamt, Soll für Nr. 1 und 2): Titel ist die Stufe wie im Ort Leute (leuteTitel), darunter wofür. Platzhalter, Wortlaut 17.8.
+      // Seit 17.3.4.3 (Fenster-Plan, Arbeitsamt, Soll für Nr. 1 und 2): Titel ist die Stufe wie im Ort Leute (leuteTitel), darunter wofür.
       einH:'einstellen für den Weinberg', einL:'einstellen für den Keller'}},   // Soll "einstellen, für deine Weinberge" passt bei 375 nicht einzeilig
   hin:{fass:'Trauben müssen ins Fass', leute:'Leute fehlen', leistung:'Ernteleistung reicht nicht', duengen:'Düngen nötig', schneiden:'Reben schneiden',
-    laub:'Sommerschnitt offen', ausd:'Ausdünnen offen', pflanzen:'Pflanzen möglich', eis:'Eiswein möglich', ueber:'Überreif',
+    laub:'Laubschnitt offen', ausd:'Ausdünnen offen', pflanzen:'Pflanzen möglich', eis:'Eiswein möglich', ueber:'Überreif',
     lesen:'Lesen möglich', fertig:'Alles erledigt', leer:'Nicht angebaut', gelesen:'Gelesen', gesperrt:'Noch gesperrt'},
   helferDuengen:'Deine {wer} düngen beim Weiterblättern, wenn der Boden mager wird.',
-  // Seit 16.2.1: auf der Sorten-Karte nur, wenn sie beim nächsten Weiterblättern wirklich düngen (helferDuengBoden), Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 16.2.1: auf der Sorten-Karte nur, wenn sie beim nächsten Weiterblättern wirklich düngen (helferDuengBoden)
   helferDuengenJetzt:'Deine {wer} düngen diesen Weinberg beim Weiterblättern{geld}.', helferDuengenGeld:', sobald das Geld reicht',
   mehr:'Mehr', mehrKopf:'{sorte}: Mehr', chefMachen:'Zum Chef-Weinberg machen', chefAbgeben:'Rebschnitt und Düngen abgeben', einsatz:'📋 Einsatzplan',
   panel:'{titel}, Infos', zustand:'Zustand', kosten:'Kosten', tipps:'Tipps', wisch:'Nach unten wischen schließt das Panel.',
@@ -1876,15 +1875,15 @@ const WB_TEXT={
     noch:'Noch kein Weinberg mit Reben', geduengt:'gedüngt {n} von {max}', sterben:'Zum Jahreswechsel gehen voraussichtlich {von} bis {bis} % der Reben ein',
     flaeche:'Fläche', bepflanzt:'Bepflanzt', platz:'Platz frei', leute:'Deine Leute reichen für', leistung:'Ernteleistung',
     chefAuto:'keiner, alles auf Automatik', gutJahr:'+{n} Punkte im guten Bodenjahr', jahr:'Jahresschnitt bisher {n} %', lage:'Lagen'},
-  // Seit 16.4.2 (Bild 22): Karte "Dein Betrieb" im Unterreiter Betrieb. Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 16.4.2 (Bild 22): Karte "Dein Betrieb" im Unterreiter Betrieb.
   betrieb:{klein:'Anbaugebiet {gebiet}', fass:'Fassraum', fassUnter:'{bel} von {ges} l', flaschen:'Leere Flaschen', loehne:'Löhne im Monat',
     hin:{leute:'Leute fehlen', fass:'Fassraum reicht nicht', fertig:'Alles im Lot'},
     flaeche:'Fläche', bepflanzt:'Bepflanzt', platz:'Platz frei', lage:'Lagen', spitze:'Spitzenlage', kosten:'Feste Kosten im Monat', kredit:'Kredit, Restschuld',
     gebiet:'Dein Gebiet', zeigen:'Steckbrief zeigen', zuklappen:'Zuklappen', frei:'frei', einsatz:'im Einsatz', masch:'Maschinen', basis:'Betriebskosten', rate:'Kreditrate',
     familie:'Deine Leute', familieW:'Familie, schafft {ha} Hektar'},
-  // Seit 16.4.4 (Maiks Entscheidung 2, Annahmen 5 und 6): Karte "Deine Leute" mit den zwei Köpfen und den zwei Leitern. Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 16.4.4 (Maiks Entscheidung 2, Annahmen 5 und 6): Karte "Deine Leute" mit den zwei Köpfen und den zwei Leitern.
   leute:{titel:'Deine Leute', klein:'Köpfe und Leute im Betrieb', hin:{fehlen:'Leute fehlen', leistung:'Ernteleistung reicht nicht', fertig:'Alle an Bord'},
-    stufe:'Stufe {st} von {n}', lohn:'{lohn} im Monat', kommt:'kommt mit dem nächsten Monat', keiner:'Noch keiner angestellt', fehlt1:'Es fehlt einer', fehltN:'Es fehlen {n}',
+    stufe:'Stufe {st} von {n}', lohn:'{lohn} im Monat', kommt:'kommt mit dem nächsten Monat', keiner:'Noch niemand angestellt', fehlt1:'Es fehlt noch jemand', fehltN:'Es fehlen {n}',
     // Seit 16.9.6 (Bauplan 16.9, Entscheidung 14): weibliche Stufennamen der Leiter draußen, nur für die Anzeige als Titel im Arbeitsamt und in "Deine Leute"
     // (leuteTitel). Die Zahl steht dann in der Zeile darunter (anzahl), damit keine falsche Mehrzahl entsteht. LEUTE_ST bleibt für Sätze und Spielführer.
     // Seit 17.3.4.1 (Bauplan 17.3.4, Maik 01.12.2026 in 17.2.9): Die Karten heißen nach der Stufe, draußen weiblich, drinnen männlich, je einzeln (stufeTitel),
@@ -1893,7 +1892,6 @@ const WB_TEXT={
     reichen:'Reichen für {n} Reben', leistung:'Ernteleistung {n} Reben', draussen:'Draußen', drinnen:'Drinnen', angestellt:'Angestellt', stufeL:'Stufe', lohnL:'Lohn im Monat',
     sperre:'vorher geht es nicht in den nächsten Monat', koepfe:'Köpfe', loehne:'Löhne der Leute', mgrLohn:'Löhne der Köpfe',
     // Seit 17.3.4.1 (leute-maschinen.html Variante A mit Korrektur 17.2.9): Ort Leute mit "Du machst alles selbst", zwei Kopf-Fenstern und einer Karte je Gruppe.
-    // Platzhalter, Wortlaut in Meilenstein 17.8.
     hand:{titel:'Du machst alles selbst', klein:'Deine Leute', hin:'Noch packt die Familie an', familie:'Deine Familie schafft {ha} Hektar', selbst:'{l} l und {fl} Flaschen betreust du selbst',
       text:'Am Anfang packt deine Familie alles an. Die Leute kommen nach und nach, sobald dein Gut wächst.',
       helferAb:'wenn du mehr als {ha} Hektar hast', lagerAb:'wenn dein Fassraum über {l} l oder deine Flaschen über {fl} wachsen'},
@@ -1902,57 +1900,57 @@ const WB_TEXT={
       wird:'Kommt mit dem Rang {rang} von selbst und übernimmt dann nach und nach: {was}.', einst:'Einstellungen ›'},
     gruppe:{helfer:'Im Weinberg', lagerarb:'Im Keller'}, zumAmt:'Zum Arbeitsamt', alle:'Alle Löhne im Monat', davonKoepfe:'Davon die Köpfe',
     maschDeckt:'Erntemaschinen decken ab'},
-  // Seit 16.4.5 (Maiks Entscheidung 3): Abschnitte im Fenster der zwei Köpfe. Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 16.4.5 (Maiks Entscheidung 3): Abschnitte im Fenster der zwei Köpfe.
   mgr:{aufgaben:'Aufgaben', einsatz:'📋 Einsatzplan', verkauf:'Verkauf', reserve:'Je Wein bleiben im Keller, außer kurz vorm Verderben:'},
-  // Seit 16.4.6 (Bild 22, Annahmen 1 bis 4): Maschinen-Karten und Fenster "Maschine kaufen". Platzhalter, Wortlaut in Meilenstein 17.
-  masch:{hin:{einsatz:'Im Einsatz', gelb:'Warten lohnt sich', rot:'Reparatur nötig', fahrer:'Kein Fahrer', keller:'Kein Kellermensch', still:'Steht still'},
+  // Seit 16.4.6 (Bild 22, Annahmen 1 bis 4): Maschinen-Karten und Fenster "Maschine kaufen".
+  masch:{hin:{einsatz:'Im Einsatz', gelb:'Warten lohnt sich', rot:'Reparatur nötig', fahrer:'Keine Fahrerin', keller:'Kein Kellermensch', still:'Steht still'},
     zustand:'Zustand', einsatzL:'Einsatz', leistung:'Leistung bei der Lese', bonus:'Bonus', wirkt:'wirkt', weg:'fällt weg', wartung:'Wartung', jeP:'{p} je %', stufe:'Stufe',
     verkauf:'Verkaufen bringt', abJan:'Verkaufen geht wieder ab Januar.', kaufen:'Maschine kaufen', kaufKopf:'Kaufen geht von Januar bis März, warten das ganze Jahr.',
     deckt:'Deckt übers Jahr ab', hat:'Du hast schon {ein}.', ausbau:'Abfüllanlage ausbauen', verbessern:'Verbessern', schonStufe2:'Deine Abfüllanlage ist schon auf Stufe 2.',
     regeln:'So arbeiten Maschinen', noch:'Noch keine eigene Maschine.',
-    // Seit 17.3.4.2 (leute-maschinen.html, Maik 26.11.2026): Karte ohne Maschine, der Düngerstreuer wird nicht genannt. Platzhalter, Wortlaut in Meilenstein 17.8.
+    // Seit 17.3.4.2 (leute-maschinen.html, Maik 26.11.2026): Karte ohne Maschine, der Düngerstreuer wird nicht genannt.
     hand:{titel:'Noch alles von Hand', klein:'Deine Maschinen', hin:'Du machst alles selbst', unter:'Maschinen kommen nach und nach',
       text:'Am Anfang machst du alles von Hand. Mit jedem Rang kannst du dir mehr Arbeit abnehmen lassen, gekauft wird von Januar bis März.'}},
-  // Seit 16.5.2 (Bauplan 16.5, Entscheidung 1, Bild 23): Karten im Keller. Platzhalter, Wortlaut in Meilenstein 17.
-  // Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, keller.html A): Trauben, Fässer und Flaschen als drei Karten im Ablauf, das Lager ist aufgelöst. Platzhalter, Wortlaut in Meilenstein 17.8.
+  // Seit 16.5.2 (Bauplan 16.5, Entscheidung 1, Bild 23): Karten im Keller.
+  // Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, keller.html A): Trauben, Fässer und Flaschen als drei Karten im Ablauf, das Lager ist aufgelöst.
   keller:{keltern:'Trauben', kelternK:'keltern', faesser:'Fässer', faesserK:'Wein und Fassraum', flaschenT:'Flaschen', flaschenK:'voll und leer', sekt:'Sektkeller', abfuellen:'Wein abfüllen',
     trUnter:'{l} l Fassraum frei', mitAnlage:'Mit der Anlage', anlageAus:'Anlage gerade nicht im Einsatz', anlageNicht:'Anlage bei den Maschinen',
     abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', sektRang:'Den Sektkeller gibt es ab dem Rang {rang}.', sektAnl:'Die {name} ({p}) gibt es {ab}, dann kostet jede Flasche die Hälfte.', imRathaus:'Im Rathaus anmelden', keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
-    hin:{most:'{l} l Most bereit', keineTr:'Keine Trauben im Kelterhaus', fassLeer:'Alle Fässer sind leer', bald:'Ein Fass verdirbt bald', baldN:'{n} Fässer verdirbt bald',
+    hin:{most:'{l} l Most bereit', keineTr:'Keine Trauben im Kelterhaus', fassLeer:'Alle Fässer sind leer', bald:'Ein Fass verdirbt bald', baldN:'{n} Fässer verderben bald',
       bereit:'Fass bereit zum Abfüllen', bereitN:'{n} Fässer bereit zum Abfüllen', anmelden:'Wartet auf die Anmeldung', reift:'Reift im Fass',
       sektKauf:'Noch kein Sektkeller', sektTr:'Sekt-Trauben warten', sektFertig:'Sekt fertig zum Abfüllen', sektReift:'Reift noch', sektLeer:'Kein Sekt auf der Hefe',
       vonHand:'Von Hand', fassFrei:'{l} l Fassraum frei', flFehlen:'Leere Flaschen fehlen',
-      // Seit 16.5.4: Karten der Hintertür. Platzhalter, Wortlaut in Meilenstein 17.
+      // Seit 16.5.4: Karten der Hintertür.
       zuckerMost:'{l} l Most im Kelterhaus', pansch1:'Ein gepanschter Wein im Keller',
-      panschN:'{n} gepanschte Weine im Keller', kieker:'Der Prüfer hat dich auf dem Kieker', sauber:'Noch alles sauber'},
-    zuckern:'Most zuckern oder wässern', pruefer:'Weinkontrolle',   /* seit 17.6.2.3 (Annahme 6) Weinkontrolle statt Weinprüfer, Platzhalter bis 17.8 */ zuckerUnter:'Bis {erl} % erlaubt, höchstens {max} %',
+      panschN:'{n} gepanschte Weine im Keller', kieker:'Die Weinkontrolle hat dich auf dem Kieker', sauber:'Noch alles sauber'},
+    zuckern:'Most zuckern oder wässern', pruefer:'Weinkontrolle',   /* seit 17.6.2.3 (Annahme 6) Weinkontrolle statt Weinprüfer */ zuckerUnter:'Bis {erl} % erlaubt, höchstens {max} %',
     pansch:'Gepanschte Weine im Keller', kontrolle:'Kontrolle',
-    strafe:'Strafe bei einem Fund', kiekerZ:'Der Prüfer hat dich auf dem Kieker.', erlaubt:'Erlaubt als Tafelwein', hoechstens:'Höchstens',
+    strafe:'Strafe bei einem Fund', kiekerZ:'Die Weinkontrolle hat dich auf dem Kieker.', erlaubt:'Erlaubt als Tafelwein', hoechstens:'Höchstens',
     fassraum:'Fassraum', fassUnter:'{bel} von {ges} l belegt', hefe:'Hefezeit',   // imFass und aeltest ungenutzt seit 17.3.5, gestrichen in 17.3.8.6
-    hefeUnter:'Am weitesten: noch {n} {mon}', hefeFertig:'Fertig, jetzt abfüllen', flaschen:'Leere Flaschen', zumKauf:'Zu „Maschine kaufen“ im Betrieb',
-    anlage:'Abfüllanlage', ohneAnlage:'Ohne Abfüllanlage füllst du von Hand ab, ein Liter je Flasche. Die Anlage kaufst du im Betrieb unter „Maschine kaufen“.',
+    hefeUnter:'Am weitesten: noch {n} {mon}', hefeFertig:'Fertig, jetzt abfüllen', flaschen:'Leere Flaschen', zumKauf:'Zu den Maschinen',
+    anlage:'Abfüllanlage', ohneAnlage:'Ohne Abfüllanlage füllst du von Hand ab, ein Liter je Flasche. Die Anlage kaufst du bei den Maschinen unter „Maschine kaufen“.',
     trauben:'Trauben im Kelterhaus', frei:'Fassraum frei', weine:'Weine im Fass', angemeldet:'davon angemeldet', sektHefe:'Sekt auf der Hefe', sektFlasche:'Sektflasche, Korken und Agraffe',
     fassPreis:'Fassraum je Liter', flPreis:'Leere Flasche', sektPreis:'Sektkeller, einmal', anlagePreis:'{name}, Ausbau', jeLiter:'{p} je Liter'},
-  // Seit 16.5.6: Karten im Lager. Platzhalter, Wortlaut in Meilenstein 17.
+  // Seit 16.5.6: Karten im Lager.
   lager:{fassraum:'Fassraum', flaschen:'Flaschen', ausbau:'Kellerausbau', belegt:'Fassraum belegt',
     fassUnter:'{bel} von {ges} l belegt', platz:'Flaschenplatz belegt', flUnter:'{n} von {ges} Flaschen', ausgebaut:'Ausgebaut', stufe:'Stufe {k} von {n}',
     betreut:'Betreut bis', stufeN:'Stufe {k}, {name}', gebaut:'gebaut', moeglich:'Möglich noch', zuletzt:'Zuletzt gebaut', naechste:'Nächste Stufe: {name}',
     hin:{leute:'Mehr Kellerleute nötig', fass:'Noch {l} l möglich', fl:'Noch {n} Flaschen möglich', fertig:'Fertig ausgebaut', zu:'Stufe {st} noch gesperrt', kann:'Stufe {st} möglich'}},
-  // Seit 16.5.5 (Bild 07): Deine Weine oben im Lager. Platzhalter, Wortlaut in Meilenstein 17.
-  // Seit 17.3.5.4 (Bauplan 17.3.5, Entscheidung 2): Kellerbuch, Ordnung und Flaschenreife. Platzhalter, Wortlaut in Meilenstein 17.8.
+  // Seit 16.5.5 (Bild 07): Deine Weine oben im Lager.
+  // Seit 17.3.5.4 (Bauplan 17.3.5, Entscheidung 2): Kellerbuch, Ordnung und Flaschenreife.
   wein:{titel:'Deine Weine', titelKb:'Kellerbuch', kleinKb:'alle deine Weine', band:'{n} Weine, geschätzter Wert {w}',
     nVerk:'{n} zum Verkaufen', anmFass:'Wein im Fass anmelden', ordV:'📌 Verkaufen', ordB:'Behalten', ordR:'⏳ Reifen', ordAria:'Ordnung weiterschalten: Behalten, Verkaufen, Reifen',
     zumAnm:'Zum Anmelden ›', zumGh:'Zum Großhandel ›', soOrd:'So ordnest du', reifeT:'Flaschenreife',
     ordText:'📌 Verkaufen steht oben, auch im Großhandel. Behalten bleibt in der Mitte. ⏳ Reifen rutscht nach unten, bis der Wein nur noch ein Jahr hält. Was bald verdirbt, steht immer rot ganz oben. Die Ordnung ändert keinen Preis.',
     reifeText:'Je länger ein Wein in der Flasche lagert, desto mehr ist er wert. Grau: noch nicht verkaufsfertig. Grün: Jedes Jahr kommt Bonus dazu, wie viel, hängt an der Sorte und am Kellerausbau. Rot: Im letzten Jahr, bevor er verdirbt, solltest du ihn verkaufen.',
-    iMgr:'Deine Handels-Managerin und die Daueraufträge verkaufen nur Weine auf 📌 Verkaufen und alles, was bald verdirbt. Behalten bleibt liegen, Reifen, bis er nur noch ein Jahr hält, wie im Kellerbuch, den Rest verkaufst du selbst.',   // seit 17.6.3.4, seit 17.6.7.5 mit Reifen wie im Kellerbuch (Fund der Stichprobe), Platzhalter, Wortlaut 17.8
+    iMgr:'Deine Handels-Managerin und die Daueraufträge verkaufen nur Weine auf 📌 Verkaufen und alles, was bald verdirbt. ⏳ Reifen kommt dazu, sobald der Wein nur noch ein Jahr hält. Behalten bleibt liegen, das verkaufst du selbst.',   // seit 17.6.3.4, seit 17.6.7.5 mit Reifen wie im Kellerbuch (Fund der Stichprobe)
     fassAn:'Im Fass, angemeldet, {h}', fassNicht:'Im Fass, noch nicht angemeldet, {h}', reiftIn:'Verkaufsfertig in {n} {mon}, dann +{r} % je Jahr',
     reifeB:'Flaschenreife +{b} %, je Jahr +{r} %, {h}', baldT:'Hält nur noch {n} {mon}, jetzt verkaufen', leer:'Noch keine Einträge. Hier stehen später alle deine Weine im Fass und in der Flasche.',
     bald:'Ein Wein verdirbt bald', baldN:'{n} Weine verderben bald', fassL:'dazu {l} l im Fass', sekt:'Sekt', wein:'Wein', nichtAn:'nicht angemeldet',
     reif:'reif in {n} {mon}', fass:'im Fass', weine:'Weine', flaschen:'Flaschen', imFassL:'Im Fass', wert:'Geschätzter Wert',
     i:'Alle deine Weine im Fass und in der Flasche, je Sorte eine Karte. Was zuerst verdirbt, steht oben. Rot heißt, bald ist es zu spät. Ein Tipp auf einen Wein zeigt alle Angaben und die Knöpfe. Die drei kleinen Siegel zeigen, wie weit der Eintrag auf dem Siegelbrett ist, für den dieser Wein zählt. Wein im Fass, gepanschter Wein und Stufen aus einer anderen Sorte zählen nicht.'}};
-// Seit 17.3.3.3 (Klemmbrett A): Texte der Lage und der Zeile des Spielführers auf dem Klemmbrett. Platzhalter, Wortlaut in Meilenstein 17.8.
-// Seit 17.3.3.4 (Rang-Knopf auf dem Klemmbrett, rang-betrieb.html A). Platzhalter, Wortlaut in Meilenstein 17.8.
+// Seit 17.3.3.3 (Klemmbrett A): Texte der Lage und der Zeile des Spielführers auf dem Klemmbrett.
+// Seit 17.3.3.4 (Rang-Knopf auf dem Klemmbrett, rang-betrieb.html A).
 const RANG_TEXT={knopfAria:'Dein Rang {rang}, {n} von {m} Zielen erfüllt, auf- oder zuklappen', knopfAriaTop:'Dein Rang {rang}, auf- oder zuklappen', bildAria:'Hof-Bild groß ansehen',
   platz:'Platz {p} von {n}', vor:'vor dir {name}', fuehrst:'du führst', top:'Höchster Rang erreicht', alles:'Alles erfüllt, {ziel} kommt mit dem nächsten Monat',
   fehlt:'Bis {ziel} fehlen: {was}', ans:'Ansehen', haBep:'Hektar bepflanzt', bAns:'⭐ Ansehen', bFl:'🌱 Fläche', bVerm:'💰 Vermögen', bStimm:'🗳️ Stimmung',
@@ -1989,7 +1987,7 @@ const FENSTER_BILD={
   // Leute und Maschinen
   leute:'leute-start.jpg',   // seit 17.8.2.4 Timos Innenhof mit vier Leuten (Annahme der Lenk-Sitzung 17.8, Maik entscheidet bei der Probe), bis dahin panorama-weingut-sommer-teil-2
   kopf_handel:'manager-handel.jpg', kopf_weingut:'manager-weingut.jpg', leute_helfer:'leute-erntehelferin.jpg', leute_lagerarb:'manager-keller.jpg',   // seit 17.3.4.1
-  gaestehaus:'nah-gaestezimmer.jpg',   // seit 17.5.4.3, Platzhalter nach dem Fenster-Plan 17 (Neue Fenster Nr. 8), bis Timo ein eigenes malt
+  gaestehaus:'nah-gaestezimmer.jpg',   // seit 17.5.4.3, Ersatzbild nach dem Fenster-Plan 17 (Neue Fenster Nr. 8), bis Timo ein eigenes malt
   ein_maschinen:'maschinen-von-hand.webp',   // seit 17.3.4.2 Timos Feld mit Rebenbündeln (1000137385, Maik 01.12.2026), bis dahin maschine.jpg
   // Stadt: Rathaus
   verband:'wahl.jpg', weltschau:'weltweinschau.jpg', anmelden:'amt.jpg', wettb:'praemierung.jpg', auktionen:'auktion.jpg', anreg:'kontrolle.jpg', fest:'hoffest.jpg', ein_rathaus:'amt.jpg',
@@ -2082,7 +2080,7 @@ const HAGEL={chance:10,mon:[6,9],staerke:[20,40]};
 // Damit Kopfzeile und Karten nicht widersprechen: Nachtfrost ergibt Frost, sonst ab 2 Regen Regen, sonst ab 3 Sonne oder Goldener Herbst sonnig,
 // sonst ab 2 Kühlen Nächten kalt, sonst mild.
 const KARTEN_WETTER={regen:2,sonnig:3,kalt:2};
-// Platzhalter-Texte zum Jahrgang (Annahme 10 im Bauplan 17.4.1, Wortlaut in 17.8): Titel, was das Jahr bringt, was es für die Lese heißt.
+// Texte zum Jahrgang: name steht bei Wetterfrosch, Wetterwarte und auf dem Klemmbrett. t, x und zeile sind seit 17.4.4.6 ungenutzt (Titel, was das Jahr bringt, Zeile).
 // Seit 17.4.4.6 zeigt das Spiel sie nicht mehr: Der Jahrgang bleibt im Januar still (Maiks Entscheidung 5 vom 01.12.2026), die Texte bleiben für den Siebenschläfer in 17.5.
 // Bis dahin standen sie im Info-Fenster am 1. Januar (zeigeJahrgang) und zeile auf dem Klemmbrett unter "Lage" (kbLage), sym war das Zeichen davor. bild ist seit 17.8.2.5 Timos jahrgang, ein Bild für alle fünf Jahrgänge (Maik 01.12.2026), bis dahin herbst und beim Jahrhundertjahrgang supersommer.
 const JAHRGANG_TEXT={
@@ -2091,10 +2089,10 @@ const JAHRGANG_TEXT={
   kuehl:{sym:'🌙',name:'kühler Jahrgang',t:'Ein kühler Jahrgang',x:'Die Alten erwarten einen kühlen Herbst mit vielen kalten Nächten. Die Säure bleibt hoch, und im Dezember friert es eher.',bild:'jahrgang',zeile:'Kühler Jahrgang: kalte Nächte, im Dezember öfter Frost.'},
   nass:{sym:'🌧',name:'nasser Jahrgang',t:'Ein nasser Jahrgang',x:'Die Alten erwarten einen nassen Herbst. Regen kostet Trauben, lies lieber etwas früher.',bild:'jahrgang',zeile:'Nasser Jahrgang: viel Regen im Herbst.'},
   jh:{sym:'🌟',name:'Jahrhundertjahrgang',t:'Ein Jahrhundertjahrgang',x:'So ein Jahr gab es seit hundert Jahren nicht: ein goldener Herbst ohne Graufäule. Wer jetzt Geduld hat, holt den Wein seines Lebens.',bild:'jahrgang',zeile:'Jahrhundertjahrgang: goldener Herbst ohne Graufäule.'}};
-// Platzhalter (Wortlaut 17.8): die Klimagruppen in Worten für "Dein Gebiet", die Gebietswahl und das Lexikon.
+// Die Klimagruppen in Worten für "Dein Gebiet", die Gebietswahl und das Lexikon.
 const KLIMA_NAME={kuehl:'kühl',mittel:'mittel',warm:'warm'};
 // Lexikon-Kapitel Gebiet, Eintrag Klimagruppe (Fenster-Plan, Neue Fenster Nr. 5). {liste} sind die Gruppen mit ihren Gebieten, {du} dein Gebiet mit Gruppe.
-const KLIMA_GRUPPE_KOMP='Jedes Gebiet gehört zu einer Klimagruppe: {liste}. {du} In warmen Gebieten reifen die Trauben schneller, in kühlen langsamer, dafür gibt es dort im November keine Graufäule. Die mittleren Gebiete bekommen einen Ausgleich: die Mosel 10 % mehr Ansehen, Rheinhessen 10 % mehr Menge.';
+const KLIMA_GRUPPE_KOMP='Jedes Gebiet gehört zu einer Klimagruppe: {liste}. {du} Warme Gebiete: Die Trauben sammeln schnell Öchsle, von der Spätlese bis zur Trockenbeerenauslese gelingen hier alle Prädikatsweine leichter. Dafür ist Eiswein schwer, weil der Winter selten richtig kalt wird. Mittlere Gebiete: Edelsüße Weine und Eiswein gelingen beide ordentlich, keins besonders. Dafür ist an der Mosel alles Ansehen 10 % mehr wert, und Rheinhessen trägt als großes Weinbaugebiet 10 % mehr. Kühle Gebiete: Die Trauben sammeln langsamer Öchsle, dafür gibt es im November keine Graufäule. Die Trauben bleiben bis in den Dezember gesund, und der Eiswein, der König der Weine, gelingt hier am besten.';
 // --- Reife im Weinberg (seit 17.4.2, Bauplan 17.4.2 Reife im Weinberg) ---
 // Hang je Rolle (Teil 1 Abschnitt 3, Annahme 1 im Bauplan 17.4.2): Sekt kühler Hang, Menge normaler Hang, Spitze Südhang, die Spitzenlage wie der Südhang (istSL).
 // Sorten ohne Rolle rechnen wie der normale Hang (rolleK gibt dann menge).
@@ -2155,16 +2153,16 @@ const STIL_ZONE={sekt:'sekt',tafel:'menge',kab:'menge',spat:'menge',aus:'spitze'
 const SA_BREITE=3, STERN_JE=20;
 // Skala der Säure für den Balken im Info-Panel (Teil 1 Abschnitt 5, "Skala 4–16 g/l"), seit 17.4.4.4.
 const SA_SKALA=[4,16];
-// Wissens-Seiten und Sätze im Weinlexikon zu Konzept 17 (seit 17.4.4.5, Bauplan 17.4.4 Annahme 7). Platzhalter, Wortlaut in Meilenstein 17.8.
+// Wissens-Seiten und Sätze im Weinlexikon zu Konzept 17 (seit 17.4.4.5, Bauplan 17.4.4 Annahme 7).
 // jahrgang sagt nur, dass es Jahrgänge gibt, nie den laufenden (Maiks Entscheidung 5 vom 01.12.2026, Hinweise erst ab dem Siebenschläfer in 17.5).
 const KOMP17_TEXT={
   saeure:'Neben den Öchsle zählt die Säure der Trauben, in Gramm je Liter. Am 1. August ist sie hoch, mit jeder Woche baut sie sich ab, kühle Nächte bremsen das. Jeder Weinstil hat seine Zielzone: {zonen}. Öchsle und Säure stehen im Info-Panel jedes Weinbergs, ein Tipp auf die Reife genügt.',
   treffer:'Der Reife-Treffer sagt in Prozent, wie gut Öchsle und Säure die Zielzone des Weinstils treffen. In der Zone gibt es volle Punkte, daneben immer weniger. So zählen sie: {gewichte} Für je {je} % gibt es einen Stern, die Sterne stehen auf der Weinbergkarte und beim Lesen.',
-  wochen:'Von August bis Dezember bringt jede Woche eine Wetterkarte: {karten}. Sie entscheidet, wie viele Öchsle dazukommen, wie schnell die Säure fällt und wie viele Trauben reif oder überreif werden. Regen kostet reife Trauben, die Graufäule nimmt alles, was noch hängt, Nachtfrost im Dezember macht Eiswein möglich. Welche Karten im Stapel liegen, hängt an Monat, Klimagruppe und Jahrgang. Aufgedeckt wird, wenn du liest oder der Monat zu Ende geht.',
-  jahrgang:'Jedes Jahr ist ein eigener Jahrgang: meist ein normaler, mal ein warmer, kühler oder nasser, ganz selten ein Jahrhundertjahrgang. Er mischt die Wetterkarten des Herbstes. Welcher Jahrgang gerade läuft, sagt dir niemand, du merkst es erst am Wetter.',
+  wochen:'Von August bis Dezember bringt jede Woche eine Wetterkarte: {karten}. Sie entscheidet, wie viele Öchsle dazukommen, wie schnell die Säure fällt und wie viele Trauben reif oder überreif werden. Regen kostet reife Trauben, die Graufäule nimmt alles, was noch hängt, Nachtfrost im Dezember macht Eiswein möglich. Welche Karten im Stapel liegen, hängt an Monat, Klimagruppe und Jahrgang. Aufgedeckt wird Woche für Woche, wenn du beim Lesen noch eine Woche wartest, der Rest, wenn der Monat zu Ende geht.',
+  jahrgang:'Jedes Jahr ist ein eigener Jahrgang: meist ein normaler, mal ein warmer, kühler oder nasser, ganz selten ein Jahrhundertjahrgang. Er mischt die Wetterkarten des Herbstes. Welcher Jahrgang gerade läuft, weiß niemand sicher. Ab dem Siebenschläfer gibt es Hinweise, den Rest zeigt dir das Wetter im Herbst.',
   faeule:'Im Dezember, in warmen und mittleren Gebieten schon im November, kann die Graufäule kommen. Sie nimmt alle Trauben, die noch hängen.',
-  frost:'Nachtfrost gibt es nur im Dezember. Fällt er in die Woche, in der du liest, werden die überreifen Trauben der Spitzen-Sorte zu Eiswein.',
-  lese:'Beim Lesen wählst du den Wein, welche Trauben er nimmt, folgt aus dem Weinstil.',
+  frost:'Nachtfrost gibt es nur im Dezember. Liest du in einer Woche mit Nachtfrost, können die überreifen Trauben der Spitzen-Sorte zu Eiswein werden.',
+  lese:'Beim Lesen wählst du den Weinstil. Welche Trauben er nimmt, reife oder überreife, folgt daraus.',
   kordon:'Der Kordon verliert bei Spätfrost und bei Regen im Herbst nur die Hälfte.'};
 // --- Siebenschläfer und Wettervorhersage (seit 17.5.1, Bauplan 17.5.1, Maiks Entscheidung vom 01.12.2026 "Der Jahrgang bleibt geheim, Hinweise gibt es ab dem Siebenschläfer") ---
 // Teil 3 kennt das nicht, die Zahlen sind Maiks (Regel 2 und Abweichung 5 der Meilenstein-Notiz 17.5). Alles steht am 1. Januar fest (jahrgang, vhJahr in kern.js,
@@ -2184,7 +2182,7 @@ const VH_ZIEL={bauer:40,frosch:50,warte:65};
 // wie die Zeichen (ZEICHEN_TREU). Stellschraube, Feinschliff in 17.7.
 const VH_LESEN={bauer:46,frosch:59,warte:80};
 // Preise je Rang (Index wie RAENGE, 0 Neuling bis 9 Präsident) und Quelle, in Euro. Gerechnet aus dem Wert der Vorhersage (Annahme 15): mittlerer Mehrwert je Kauf
-// und Rang mal VH_AUFSCHLAG, auf runde Beträge, mit dem Rang steigend, der Wetterfrosch höchstens VH_FROSCH_ANTEIL der Wetterwarte.
+// und Rang mal VH_AUFSCHLAG, auf runde Beträge, mit dem Rang steigend, der Wetterfrosch kostet die Hälfte der Wetterwarte.
 // Neu gemessen in 17.5.1.7 nach Maiks Entscheidung 8 (alle 6 Gebiete, Gesellenjahre, je 120 Jahre, _p1751.js, _vhpreis.py, Bericht p1751_1757alle): Erst ab
 // Oberweinbaurat (Rang 7) bringt die Wetterwarte dem Test-Spieler etwas, 84.194, 135.285 und 175.083 € je Kauf (Rang 7 bis 9), fast alles beim Jahrhundertjahr.
 // Darunter steigt der Preis um den Faktor knapp 2 je Rang von 1.000 € bis Rang 7 (Annahme im Stand 17.5.1.7), der Kauf ist dort ein reiner Verlust.
@@ -2204,24 +2202,23 @@ const VH_LESEN={bauer:46,frosch:59,warte:80};
 const VH_PREIS={frosch:[50,100,150,250,450,750,1750,4750,7500,9750],warte:[100,200,300,500,900,1500,3500,9500,15000,19500]};
 // Stellschraube (Annahme 15): Preis = Mehrwert mal Aufschlag, so lohnt blindes Kaufen nicht (Maik 01.12.2026, "Preise als Wagnis").
 const VH_AUFSCHLAG=1.3;
-const VH_FROSCH_ANTEIL=.5;     // Stellschraube (Annahme 15): Wetterfrosch höchstens halb so teuer wie die Wetterwarte (Maik: "deutlich günstiger")
-// Platzhalter-Texte (Annahme 7 bis 9 und 13, Wortlaut 17.8, Regel 12): Keiner nennt, wie oft eine Vorhersage stimmt (Maiks Entscheidung 3).
+// Texte (Annahme 7 bis 9 und 13, Regel 12): Keiner nennt, wie oft eine Vorhersage stimmt (Maiks Entscheidung 3).
 // SIEBEN_TEXT: der Spruch der Bauernregel je angesagtem Jahrgang, das Jahrhundertjahr unverwechselbar. kurz: was auf dem Klemmbrett nach "Siebenschläfer:" steht.
 const SIEBEN_TEXT={
   normal:{spruch:'Wie das Wetter am Siebenschläfer sich verhält, ist es sieben Wochen lang bestellt: ein Herbst wie jeder andere.',kurz:'ein Herbst wie jeder andere'},
   warm:{spruch:'Ist der Siebenschläfer heiß und klar, wird der Herbst ein süßes Jahr.',kurz:'ein warmer Herbst'},
   kuehl:{spruch:'Weht am Siebenschläfer kühler Wind, bleibt der Herbst ein frostig Kind.',kurz:'ein kühler Herbst'},
-  nass:{spruch:'Regnet es am Siebenschläfer Tag, regnet es im Herbst noch lange nach.',kurz:'ein nasser Herbst'},
-  jh:{spruch:'Glänzt der Siebenschläfer wie pures Gold, ist dir der Herbst wie seit hundert Jahren nicht hold!',kurz:'ein goldener Herbst wie seit hundert Jahren nicht'}};
+  nass:{spruch:'Regnet’s am Siebenschläfertag, regnet’s im Herbst noch manchen Tag.',kurz:'ein nasser Herbst'},
+  jh:{spruch:'Glänzt der Siebenschläfer wie pures Gold, war dir der Herbst seit hundert Jahren nicht so hold!',kurz:'ein goldener Herbst wie seit hundert Jahren nicht'}};
 // Die beiden Vorhersagen zum Kaufen: Zeichen, Name, Satz mit {name} (JAHRGANG_TEXT[..].name) und dem kurzen Namen für die Klemmbrett-Zeile.
 const VH_QUELLEN={
   frosch:{sym:'🐸',name:'Wetterfrosch',kurz:'Frosch',satz:'Der Wetterfrosch quakt: Es wird ein {name}.',fragen:'Er quakt dir seine Ansage.'},
   warte:{sym:'🔭',name:'Wetterwarte',kurz:'Wetterwarte',satz:'Die Wetterwarte meldet: Es wird ein {name}.',fragen:'Sie schickt dir ihre Ansage.'}};
 const SIEBEN_UI={bote:'☀️ Siebenschläfer: Die Bauernregel sagt „{spruch}“',zeile:'Siebenschläfer:',titel:'Siebenschläfer',bauer:'Die Bauernregel',
-  kauf:'Bis Ende Juli kannst du einmal nachfragen.',vorbei:'Gefragt wird nur im Juli.',nicht:'nicht gefragt',fragen:'Fragen',geld:'Zu wenig Geld',
+  kauf:'Bis Ende Juli kannst du jeden der beiden einmal fragen.',vorbei:'Gefragt wird nur im Juli.',nicht:'nicht gefragt',fragen:'Fragen',geld:'Zu wenig Geld',
   bild:'jahrgang',herbst:'Das haben sie im Sommer gesagt:'};   // bild seit 17.8.2.5 Timos jahrgang (Bauplan 17.8.2 Annahme 8, die Meldung am 1. Januar gibt es seit 17.4.4.6 nicht mehr), bis dahin herbst
 // Weinlexikon, Kapitel Gebiet neben "Jahrgang" (Annahme 13), ohne Quoten.
-const SIEBEN_WISSEN='Am Siebenschläfer, dem 27. Juni, sagt eine alte Bauernregel den Jahrgang voraus, sie steht im Winzerboten vom Juli. Im Juli kannst du zusätzlich den Wetterfrosch und die Wetterwarte fragen, das kostet Geld. Alle drei können sich irren, auch wenn sie dasselbe sagen. Was sie gesagt haben, steht bis Dezember auf dem Klemmbrett unter „Lage“.';
+const SIEBEN_WISSEN='Am Siebenschläfer, dem 27. Juni, sagt eine alte Bauernregel den Jahrgang voraus, sie steht im Winzerboten vom Juli. Im Juli kannst du zusätzlich den Wetterfrosch und die Wetterwarte fragen, das kostet Geld. Jeder von ihnen kann sich irren. Sagen Wetterfrosch und Wetterwarte dasselbe, bist du sicherer, aber nie ganz sicher. Was sie gesagt haben, steht bis Dezember auf dem Klemmbrett unter „Lage“.';
 // --- Minispiel "Noch warten?" (seit 17.5.2, Bauplan 17.5.2, Teil 1 Abschnitte 2 und 7, Teil 3 Abschnitt 2) ---
 // Wetterbild je Wochenkarte im Holzrahmen (Maiks Entscheidung 5, Annahme 7). Nach Inhalt geordnet (17.5.2.1, Bilder angesehen): Sonne supersommer,
 // Goldener Herbst herbst, Regen hagel (Gewitter mit Pfützen), Graufäule mehltau (befallene Trauben). Abweichend vom Vorschlag im Bauplan nimmt der
@@ -2229,7 +2226,7 @@ const SIEBEN_WISSEN='Am Siebenschläfer, dem 27. Juni, sagt eine alte Bauernrege
 const WOCHE_BILD={sonne:'supersommer',gold:'herbst',kuehl:'spaetfrost',regen:'hagel',faeule:'mehltau',frost:'frost'};
 // Verdeckte Wochen: seit 17.8.2.5 Timos woche-rueckseite im Holzrahmen des Spiels (Bauplan 17.8.2 Annahme 7), bis dahin der leere Rahmen mit Traube (WOCHE_RUECK_SYM, bleibt als Rückfall).
 const WOCHE_RUECK='woche-rueckseite.jpg', WOCHE_RUECK_SYM='🍇';
-// Platzhalter-Texte (Annahmen 1, 4, 5, 9, 12, 13, Wortlaut 17.8, Regel 12). haengen und haengenDez: der leise Knopf nach der vierten Woche (Annahme 4).
+// Texte (Annahmen 1, 4, 5, 9, 12, 13, Regel 12). haengen und haengenDez: der leise Knopf nach der vierten Woche (Annahme 4).
 // klemm: die Zeile auf dem Klemmbrett (Annahme 9). wetterVor und progHerbst: was Kopfzeile, Wetter-Fenster und Winzerbote im Herbst statt des Kartenwetters
 // sagen (Annahme 13). rueck: Vorsatz für die Rückblicke der Gegner im Winzerboten des Folgemonats (Annahme 12).
 const LESE_SPIEL={warten:'Noch eine Woche warten',jetzt:'Jetzt lesen',zurueck:'Zurück',spaeter:'Später',schliessen:'Schließen',verdeckt:'verdeckt',woche:'Woche {w}',
@@ -2238,7 +2235,7 @@ const LESE_SPIEL={warten:'Noch eine Woche warten',jetzt:'Jetzt lesen',zurueck:'Z
   stand:'Gelesen wird der Stand der aufgedeckten Wochen. Eine aufgedeckte Woche gilt für alle Weinberge.',
   klemm:'Lesewoche {w} von 4:',wetterVor:'Herbst, die Wochen entscheiden',progHerbst:'Im Herbst zählen die Wochenkarten',rueck:'Im {mon}: '};
 // --- Anzeige je Spielstufe im Minispiel (seit 17.5.3, Bauplan 17.5.3, Konzept Teil 1 Abschnitt 7, Maiks Wahl vom 30.11.2026) ---
-// Platzhalter-Texte, Wortlaut 17.8 (Regel 12). rest: Überschrift des Rest-Stapels, nach Maiks Entscheidung 5 vom 01.12.2026 (Frage 4 A) der übliche Stapel
+// Texte (Regel 12). rest: Überschrift des Rest-Stapels, nach Maiks Entscheidung 5 vom 01.12.2026 (Frage 4 A) der übliche Stapel
 // des Monats ohne Jahrgang, deshalb "Üblich im …". hoechste: keine höhere Stufe, die der Rang erlaubt (Annahme 3). geist: Erklärung des Geisterbalkens (Annahme 4).
 // oe, oeM, saeure, menge, mengeM, anteileM, weg: Zeilen im Fenster (Annahme 1). wirk: Wirkung einer Karte in der Meisterprüfung (Annahme 5).
 const LESE_ANZ={rest:'Üblich im {mon}:',hoechste:'höchste Stufe erreicht',geist:'Schraffiert: wohin es nächste Woche gehen kann',
@@ -2268,7 +2265,7 @@ const TIPP={gut:80,offen:60,
 // Der Eintrag in FREI ist hier angehängt statt oben im Block, weil die Stelle eines Schlüssels in FREI den festen Wurf der Abstände bestimmt (freiAbstand, Thema 14).
 const LESETRUPPS=2, GAESTEHAUS_TRUPPS=3, GAESTEHAUS_PREIS=120000;
 FREI.gaestehaus={r:6};
-// Platzhalter-Texte (Annahmen 2 bis 4, Wortlaut 17.8, Regel 12). knopf: kleine Zeile im Knopf Lesen, klemm und klemmZ: Zeile auf dem Klemmbrett,
+// Texte (Annahmen 2 bis 4, Regel 12). knopf: kleine Zeile im Knopf Lesen, klemm und klemmZ: Zeile auf dem Klemmbrett,
 // unterwegs und wieder: Hinweis auf der Weinbergkarte und Kurzmeldung, wenn kein Trupp frei ist, gast und gastSprung: ab dem Weinbaurat ohne Gästehaus.
 // karte: die Karte im Ort Leute (Annahme 3). In keinem Text steht ein Wort von Tagelöhnern (Maiks Entscheidung 4).
 const TRUPP_TEXT={knopf:'{f} von {n} Trupps frei', klemm:'Lesetrupps:', klemmZ:'{f} von {n} frei', unterwegs:'Lesetrupps unterwegs', wieder:'Im {mon} sind wieder alle frei.',
@@ -2288,10 +2285,10 @@ const TRUPP_TEXT={knopf:'{f} von {n} Trupps frei', klemm:'Lesetrupps:', klemmZ:'
 // (Maiks Entscheidung 2, die Gärzeit ist die Mindestzeit im Fass). Auch die Sekt-Lese gärt erst im Fass, dann geht sie in den Sektkeller (Annahme 5).
 // Für 17.6 (Regel 7 der Meilenstein-Notiz): Edelstahl verdoppelt die Gärkapazität für Sekt und Menge-Sorte, Barrique gibt dem Spitzenwein Vorrang. 17.5 baut davon nichts.
 const GAERZEIT=1;
-// Platzhalter-Texte (Annahmen 4 und 7, Wortlaut 17.8, Regel 12): fehlt, sprung, mgr, mgrGeld, mgrLeute in der Weinstil-Wahl, gaert am Fass und als Grund beim Anmelden,
+// Texte (Annahmen 4 und 7, Regel 12): fehlt, sprung, mgr, mgrGeld, mgrLeute in der Weinstil-Wahl, gaert am Fass und als Grund beim Anmelden,
 // zeile am Fass-Balken der Kellerei je Lese in der Gärzeit, sekt und sektKm in der Sekt-Karte und nach der Sekt-Lese.
 const TAKT_TEXT={fehlt:'Es fehlen {l} l Fassraum', sprung:'Zum Fassraum', mgr:'Dein {mgr} kauft {l} l Fassraum dazu',
-  mgrGeld:'Es fehlen {l} l Fassraum, dein {mgr} kauft keinen unter deiner Geldgrenze', mgrLeute:'Es fehlen {l} l Fassraum, deinem {mgr} fehlen Kellerleute dafür',
+  mgrGeld:'Es fehlen {l} l Fassraum, für mehr reicht das Geld nicht, das dein {mgr} ausgeben darf', mgrLeute:'Es fehlen {l} l Fassraum, deinem {mgr} fehlen Kellerleute dafür',
   gaert:'gärt bis {mon}', hinGaert:'Der Wein gärt', zeile:'{l} l {name} gären bis {mon}', hinweis:'Jede Lese gärt im Lesemonat und im Monat danach im Fass, erst dann kannst du sie anmelden.',
   sekt:'Gärt bis {mon} im Fass, danach kommt er in den Sektkeller.', sektKm:'Gärt bis {mon} im Fass, danach legen ihn deine Kellerleute in den Sektkeller.'};
 // --- Rebschnitt (seit 17.6.1, Teil 2 Abschnitt 2 und 3, Teil 3 Abschnitt 4 verarbeite_winterschnitt, Bauplan 17.6.1 Annahme 1) ---
@@ -2311,13 +2308,13 @@ const ANSCHNITT={
   reihe:['viel','normal','wenig'],
   koennen:{chef:1,helfer:[0,0,.5,1]}
 };
-// Fenster "Schneiden" und "Anschnitt festlegen" (Bauplan 17.6.1 Annahmen 4 bis 6, Entwurf konzept17.html Variante A). Platzhalter, Wortlaut 17.8 (Regel 10).
+// Fenster "Schneiden" und "Anschnitt festlegen" (Bauplan 17.6.1 Annahmen 4 bis 6, Entwurf konzept17.html Variante A). (Regel 10).
 // rat: der Satz des alten Winzers in den Lehrjahren, ratWarum in den Gesellenjahren (seit 17.6.6.4), je Empfehlung (Menge-Sorte im 1. Akt bis RAT_AKT1 viel, Spitzen-Sorte wenig, sonst normal, wirkt der Anschnitt nicht: normal, in den Gesellenjahren mit schema).
 const ANSCHNITT_TEXT={titelChef:'{sorte} schneiden', titelHelfer:'Anschnitt am {sorte}', frage:'Wie viele Augen bleiben am Rebstock?',
   zeile:{viel:['Viel Anschnitt','mehr Menge'],normal:['Normaler Anschnitt','wie das Schema'],wenig:['Wenig Anschnitt','mehr Qualität']},
-  normalKlein:'keine Änderung', wirkung:'{l} % Liter, {g}° Öchsle, {q} % Qualität', keine:'wirkt bei deinen Erntehelfern nicht',
-  werChef:'Du schneidest selbst', werHelfer:'Deine {stufe} schneiden', werSchema:'Deine Erntehelfer schneiden nach Schema',
-  voll:'der Anschnitt wirkt voll', halb:'der Anschnitt wirkt nur halb', nicht:'der Anschnitt wirkt erst ab Winzergesellen',
+  normalKlein:'keine Änderung', wirkung:'{l} % Liter, {g}° Öchsle, {q} % Qualität', keine:'wirkt bei deinen Erntehelferinnen nicht',
+  werChef:'Du schneidest selbst', werHelfer:'Deine {stufe} schneiden', werSchema:'Deine Erntehelferinnen schneiden nach Schema',
+  voll:'der Anschnitt wirkt voll', halb:'der Anschnitt wirkt nur halb', nicht:'der Anschnitt wirkt erst ab Winzergesellinnen',
   rat:{viel:'Der alte Winzer rät: „Hier lass ruhig viele Augen stehen, am Anfang zählt jeder Liter.“',normal:'Der alte Winzer rät: „Bleib hier beim Schema, das passt am besten.“',
     wenig:'Der alte Winzer rät: „Am Südhang lieber wenige Augen, das gibt weniger, aber bessere Trauben.“'},
   // Seit 17.6.6.4 (Maik 01.12.2026, Anschnitt je Spielstufe): In den Gesellenjahren rät der alte Winzer mit kurzem Warum, in den Lehrjahren gilt rat, in der Meisterprüfung keiner.
@@ -2359,9 +2356,9 @@ const ANSEHEN17={
   mosel:.1
 };
 PREISE.bund.forEach((p,i)=>p.ans=ANSEHEN17.bund[i]);   // Bundeswettbewerb Gold, Silber, Bronze (17.6.4.3), die Gegner behalten gAns
-// Texte zum Ansehen (Bauplan 17.6.4 Annahmen 4, 8 und 10). Platzhalter, Wortlaut in Meilenstein 17.8 (Regel 10).
+// Texte zum Ansehen (Bauplan 17.6.4 Annahmen 4, 8 und 10). (Regel 10).
 const ANSEHEN17_TEXT={
-  teile:{grund:'{wein}{pfl} {g}',pfl:['',' vom Premier Cru',' vom Grand Cru'],rt:'+{n} für den Reife-Treffer',ba:'+{n} für das Barrique',jh:'doppelt als Jahrhundertwein'},
+  teile:{grund:'{wein}{pfl} {g}',pfl:['',' vom Premier Cru',' vom Grand Cru'],rt:'+{n} für den Reife-Treffer',ba:'+{n} für das Barrique',jh:'doppelt als Jahrhundertwein',mosel:'+{p} % an der Mosel'},
   meldung:' +{ans} Ansehen ({teile}).', schon:' Ansehen gab es für diesen Jahrgang und diese Stufe schon.',
   lehr:' Tafelwein und Kabinett vom jungen Weinberg bringen kein Ansehen. Das gibt es erst für bessere Weine und gepflegte Weinberge.',
   fenster:'⭐ +{ans} Ansehen', fensterKein:'kein Ansehen',
@@ -2385,20 +2382,20 @@ const KELLER17={
   SCHATZ_JE_JAHR:.15, SCHATZ_JAHRE:5,
   BARRIQUE_L:10000, BARRIQUE_PREIS:.15
 };
-// Texte zum Kellerausbau (Bauplan 17.6.5 Annahmen 4, 6 und 10, Entwurf konzept17.html Schatzkammer Variante A). Platzhalter, Wortlaut in Meilenstein 17.8 (Regel 10).
+// Texte zum Kellerausbau (Bauplan 17.6.5 Annahmen 4, 6 und 10, Entwurf konzept17.html Schatzkammer Variante A). (Regel 10).
 // stufe: Wirkung je Ausbaustufe in einer Zeile (Karte Kellerausbau). tank, barr: Zeilen am Fass-Balken der Kellerei. schatz: Karte, Mengen-Fenster und Meldungen.
 const KELLER17_TEXT={
-  stufe:['Doppelter Gärraum für Sekt und Menge-Sorte, Prädikatsweine 1 Monat früher reif','Ein Wein je Jahrgang lagert bis 5 Jahre, +15 % Wert je Jahr','Der beste Spitzenwein reift im Barrique, +15 % Preis, +3 Ansehen'],
+  stufe:['Doppelter Gärraum für Sekt und Menge-Sorte, Prädikatsweine 1 Monat früher reif','Ein Wein je Jahrgang lagert bis 5 Jahre, +15 % Wert je Jahr','Spitzenweine ab Auslese reifen im Barrique, +15 % Preis, +3 Ansehen'],
   tank:'Tank: {bel} von {ges} l', barr:'Barrique: {bel} von {ges} l', barrZ:' 🪵', schatzZ:' 💎',
-  schatz:{titel:'Schatzkammer', klein:'1 Wein je Jahrgang', kleinZu:'Kellerausbau Stufe 2', zu:'Ab Rang Gutsherr', zuAusbau:'Mit Kellerausbau Stufe 2',
+  schatz:{titel:'Schatzkammer', klein:'1 Wein je Jahrgang', kleinZu:'Kellerausbau Stufe 2', zu:'Ab Rang {rang}', zuAusbau:'Mit Kellerausbau Stufe 2',
     hinFrei:'Platz für {jg} frei', hinLeer:'Noch kein Wein eingelagert', hinN:'{n} Weine lagern', hinEiner:'1 Wein lagert', hinFertig:'Ein Wein ist fertig gelagert',
-    neu:'Neu: {name}', neuUnter:'{n} Flaschen, dein bester Wein aus {jg}', ein:'Einlagern', knopf:'💎 Einlagern',
+    neu:'Neu: {name}', neuUnter:'{n} Flaschen, dein wertvollster Wein aus {jg}', ein:'Einlagern', knopf:'💎 Einlagern',
     zeit:'{n} Flaschen, {j} {jahr} gelagert, noch {rest} bis +{max} %', fertig:'{n} Flaschen, fertig gelagert, mehr geht nicht', holen:'Holen',
     regelT:'Regel', regel:'1 Wein ab Kabinett oder Sekt je Jahrgang, +{je} % Wert je Lagerjahr, höchstens {jahre} Jahre (+{max} %)',
     dazuT:'Dazu', dazu:'Weine, die im Keller reifen, gewinnen schneller an Wert',
-    mengeTitel:'{name} in die Schatzkammer', mengeText:'Was du einlagerst, ruht dort bis zu {jahre} Jahre und gewinnt je volles Jahr {je} % an Wert, verderben kann es dort nicht. Den Rest verkaufst du wie immer. Aus {jg} darf danach kein anderer Wein mehr hinein.',
+    mengeTitel:'{name} in die Schatzkammer', mengeText:'Was du einlagerst, ruht dort bis zu {jahre} Jahre und gewinnt je volles Jahr {je} % an Wert, verderben kann es dort nicht. Den Rest verkaufst du wie immer. Danach ist der Jahrgang {jg} vergeben, auch für den Rest dieses Weins und auch, wenn du ihn später wieder holst.',
     mengeOk:'Einlagern', mengeInfo:'<b>{n} Flaschen</b>in die Schatzkammer, {rest} bleiben im Kellerbuch',
-    geholt:'{name}: {n} Flaschen stehen wieder im Kellerbuch, unter Verkaufen, mit {p} % mehr Wert.',
+    geholt:'{name}: {n} Flaschen stehen wieder im Kellerbuch, unter Verkaufen, mit {p} % mehr Wert.', geholt0:'{name}: {n} Flaschen stehen wieder im Kellerbuch, unter Verkaufen. Für ein volles Lagerjahr hat es nicht gereicht, einen Aufschlag aus der Schatzkammer gibt es nicht.',
     lagernT:'Weine darin', flT:'Flaschen darin', wertT:'Wert heute', info:'In der Schatzkammer ruht je Jahrgang ein Wein ab Kabinett oder ein Sekt, so viele Flaschen du willst. Jedes volle Jahr bringt 15 % mehr Wert, höchstens fünf Jahre lang. Drinnen verdirbt nichts und nichts wird verkauft. Holen kannst du ihn jederzeit, nach fünf Jahren kommt er von selbst ins Kellerbuch.',
     vonSelbst:'{name}: Nach fünf Jahren in der Schatzkammer stehen {n} Flaschen wieder im Kellerbuch, unter Verkaufen, mit {p} % mehr Wert.'}
 };
