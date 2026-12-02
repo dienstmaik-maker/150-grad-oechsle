@@ -1501,12 +1501,13 @@ function csKnopf(k){if(csBeiMgr()||!CS_STUFE[k]||!csKann(k)) return ''; const T=
   return `<button class="klein" data-a="csSetz" data-id="${k}" data-w="${c?'auto':'chef'}">${T.knopf.replace('{arbeit}',T.kurz[k]||T[k]).replace('{stellung}',c?EINSATZ_TEXT.auto:T.selbst)}</button>`}
 // Seit 16.1 (Bauplan 16.1 Weinberg, Timos Bild 1): je Sorte eine Karte zum Auf- und Zuklappen. Zu: Hinweis, Sorte mit Lage, Öchsle-Balken oder Stand.
 // Auf: drei Balken mit Timos Symbolen, Fakten in zwei Spalten, ganz unten die Knöpfe. Offen ist immer nur eine (FI_AUF 'wb:<Sorte>', beim Ortswechsel alle zu).
-// Bilder der Karten sind Platzhalter je Lage bis Meilenstein 17 (Entscheidung 11). Texte in WB_TEXT, Platzhalter, Wortlaut in Meilenstein 17.
-// Seit 17.3.3.1 (Annahme 3, Maik "Ihr Bild gehört zum einfachen Hang"): der einfache Hang zeigt die Jahreszeit-Bilder der alten Karte "Boden und Düngung"
-// (jz-<Jahreszeit>.webp, Platzhalter bis Timos hang-* aus Mail 2, Einbau 17.8), die anderen Lagen ihr Bild aus dem Fenster-Plan.
-const WB_BILD={einfach:'sommer',hoehe:'fruehling',sued:'nah-steillage'};
-const wbBild=id=>istSL(id)?'spitzenlage':WB_BILD[lageVon(id)]||'sommer';
-const wbBildPfad=id=>!istSL(id)&&S.rollen&&lageVon(id)==='einfach'?`bilder/jz-${WB_JZ[S.monat]}.webp`:`bilder/${wbBild(id)}.jpg`;
+// Texte in WB_TEXT, Platzhalter, Wortlaut in Meilenstein 17.
+// Seit 17.8.2.2 (Bauplan 17.8.2, Maiks Entscheidung 1 vom 26.11.2026, Annahme 1): Jede Lage zeigt Timos Bild ihrer Jahreszeit, gleicher Blickwinkel,
+// <Lage>-<Jahreszeit>.jpg nach WB_JZ[S.monat] wie zuvor der einfache Hang. Bis 17.8.2.1 nahm der einfache Hang die vier alten Jahreszeit-Bilder der Karte "Boden und Düngung", die Höhenlage fruehling,
+// der Südhang nah-steillage und die Spitzenlage spitzenlage (alle fest).
+const WB_BILD={einfach:'hang',hoehe:'hoehe',sued:'suedhang'};
+const wbBild=id=>istSL(id)?'spitzenlage':WB_BILD[lageVon(id)]||'hang';
+const wbBildPfad=id=>`bilder/${wbBild(id)}-${WB_JZ[S.monat]}.jpg`;
 const wbAuf=id=>FI_AUF.has('wb:'+id);
 const wbT=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
 // Seit 17.6.2.2 (Entwurf kellerbuch.html Variante A, Bauplan 17.6.2 Annahmen 2, 3 und 10): der Weinprüfer im Anmelde-Fenster. Reife zeigt die Öchsle mit dem
