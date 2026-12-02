@@ -2126,7 +2126,13 @@ const VH_LESEN={bauer:46,frosch:59,warte:80};
 // Mehrwert je Kauf der Wetterwarte Rang 6 rund 2.000 €, Rang 7 rund 5.200 €, darunter um 0, mal VH_AUFSCHLAG und mit dem Rang steigend gerundet, Wetterfrosch die Hälfte.
 // Einzel-Kurzlauf ae5 (Gg, je 6): blind Wetterwarte Geld J120 zusammen 184 statt 120 Mio (ohne Kauf 240), blindes Kaufen verliert weiter.
 // Bis 17.7.3: frosch [500,1000,1500,3500,7000,14000,28000,55000,87500,115000], warte [1000,2000,3800,7500,14500,28500,56000,110000,175000,230000].
-const VH_PREIS={frosch:[50,100,150,250,450,750,1250,3250,5250,6750],warte:[100,200,300,500,900,1500,2500,6500,10500,13500]};
+// Seit 17.7.8 (Maik 02.12.2026, Antwort 1A mit Ergänzung "ungefähr ausrechnen"): Preis je Rang = Geldgewinn je Kauf mal VH_AUFSCHLAG plus die Hälfte vom Wert des Ansehens
+// je Kauf, ein Ansehenspunkt kostet so viel wie bei den Spenden des Rangs (Dorffest 500 €, Feuerwehr 1.250, Weinbauschule 3.333, Kirchenfenster 8.750, Gemeindehaus 18.750,
+// ab Weinbaumuseum 20.000 €, Neuling wie Jungwinzer). Rechenweg: Ansehen je Kauf = Geldgewinn je Kauf mal Wein-Ansehen (Weine und Wettbewerbe, ohne Tempo-Faktor) je Euro
+// Lesewert ab Winzermeister, gemessen an Gesellen geschickt (mb177_v1 rund 3.970 Ansehen, vh1773f rund 71 Mio. € Lesewert je Partie, also 0,056 je 1.000 €): Rang 6 0,11,
+// Rang 7 0,29, Rang 8 0,45, Rang 9 0,58 Ansehen (Wert 2.200, 5.800, 9.000, 11.600 €), darunter brachte der Kauf kein Geld und damit kein Ansehen, die Preise bleiben dort.
+// Bis 17.7.8: frosch [50,100,150,250,450,750,1250,3250,5250,6750], warte [100,200,300,500,900,1500,2500,6500,10500,13500].
+const VH_PREIS={frosch:[50,100,150,250,450,750,1750,4750,7500,9750],warte:[100,200,300,500,900,1500,3500,9500,15000,19500]};
 // Stellschraube (Annahme 15): Preis = Mehrwert mal Aufschlag, so lohnt blindes Kaufen nicht (Maik 01.12.2026, "Preise als Wagnis").
 const VH_AUFSCHLAG=1.3;
 const VH_FROSCH_ANTEIL=.5;     // Stellschraube (Annahme 15): Wetterfrosch höchstens halb so teuer wie die Wetterwarte (Maik: "deutlich günstiger")
