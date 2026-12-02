@@ -2995,6 +2995,10 @@ function feierWelt(w,o){
 const wfSchau=()=>({bild:'weltweinschau',ort:'🌍 Auf dem Dorfplatz',h:'Die Welt ist zu Gast',konf:10,unten:1,p:['Am Holzbogen hängen Fahnen, die keiner im Dorf richtig zuordnen kann.',
   spLohn(7)?'Auf der Bank an der Spitzenlage sitzen Gäste aus zwanzig Ländern.':'In den Gassen hört man zwanzig Sprachen.','Und beim Dorffest reicht der Wein zum ersten Mal nicht.',
   'Neun Weingüter aus aller Welt stellen sich der Jury, und mittendrin steht dein Wein.']});
+// Seit 17.8.9.3 (Maiks Entscheidung 4 vom 02.12.2026, Bauplan 17.8.9): Nach dem Dorfplatz zeigt jede Krone den Holzbogen mit der neuen Fahne (bogenBild), Timos Bilder bleiben.
+const wfBogen=()=>{const n=Math.min(3,kronen().length), o=['erste','zweite','dritte'][n-1]||'neue';
+  return {bild:bogenBild(),ort:'🪵 Am Holzbogen',h:n>=3?'Alle drei Fahnen':'Eine neue Fahne',konf:0,unten:1,p:[`Am Holzbogen weht jetzt die ${o} Fahne.`,
+    n>=3?'Wer ins Dorf kommt, sieht sie schon von Weitem, alle drei nebeneinander.':'Wer ins Dorf kommt, sieht sie schon von Weitem.']}};
 function weltFeier(){
   const F=S.feier, fl=!!S.flascheAuf;
   // Seit 13.8.7: erster Grand Cru je Rolle (gc) und der vollendete Weinberg, ohne Schriftstück. Seit 17.8.3 auch die erste Grand-Cru-Flasche (flasche),
@@ -3010,9 +3014,9 @@ function weltFeier(){
     knopf:'Wir machen das 💪'};
   if(F.welt==='schau') return {B:[wfSchau()],knopf:'Auf zur Schau 🌍'};
   // Seit 13.6.3: eine Krone, aber noch nicht alle. Wortlaut seit 13.8. Die Fahnen am Holzbogen wachsen seit 17.8.3 mit den Kronen (bogenBild).
-  if(F.welt==='krone'){const K=KRONEN.find(x=>x.k===F.k)||KRONEN[0], N=KRONEN[kroneKl()]; return {B:[{bild:'weltweinschau',ort:'🎉 Auf dem Dorfplatz',h:`Die ${K.name} bleibt im Dorf!`,konf:18,funken:1,p:kroneFeier(K,F.wein)}],
+  if(F.welt==='krone'){const K=KRONEN.find(x=>x.k===F.k)||KRONEN[0], N=KRONEN[kroneKl()]; return {B:[{bild:'weltweinschau',ort:'🎉 Auf dem Dorfplatz',h:`Die ${K.name} bleibt im Dorf!`,konf:18,funken:1,p:kroneFeier(K,F.wein)},wfBogen()],
     kopf:'Eine Krone für das Dorf',schrift:kroneUrkHtml(K),titel:'Das bringt dir die Krone',P:[...(F.was||'').split(', ').filter(Boolean).map(x=>[/Ansehen/.test(x)?'⭐':/Qualit/.test(x)?'🍇':'💶',x]),['👑',`${kronen().length} von ${KRONEN.length} Kronen`],...(N?[['🔜',`Nächstes Jahr geht es um die ${N.name}`]]:[])],knopf:'Anstoßen 🥂'}}
-  if(F.welt==='sieg') return {B:[{bild:'weltweinschau-sieg',ort:'🎆 Auf dem Dorfplatz, am Abend',h:`Du bist ${ehrP()}!`,konf:26,funken:1,p:kroneFeier(KRONEN[KRONEN.length-1],F.wein)},
+  if(F.welt==='sieg') return {B:[{bild:'weltweinschau-sieg',ort:'🎆 Auf dem Dorfplatz, am Abend',h:`Du bist ${ehrP()}!`,konf:26,funken:1,p:kroneFeier(KRONEN[KRONEN.length-1],F.wein)},wfBogen(),
     ...(fl?[{bild:'ehrenplatz',ort:'🕯️ Der Ehrenplatz',h:'Was war da drin?',konf:0,unten:1,p:['Zwischen den besten Weinen der Welt steht eine leere Flasche mit vergilbtem Etikett.',
       'Ein Prüfer aus Übersee bleibt davor stehen: „Was war da drin?“','„Unser erster. Besonders gut war er nicht.“','„Und warum steht er hier?“','„Weil ohne ihn keiner von den anderen da wäre.“']},
     {bild:'flasche-regal-zwei',ort:'🍾 Im Gewölbekeller',h:'Eine zweite Flasche im Regal',konf:0,p:[`Am Abend, als alle weg sind, stellst du ${siegJh()?'eine Flasche Jahrhundertwein':'eine Flasche vom Siegerwein'} ins Regal, direkt neben die leere.`,
@@ -3458,7 +3462,8 @@ function fuSperre(){return !!(S&&S.fu&&S.fu.an&&!S.fu.nur&&fuSt()!=='schwer'&&mo
 // Meisterprüfung nur der Zahlen-Satz, ohne ihn der Text. Blasen mit st kommen nur in diesen Spielstufen (Meisterprüfung nur Einstieg, Neuheiten je Rang und Geschichte).
 const fuSt=()=>S&&S.schwer||'mittel';
 const fuStufeOk=id=>{const b=FUEHRER[id]; return !!b&&(!b.st||b.st.includes(fuSt()))};
-function fuStufeText(b,k){const t=b[k]||b.t, z=b.z, st=fuSt(); return !z||st==='einfach'?t:st==='schwer'?z:t+' '+z}
+// Seit 17.8.9.3 (Maiks Entscheidung 5): b.mt zeigt in der Meisterprüfung den Text statt des Zahlen-Satzes (die Geschichte e1-0b).
+function fuStufeText(b,k){const t=b[k]||b.t, z=b.z, st=fuSt(); return !z||st==='einfach'?t:st==='schwer'?(b.mt?t:z):t+' '+z}
 // Seit 17.8.4.7 (Maik 02.12.2026): Monatsbremse für alle Arten. S.fu.mz {m, n} zählt die Blasen, die im Monat m aufgingen. Herbst-Blasen von August bis Dezember
 // zählen nicht und sind frei, die Warnungen aus FU_SOFORT sind frei und zählen. Die alte Bremse unten bleibt für Rang-Neuheiten und Kniffe untereinander.
 // Die Ausnahme am Anfang gilt nur in den Lehrjahren (Maik 02.12.2026: "Beim Gesellen ... schafft man einen pro Monat"), Gesellen und Meister von Anfang an FU_PRO_MON.
