@@ -2,7 +2,7 @@
 // Die Spielseite (index.html), das Buch (anleitung.js) und seit 8.1 die Sprechblasen (fuehrer.js) kommen immer zuerst frisch aus dem Netz, so kommen neue Fassungen von selbst an. Ohne Netz gilt die gespeicherte.
 // Seit 13.1 steht der Code in zahlen.js, kern.js und oberflaeche.js. Sie kommen wie die Seite zuerst frisch, sonst sähe ein Handy einen halben alten Stand.
 // Bilder und Töne kommen aus dem Speicher. Ändert sich eines davon, die Nummer in LAGER erhöhen, dann lädt das Gerät alles neu.
-const LAGER = 'oechsle-55';   // seit 17.8.3.6 (Feiern, Holzbogen und Familie), vorher oechsle-54 seit 17.8.2.7 (Timos Bilder vom 02.12.2026), vorher oechsle-53 seit 17.3.7.2 (neues Bild vertrag-leer), vorher oechsle-52 seit 17.3.4.2 (maschinen-von-hand), oechsle-51 seit dem Zusammenführen 15 und 16 (26.11.2026)
+const LAGER = 'oechsle-56';   // seit 17.9.1.2 (Bildliste aufgeräumt, Weinberge bei Bedarf), vorher oechsle-55 seit 17.8.3.6 (Feiern, Holzbogen und Familie), vorher oechsle-54 seit 17.8.2.7 (Timos Bilder vom 02.12.2026), vorher oechsle-53 seit 17.3.7.2 (neues Bild vertrag-leer), vorher oechsle-52 seit 17.3.4.2 (maschinen-von-hand), oechsle-51 seit dem Zusammenführen 15 und 16 (26.11.2026)
 const FRISCH = ['anleitung.js', 'fuehrer.js', 'zahlen.js', 'kern.js', 'oberflaeche.js'];
 const DATEIEN = [
   './', 'index.html', 'manifest.webmanifest', 'anleitung.js', 'fuehrer.js', 'zahlen.js', 'kern.js', 'oberflaeche.js',
@@ -21,7 +21,6 @@ const DATEIEN = [
   'bilder/knopf-hell.webp',
   'bilder/knopf-rot.webp',
   'bilder/rahmen-neu.webp',
-  'bilder/brett-hell.jpg',
   'bilder/brett-honig.jpg',
   'bilder/ehrenplatz.jpg',
   'bilder/ehrung-hof.jpg',
@@ -77,26 +76,17 @@ const DATEIEN = [
   'bilder/kirsch.jpg',
   'bilder/sektkeller.jpg',
   'bilder/panorama-keller-teil-1.jpg',
-  'bilder/panorama-keller-teil-2.jpg',
-  'bilder/panorama-keller-teil-3.jpg',
-  'bilder/panorama-keller-teil-4.jpg',
-  'bilder/panorama-stadt-teil-1.jpg',
   'bilder/panorama-stadt-teil-2.jpg',
   'bilder/panorama-stadt-teil-3.jpg',
   'bilder/panorama-stadt-teil-4.jpg',
-  'bilder/panorama-stadt-teil-5.jpg',
-  'bilder/panorama-weingut-sommer-teil-1.jpg',
   'bilder/panorama-weingut-sommer-teil-2.jpg',
   'bilder/panorama-weingut-sommer-teil-3.jpg',
-  'bilder/panorama-weingut-sommer-teil-4.jpg',
-  'bilder/panorama-weingut-sommer-teil-5.jpg',
   'bilder/papier.jpg',
   'bilder/pleite.jpg',
   'bilder/praemierung.jpg',
   'bilder/rahmen.webp',
   'bilder/rebenmarkt.jpg',
   'bilder/rieslingmode.jpg',
-  'bilder/sabotage.jpg',
   'bilder/schild-haupt.webp',
   'bilder/schild-wag.webp',
   'bilder/schild-zweit.webp',
@@ -125,7 +115,6 @@ const DATEIEN = [
   'bilder/weinhandlung.jpg',
   'bilder/weinkritiker.jpg',
   'bilder/weinskandal.jpg',
-  'bilder/winzer-kopf-dick.webp',
   'bilder/zeitung-fuss.webp',
   'bilder/zeitung-kopf.webp',
   'bilder/zeitung-mitte.webp',
@@ -135,7 +124,6 @@ const DATEIEN = [
   'bilder/sym-schloss.webp',
   'bilder/sym-mitarbeiter.webp',
   'bilder/tab-weingut.webp',
-  'bilder/tab-kellerei.webp',
   'bilder/tab-stadt.webp',
   'bilder/tab-klemmbrett.webp',
   'bilder/aufg-traube.webp',
@@ -152,23 +140,6 @@ const DATEIEN = [
   'bilder/siegel-ba.webp',
   'bilder/siegel-tba.webp',
   'bilder/siegel-eis.webp',
-  // seit 17.8.2.2 Timos Weinberge in vier Jahreszeiten (Bauplan 17.8.2 Annahme 1), statt der alten Jahreszeit-Bilder
-  'bilder/hang-fruehling.jpg',
-  'bilder/hang-sommer.jpg',
-  'bilder/hang-herbst.jpg',
-  'bilder/hang-winter.jpg',
-  'bilder/hoehe-fruehling.jpg',
-  'bilder/hoehe-sommer.jpg',
-  'bilder/hoehe-herbst.jpg',
-  'bilder/hoehe-winter.jpg',
-  'bilder/suedhang-fruehling.jpg',
-  'bilder/suedhang-sommer.jpg',
-  'bilder/suedhang-herbst.jpg',
-  'bilder/suedhang-winter.jpg',
-  'bilder/spitzenlage-fruehling.jpg',
-  'bilder/spitzenlage-sommer.jpg',
-  'bilder/spitzenlage-herbst.jpg',
-  'bilder/spitzenlage-winter.jpg',
   'bilder/maschkarte-klein.webp',
   'bilder/maschkarte-gross.webp',
   'bilder/maschinen-von-hand.webp',   // seit 17.3.4.2, Timos Feld mit Rebenbündeln (1000137385)
@@ -182,13 +153,13 @@ const DATEIEN = [
   'bilder/weinkarte-menge.webp',
   'bilder/weinkarte-sekt.webp',
   'bilder/weinkarte-spitze.webp',
-  'bilder/lagerkarte-fassraum.webp',
   'bilder/lagerkarte-flaschen.webp',
   'bilder/kellerkarte-ausbau-baustelle.jpg',   // seit 17.8.2.3 der Keller wächst mit (KELLER_BILD), statt der Notlösung aus dem alten Lager
   'bilder/kellerkarte-ausbau-stahltank.jpg',
   'bilder/kellerkarte-ausbau.jpg',
   'bilder/schatzkammer.jpg',
   'bilder/maschkarte-abfuell.webp',
+  'bilder/stadt.jpg',   // seit 17.9.1.2: Foto der Spende Dorffest, fehlte bis dahin
   'bilder/stadtplatz.webp',
   'bilder/buero-erfolge.webp',
   'bilder/buero-wissen.webp',
@@ -245,6 +216,9 @@ const DATEIEN = [
   'ton/stempel.mp3',
 ];
 // Version 9.0: Die 40 Bilder "Weingut wächst" (bilder/weingut-NN-<jahreszeit>.jpg) stehen bewusst nicht in DATEIEN. Das Spiel lädt nur die der eigenen Stufe, datei() legt sie ab.
+// Seit 17.9.1.2 genauso die 16 Weinberg-Bilder (bilder/<hang|hoehe|suedhang|spitzenlage>-<jahreszeit>.jpg, Timos Bilder aus 17.8.2): Jeder sieht nur seine eigenen Lagen,
+// vorgeladen wären es 4 MB mehr beim ersten Öffnen. Das Spiel zeigt das Bild der Lage zur Jahreszeit, datei() legt es ab. Ohne Netz steht ein noch nie gesehenes Bild leer da.
+// Die Prüfliste in _anleitung_bauen.py kennt beide Gruppen und die Schrift-Lizenzen (schrift/lizenz-*.txt, lädt das Spiel nie) als gewollte Ausnahme.
 // Version 7.7: Platz für die Feier-Videos aus 8.1 (szene-start.mp4, szene-1.mp4 bis szene-8.mp4, szene-sieg.mp4).
 // Sie laden nach dem Einrichten im Hintergrund nach, fehlt eines, zeigt das Spiel das Standbild. Die Liste füllt erst 8.1.
 const VIDEOS = [];
