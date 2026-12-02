@@ -3461,6 +3461,18 @@ function fuSperre(){return !!(S&&S.fu&&S.fu.an&&!S.fu.nur&&fuSt()!=='schwer'&&mo
 const fuSt=()=>S&&S.schwer||'mittel';
 const fuStufeOk=id=>{const b=FUEHRER[id]; return !!b&&(!b.st||b.st.includes(fuSt()))};
 function fuStufeText(b,k){const t=b[k]||b.t, z=b.z, st=fuSt(); return !z||st==='einfach'?t:st==='schwer'?z:t+' '+z}
+// Seit 17.8.4.7 (Maik 02.12.2026): Monatsbremse für alle Arten. S.fu.mz {m, n} zählt die Blasen, die im Monat m aufgingen. Herbst-Blasen von August bis Dezember
+// zählen nicht und sind frei, die Warnungen aus FU_SOFORT sind frei und zählen. Die alte Bremse unten bleibt für Rang-Neuheiten und Kniffe untereinander.
+const fuMonMax=()=>{const m=monatNr(); return m>=0&&m<FU_PRO_MON_START.length?FU_PRO_MON_START[m]:FU_PRO_MON};
+const fuHerbstFrei=id=>FU_HERBST.includes(id)&&S.monat>=7;
+const fuMonFrei=id=>FU_SOFORT.includes(id)||fuHerbstFrei(id);
+const fuMonN=()=>S.fu.mz&&S.fu.mz.m===monatNr()?S.fu.mz.n:0;
+const fuMonVoll=()=>fuMonN()>=fuMonMax();
+const fuMonPasst=id=>fuMonFrei(id)||!fuMonVoll();
+function fuZaehl(id){if(!S||!S.fu||fuHerbstFrei(id)) return; S.fu.mz={m:monatNr(),n:fuMonN()+1}}
+const fuNr=id=>!!(S.fu.nr&&S.fu.nr.includes(id));
+// Reihenfolge seit 17.8.4.7: sofortige Warnungen, Kern-Blasen, feste Monate, übrige Warnungen, Einstieg und Erstes Mal, Rang, Kniff.
+const fuVorrang=id=>{const b=FUEHRER[id]; return FU_SOFORT.includes(id)?0:b.k?1:FU_FEST.includes(id)?2:b.a==='warnung'?3:2+FU_ART[b.a]+1};
 // Bremse: Rang-Neuheiten und Kniffe höchstens eine je Monat. Kern-Blasen, Warnungen, Einstieg und der Fahrplan der ersten zwei Jahre sind ausgenommen (Annahme Claude),
 // k01 kommt fest gleich nach z2-01.
 // Seit 10.3 (C30): r3-4 hängt am November und ist von der Bremse ausgenommen.
@@ -3471,6 +3483,8 @@ function fuErlaubt(id){const b=FUEHRER[id]; return !!b&&fuStufeOk(id)&&(!S.fu.nu
 const fuH=id=>!!(FUEHRER[id].h||id==='k11'&&fuGenAnk());
 // Seit 10.3 (C4): Passt der Anlass einer wartenden Blase noch? Kern-Blasen mit festem Monat warten, bis sie gelesen sind (Maik 19.11.2026).
 function fuNochDran(id){
+  // Seit 17.8.4.7: Von der Monatsbremse aufgehalten, rückt sie nach, bis sie dran war oder der Spieler die Sache selbst erledigt hat.
+  if(fuNr(id)&&!FU_NUR_MON.includes(id)){try{return !(FU_ERL[id]&&FU_ERL[id]())}catch(e){return true}}
   if(FU_MON[id]&&FUEHRER[id].k) return true;
   const w=FU_WANN[id]||FU_KNIFF[id]; if(!w) return true;
   try{return !!w()}catch(e){return true}
@@ -3490,6 +3504,7 @@ function fuehrerPruef(){
   const alt=S.fu.q.filter(id=>id!==FU_AKT&&FUEHRER[id]&&!fuNochDran(id));
   if(alt.length){
     S.fu.q=S.fu.q.filter(id=>!alt.includes(id)); neu=1;
+    if(S.fu.nr) S.fu.nr=S.fu.nr.filter(id=>!alt.includes(id));
     for(const id of alt){let erl=FU_SPAET[id]!=null; try{erl=erl||!!(FU_ERL[id]&&FU_ERL[id]())}catch(e){} if(erl&&!S.fu.ges.includes(id)) S.fu.ges.push(id)}
   }
   for(const id in FU_WANN){
@@ -3505,16 +3520,18 @@ function fuehrerPruef(){
     if(!id&&m-(S.fu.km??-99)>=FU_KNIFF_ABSTAND) id=K.find(k=>{if(!frei(k)) return false; try{return !!FU_KNIFF[k]()}catch(e){return false}})||null;
     if(id){S.fu.q.push(id); neu=1}
   }
+  // Seit 17.8.4.7: Ist der Monat voll, merkt sich der Spielführer, wer warten muss (S.fu.nr), damit sie im nächsten Monat nachrücken statt zu verfallen.
+  if(fuMonVoll()) for(const id of S.fu.q) if(id!==FU_AKT&&FUEHRER[id]&&fuErlaubt(id)&&!fuMonFrei(id)&&!fuNr(id)){(S.fu.nr=S.fu.nr||[]).push(id); neu=1}
   if(neu) save();
 }
 function fuNaechste(){
   const m=monatNr();
   // Bei gleicher Art bleibt die Reihenfolge der Warteschlange, Rang-Neuheiten nach einem Sprung über mehrere Ränge Rang für Rang.
   const rw=id=>{const x=fuRang(id); return x?x.r*10+fuPlatz(id):0};
-  return S.fu.q.filter(id=>id!==FU_AKT&&FU_SPAET[id]!==m&&FUEHRER[id]&&fuErlaubt(id)&&!(fuBremse(id)&&S.fu.mon===m)).sort((a,b)=>FU_ART[FUEHRER[a].a]-FU_ART[FUEHRER[b].a]||rw(a)-rw(b))[0]||null;
+  return S.fu.q.filter(id=>id!==FU_AKT&&FU_SPAET[id]!==m&&FUEHRER[id]&&fuErlaubt(id)&&fuMonPasst(id)&&!(fuBremse(id)&&S.fu.mon===m)).sort((a,b)=>fuVorrang(a)-fuVorrang(b)||rw(a)-rw(b))[0]||null;
 }
 // Hält "Weiter bis etwas ansteht" an? Nur Blasen mit "Hält an: ja", die übrigen warten auf den nächsten Halt.
-function fuHalt(){fuehrerPruef(); return fuBereit()&&S.fu.q.some(id=>FUEHRER[id]&&fuErlaubt(id)&&fuH(id))}
+function fuHalt(){fuehrerPruef(); return fuBereit()&&S.fu.q.some(id=>FUEHRER[id]&&fuErlaubt(id)&&fuH(id)&&fuMonPasst(id))}
 // Seit 17.3.3.3 (Bauplan 17.3.3, Annahme 5): Stand des Spielführers vor einem Monat beim Weiterblättern und ob danach ein neuer Tipp da ist (in der Warteschlange
 // oder schon in der Blase). Nur für "Weiter, bis was passiert", ohne Spielführer immer nein. Ändert nichts am Spiel, gewürfelt wird nicht.
 function fuStand(){return fuBereit()?{q:S.fu.q.slice(),a:FU_AKT}:null}
@@ -3587,6 +3604,7 @@ function fuErlCheck(){const id=FU_AKT; if(!id||!FU_ERL[id]||!S||!S.fu) return; l
 function fuFertig(){
   const id=FU_AKT; fuehrerWeg(); if(!id||!S||!S.fu) return;
   S.fu.q=S.fu.q.filter(x=>x!==id); if(!S.fu.ges.includes(id)) S.fu.ges.push(id);
+  if(S.fu.nr) S.fu.nr=S.fu.nr.filter(x=>x!==id);
   if(fuBremse(id)) S.fu.mon=FU_ZM;
   if(FU_KNIFF[id]) S.fu.km=FU_ZM;
   save(); return id;

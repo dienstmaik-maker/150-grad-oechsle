@@ -1337,22 +1337,26 @@ const FU_LANG=380;
 // Seit 12.6 (Prüfliste Einstieg): Wetter (e1-08) und Düngen (e1-09) im zweiten Jahr, Fassraum (e1-10) im Juli gleich nach e1-11.
 // Alte Spielstände ohne S.ein behalten die alten Monate (FU_MON_ALT).
 // Seit 17.8.4: e1-17, e1-18 und z2-07 hängen an Rang und Südhang (FU_WANN, FU_EIGEN), dazu z2-00 Rebschnitt im ersten Januar mit Reben.
-const FU_MON={'e1-07':2,'e1-11':6,'e1-10':6,'e1-08':15,'e1-09':16,'e1-12':7,
-  'z2-00':12,'z2-01':12,'z2-02':13,'z2-03':14,'z2-04':15,'z2-06':18,'z2-08':23};
+// Seit 17.8.4.7 (Monatsbremse, Maik 02.12.2026): e1-10 im Juni statt neben e1-11 im Juli, z2-04 im Juni und z2-06 im August des zweiten Jahres,
+// damit kein Monat zwei feste Blasen hat (April e1-08, Juli k12).
+const FU_MON={'e1-07':2,'e1-11':6,'e1-10':5,'e1-08':15,'e1-09':16,'e1-12':7,
+  'z2-00':12,'z2-01':12,'z2-02':13,'z2-03':14,'z2-04':17,'z2-06':19,'z2-08':23};
 const FU_MON_ALT={'e1-08':3,'e1-09':4,'e1-10':5};
 const FU_WANN={
   // Seit 10.2.1: Erst stellt sich der alte Winzer vor (e1-0a), dann erklärt er den Kopf (e1-0b), dann geht es los (Maik 19.11.2026).
   'e1-0a':()=>monatNr()===0,
   // Seit 10.3 (Frage 11): e1-0b steckt in e1-0a.
   // Seit 17.8.4 (Bauplan 17.8.4, Annahme 3): e1-0b erzählt den Hang aus der ersten Ausgabe des Winzerboten, danach geht es mit e1-01 los.
-  'e1-0b':()=>monatNr()===0&&fuGes('e1-0a'),
-  'e1-01':()=>monatNr()===0&&fuGes('e1-0b'),
+  // Seit 17.8.4.7 (Monatsbremse): erst e1-01 und der Weg in den Weinberg, die Geschichte e1-0b danach, in den Lehrjahren im Februar,
+  // weil der Start-Januar dort mit e1-0a, e1-01 und e1-03 voll ist. e1-0b ist Kern-Blase und wartet, bis sie dran war.
+  'e1-0b':()=>fuGes('e1-01')&&(fuSt()!=='einfach'||monatNr()>=1),
+  'e1-01':()=>monatNr()===0&&fuGes('e1-0a'),
   // Seit 12.6: Bei neuen Partien erst, wenn im Arbeitsamt Erntehelfer oder Lagerarbeiter zu sehen sind.
   // Seit 12.8 (Maik 21.11.2026): erst bei echtem Bedarf (fuLeuteBedarf), das Fenster geht weiter mit dem Jungwinzer auf.
   'e1-02':()=>TAB==='stadt'&&SUB==='arbeit'&&(!S.ein||(einFrei('helfer')||einFrei('lagerarb'))&&fuLeuteBedarf()),
   // Seit 17.8.4: bei neuen Partien erst nach e1-01, weil das Spiel im Weinberg startet und e1-03 sonst vor der Geschichte käme.
   'e1-03':()=>TAB==='gut'&&SUB==='berg'&&(!S.ein||fuGes('e1-01')),
-  'e1-04':()=>monatNr()===0&&rebenGesamt()>0,
+  // Seit 17.8.4.7 (Monatsbremse): e1-04 kommt nicht mehr, der Satz zu "Nächster Monat" steht in e1-03.
   // Seit 10.2.1: e1-05 erst, wenn wirklich ein roter oder gelber Punkt an einem Reiter leuchtet (Maik 19.11.2026), e1-06 hängt nicht mehr an e1-05.
   // Seit 12.6: e1-05 fest im Februar, e1-06 beim ersten Tipp aufs Geld oder sobald zum ersten Mal Geld reinkommt (S.fu.ein1). Alte Spielstände wie vorher.
   'e1-05':()=>monatNr()>=1&&(!!S.ein||Object.keys(badges()).length>0),
@@ -1363,7 +1367,8 @@ const FU_WANN={
   'e1-16':()=>S.lots.some(l=>l.status==='flasche'&&preis(l)>0),
   // Seit 12.6: Ruhe bis zur Lese im April des ersten Jahres (e1-19), gleich danach k01. Alte Spielstände: k01 im zweiten Jahr nach z2-01.
   'e1-19':()=>!!S.ein&&monatNr()===3,
-  'k01':()=>S.ein?monatNr()>=3&&monatNr()<24&&fuGes('e1-19'):monatNr()>=12&&monatNr()<24&&fuGes('z2-01')
+  // Seit 17.8.4.8: e1-19 nur noch in den Lehrjahren, die Gesellen bekommen k01 ab April ohne sie.
+  'k01':()=>S.ein?monatNr()>=3&&monatNr()<24&&(fuGes('e1-19')||!fuStufeOk('e1-19')):monatNr()>=12&&monatNr()<24&&fuGes('z2-01')
 };
 for(const id in FU_MON) FU_WANN[id]=()=>monatNr()===fuMon(id);
 FU_WANN['e1-10']=()=>monatNr()===fuMon('e1-10')&&(!S.ein||fuMenge()>S.fassraum-fassBelegt());
@@ -1425,6 +1430,19 @@ const FU_KNIFF={
 };
 // Fahrplan der ersten zwei Jahre (Paket A), nur diese Blasen fallen bei alten Spielständen nach der Zeit weg.
 const FU_PLAN=['e1-0a','e1-0b','e1-01','e1-02','e1-03','e1-04','e1-05','e1-06','e1-13','e1-14','e1-15','e1-16','e1-19','k01',...Object.keys(FU_MON)];
+// Seit 17.8.4.7 (Maik 02.12.2026): Monatsbremse für alle Blasen. "Höchstens einen pro Monat, außer am Anfang", in den ersten vier Spielmonaten
+// FU_PRO_MON_START (Januar 3, Februar bis April 2), danach FU_PRO_MON. Wer nicht mehr passt, rückt in den nächsten Monat nach (S.fu.nr), außer FU_NUR_MON.
+const FU_PRO_MON=1, FU_PRO_MON_START=[3,2,2,2];
+// Ausnahme Herbst: Lese, Minispiel und der Weg bis zur ersten verkauften Flasche kommen von August bis Dezember ohne Bremse und zählen nicht mit.
+const FU_HERBST=['e1-12','h1','e1-13','e1-14','e1-15','e1-16','e1-17','z2-07','e1-18'];
+// Warnungen, die sofort nötig sind (Annahme Claude 17.8.4.7): w1, w2 und w4 stehen vor einer Entscheidung im Rathaus, w3 gilt nur diesen Monat,
+// w7 kostet jeden Monat Zinsen, w9 kostet Trauben. Sie kommen auch in einem vollen Monat und zählen mit. w5, w6 und w8 haben einen Monat Luft.
+const FU_SOFORT=['w1','w2','w3','w4','w7','w9'];
+// Blasen, deren Text an ihren Monat gebunden ist (Pflanzzeit, vor der Lese, Austrieb, Januar, Siebenschläfer, Jahresende), gehen nach den Kern-Blasen vor.
+// Die übrigen Monats-Blasen (Kellerbuch, Düngen, Kredit, Aufstieg) stellen sich mit den anderen an, sonst schieben sie Blasen zu einem Ereignis monatelang
+// vor sich her (Probe 17.8.4.7: "Dein Rang" im Lehrjahr erst im Oktober des zweiten Jahres). FU_NUR_MON rücken nicht nach, ihr Text passt nur in ihren Monat.
+const FU_FEST=['e1-0a','e1-01','e1-07','e1-10','e1-11','e1-12','e1-19','e1-08','z2-00','z2-01','z2-02','z2-08','k12'];
+const FU_NUR_MON=['e1-07','k12','k02','k04','k06'];
 // Schalter "nur Neuheiten und Warnungen": Einstieg, Erstes Mal und Kniffe bleiben aus.
 // Seit 10.3 (C33): Amtsantritt, Weltweinschau, Spielende und der Abschied des alten Winzers kommen auch in der mittleren Stellung.
 const FU_IMMER=['a1','p1','p2','g2-1'];

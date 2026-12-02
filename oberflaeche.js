@@ -2809,7 +2809,7 @@ function fuehrerZeig(){
   if(FU_AKT) fuAblegen();
   // Seit 12.7.2: Der Sprecher wird gemerkt, damit der Verlauf den Tipp später mit demselben Gesicht und Text zeigt.
   const sp=fuSprecher(id); S.fu.sp=S.fu.sp||{}; S.fu.sp[id]={s:sp.s,...(sp.k?{k:sp.k}:{}),...(sp.chef?{c:1}:{})};
-  FU_AKT=id; FU_ZM=monatNr(); FU_WO=false;
+  FU_AKT=id; FU_ZM=monatNr(); FU_WO=false; fuZaehl(id);
   fuOeffne();
   fuPunkt(); fx('menue');
 }
