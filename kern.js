@@ -1774,8 +1774,9 @@ function pruefeAnmeldung(l,st){
   if(l.fassMonate<1) g.push('muss mindestens einen Monat im Fass liegen');
   if(st==='feder'&&l.fassMonate>1) g.push('nur im Monat nach der Lese möglich');
   if(st!=='feder'&&gaert(l)) g.push(TAKT_TEXT.gaert.replace('{mon}',gaerMon(l)));   // seit 17.5.5 (Annahmen 1 und 2): Gärzeit, Federweißer darf gären
-  if(d.rang>=3&&d.rang<=7&&S.jahr<=l.jahrgang) g.push('frühestens im Januar nach der Lese');
-  if(st==='eis'&&!(S.monat===0&&S.jahr===l.jahrgang+1)) g.push('nur im Januar nach der Lese');
+  // Seit 17.8.9.2 (Maik 02.12.2026, Bauplan 17.8.9 Annahme 1): Eiswein (Rang 8) wie Kabinett bis Trockenbeerenauslese, die Sonderregel "nur im Januar nach der Lese" ist weg.
+  // Aus der Dezember-Lese gärt er bis Januar (oben), anmelden geht also ab Februar.
+  if(d.rang>=3&&d.rang<=8&&S.jahr<=l.jahrgang) g.push('frühestens im Januar nach der Lese');
   if(d.geb&&d.geb>S.geld) g.push(`Gebühr von ${eur(d.geb)} nicht bezahlbar`);
   return g;
 }
@@ -1930,7 +1931,7 @@ function leseGeist(id){const N=restStapel(), f=S.felder[id]; if(!N||!f||!(f.meng
 const wirkStand=f=>[f.oe||0,f.reif||0,f.ueber||0,100-(f.unreif||0)-(f.reif||0)-(f.ueber||0)];
 const wirkDiff=(a,b)=>b.map((x,i)=>Math.round((x-a[i])*10)/10);
 // Ab wann ein Wein frühestens verkauft werden darf, wenn er jetzt gelesen wird.
-// Gekeltert wird im Lesemonat, nach einem Monat im Fass darf er angemeldet und abgefüllt werden, ab Kabinett und beim Eiswein erst im Januar.
+// Gekeltert wird im Lesemonat, nach einem Monat im Fass darf er angemeldet und abgefüllt werden, ab Kabinett erst im Januar (seit 17.8.9 auch der Eiswein, dazu die Gärzeit).
 // Danach muss er die Mindestzeit aus lagerBasis in der Flasche liegen. n zählt die Monate ab jetzt.
 // Version 5.0: Edelfäulnis-Regel des Gebiets als kurzer Text (kühl erst ab Auslese, Mitte vorher selten).
 function edelRegel(){return 'Edelfäulnis kommt am Südhang und in der Spitzenlage ab Oktober von selbst'} // seit 17.4.2 (Teil 1 Abschnitt 3)
