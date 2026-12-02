@@ -3574,8 +3574,16 @@ const fuStandSp=()=>fuNach()?['handel','keller','weingut'].find(fuDa)||'gut':'wi
 // Seit 10.3 (C11, C38, C6): Platzhalter für die Startsorte des Gebiets, den Wertzuwachs aller Sorten und die Frost-Häufigkeit.
 const fuPz=s=>Math.round(s.reife*100)+'\u00a0%';
 function fuFrostJahre(){const f=WINTER_FROST; return f>=.4?'fast jedes zweite Jahr':f>=.2?'etwa jedes vierte Jahr':'nur etwa jedes zehnte Jahr'}
+// Seit 17.8.5 (Bauplan 17.8.5, Annahme 2): Zahlen kommen aus dem Code, nie fest in den Text. {€ NAME} Euro, {# NAME} Zahl, {% NAME} Prozent, {%+ NAME} Aufschlag,
+// NAME ist eine Konstante aus zahlen.js mit Punkt und [Zahl] dahinter (geprüft in _fuehrer_bauen.py). {Schwelle Rang} ist die Ansehens-Schwelle des Rangs in der eigenen Spielstufe (ANS_STUFE).
+function fuWert(pfad){if(!/^[A-Z][A-Z0-9_]*(\.[A-Za-z_]\w*|\[\d+\])*$/.test(pfad)) return null; try{return Function('return '+pfad)()}catch(e){return null}}
+function fuZahl(t){
+  return t.replace(/\{(€|#|%\+|%) ([^}]+)\}/g,(x,a,p)=>{const v=fuWert(p); if(typeof v!=='number') return x; return a==='€'?(Number.isInteger(v)?eur(v):eur2(v)):a==='#'?num(v):a==='%'?pz(v):pz(v-1)})
+    .replace(/\{Schwelle ([^}]+)\}/g,(x,r)=>{const i=RAENGE.findIndex(R=>R.name===r||R.kurz===r), A=ANS_STUFE[S.schwer]||ANS_STUFE.mittel; return i<0?x:num(A[i])});
+}
 function fuText(t,chef){
-  return t.replace(/\{(Mein Lieber|mein Lieber|Nachbar|Sorte|Reife|Zuwachs|Haltbar|Sortenzuwachs|Frostjahre|Sektstar|Dritte Sorte|Langsorte|Startgeld|Gebietsbild|Gebietszahl|Hürde ([^}]+))\}/g,(x,a,h)=>{
+  t=fuZahl(t);
+  return t.replace(/\{(Mein Lieber|mein Lieber|Nachbar|Sorte|Reife|Zuwachs|Haltbar|Sortenzuwachs|Frostjahre|Sektstar|Dritte Sorte|Langsorte|Langreife|Startgeld|Gebietsbild|Gebietszahl|Hürde ([^}]+))\}/g,(x,a,h)=>{
     if(h) return R().min[FU_HUERDE[h]]+'°';
     const L=sortenFolge().map(id=>SORTEN[id]), s=L[0];
     if(a==='Sorte') return s.name;
@@ -3588,6 +3596,7 @@ function fuText(t,chef){
     if(a==='Sektstar'){const st=L.filter(x=>x.sektStar).map(x=>x.name); return !st.length?'':S.rollen?`, als Sekt vom ${st[0]} noch etwas mehr`:`, ${st.join(' und ')} noch etwas mehr`}
     if(a==='Dritte Sorte') return S.rollen?`Es ist ${L[2].name}, deine Spitzen-Sorte: Sie trägt wenig, bringt aber die beste Qualität und reift am längsten. Drei Sorten verteilen außerdem das Wetterrisiko.`:'Sie hat nur einen Stern, startet mit weniger Zucker und bringt weniger Geld. Dafür ist sie in manchen Gebieten der erste Rotwein, und drei Sorten verteilen das Wetterrisiko.';
     if(a==='Langsorte') return (L.find(x=>x.minL>=18)||s).name;
+    if(a==='Langreife') return (L.find(x=>x.minL>=18)||s).minL;   // seit 17.8.5 die Flaschenreife ab Kabinett der Sorte aus Langsorte
     // Seit 12.6.1: das echte Startgeld der Schwierigkeit (Einfach 80.000 €, sonst 60.000 €).
     if(a==='Startgeld') return eur(startGeld(S.schwer,S.region));
     // Seit 17.8.4: das Gebiet als Bild in Worten (FU_GEBIET), der Ausgleich mit Zahl nur im Zahlen-Satz.

@@ -2589,10 +2589,12 @@ Object.assign(FU_WANN,{
   'p2':()=>!!(S.amt&&S.amt.ehren)&&monatNr()>(S.amt.ehren.j-START_JAHR)*12+S.amt.ehren.m,
   // Seit 10.3: Amtsantritt (C23), Abschied des alten Winzers (A1), Anlässe (C28).
   'a1':()=>!!(S.amt&&S.amt.im&&!S.amt.alt)&&monatNr()>S.amt.seit&&monatNr()<=S.amt.seit+12,
-  'g2-1':()=>genNr()===2&&fuGenFrisch(),
+  // Seit 17.8.5: erst der Übergabe-Satz der Eltern (g2-0, g3-0), dann der Abschied des alten Winzers und die Kellerleute.
+  'g2-0':()=>genNr()===2&&fuGenFrisch(), 'g3-0':()=>genNr()===3&&fuGenFrisch(),
+  'g2-1':()=>genNr()===2&&fuGenFrisch()&&(fuGes('g2-0')||!FUEHRER['g2-0']),
   'm1':()=>fuEhrNeu(e=>!!MED_NAME[e.i]),
   'm2':()=>S.fu.auk!=null&&monatNr()-S.fu.auk<=1,
-  'm3':()=>genNr()>=3&&fuGenFrisch(),
+  'm3':()=>genNr()>=3&&fuGenFrisch()&&(genNr()>3||fuGes('g3-0')||!FUEHRER['g3-0']),
   'm4':()=>fuEhrNeu(e=>e.i==='🏆')
 });
 // "Zeig mir, wo": Ort und was dort golden leuchtet. sel ist eine Liste, die erste Stelle, die es gibt, gilt.
@@ -2676,6 +2678,10 @@ const FU_ZEIG={
   'p2':{tab:'stadt',sub:'amt',sel:[fiSel('verband')]},
   'r10-2':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},
   'r10-3':{tab:'stadt',sub:'arbeit',sel:[fiSel('lagerarb')]},
+  // Seit 17.8.5: Schatzkammer, Gästehaus und Barrique-Keller.
+  'r7-4':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_schatz"]','[data-a="bInfo"][data-id="k_ausbau"]']},
+  'r8-5':{tab:'gut',sub:'leute',sel:[fiSel('gaestehaus')]},
+  'r9-4':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_ausbau"]']},
   // Seit 14.7.7: die Figur draußen und Einsatzplan und Chefsache beim Weingut-Manager.
   'l1':{tab:'stadt',sub:'arbeit',sel:[fiSel('helfer')]},
   'l4':{tab:'gut',sub:'leute',karte:'kopf_weingut',sel:['[data-a="mgr"][data-id="weingut"]','#wb_kopf_weingut']},   // seit 16.4.4 die Zeile in "Deine Leute", seit 17.3.4.1 das Kopf-Fenster
