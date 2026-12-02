@@ -280,7 +280,7 @@ const FORM_VORAUS='Vorausgewählt ist die Form, die der alte Winzer empfiehlt. D
 // Seit 14.2.5: Winzerbote, wenn eine Lage eine neue Boden-Stufe erreicht. Platzhalter, Wortlaut in Meilenstein 17.
 const BODEN_LAGE_BOTE='🌱 {lage}: Der Boden ist jetzt {stufe}.';
 const LAUB_HAND_BOTE='✂️ Ab jetzt kannst du im Juni den Sommerschnitt von Hand machen, im Weinberg bei jeder Sorte. Eine Maschine kommt in deine steilen Hänge nicht.';
-const VERSION='17.7';   // seit 17.7.9.4 wieder der Meilenstein 17.7, seit 17.7.9.1 die Etappe 17.7.9, seit 17.7.7.9 der Meilenstein 17.7 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.7.8.6 die Etappe 17.7.8, seit 17.7.5.2 die Etappe 17.7.5, seit 17.7.4.4 die Etappe 17.7.4 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.6.7 der Meilenstein 17.6, seit 17.6.6.6 die Etappe 17.6.6, seit 17.6.5.6 die Etappe 17.6.5, seit 17.6.4.5 die Etappe 17.6.4, seit 17.6.3.5 die Etappe 17.6.3, seit 17.6.2.5 die Etappe 17.6.2, seit 17.6.1.5 die Etappe 17.6.1 (Regel 12 der Meilenstein-Notiz 17.6), seit 17.5.6.6 der fertige Meilenstein 17.5 (Regel 14), seit 17.5.5.6 die Etappe 17.5.5, seit 17.5.4.5 die Etappe 17.5.4, seit 17.5.3.6 die Etappe 17.5.3, seit 17.5.2.7 die Etappe 17.5.2, seit 17.5.1.6 die Etappe 17.5.1 (Regel 14 der Meilenstein-Notiz 17.5), seit 17.4.6.6 der fertige Meilenstein 17.4 (Regel 12), seit 17.4.5.5 die Etappe 17.4.5, seit 17.4.4.7 die Etappe 17.4.4, seit 17.4.3.6 die Etappe 17.4.3, seit 17.4.2.6 die Etappe 17.4.2 (Regel 12 der Meilenstein-Notiz 17.4), seit 17.4.1.9 die Etappe 17.4.1 (Bauplan 17.4.1, Versionsregel), seit 17.3.8 der fertige Meilenstein (Versionsregel), seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
+const VERSION='17.7';   // seit 17.7.9.8 wieder der Meilenstein 17.7 (während 17.7.9.8 kurz 17.7.9), seit 17.7.9.4 wieder der Meilenstein 17.7, seit 17.7.9.1 die Etappe 17.7.9, seit 17.7.7.9 der Meilenstein 17.7 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.7.8.6 die Etappe 17.7.8, seit 17.7.5.2 die Etappe 17.7.5, seit 17.7.4.4 die Etappe 17.7.4 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.6.7 der Meilenstein 17.6, seit 17.6.6.6 die Etappe 17.6.6, seit 17.6.5.6 die Etappe 17.6.5, seit 17.6.4.5 die Etappe 17.6.4, seit 17.6.3.5 die Etappe 17.6.3, seit 17.6.2.5 die Etappe 17.6.2, seit 17.6.1.5 die Etappe 17.6.1 (Regel 12 der Meilenstein-Notiz 17.6), seit 17.5.6.6 der fertige Meilenstein 17.5 (Regel 14), seit 17.5.5.6 die Etappe 17.5.5, seit 17.5.4.5 die Etappe 17.5.4, seit 17.5.3.6 die Etappe 17.5.3, seit 17.5.2.7 die Etappe 17.5.2, seit 17.5.1.6 die Etappe 17.5.1 (Regel 14 der Meilenstein-Notiz 17.5), seit 17.4.6.6 der fertige Meilenstein 17.4 (Regel 12), seit 17.4.5.5 die Etappe 17.4.5, seit 17.4.4.7 die Etappe 17.4.4, seit 17.4.3.6 die Etappe 17.4.3, seit 17.4.2.6 die Etappe 17.4.2 (Regel 12 der Meilenstein-Notiz 17.4), seit 17.4.1.9 die Etappe 17.4.1 (Bauplan 17.4.1, Versionsregel), seit 17.3.8 der fertige Meilenstein (Versionsregel), seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
 // Seit 13.3.6 (Maik 21.11.2026): Im Umbau starten neue Partien ohne Spielführer, sonst verspricht er Dinge nach den alten Rängen.
 // Mit neuen Texten muss er am Ende wieder an sein (14.4), dann FU_START=1.
 const FU_START=0;
@@ -367,10 +367,13 @@ RAENGE.forEach((r,i)=>{for(const k of ['ans','verm']){r[k+'W']=r[k+'W']??r[k]/hu
 // darüber auf volle 50 gerundet. Jeder Wein bringt seitdem in jeder Stufe genau die Punkte aus ANSEHEN17. Stellschraube fürs Tempo je Stufe.
 // Seit 17.7.9 (ANS_F weg, Bauplan 17.7.9 Annahme 3): Werte aus 17.7.8 mal (1 minus 0,286 mal Anteil der Wettbewerbe am Ansehen im Kurzlauf r178),
 // Anteil Lehrjahre 34,4 %, Gesellenjahre 32,1 %, Meisterprüfung 29,7 %, gleich gerundet. Bis 17.7.9: 480 … 6.800, 500 … 7.100, 540 … 7.600.
+// Seit 17.7.9.8 gerade Zahlen (Maik 02.12.2026: "lieber gerne gerade Zahlen, nicht 6.950. Da wären mir 7.000 lieber"): unter 1.000 auf volle 50,
+// ab 1.000 auf volle 100, Präsident auf volle 500. Werte aus 17.7.9.2 davor: 430, 720, 1.100, 2.900, 4.350, 6.150 / 450, 750, 1.150, 3.050, 4.550, 6.450 /
+// 490, 810, 1.250, 3.250, 4.900, 6.950. Lehrjahre Weingutsbesitzer 400 statt 450 hat Maik bestätigt ("dann passt die Reihe perfekt").
 const ANS_STUFE={
-  einfach:[0,0,0,0,430,720,1100,2900,4350,6150],
-  mittel: [0,0,0,0,450,750,1150,3050,4550,6450],
-  schwer: [0,0,0,0,490,810,1250,3250,4900,6950]
+  einfach:[0,0,0,0,400,700,1100,2900,4400,6000],
+  mittel: [0,0,0,0,450,750,1200,3100,4600,6500],
+  schwer: [0,0,0,0,500,800,1300,3300,4900,7000]
 };
 // Ab welcher Stufe (Index in RAENGE) etwas geht. RANG_ALT rechnet die sechs Ränge alter Spielstände um.
 // Seit 13.3.4 kommen die Ränge aus FREI, dort stehen auch Makler, Weinbotschafter und Kontrollen.
@@ -1995,12 +1998,18 @@ const STAPEL={
   // Kühle Nacht im November werden Regen und Graufäule, im Dezember 2 Sonne werden Graufäule, kühl im November eine Sonne Regen, im Dezember 2 Sonne und 3 Kühle Nächte
   // werden 2 Regen, 2 Graufäule und ein zweiter Nachtfrost. Bis 17.7.9.7: November kühl 3/4/3/0, mittel 3/3/3/1, warm 4/3/2/1 (Sonne, Kühle Nächte, Regen, Graufäule),
   // Dezember kühl 2/3/3/1/1, mittel 2/3/3/1/1, warm 3/3/2/1/1 (dazu Nachtfrost).
-  10:{kuehl:{sonne:2,kuehl:4,regen:4,faeule:0},          // November je Klimagruppe
-      mittel:{sonne:2,kuehl:2,regen:4,faeule:2},
-      warm:{sonne:4,kuehl:3,regen:0,faeule:3}},
-  11:{kuehl:{sonne:0,kuehl:0,regen:5,faeule:3,frost:2},  // Dezember je Klimagruppe
+  // Seit 17.7.9.8 (Nachtrag 5 der Lenk-Sitzung nach Maiks Frage zum kühlen Jahr, Maiks Toleranz): Der Jahrgang wirkt in jedem Klima erkennbar, ein kühles Jahr
+  // bringt mehr Eiswein als ein normales, ein warmes mehr Trockenbeerenauslese, ein Jahrhundertjahr beides. Gesucht mit _k1779s.html (jg=1, 30 Startzahlen),
+  // geprüft mit _k1779.html: warm November 2 Kühle Nächte und eine Graufäule werden Regen, im Dezember eine Kühle Nacht Graufäule; mittel im November eine Sonne Regen;
+  // kühl im November 2 Sonne und ein Regen werden Kühle Nächte, im Dezember 2 Graufäule und ein Nachtfrost werden Regen, damit der Nachtfrost des kühlen Jahrgangs
+  // den Eiswein verdoppelt (vorher bremsten im kühlen Gebiet die Grad, ein warmes Jahr gab dort mehr Eiswein als ein kühles). Kühl im November weiter ohne Graufäule.
+  // Bis 17.7.9.8: November kühl 2/4/4/0, mittel 2/2/4/2, warm 4/3/0/3, Dezember kühl 0/0/5/3/2, mittel 0/3/3/3/1, warm 3/3/2/2/0.
+  10:{kuehl:{sonne:0,kuehl:7,regen:3,faeule:0},          // November je Klimagruppe
+      mittel:{sonne:1,kuehl:2,regen:5,faeule:2},
+      warm:{sonne:4,kuehl:1,regen:3,faeule:2}},
+  11:{kuehl:{sonne:0,kuehl:0,regen:8,faeule:1,frost:1},  // Dezember je Klimagruppe
       mittel:{sonne:0,kuehl:3,regen:3,faeule:3,frost:1},
-      warm:{sonne:3,kuehl:3,regen:2,faeule:2,frost:0}}};
+      warm:{sonne:3,kuehl:2,regen:2,faeule:3,frost:0}}};
 // Jahrgangs-Tausch (Teil 1 Abschnitt 6, Jahrgänge): je Regel aus der Karte aus höchstens n Stück, jede durch die Karte ein[i] (fehlt sie, fällt die Karte ersatzlos weg).
 // mon begrenzt auf Monate im Code (11 Dezember). Liegt weniger von aus im Stapel als n, wird getauscht, was da ist, in der Reihenfolge von ein (Annahme 6).
 // Im Jahrhundertjahr fällt die Graufäule ersatzlos weg, der Stapel hat dann 9 Karten.
