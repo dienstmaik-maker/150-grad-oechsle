@@ -995,12 +995,14 @@ function lotName(l){return `${l.jahrgang} ${SORTEN[l.sorte].name}${l.stufe&&!l.s
 function rahmen(){return RAENGE[S.rang].rahmen}
 // Für Anzeigen (seit Teil D): ein Tabellenwert mit dem Faktor seiner Quelle, so wie ihn ruhm auf Stufe mittel gutschreibt.
 // ansQ (Ansehen mal ANS_F ohne Spielstufe, nur für den Sekt-Satz) ist seit 17.6.4.2 weg, Anzeigen rechnen mit ruhmWert.
-// Seit 13.6.8: end=1 lässt ANS_F aus (Endwert aus dem Bauplan, zum Beispiel KRONE_ANS), die Schwierigkeit wirkt weiter.
+// Seit 13.6.8: end=1 lässt ANS_F aus (Endwert aus dem Bauplan, zum Beispiel KRONE_ANS), die Schwierigkeit wirkt weiter. Seit 17.7.9 ohne Wirkung, ANS_F ist weg.
 // Seit 17.6.4 (Maiks Entscheidung 5, Annahme 13): An der Mosel ist jede Gutschrift ANSEHEN17.mosel mehr wert, egal woher, Abzüge nicht. ruhmWert rechnet
 // die Gutschrift ohne sie zu buchen (für Anzeigen wie im Anmelde-Fenster).
 const ansRegF=()=>S.region==='mosel'?1+ANSEHEN17.mosel:1;
 // Seit 17.7.8 ohne den Faktor der Spielstufe (DIFF.ans), das Tempo stellen die Schwellen je Stufe (ANS_STUFE).
-function ruhmWert(n,q,end){return n>0?Math.max(1,Math.round(n*(end?1:(ANS_F[q]||1))*ansRegF())):n}
+// Seit 17.7.9 auch ohne ANS_F (bis dahin Wettbewerbe mal 1,4, Maik 02.12.2026: keine versteckten Faktoren). q und end bleiben in der Unterschrift und haben hier
+// keine Wirkung mehr, q braucht ruhm weiter für den Messbericht (Quellen des Ansehens).
+function ruhmWert(n,q,end){return n>0?Math.max(1,Math.round(n*ansRegF())):n}
 function ruhm(n,still,q,end){n=ruhmWert(n,q,end);S.ansehen=Math.max(0,S.ansehen+n);if(S.amt&&n&&!still)stimmung(n>0?n*STIMM_PLUS:n*STIMM_MINUS);return n}
 function reifeFaktor(l){const L=lager(l);return l.status==='flasche'||l.status==='schatz'?   /* seit 17.6.5.3 auch in der Schatzkammer */Math.min(4,1+Math.max(0,l.flMonate-L.min)/12*L.rate):1}
 // Seit 14.5.4: dieselbe Formel wie preis (weinWert), mit Flaschenreife und dem Abschlag im Fass, ohne Markt, Lage und Gebiet.
