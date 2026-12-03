@@ -591,7 +591,7 @@ function ladenPunkt(){
   return fremd||(ladenFrei()&&!aufgabeAktiv('regal')&&S.lots.some(ladenOk));
 }
 // Wechselt den Hauptreiter. Ohne Unterreiter geht es zur Startansicht des Hauptreiters.
-function geh(tab,sub){TAB=tab; SUB=sub||START_SUB[tab]||SUB}
+function geh(tab,sub){TAB=tab; SUB=sub||START_SUB[tab]||SUB; if(TAB==='buero'&&S){const BB=bueroBer(); if(!BB.some(b=>b[0]===SUB)) SUB=BB[0][0]}}   // seit 17.9.7.3 ohne Kacheln: im Büro immer ein Bereich, den es gibt
 // Seit 16.3.1: Das Klemmbrett ist der alte Ort gut/aktuell, ohne Zunge und ohne Bild oben. Spielführer, Buch und Monatswechsel führen weiter dorthin.
 function imKlemm(){return TAB==='gut'&&SUB==='aktuell'}
 // Seit 16.6.1: Der Stadtplatz ist der Ort stadt/platz, ohne Zunge. Der Reiter Stadt und ein zweiter Tipp auf die aktive Zunge der Stadt führen hin (AKT.tab, AKT.sub).
@@ -3356,9 +3356,10 @@ const famFrei=()=>['meingut','chronik','besten'].some(einFrei);
 function bueroBer(){return BUERO_B.filter(([k])=>k==='erfolge'?['rangliste','ehrungen','ruf','urkunden'].some(einFrei):k==='familie'?famFrei()||!S.ich:true)}
 function vBuero(){
   // Seit 16.7.1: die großen Kacheln, ein Bereich, den es (noch) nicht gibt, führt auch dorthin. Seit 17.3.1 ist der Bereich die Zunge des Reiters Büro (SUB), die Kacheln sind buero/kacheln.
-  const BB=bueroBer(); if(!amKacheln()&&!BB.some(b=>b[0]===SUB)) SUB='kacheln';
+  // Seit 17.9.7.3 (Maik 03.12.2026): keine Kacheln mehr, ein Bereich, den es (noch) nicht gibt, und ein alter Ort 'kacheln' führen in den ersten Bereich.
+  const BB=bueroBer(); if(!BB.some(b=>b[0]===SUB)) SUB=BB[0][0];
   // Seit 16.7.5 steht "Deine Namen" in der Familie (Entscheidung 7.2), nicht mehr oben in jedem Bereich.
-  return amKacheln()?bueroKacheln():{erfolge:bueroErfolge,wissen:bueroWissen,familie:bueroFamilie,einst:bueroEinst}[SUB]();
+  return {erfolge:bueroErfolge,wissen:bueroWissen,familie:bueroFamilie,einst:bueroEinst}[SUB]();
 }
 // Seit 16.7.5 (Bauplan 16.7, Entscheidung 7): oben die Namenstafel (ntafelZeig zeichnet sie nach dem Aufbau), darunter "Deine Namen", solange der Name fehlt,
 // dann Mein Weingut, Chronik und Bestenliste als Karten.

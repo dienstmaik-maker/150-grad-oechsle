@@ -663,7 +663,8 @@ const SUBS={
   buero:[['erfolge','🏆'],['wissen','📖'],['familie','👪'],['einst','⚙️']]
 };
 // Seit 17.3.1 (Fenster-Plan "Startorte"): Betrieb öffnet den Weinberg, ein Sprung in die Stadt ohne Ort das Rathaus, das Büro die Kacheln.
-const START_SUB={gut:'berg',stadt:'amt',buero:'kacheln'};
+// Seit 17.9.7.3 (Maik 03.12.2026, "Das Büro braucht keine Hauptansicht"): Das Büro öffnet direkt den ersten Bereich (geh nimmt den ersten aus bueroBer, wenn Erfolge noch fehlen).
+const START_SUB={gut:'berg',stadt:'amt',buero:'erfolge'};
 // Seit 16.6.1 (Bauplan 16.6, Entscheidungen 1 und 2, Timos Bild 08): Der Reiter Stadt landet auf dem Stadtplatz (SUB 'platz', keine Zunge, amPlatz), direkte Sprünge
 // gehen weiter über START_SUB ins Gebäude. Je Gebäude die Tippfläche in Prozent des Bilds (links, oben, Breite, Höhe) in der Reihenfolge der Zungen und die Stelle
 // rechts oben am Schild, wo der Punkt aus badges() sitzt. Die Schilder malt das Bild, das Spiel malt keine eigenen darüber.

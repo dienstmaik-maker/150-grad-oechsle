@@ -1401,6 +1401,7 @@ function namenFenster(){
 // Im Bereich steht oben eine schmale Leiste mit den Kacheln klein zum Wechseln, der offene Bereich hervorgehoben. Die Zunge Büro führt zurück zu den großen Kacheln (AKT.sub).
 // Die Bilder sind die Kacheln aus Bild 09 (bilder/buero-<Bereich>.webp), in der Leiste nur ihr Motiv. Fehlen Bereiche (bueroBer), stehen nur die Kacheln, die es gibt.
 // Seit 17.3.1 (Annahme 1): Die Bereiche sind die Zungen des Reiters Büro, die kleine Leiste mit den Kacheln im Bereich entfällt, gewählt wird über die Zunge.
+// Seit 17.9.7.3 ohne Aufrufer (Maik 03.12.2026: "Das Büro braucht keine Hauptansicht"), bleibt für Update 18 stehen.
 function bueroKacheln(){const BB=bueroBer();
   return `<div class="bgross" role="list" aria-label="Bereiche im Büro">${BB.map(([k,s,n])=>`<button class="bkg" role="listitem" data-a="buero" data-id="${k}" aria-label="${n}" style="background-image:url(bilder/buero-${k}.webp)">${bueroNeu(k)}</button>`).join('')}</div>`}
 // Seit 16.7.4 (Entscheidung 5): neue Seiten im Weinlexikon zeigen "Neu" klein an der Kachel Wissen.
@@ -2861,7 +2862,7 @@ function render(){
   // Seit 16.2.2 (Bild 06): Timos Symbole statt 🏡, Fass und 🏛️, dazu der Reiter Klemmbrett. Bis 16.3 öffnet er "Aktuelles" (Maik 25.11.2026, 18:18 Uhr),
   // seine Zahl sind die Einträge in "Das steht an" ohne die grauen Hinweise, rot, sobald einer davon rot ist (Annahme 1 im Bauplan 16.2).
   // Seit 17.3.1 (Leiste B, Maik 30.11.2026): Betrieb, Stadt, Büro und Klemmbrett. Betrieb nimmt das Symbol des Weinguts, das Büro sein Emoji, bis Timo eins malt (Annahme 7).
-  const tabs=[['gut','tab-weingut','Betrieb'],['stadt','tab-stadt','Stadt'],['buero','🏆','Büro']], B=badges();
+  const tabs=[['gut','🏡','Betrieb'],['stadt','tab-stadt','Stadt'],['buero','🏆','Büro']], B=badges();   // seit 17.9.7.3 wieder das Haus wie bis 16.2.1 (Maik 03.12.2026: "die Weintrauben sind ja schon belegt für den Weinberg"), bis dahin tab-weingut
   const klemmAn=imKlemm(), KA=aufgaben().filter(a=>!a.ruhig), kn=KA.length, krot=KA.some(a=>a.rot);
   if(TAB==='monat'){$('#app').innerHTML=v; zWehen(); return}
   // Seit 12.7 (Maik 21.11.2026): Gebiet und Ansehen fliegen aus der Statusleiste, rechts steht nur noch der Rang, in der Mitte sitzt der Kopf des Spielführers.
@@ -3141,7 +3142,7 @@ const AKT={
     setTimeout(()=>fuLeuchte({sel:[d&&d.id?`[data-a="anmelden"][data-id="${d.id}"]`:'[data-a="anmelden"]']}),120)},
   zumGh(){closeSheet(); geh('stadt','handel'); render(); window.scrollTo(0,0)},   // seit 17.3.5.4 aus dem Kellerbuch
   zuBuch(){const el=document.getElementById('wb_wl_alle'); if(el) el.scrollIntoView({block:'start',behavior:'smooth'})},   // seit 17.3.5.1 aus der Karte Flaschen (bis dahin zuLager)
-  sub(d){SUB=TAB==='stadt'&&d.id===SUB?'platz':TAB==='buero'&&d.id===SUB?'kacheln':d.id; render();window.scrollTo(0,0)},   // seit 16.6.1: zweiter Tipp auf die aktive Zunge der Stadt führt auf den Platz, seit 17.3.1 im Büro auf die großen Kacheln
+  sub(d){SUB=TAB==='stadt'&&d.id===SUB?'platz':d.id; render();window.scrollTo(0,0)},   // seit 17.9.7.3 bleibt ein zweiter Tipp im Büro im Bereich (keine Kacheln mehr)   // seit 16.6.1: zweiter Tipp auf die aktive Zunge der Stadt führt auf den Platz, seit 17.3.1 im Büro auf die großen Kacheln
   // Seit 11.2: Bereich im Büro wählen und die ganze Rangliste als Fenster von unten.
   buero(d){if(TAB==='buero'&&SUB===d.id) return; const gross=amKacheln(); geh('buero',d.id); FI_AUF.clear(); render(); if(gross) window.scrollTo(0,0)},   // seit 16.7.1 auch aus den großen Kacheln, seit 17.3.1 über geh
   rangliste(){openSheet(`<h3>Rangliste</h3><p class="mut">${GEGNER_AKT[aktNr()-1]}</p>${weltForm()?`<p class="mut">${weltFormZeile()}</p>`:''}<p class="mut">${RANGL_I}</p>${ranglisteHtml()}<div class="btns"><button class="sec" data-a="close">Okay</button></div>`)},
