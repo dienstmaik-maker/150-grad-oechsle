@@ -1876,7 +1876,10 @@ function kKeltern(){
 function kFass(){
   const K=WB_TEXT.keller, H=K.hin, T=WB_TEXT.lager, fa=einZu('abfuellen')?[]:S.lots.filter(l=>l.status==='fass'), bald=fa.filter(l=>l.fassMonate>=5).length, bereit=fa.filter(l=>l.stufe).length;
   const bel=fassBelegt(), frei=Math.max(0,S.fassraum-bel), kf=fassKap()-S.fassraum, KM=MGR_BEREICHE.weingut.name;
-  const hw=!fa.length?['grau',wbT(H.fassFrei,{l:num(frei)})]:bald?['rot',bald===1?H.bald:wbT(H.baldN,{n:bald})]:bereit?['gelb',bereit===1?H.bereit:wbT(H.bereitN,{n:bereit})]:fa.some(l=>!gaert(l))?['gelb',H.anmelden]:['grau',TAKT_TEXT.hinGaert];   // seit 17.5.5: nur gärende Weine
+  // Seit 18.1.4.3 (Bauplan 18.1.4, Annahme 4): Füllen die Kellerleute jedes bereite Fass beim Weiterblättern ab (kellerAbfRuhig, wie das Klemmbrett), steht oben grau
+  // "Deine Kellerleute füllen beim Weiterblättern ab" statt Gelb, je Fass der Satz dazu. Der Knopf Zum Abfüllen bleibt, selbst abfüllen geht weiter.
+  const AP=kellerAbfPlan(), km=l=>l.stufe&&kellerAbfRuhig(AP,l), kmAlle=bereit&&fa.filter(l=>l.stufe).every(km);
+  const hw=!fa.length?['grau',wbT(H.fassFrei,{l:num(frei)})]:bald?['rot',bald===1?H.bald:wbT(H.baldN,{n:bald})]:kmAlle?['grau',H.kmAbf]:bereit?['gelb',bereit===1?H.bereit:wbT(H.bereitN,{n:bereit})]:fa.some(l=>!gaert(l))?['gelb',H.anmelden]:['grau',TAKT_TEXT.hinGaert];   // seit 17.5.5: nur gärende Weine
   // Seit 17.5.5 (Bauplan 17.5.5 Annahme 7, Fenster-Plan Nr. 9): am Fass-Balken je Lese in der Gärzeit eine Zeile "6.000 l Riesling gären bis September" (auch die
   // Sekt-Trauben, die im Fass gären). Ein gärendes Fass hat statt "Im Rathaus" die Zeile "gärt bis …", nur als Federweißer darf es schon ins Rathaus (Annahme 2).
   const gz=S.lots.filter(l=>(l.status==='fass'||l.status==='sektTr')&&gaert(l)).map(l=>`<div class="wbunter">${wbT(TAKT_TEXT.zeile,{l:num(l.liter),name:SORTEN[l.sorte].name+(l.sekt?'-Sekt':''),mon:gaerMon(l)})}</div>`).join('');
@@ -1885,7 +1888,7 @@ function kFass(){
   const kopf=kHin(...hw)+kBal(K.faesser,S.fassraum?Math.min(100,bel/S.fassraum*100):0,bald?'rot':'fass',wbT(K.fassUnter,{bel:num(bel),ges:num(S.fassraum)}))+tb+gz;
   const Z=fa.map(l=>{const rest=8-l.fassMonate, ga=gaert(l)&&!l.stufe, gT=ga?wbT(TAKT_TEXT.gaert,{mon:gaerMon(l)}):''; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
-      `${ga?gT[0].toUpperCase()+gT.slice(1)+'. ':l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">${abfFl(l)-S.flaschen===1?'Es fehlt 1 leere Flasche':`Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen`}.</span>`:''}`,
+      `${ga?gT[0].toUpperCase()+gT.slice(1)+'. ':l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">${abfFl(l)-S.flaschen===1?'Es fehlt 1 leere Flasche':`Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen`}.</span>`:''}${km(l)?' '+wbT(K.kmAbf,{geld:AP.get(l.id).fehlt?K.kmAbfGeld:''}):''}`,
       ...(l.stufe?[`<button class="klein" data-a="abfFenster" data-id="${l.id}">Zum Abfüllen</button>`]:ga&&pruefeAnmeldung(l,'feder').length?[]:[`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.keller.imRathaus}</button>`]))});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus
   const raum=`<div class="wbtrenn">❦</div><h4 class="kanl">${K.fassraumT}</h4>`+kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
     +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`

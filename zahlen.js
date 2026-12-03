@@ -1938,9 +1938,9 @@ const WB_TEXT={
   // Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, keller.html A): Trauben, Fässer und Flaschen als drei Karten im Ablauf, das Lager ist aufgelöst.
   keller:{keltern:'Trauben', kelternK:'keltern', faesser:'Fässer', faesserK:'Wein und Fassraum', flaschenT:'Flaschen', flaschenK:'voll und leer', sekt:'Sektkeller', abfuellen:'Wein abfüllen',
     trUnter:'{l} l Fassraum frei', mitAnlage:'Mit der Anlage', anlageAus:'Anlage gerade nicht im Einsatz', anlageNicht:'Anlage bei den Maschinen',
-    abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', sektRang:'Den Sektkeller gibt es ab dem Rang {rang}.', sektAnl:'Die {name} ({p}) gibt es {ab}, dann kostet jede Flasche die Hälfte.', imRathaus:'Im Rathaus anmelden', keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
+    abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', sektRang:'Den Sektkeller gibt es ab dem Rang {rang}.', sektAnl:'Die {name} ({p}) gibt es {ab}, dann kostet jede Flasche die Hälfte.', imRathaus:'Im Rathaus anmelden', kmAbf:'Deine Kellerleute füllen ihn beim Weiterblättern ab{geld}.', kmAbfGeld:', sobald das Geld reicht',   /* seit 18.1.4.3 je Fass in der Karte Fässer */ keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
     hin:{most:'{l} l Most bereit', keineTr:'Keine Trauben im Kelterhaus', fassLeer:'Alle Fässer sind leer', bald:'Ein Fass verdirbt bald', baldN:'{n} Fässer verderben bald',
-      bereit:'Fass bereit zum Abfüllen', bereitN:'{n} Fässer bereit zum Abfüllen', anmelden:'Wartet auf die Anmeldung', reift:'Reift im Fass',
+      bereit:'Fass bereit zum Abfüllen', bereitN:'{n} Fässer bereit zum Abfüllen', kmAbf:'Deine Kellerleute füllen beim Weiterblättern ab',   /* seit 18.1.4.3 */ anmelden:'Wartet auf die Anmeldung', reift:'Reift im Fass',
       sektKauf:'Noch kein Sektkeller', sektTr:'Sekt-Trauben warten', sektFertig:'Sekt fertig zum Abfüllen', sektReift:'Reift noch', sektLeer:'Kein Sekt auf der Hefe',
       vonHand:'Von Hand', fassFrei:'{l} l Fassraum frei', flFehlen:'Leere Flaschen fehlen',
       // Seit 16.5.4: Karten der Hintertür.
