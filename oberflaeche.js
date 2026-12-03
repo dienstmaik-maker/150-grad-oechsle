@@ -295,7 +295,7 @@ function leseTipp(id,Z=leseZeilen(id)){if(!Z||S.schwer==='schwer') return null;
   if(Z.frost&&Z.zeilen.some(z=>z.stil==='eis')) return T.frost;
   if(vz.rt>=TIPP.gut&&N&&(n('faeule')>0||n('regen')>=n('sonne')+n('gold'))) return wbT(T.riskant,{ein:T.ein[STIL_ART[vz.stil]||'Der'],wein:stilName(vz.stil)});
   // Seit 17.8.4: nach der vierten Woche "bis nächsten Monat" (lohntM, gutM), in der letzten Dezemberwoche nur noch dez (Bauplan 17.8.4, Annahme 5).
-  const w4=(S.woche||0)>=4; if(w4&&S.monat===11) return T.dez;
+  const w4=(S.woche||0)>=STAPEL_ZUG; if(w4&&S.monat===LESE_BIS) return T.dez;
   const s=leseSchwelle(id,Z.oe), g=leseGeist(id);
   if(g&&s.n!=null&&!n('faeule')&&g[1]>=Z.oe+s.n) return wbT(w4?T.lohntM:T.lohnt,{next:stilName(s.st)});
   if(vz.rt<TIPP.offen) return T.sonne;
@@ -312,7 +312,7 @@ function leseTipp(id,Z=leseZeilen(id)){if(!Z||S.schwer==='schwer') return null;
 function lesefenZeig(h){const d=$('#sheet.an>div'); if(!d||!d.querySelector('.lesefen')) return frageSheet(h);
   d.innerHTML=(d.querySelector('.igriff')?'<i class="igriff"></i>':'')+h; const B=d.querySelectorAll('.btns'), u=B[B.length-1]; if(u&&!u.nextElementSibling) u.classList.add('unten')}
 function leseSpielSheet(id){const f=S.felder[id], so=SORTEN[id]; if(!f||!so) return; const T=LESE_SPIEL, Z=leseZeilen(id), w=S.woche||0, herbst=herbstMon(S.monat), frageSheet=lesefenZeig;
-  let h=`<div class="lesefen lspiel${S.schwer==='einfach'?'':' lvoll'}"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}</p>${herbst?leseKartenH(id,!!Z&&w<4):''}`;
+  let h=`<div class="lesefen lspiel${S.schwer==='einfach'?'':' lvoll'}"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}</p>${herbst?leseKartenH(id,!!Z&&w<STAPEL_ZUG):''}`;
   if(!Z) return frageSheet(h+`<p class="rot">${f.faul?T.faeule:'Hier hängen keine Trauben mehr. Dieses Jahr gibt es hier nichts mehr zu lesen.'}</p><div class="btns unten"><button class="sec" data-a="close">${T.schliessen}</button></div></div>`);
   const vz=Z.zeilen[Z.vor], A=wbAnteile(f), X=LESE_ANZ, L=S.schwer==='einfach', M=S.schwer==='schwer', rl=rolleK(id);
   h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${M?`<span class="tr">${vz.rt} %</span>`:''}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`;
@@ -328,8 +328,8 @@ function leseSpielSheet(id){const f=S.felder[id], so=SORTEN[id]; if(!f||!so) ret
   if(!L&&herbst){const N=restStapel(); if(N) h+=`<div class="lrest"><i>🃏</i><span><b>${wbT(X.rest,{mon:MON[S.monat]})}</b> ${restText(N)}</span></div>`}
   if(!M){const t=leseTipp(id,Z); if(t) h+=`<div class="tipp"><i>💬</i><span>${t}</span></div>`}
   if(L) h+=`<p class="mut lstand">${T.stand}</p>`;   // seit 17.5.3 nur in den Lehrjahren, sonst passt das Fenster nicht ohne Rollen (Annahme von Claude 17.5.3.3)
-  const leise=!herbst?'':w<4?`<button class="leise" data-a="leseWarten" data-id="${id}">${T.warten}</button>`:`<button class="leise" data-a="close">${S.monat===11?T.haengenDez:T.haengen}</button>`;
-  return frageSheet(h+`${leise?`<div class="btns lleise">${leise}</div>`:''}<div class="btns unten">${w<4||!herbst?`<button class="sec" data-a="close">${T.spaeter}</button>`:''}<button data-a="leseJetzt" data-id="${id}">${T.jetzt}</button></div></div>`)}
+  const leise=!herbst?'':w<STAPEL_ZUG?`<button class="leise" data-a="leseWarten" data-id="${id}">${T.warten}</button>`:`<button class="leise" data-a="close">${S.monat===LESE_BIS?T.haengenDez:T.haengen}</button>`;
+  return frageSheet(h+`${leise?`<div class="btns lleise">${leise}</div>`:''}<div class="btns unten">${w<STAPEL_ZUG||!herbst?`<button class="sec" data-a="close">${T.spaeter}</button>`:''}<button data-a="leseJetzt" data-id="${id}">${T.jetzt}</button></div></div>`)}
 const STIL_ART={tafel:'Der',sekt:'Der',kab:'Der',spat:'Die',aus:'Die',ba:'Die',tba:'Die',eis:'Der'};
 function leseRat(Z){const a=Z.zeilen[0], n=stilName(a.stil);
   if(Z.zeilen.length<2) return a.stil==='sekt'?'Ein schöner Grundwein für den Sekt.':'Für einen besseren Wein reicht es noch nicht, hier wird es Tafelwein aus allen Trauben.';

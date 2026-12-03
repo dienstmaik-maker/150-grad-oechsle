@@ -1555,7 +1555,7 @@ const progText=()=>herbstMon((S.monat+1)%12)?LESE_SPIEL.progHerbst:WETTER[S.prog
 // Seit 17.5.2 (Annahme 13): das Wetter, das die Anzeigen zeigen. Januar bis Juli S.wetter, von August bis Dezember das Wetter der zuletzt aufgedeckten Woche
 // (kartenWetter mit dieser einen Karte, viermal gezählt, damit eine Karte allein die Schwellen von KARTEN_WETTER erreicht, vorläufige Rechnung), vor der ersten Woche null.
 // Gerechnet wird weiter mit S.wetter (Nässe, Temperatur, Hoffest), das aus allen vier Karten kommt.
-function wetterAnz(){if(!herbstMon(S.monat)) return S.wetter; const K=leseKarten(); return K.length?kartenWetter(Array(4).fill(K[K.length-1])):null}
+function wetterAnz(){if(!herbstMon(S.monat)) return S.wetter; const K=leseKarten(); return K.length?kartenWetter(Array(STAPEL_ZUG).fill(K[K.length-1])):null}
 // Seit 11.6: streu darf eine feste Zahl zwischen 0 und 1 sein (fest), true würfelt wie früher.
 function tempFuer(m,w,streu){
   const st=(a,b)=>typeof streu==='number'?festI(a,b,streu):rint(a,b);
@@ -1617,7 +1617,7 @@ function wochenBis(n,L=[]){
 // Seit 17.4.3: Hat eine Lese die Wochen schon im Monat aufgedeckt (leseAufdecken), kommen ihre Zeilen und Schlagzeilen hier dazu.
 function herbstEnde(){
   const N=S.wocheNach||{L:[],T:[]}; delete S.wocheNach; TOP.push(...N.T);
-  const L=[...N.L,...wochenBis(4)];
+  const L=[...N.L,...wochenBis(STAPEL_ZUG)];
   // Seit 17.6.4.3 (Annahme 8): Jeder Weinberg, dessen Trauben verfaulen, kostet ANSEHEN17.faul Ansehen (Graufäule bleibt Wetter und kostet nur die Trauben).
   if(S.monat===LESE_BIS) for(const id of feldHaengt()){S.felder[id].menge=0; L.push(`Die hängenden ${SORTEN[id].name}-Trauben sind im Dezember verfault.`+wbT(ANSEHEN17_TEXT.faul,{ans:ruhm(-ANSEHEN17.faul)}))}
   return L;
@@ -1884,13 +1884,13 @@ function leseZeilen(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) re
 // Lesen am Monatsende (17.4.3 Annahme 1): deckt alle restlichen Wochen des Monats auf, für alle Weinberge zusammen (wochenBis).
 // Zeilen für den Winzerboten und Schlagzeilen (Graufäule) hebt S.wocheNach bis zum Monatswechsel auf, weil monatWeiter TOP leert (herbstEnde).
 // Seit 17.5.2 (Bauplan 17.5.2 Annahme 10) ruft das Lese-Fenster sie nicht mehr, sie bleibt für lese() ohne Minispiel und für Prüfskripte.
-function leseAufdecken(){const m=S.monat; if(!herbstMon(m)||(S.woche||0)>=4) return;
-  const t=TOP.length, L=wochenBis(4), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t))}
+function leseAufdecken(){const m=S.monat; if(!herbstMon(m)||(S.woche||0)>=STAPEL_ZUG) return;
+  const t=TOP.length, L=wochenBis(STAPEL_ZUG), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t))}
 // Minispiel "Noch warten?" (seit 17.5.2, Bauplan 17.5.2 Annahmen 2 und 5, Regel 4 der Meilenstein-Notiz): "Noch eine Woche warten" rechnet über wochenBis
 // genau eine Woche weiter, für alle hängenden Weinberge zugleich, das Minispiel selbst rechnet nichts. Graufäule nimmt dabei sofort alle hängenden Trauben.
 // Zeilen und Schlagzeilen hebt S.wocheNach wie bei leseAufdecken bis zum Monatswechsel auf, so steht jede Graufäule genau einmal im Winzerboten.
 // Gibt die aufgedeckte Karte zurück, nach der vierten Woche oder außerhalb von August bis Dezember (Monat im Code 7 bis 11) null.
-function leseWoche(){const m=S.monat, w=S.woche||0; if(!herbstMon(m)||w>=4) return null;
+function leseWoche(){const m=S.monat, w=S.woche||0; if(!herbstMon(m)||w>=STAPEL_ZUG) return null;
   const t=TOP.length, L=wochenBis(w+1), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t)); return jgVon().stapel[m].zug[w]||null}
 // Die aufgedeckten Karten des laufenden Lesemonats (0 bis 4, Reihenfolge der Wochen), für Fenster, Klemmbrett und Kopfzeile. Außerhalb des Herbsts leer.
 const leseKarten=()=>{const m=S.monat; return herbstMon(m)?jgVon().stapel[m].zug.slice(0,S.woche||0):[]};
