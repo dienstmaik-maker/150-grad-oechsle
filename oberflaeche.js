@@ -2481,7 +2481,8 @@ function kbKnopf(l){const T=WB_TEXT.wein;
   if(l.status!=='flasche') return l.stufe?'':`<div class="wgkn"><button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${T.zumAnm}</button></div>`;
   // Seit 17.6.5.3 (Bauplan 17.6.5 Annahme 4): "Einlagern" in die Schatzkammer bei jedem Wein, der nach schatzDarf hinein darf, auch vor der Mindestreife.
   const sz=schatzDarf(l)?`<button class="klein sec" data-a="schatzEin" data-id="${l.id}">${KELLER17_TEXT.schatz.knopf}</button>`:'';
-  if(wkLage(l)==='reift') return sz?`<div class="wgkn">${sz}</div>`:'';
+  // Seit 17.9.9.2 (Maik 03.12.2026, Punkt 19, Annahme 1): Die Ordnung erst, wenn die Handels-Managerin da ist, ohne sie bewirkt die Wahl nichts.
+  if(wkLage(l)==='reift'||!aufgabeDa('laeden')) return sz?`<div class="wgkn">${sz}</div>`:'';
   const o=l.ord||'b';
   return `<div class="wgkn">${sz}<button class="klein sec ordn${o==='v'?' mv':''}" data-a="ordnung" data-id="${l.id}" aria-label="${T.ordAria}">${o==='v'?T.ordV:o==='r'?T.ordR:T.ordB}</button></div>`}
 // Seit 16.6.4: Kopf und Zeile der Weinkarten im Großhandel (weinKarten mit o.kopf und o.zeile). Zu: verkaufsreife Flaschen und bester Preis der Sorte, Rot, wenn ein Wein
@@ -2514,7 +2515,7 @@ function vKellerbuch(){
   const kopf=(hw?kHin(...hw):'')+`<div class="wbunter">${ls.length?wbT(T.band,{n:ls.length,w:eur(Math.round(wert/100)*100)}):T.leer}</div>`;
   const bsp=F.find(l=>wkLage(l)!=='reift')||F[0];
   const auf=ls.length?wbKv(T.weine,ls.length)+wbKv(T.flaschen,num(F.reduce((a,l)=>a+l.liter,0)))+wbKv(T.imFassL,`${num(fa.reduce((a,l)=>a+l.liter,0))} l`)+wbKv(T.wert,eur(Math.round(wert/100)*100))
-    +`<h4 class="kanl">${T.soOrd}</h4><div class="wbklein">${T.ordText}</div>`
+    +(aufgabeDa('laeden')?`<h4 class="kanl">${T.soOrd}</h4><div class="wbklein">${T.ordText}</div>`:'')   // seit 17.9.9.2 erst mit der Handels-Managerin (Annahme 1)
     +`<h4 class="kanl">${T.reifeT}</h4>${bsp?wkReife(bsp).bar:''}<div class="wbklein">${T.reifeText}</div>`
     +kKn(`<button class="sec" data-a="zumGh">${T.zumGh}</button>`,fa.some(l=>!l.stufe)&&`<button class="sec" data-a="zumAnmelden">${T.zumAnm}</button>`):'';
   return wbKarte('wl_alle',T.titelKb,T.kleinKb,kopf,auf,{bild:'kellerbuch',iId:'wl_alle',iName:T.titelKb,kl:'wkband'})+weinKarten(ls,{kn:kbKnopf})}
@@ -2525,7 +2526,7 @@ function wbPanelWein(id){
   const F=ls.filter(l=>l.status==='flasche'), fa=ls.filter(l=>l.status==='fass'), wert=ls.reduce((a,l)=>a+lotWert(l),0);
   const z=wbKv(T.weine,ls.length)+wbKv(T.flaschen,num(F.reduce((a,l)=>a+l.liter,0)))+wbKv(T.imFassL,`${num(fa.reduce((a,l)=>a+l.liter,0))} l`)+wbKv(T.wert,eur(Math.round(wert/100)*100))
     +(ro?wbKv(WB_TEXT.fakt.rolle,`${ro.name}, ${ro.satz}`):'');
-  return wbPanelRahmen(alle?T.titelKb:so.name,wbAbschnitt('🍷',WB_TEXT.zustand,z)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${T.i}${alle?'<br><br>'+T.ordText+' '+T.iMgr+'<br><br>'+KOMP.reife.text():''}</p>${mib('buch')}`));   // seit 17.3.5.4 mit der Ordnung
+  return wbPanelRahmen(alle?T.titelKb:so.name,wbAbschnitt('🍷',WB_TEXT.zustand,z)+wbAbschnitt('💡',WB_TEXT.tipps,`<p style="margin:0 0 6px">${T.i}${alle?(aufgabeDa('laeden')?'<br><br>'+T.ordText+' '+T.iMgr:'')+'<br><br>'+KOMP.reife.text():''}</p>${mib('buch')}`));   // seit 17.3.5.4 mit der Ordnung, seit 17.9.9.2 erst mit der Handels-Managerin
 }
 // Winzerbote: Erst steht das Bild allein da, dann rollt sich die Zeitung wie eine Schriftrolle vom oberen Rand ab, bis ihr Kopf oben steht.
 // Oben hängt immer die Rolle. Ganz hochgeschoben verschwindet die Zeitung darin und gibt das Bild frei, Tippen auf die Rolle rollt sie wieder ab.

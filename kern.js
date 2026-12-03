@@ -1465,7 +1465,9 @@ function lagerRegel(fl){const was=`${num(FASS_JE_LAGERARB)}\u00a0l Fassraum und 
 // Abfüllen (von Hand und beim Kellermeister): mit der Abfüllanlage ABF_PLUS mehr Flaschen aus dem Fass, dafür so viele leere Flaschen.
 // Die Anlage nutzt sich je ABF_NORM Flaschen um ABF_ABN Prozentpunkte ab, mal Pflege-Faktor.
 function abfFl(l){const p=abfPlus(); return p?Math.round(l.liter*(1+p)):l.liter}
-function fuelleAb(l){const ma=bonusMasch('abfuell'), n=abfFl(l); S.flaschen-=n; l.liter=n; l.status='flasche'; l.flMonate=0; if(ma) abnutz(ma,ABF_ABN*n/ABF_NORM); return n}
+// Seit 17.9.9.2 (Maik 03.12.2026, Antwort 1A, ersetzt "A So lassen" vom 02.12.2026): Jeder neue Wein steht nach dem Abfüllen auf Verkaufen (l.ord 'v'),
+// auch Sekt (sektAbfuellen) und Federweißer, damit die Handels-Managerin sofort loslegt. Bis 17.9.8 ohne Eintrag, also Behalten. Alte Weine behalten ihre Ordnung.
+function fuelleAb(l){const ma=bonusMasch('abfuell'), n=abfFl(l); S.flaschen-=n; l.liter=n; l.status='flasche'; l.ord='v'; l.flMonate=0; if(ma) abnutz(ma,ABF_ABN*n/ABF_NORM); return n}
 // Düngen (von Hand und beim Weingut-Manager): mit dem Düngerstreuer im Einsatz billiger und mehr Boden, er nutzt sich je Düngung um STREU_ABN ab.
 // Seit 14.7.4 (Annahme 10): Düngen je Weinberg nach seinen Hektar (bis 14.7.3 nach der ganzen Fläche), höchstens DUENG_MAX Mal im Jahr je Weinberg (f.duengN).
 // Der Düngerstreuer nutzt sich je Düngung nach dem Anteil des Weinbergs an allen Reben ab, so wie bis 14.7.3 eine Düngung fürs Gut (Annahme der Bau-Sitzung).
@@ -1526,7 +1528,7 @@ const sektFertig=l=>l.status==='hefe'&&l.flMonate>=lager(l).min;
 // dann wie beim Spieler, der am Anfang des nächsten Monats umlagert, deshalb flMonate -1 (der Monatswechsel zählt gleich danach hoch).
 function sektUmlagern(l,ende){if(!l||l.status!=='sektTr'||!S.sektkeller) return 0; const fr=ende&&gaert(l)&&zJetzt()===l.gaerBis; if(gaert(l)&&!fr) return 0;
   zahle(Math.round(l.liter*sektKosten()*100)/100); l.status='hefe'; l.flMonate=fr?-1:0; l.ans=sektAnmelden(l); return 1}
-function sektAbfuellen(l){if(!l||l.status!=='hefe') return 0; l.status='flasche'; tatMerk('sekt'); return 1}
+function sektAbfuellen(l){if(!l||l.status!=='hefe') return 0; l.status='flasche'; l.ord='v'; tatMerk('sekt'); return 1}
 // Spielstände bis 13.5.7: Sekt, der noch auf der Hefe liegt, wechselt einmal in den neuen Zustand, fertiger gilt als abgefüllt.
 function altHefe(){if(S.v1358) return; for(const l of S.lots) if(l.sekt&&l.status==='flasche'&&l.flMonate<lager(l).min) l.status='hefe'; S.v1358=1}
 // hefe ist das Hefelager in Monaten, nur gespeichert, wenn es länger als SEKT_REIFE ist.
