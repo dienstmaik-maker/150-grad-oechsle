@@ -375,7 +375,7 @@ const SB_BILD=['qba','kab','spat','aus','ba','tba','eis'], SB_SYM={feder:'🍇',
 const sbName=id=>id==='sekt'?(S.rollen?'Regional-Sekt':'Sekt'):KOMP[id].name;
 function sbFeld(id,dran){
   const st=kompSt(id), k=id.replace(/^stufe_/,'');
-  return `<button class="sbfeld s${st}${dran?' dran':''}" data-a="kompEintrag" data-id="${id}" aria-label="${esc(sbName(id))}, ${st?KOMP_ST[st]:'noch kein Siegel'}${dran?', als Nächstes dran':''}"><span class="sbrund">${SB_BILD.includes(k)?`<img src="bilder/siegel-${k}.webp" alt="">`:`<i>${SB_SYM[k]||'🍷'}</i>`}</span><small>${SB_KURZ[k]||esc(sbName(id))}</small>${st?kompSiegel(st,'klein'):''}</button>`;
+  return `<button class="sbfeld s${st}${dran?' dran':''}" data-a="kompEintrag" data-id="${id}" aria-label="${esc(sbName(id))}, ${st?KOMP_ST[st]:'noch kein Siegel'}${dran?', als Nächstes dran':''}"><span class="sbrund">${SB_BILD.includes(k)?`<img src="bilder/siegel-${k}.webp" alt="">`:`<i>${SB_SYM[k]||'🍷'}</i>`}</span><small>${SB_KURZ[k]||esc(sbName(id))}</small>${kompSiegel(st,'klein')}</button>`;   // seit 17.9.7.5 auch leer (blass), damit die drei Plätze immer zu sehen sind
 }
 function vBrett(){
   const z=kompZahlen(), RL=kompRollen(), fr=S.region==='franken', S7=RUF_STUFEN.length, oR=!S.rollen;
@@ -388,7 +388,8 @@ function vBrett(){
       +`<div class="sbnext">${nz}</div></section>`;
   }
   const A=kompAlbumLies(), an=KOMP_ALBUM.filter(id=>A[id]).length, sg=KOMP_ALBUM.reduce((s,id)=>s+Math.min(3,Math.max(0,Math.floor(+A[id]||0))),0), alt=KOMP_ALBUM_ALT.filter(id=>A[id]).length;
-  const auf=`<div class="sbrett">${h}</div><p class="fussnote album">📚 Album über alle Partien: ${an} von ${KOMP_ALBUM.length} Weinen entdeckt, ${sg} von ${KOMP_ALBUM.length*3} Siegeln.${alt?`<br>Aus der Zeit vor Version 11.4: ${alt} von ${KOMP_ALBUM_ALT.length} Einträgen.`:''}</p>`;
+  const leg=`<div class="sblegende" aria-hidden="true">${[1,2,3].map(i=>`<span><i class="ksg s${i} an"></i>${KOMP_ST[i]}</span>`).join('')}</div>`;   // seit 17.9.7.5
+  const auf=`<div class="sbrett">${leg}${h}</div><p class="fussnote album">📚 Album über alle Partien: ${an} von ${KOMP_ALBUM.length} Weinen entdeckt, ${sg} von ${KOMP_ALBUM.length*3} Siegeln.${alt?`<br>Aus der Zeit vor Version 11.4: ${alt} von ${KOMP_ALBUM_ALT.length} Einträgen.`:''}</p>`;
   return sKarte('brett','Siegelbrett',kBal('🏅 Siegel',z.hab/z.max*100,'',`${z.hab} von ${z.max} in dieser Partie`),auf,{sym:'🏅',buch:'buch',kl:'sbkarte',
     z:wbKv('Siegel in dieser Partie',`${z.hab} von ${z.max}`)+wbKv('Album',`${an} von ${KOMP_ALBUM.length} Weinen`),
     i:`Für die neun Stufen und den Sekt gibt es je drei Siegel, und jeder Eintrag hängt an einer deiner Rebsorten: Federweißer bis Spätlese an der Menge-Sorte, Auslese bis Eiswein an der Spitzen-Sorte, der Sekt an der Sekt-Sorte. Bronze und Silber bringen verkaufte Flaschen, Gold viele Flaschen oder eine Goldmedaille. Mit allen drei Siegeln bekommt der Wein sein Gold-Etikett${fr?', ein Silvaner in Franken den Bocksbeutel':''}. Bei ${RUF_STUFEN.slice(0,-1).join(', ')} und ${RUF_STUFEN[S7-1]} Siegeln steigt der Ruf des Hauses um eine Stufe, jede bringt ${rufProz(1)} % mehr bei jedem Verkauf. Ein Tipp auf ein Siegel zeigt die Geschichte des Weins und was noch fehlt. Die Siegel zählen je Partie, das Album merkt sich deine besten über alle Partien.`});
@@ -2249,8 +2250,8 @@ function vStadt(){
       :`<div style="margin-top:6px">🌍 Den Exporthandel gibt es ${freiText('export')}. Er zahlt mehr als das Inland und nimmt dir mit jedem Rang mehr ab.</div>`}`;
     const lage=S.markt>1.04?['gruen',G.gut]:S.markt<.96?['gelb',G.schwach]:['grau',G.normal], mr=marktRest(), mf=marktFrei();
     const mz=wbKv(G.lage,S.markt>1.04?'gut 📈':S.markt<.96?'schwach 📉':'normal')+(S.lage?wbKv(S.lage.typ==='mode'?SORTEN[S.lage.sorte].name+' gefragt':'Weinskandal',proz(S.lage.f)):'')+wbKv(G.budget,`${eur(mr)} von ${eur(mf)}`);
-    h+=sKarte('markt',G.markt,kHin(...lage)+(S.lage?`<div class="wbunter">${S.lage.typ==='mode'?SORTEN[S.lage.sorte].name+' gefragt':'Weinskandal'}, ${proz(S.lage.f)}</div>`:'')
-      +kBal(G.budget,mf?Math.min(100,mr/mf*100):0,mr<=0?'rot':'',`${eur(mr)} von ${eur(mf)}`),mz,{z:mz,i:mi});
+    // Seit 17.9.7.5 baut die Markt-Karte unten mit den Hinweisen zu deinen Weinen (ghInfo), danach die Weinkarten (weinH).
+    let ghInfo='', weinH='';
     // Ist noch nichts verkaufsreif, steht oben, wann der erste Wein so weit ist (seit 5.0).
     const erst=fl.length&&!fl.some(l=>preis(l))?fl.map(l=>({l,n:lager(l).min-l.flMonate})).sort((a,b)=>a.n-b.n)[0]:null;
     // Wartezeile: nach dem letzten Weiterblättern, aus dem Bericht der Handels-Managerin (VERKAUF_TEXT.wartet, gerechnet in dauerAuftrag).
@@ -2258,16 +2259,19 @@ function vStadt(){
     const gi=`Antippen zeigt alle Angaben, Verkaufen verkauft. Der Preis je Flasche gilt für den besten Absatzweg, Zoll ist abgezogen. Darunter steht, wie viele Flaschen der Großhandel diesen Monat noch zum vollen Preis nimmt. „Markt satt 📉“ heißt: Das Budget ist weg, jede weitere Flasche drückt den Preis. Was zuerst verdirbt, steht oben.${ladenFrei()?' Weine im Regal deiner Weinhandlung fehlen hier.':''} Wein aus dem Fass meldest du im Rathaus an und füllst ihn danach in der Kellerei ab. Tafelwein ist zwei Monate danach verkaufsreif.${D.text}`;
     if(!einZu('weine')){
       const reif=fl.filter(l=>wege(l).length);
-      ST_PANEL.wg_alle={titel:WB_TEXT.wein.titel,z:wbKv(G.weine,fl.length)+wbKv(G.reifL,num(reif.reduce((a,l)=>a+l.liter,0))),k:wbKv(G.budget,`${eur(mr)} von ${eur(mf)}`),t:gi,buch:'handel',sym:'⚖️'};
       const kopfH=[D.hin&&wbInfo(D.hin,''),aufgabeAktiv('handel')&&wbInfo(verkaufText('grenze'),''),aufgabeAktiv('handel')&&wm&&wbInfo(verkaufText('wartet',wm[1]),'','rot'),
         erst&&`<div class="hilfe">⏳ Noch nichts verkaufsreif. Als Erstes reif: ${esc(lotName(erst.l))} im ${inMonaten(erst.n)}.</div>`,D.stand&&`<div class="fstand">${D.stand}</div>`].filter(Boolean).join('');
-      // Seit 17.3.2.1 im Grundmuster (Kennung gh_weine, i wg_alle): zugeklappt die Zahl der Weine, aufgeklappt die Hinweise, die bis 17.3.1 über der Zahl standen.
-      h+=wbKarte('gh_weine',WB_TEXT.wein.titel,'',fl.length?`<div class="wbunter">${wbT(G.band,{n:fl.length,r:num(reif.reduce((a,l)=>a+l.liter,0))})}</div>`:`<div class="wbunter">${G.leer}</div>`,kopfH,
-        {bild:'kellerbuch',iId:'wg_alle',iName:WB_TEXT.wein.titel,kl:'wkband'})
-        +weinKarten(fl,{pre:'wg',kopf:ghKopf,zeile:ghZeile});
+      // Seit 17.9.7.5 (Maik 03.12.2026, "Das Fenster ist total leer, was soll das?"): keine eigene Karte "Deine Weine" mehr (bis dahin gh_weine, i wg_alle).
+      // Zahl der Weine und die Hinweise stehen aufgeklappt in "Markt diesen Monat", darunter direkt die Weinkarten. Eine Sorte mit nur einem Wein trägt
+      // "Zum Verkauf" schon zugeklappt (ghKopf), aufgeklappt steht der Wein ohne zweiten Knopf (ghZeile mit einzeln).
+      ghInfo=`<div class="wbunter">${fl.length?wbT(G.band,{n:fl.length,r:num(reif.reduce((a,l)=>a+l.liter,0))}):G.leer}</div>`+kopfH;
+      const ein1=new Set(wkGruppen(fl).filter(([,L])=>L.length===1).map(([id])=>id));
+      weinH=weinKarten(fl,{pre:'wg',kopf:ghKopf,zeile:l=>ghZeile(l,ein1.has(l.sorte))});
       for(const [id,L] of wkGruppen(fl)){const R=L.filter(l=>wege(l).length);
         ST_PANEL['wg_'+id]={titel:SORTEN[id].name,z:wbKv(G.weine,L.length)+wbKv(G.reifL,num(R.reduce((a,l)=>a+l.liter,0)))+(R.length?wbKv(G.best,eur2(Math.max(...R.map(l=>wege(l)[0].p)))):''),k:'',t:gi,buch:'handel',sym:'⚖️'}}
     }
+    h+=sKarte('markt',G.markt,kHin(...lage)+(S.lage?`<div class="wbunter">${S.lage.typ==='mode'?SORTEN[S.lage.sorte].name+' gefragt':'Weinskandal'}, ${proz(S.lage.f)}</div>`:'')
+      +kBal(G.budget,mf?Math.min(100,mr/mf*100):0,mr<=0?'rot':'',`${eur(mr)} von ${eur(mf)}`),mz+(ghInfo?'<div class="wbtrenn">❦</div>'+ghInfo:''),{z:mz,i:mi})+weinH;
     if(einZu('markt')&&einZu('weine_gh')) h+=einKarte('gross','Noch kein Wein','Hier verkaufst du deinen Wein, sobald er in der Flasche und verkaufsreif ist.');
   }
   // Weinhandel (seit 7.4 auf dem Fenster-Baustein), Reihenfolge nach der Regel "was diesen Monat ansteht, Handgriffe, Zustand, Gesperrtes":
@@ -2474,8 +2478,8 @@ function ghKopf(id,L){
   // Seit 17.3.5.5 (Entscheidung 3): derselbe Hinweis wie im Kellerbuch, rot vor "zum Verkaufen", Zeilen und Reihenfolge kommen aus weinKarten (wkSort, wkReife).
   const nv=L.filter(l=>wkLage(l)==='v').length;
   return (bald?kHin('rot',bald===1?T.bald:wbT(T.baldN,{n:bald})):nv?kHin('gelb',wbT(T.nVerk,{n:nv})):'')
-    +`<div class="wkzu"><div><b class="zahl">${num(fl)}</b> ${G.reif}<div class="wbunter">${R.length?wbT(G.bis,{p:eur2(best)}):wbT(G.erst,{n,mon:n===1?'Monat':'Monaten'})}</div></div></div>`}
-function ghZeile(l){
+    +`<div class="wkzu"><div><b class="zahl">${num(fl)}</b> ${G.reif}<div class="wbunter">${R.length?wbT(G.bis,{p:eur2(best)}):wbT(G.erst,{n,mon:n===1?'Monat':'Monaten'})}</div></div>${L.length===1&&R.length?`<button class="klein" data-a="verkaufen" data-id="${L[0].id}">${G.verkaufen}</button>`:''}</div>`}   // seit 17.9.7.5: ein einzelner Wein der Sorte mit "Zum Verkauf" gleich im Kopf
+function ghZeile(l,einzeln){   // seit 17.9.7.5: einzeln = einziger Wein der Sorte, dann steht "Zum Verkauf" schon im Kopf der Karte
   const T=WB_TEXT.wein, W=wege(l), L=lager(l), H=haltText(l), was=l.sekt?T.sekt:l.stufe?STUFEN[l.stufe].name:T.wein;
   const z=(r,mehr)=>`<button class="bzeile wkz" data-a="buchDetail" data-id="${l.id}"><div class="bz1"><b>${was} <small class="mut">${l.jahrgang}</small>${l.med&&l.med.length?' 🏅':''}</b><span>${r}</span></div>
       <div class="bz2">${num(l.liter)} Flaschen · Qualität ${l.qp}</div>${mehr||''}${wkReife(l).bar}<div class="bz3 ${H.r<=2?'rot':''}">${wkReife(l).t}</div></button>`;   // seit 17.3.5.5 wie im Kellerbuch
@@ -2483,7 +2487,7 @@ function ghZeile(l){
   // Seit 7.9 (Weg A): wie viele Flaschen der Großhandel diesen Monat noch zum vollen Preis nimmt, gerechnet mit dem Rest des Budgets.
   const w=W[0], fw=federHandel(l), voll=fw?l.liter:Math.min(l.liter,Math.floor(marktRest()/w.p)), satt=!fw&&voll<1;
   const zv=fw?'':`<div class="bz2">${satt?`alle zusammen im Schnitt ${eur2(w.p*marktF(l.liter*w.p))} je Flasche`:voll>=l.liter?'alle zum vollen Preis':`noch ${voll===1?'1 Flasche':num(voll)+' Flaschen'} zum vollen Preis`}</div>`;
-  return z(satt?'Markt satt 📉':(w.name==='Inland'?'':w.flag+' ')+eur2(w.p),zv)+`<div class="wgkn"><button class="klein" data-a="verkaufen" data-id="${l.id}">${WB_TEXT.stadt.gh.verkaufen}</button></div>`}
+  return z(satt?'Markt satt 📉':(w.name==='Inland'?'':w.flag+' ')+eur2(w.p),zv)+(einzeln?'':`<div class="wgkn"><button class="klein" data-a="verkaufen" data-id="${l.id}">${WB_TEXT.stadt.gh.verkaufen}</button></div>`)}
 // Kopf über den Karten: Titel, Zahl der Weine und der geschätzte Wert, das i öffnet das Info-Panel mit dem alten i-Text.
 // Seit 17.3.5.4 (Entscheidung 2, kellerbuch.html): das Kellerbuch unten in der Kellerei (bis dahin "Deine Weine" im Lager, vLagerWeine), Kennung wl_alle wie bisher.
 // Zugeklappt der wichtigste Hinweis mit Zahl und Wert, aufgeklappt die Übersicht, wie man ordnet, die Flaschenreife am Lagerbalken und die Wege zu Großhandel und Rathaus.
@@ -3622,7 +3626,7 @@ const AKT={
     const ok=A.filter(a=>!a.g.length), spaeter=A.filter(jan), nein=A.filter(a=>a.g.length&&!jan(a)&&!(gaert(l)&&a.st!=='feder')&&!(a.st==='feder'&&l.fassMonate>1)), top=ok.length?ok[0].st:null;
     const zeile=({st,g})=>{const s=STUFEN[st],ill=M&&!maniLegal(l,st);
       // Seit 17.6.4.4 (Annahme 10): Der Vorschlag nennt das Ansehen nach ANSEHEN17 samt Boni, Spielstufe und Mosel (ruhmWert), solange es für Jahrgang und Stufe offen ist.
-      const aW=st===top&&!M?ansWein(l,st):null, aZ=aW&&ansNeu(l,st)?` · ${aW.n?wbT(ANSEHEN17_TEXT.fenster,{ans:ruhmWert(aW.n,'Weine')}):ANSEHEN17_TEXT.fensterKein}`:'';
+      const aW=st===top&&!M?ansWein(l,st):null, aZ=aW&&ansNeu(l,st)?` · ${aW.n?wbT(ANSEHEN17_TEXT.fenster,{ans:ruhmWert(aW.n,'Weine')}):st==='feder'?ANSEHEN17_TEXT.fensterFeder:ANSEHEN17_TEXT.fensterKein}`:'';
       return `<div class="stufe"><div class="row"><b>${g.length?'✗':'✓'} ${s.name}${st===top&&!M?` <small class="mut">${PRUEFER_TEXT.vorschlag}${aZ}</small>`:''}</b>${g.length?'':`<button class="klein ${st===top?'vb':'sec'}${ill?' wag':''}" data-a="anmeldeJa" data-id="${l.id}" data-st="${st}">${ill?`🤫 Unter der Hand (${eur(s.geb+schmier(l,st))})`:`Wein anmelden${s.geb?' ('+eur(s.geb)+')':''}`}</button>`}</div>${g.length?`<div class="mut">${g.map(esc).join(' · ')}</div>`:''}</div>`};
     // Gepanschter Most geht am Weinprüfer vorbei (unter der Hand, Entscheidungen 53 und 59).
     // Unter dem Vorschlag zugeklappt "Andere Stufen": die niedrigeren als eine Knopfzeile und was gerade nicht geht, damit das Fenster bei 375 x 760 nicht rollt.

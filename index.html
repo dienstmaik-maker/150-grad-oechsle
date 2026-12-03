@@ -109,6 +109,13 @@ main>h3{font-size:17px;margin:16px 0 8px;padding-left:10px;border-left:4px solid
 .sbfeld small{display:block;max-width:calc(100% + 4px);margin-top:4px;padding:1px 1px 2px;border-radius:4px;background:rgba(43,22,8,.84);color:var(--f-hell);font-size:13px;hyphens:manual;overflow-wrap:break-word}
 .sbfeld.s0:not(.dran) .sbrund{opacity:.55}.sbfeld.dran .sbrund{box-shadow:0 0 0 3px var(--f-hell),0 0 12px 2px rgba(243,223,180,.85)}.sbfeld.s0.dran img,.sbfeld.s0.dran .sbrund i{opacity:.5}
 .sbnext>div+div{margin-top:4px}.sbkarte .fussnote.album{font-size:13px;color:var(--f-leise);text-shadow:none}.sbfeld .ksg3{margin-top:2px}
+/* Seit 17.9.7.5 (Maik 03.12.2026: "Bronze, Silber, Gold gibt's ja doch. Ich habe es nur nicht so übersichtlich gesehen"): das höchste Siegel im Feld in Bronze, Silber oder Gold
+   statt Rot und Violett, darunter die drei Plätze größer und hell umrandet, leere blass, oben eine Zeile mit den drei Farben und ihren Namen. Nur Anzeige. */
+.sbfeld.s1 .sbrund{background:radial-gradient(circle at 35% 30%,#efbf8f,#a5652f 55%,#6a3814)}
+.sbfeld.s2 .sbrund{background:radial-gradient(circle at 35% 30%,#ffffff,#b9bcc2 55%,#666a72)}
+.sbrett .ksg3 .ksg{width:16px;height:16px;margin:0 1px;border:1.5px solid rgba(255,241,210,.5);opacity:.55}
+.sbrett .ksg3 .ksg.an{opacity:1;border:1px solid rgba(0,0,0,.55)}
+.sblegende{display:flex;justify-content:center;gap:14px;margin:0 0 6px;padding:3px 6px;border-radius:6px;background:rgba(43,22,8,.84);color:var(--f-hell);font:600 13px/1.4 var(--schrift)}.sblegende .ksg{margin:0 4px 0 0;vertical-align:-3px}
 .sbnext{margin:9px 2px 12px;padding:6px 8px;border-radius:8px;background:rgba(255,244,220,.9);font:13px/1.3 var(--schrift);color:#4a2c12}
 .wbbar.fl{position:relative}.wbbar.fl>i{position:absolute;left:0;top:0}.wbbar.fl>i.hell{opacity:.35}.wbk .rwert{margin:1px 0 7px}
 /* Das Buch: Vollbild im Papier-Stil wie der Winzerbote */
@@ -1157,7 +1164,7 @@ main>.holzfuss{margin:0 4px 12px;font:italic 15px/1.4 var(--schrift);color:var(-
 /* Seit 17.6.2.2: Weinprüfer im Anmelde-Fenster (Entwurf kellerbuch.html Variante A), zwei Balken mit Strich bei der nächsten Stufe */
 .pruef{margin:0 0 8px;padding:6px 10px;border:1px solid #cdb68a;border-radius:8px;background:rgba(255,255,255,.35)}
 .pruef h4{margin:0;font:700 15px/1.2 var(--schrift);color:#2b2118}
-.pruef .wbal{margin:4px 0 0}.pruef .wbunter{font-size:13px}.pruef .wbal>b{width:64px}
+.pruef .wbal{margin:4px 0 0}.pruef .wbunter{font-size:13px}.pruef .wbal>b{width:96px;line-height:1.15}   /* seit 17.9.7.5 breiter für "Reife aus dem Weinberg" */
 .pruef p{margin:5px 0 0;font:14px/1.3 var(--schrift);color:#2b2118}
 .stufe.tiefer{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .wbbar.mark{position:relative;overflow:visible}.wbbar.mark>i{position:relative;z-index:1}

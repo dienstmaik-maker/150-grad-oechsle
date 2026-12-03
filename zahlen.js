@@ -1750,15 +1750,16 @@ const KLIMA_WORT={einfach:'in Ordnung',hoehe:'etwas kühler',sued:'deutlich wär
 // URTEIL_THEMA (15), WAGNIS_MAX_FEHLT (9) und alle Texte (wörtlich in _fuehrer entwurf.md unter "Aus 17.6 für 17.8").
 // Seit 17.6.2.2 (Bauplan 17.6.2, Annahmen 2, 3 und 10): Sätze des Weinprüfers im Anmelde-Fenster, bis dahin PRUEFER_NAECHSTE
 // ('🔍 Weinprüfer, zur nächsten Stufe ({stufe}): {fehlt}.'). Die Sätze mit M am Ende gelten in der Meisterprüfung, ohne Zahlen.
-const PRUEFER_TEXT={kopf:'🔍 Der Weinprüfer sagt',reife:'Reife',qual:'Qualität',vorschlag:'Vorschlag',tiefer:'Niedriger anmelden:',andere:'Andere Stufen',
-  reifeZeile:'{oe}°, gelesen als {stil}',reifeOhne:'{oe}° Öchsle',qualZeile:'{qp} Punkte Qualität',naechst:' · {stufe} ab {wert}',
+// Seit 17.9.7.5 (Maik 03.12.2026: "die Reife kommt vom Weinberg", "die Qualität, da fehlt so ein bisschen, dass die vom Weinberg kommt"): Reife und Qualität nennen den Weinberg.
+const PRUEFER_TEXT={kopf:'🔍 Der Weinprüfer sagt',reife:'Reife aus dem Weinberg',qual:'Qualität aus dem Weinberg',vorschlag:'Vorschlag',tiefer:'Niedriger anmelden:',andere:'Andere Stufen',
+  reifeZeile:'{oe}°, gelesen als {stil}',reifeOhne:'{oe}° Öchsle',qualZeile:'{qp} Punkte, von Reben und Boden',naechst:' · {stufe} ab {wert}',
   gaert:'Der Wein gärt noch bis {mon}, danach prüfe ich ihn.',gaertFeder:'Der Wein gärt noch bis {mon}. Als Federweißer kannst du ihn schon jetzt anmelden, alles andere prüfe ich danach.',
   rang:'{stufe} gibt es erst als {rang}.',
-  reifeOe:'Für {stufe} fehlen deinen Trauben {n}° Öchsle, nötig sind {min}°.',
-  reifeStil:'Die Öchsle hätten deine Trauben für {stufe}, gelesen hast du sie aber als {stil}.',
-  reifeM:'Für {stufe} reicht die Reife deiner Trauben nicht.',
-  qualN:'Die Reife hätte dein Wein, aber für {stufe} fehlen ihm {n} Punkte Qualität.',qualN1:'Die Reife hätte dein Wein, aber für {stufe} fehlt ihm 1 Punkt Qualität.',
-  qualM:'Die Reife hätte dein Wein, aber für {stufe} fehlt ihm die Qualität.',
+  reifeOe:'Für {stufe} fehlen den Trauben aus deinem Weinberg {n}° Öchsle, nötig sind {min}°.',
+  reifeStil:'Die Öchsle hätten die Trauben aus deinem Weinberg für {stufe}, gelesen hast du sie aber als {stil}.',
+  reifeM:'Für {stufe} reicht die Reife der Trauben aus deinem Weinberg nicht.',
+  qualN:'Die Reife hätte dein Wein, aber für {stufe} fehlen ihm {n} Punkte Qualität aus dem Weinberg.',qualN1:'Die Reife hätte dein Wein, aber für {stufe} fehlt ihm 1 Punkt Qualität aus dem Weinberg.',
+  qualM:'Die Reife hätte dein Wein, aber für {stufe} fehlt ihm die Qualität aus dem Weinberg.',
   masch:'Mit der Maschine gelesen gibt es höchstens Tafelwein.', qualAuch:'Dazu fehlen deinem Wein {n} Punkte Qualität.', qualAuchM:'Dazu fehlt deinem Wein die Qualität.', qualAuch1:'Dazu fehlt deinem Wein 1 Punkt Qualität.',
   oben:'Mehr geht aus diesem Wein nicht.',best:'Ich bestätige {stufe}.',keine:'Bestätigen kann ich noch keine Stufe.'};
 const PANSCH_OHNE_ANS=' Gezuckerter oder gewässerter Wein bringt kein Ansehen.';
@@ -2367,7 +2368,7 @@ const ANSEHEN17_TEXT={
   teile:{grund:'{wein}{pfl} {g}',pfl:['',' vom Premier Cru',' vom Grand Cru'],rt:'+{n} für den Reife-Treffer',ba:'+{n} für das Barrique',jh:'doppelt als Jahrhundertwein',mosel:'+{p} % an der Mosel'},
   meldung:' +{ans} Ansehen ({teile}).', schon:' Ansehen gab es für diesen Jahrgang und diese Stufe schon.',
   lehr:' Tafelwein und Kabinett vom jungen Weinberg bringen kein Ansehen. Das gibt es erst für bessere Weine und gepflegte Weinberge.',
-  fenster:'⭐ +{ans} Ansehen', fensterKein:'kein Ansehen',
+  fenster:'⭐ +{ans} Ansehen', fensterKein:'kein Ansehen', fensterFeder:'dafür ist kein Ansehen nötig',   // fensterFeder seit 17.9.7.5 (Maik 03.12.2026)
   sekt:{allg:'Sekt bringt Ansehen, einmal je Weinberg und Jahrgang.',bringt:'Dieser Sekt bringt {ans} Ansehen, wenn er in den Sektkeller kommt.',
     schon:'Für diesen Sekt-Jahrgang hast du das Ansehen schon.'},
   alteReben:'Alte Reben: Deine Grand-Cru-Weinberge auf Terroir bringen ab jetzt jedes Jahr Ansehen, diesmal +{ans}.',
