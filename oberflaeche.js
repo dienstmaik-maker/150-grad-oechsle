@@ -1134,7 +1134,7 @@ function mgrVorstellen(){
 function hoffestHtml(){
   const art=festArt(), F=FESTE[art||'weinfest'], m=S.monat, zeit=m>=5&&m<=7, schon=S.festJahr===S.jahr;
   const fI=`${F.text} bringt Ansehen. Gefeiert wird von Juni bis August, einmal im Jahr. Das Wetter im Festmonat entscheidet mit: Sonne bringt mehr, Regen weniger.${art!=='hoffest'?` Ab dem Rang ${RAENGE[R_HOFFEST].name} wird daraus das große Hoffest.`:''}`;
-  if(!art) return {zu:''};   // bis 17.3.1 fenster() mit o.zu, das nichts zeichnete
+  if(!art) return {zu:''};   // bis 17.3.1 fenster() mit o.zu, das nichts zeichnete (fenster() seit 18.1.2 entfernt)
   // Seit 17.3.2.1 im Grundmuster (bKarte), das Bild des Festes links statt als Band im Inhalt.
   const mf=!schon&&aufgabeAktiv('fest');
   return {jetzt:zeit&&!schon,h:bKarte('fest',F.name,`<div class="kv"><span>Kosten</span><span>${eur(F.preis)}</span></div><div class="kv"><span>Bringt</span><span>rund ${Math.round(festAns(F))} Ansehen</span></div>`,{
@@ -1380,7 +1380,7 @@ function bueroErfolge(){
       i:'Für jeden Aufstieg bekommst du eine Urkunde. Sie hängt hier an der Wand, die erste gibt es mit dem Aufstieg zum zweiten Rang. Darunter hängen die Schilder und Urkunden für deine Spenden im Rathaus.'}))
     +vBrett();   // seit 16.7.3 das Siegelbrett (Entscheidung 4)
 }
-// Seit 16.7.4 (Bauplan 16.7, Entscheidung 2): Büro-Fenster im Kartenbaustein. Nimmt die Angaben wie fenster() (Inhalt, hin, links, kn, i, buch, leer, zu) und baut daraus
+// Seit 16.7.4 (Bauplan 16.7, Entscheidung 2): Büro-Fenster im Kartenbaustein. Nimmt die Angaben wie früher fenster() (seit 18.1.2 entfernt) (Inhalt, hin, links, kn, i, buch, leer, zu) und baut daraus
 // eine Karte (sKarte): zu o.kopf (sonst o.links als kleine Zeile), auf die Hilfe-Zeilen, der Inhalt und die Knöpfe, o.unter immer sichtbar, das i wird zum Info-Panel.
 // Seit 17.3.6.1 (Bauplan 17.3.6, Annahme 2, Fenster-Plan "Büro"): Sichtbarkeit je Spielstufe nach SICHT. Liefert null (die Karte zeigen, Aufruf mit ??),
 // '' (ausblenden) oder die graue Karte mit Schloss und "Ab dem Rang …" (wbGrauKopf), r ist der Rang, mit dem das Fenster frei wird.

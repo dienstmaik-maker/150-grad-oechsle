@@ -41,7 +41,7 @@ const formVon=id=>{const f=S.felder[id]||{}; return f.form||FORM_PASST[rolleK(id
 const epSchwelle=id=>[0,EP_REBSTOCK_JAHRE*FORMEN[formVon(id)].ep,EP_PREMIER,EP_GRAND];
 const epStufe=id=>stufeZu((S.felder[id]||{}).ep||0,epSchwelle(id));
 // Seit 14.5.3 (Entscheidungen 30, 32 und 42): jede Form für jede Sorte, die Spitzenlage steht fest an ihrer Form. Menge der Form für jede Sorte gleich
-// (FORMEN.menge, bis 14.5.2 FORM_WIRKUNG je Rolle). formSchutz: Der Kordon fängt Spätfrost und Regen im Oktober zur Hälfte ab (Annahme 9).
+// (FORMEN.menge, bis 14.5.2 FORM_WIRKUNG je Rolle). formSchutz: Der Kordon fängt Spätfrost zur Hälfte ab (Annahme 9), bis 17.4.1 auch Regen im Oktober.
 const formenFuer=id=>istSL(id)?[SL_FORM]:Object.keys(FORMEN);
 const formMenge=id=>FORMEN[formVon(id)].menge;
 const formSchutz=(id,F)=>{const s=FORMEN[formVon(id)].schutz; return s==null?F:1-(1-F)*s};
@@ -414,7 +414,7 @@ function mgrKommen(){
 // Seit 7.2 liefert bringtTeile die einzelnen Punkte für die Urkunde, bringt fügt sie für Zeitung und Rang-Karte zusammen.
 // Seit 14.7.2 kommt nichts mehr mit Abstand (bis 14.7.1 abBringt und mgrBringt, zum Beispiel "in 3 Jahren die Handels-Managerin"), die Köpfe stehen als Stück in RAENGE.neu.
 // Seit 14.4.8: zwei Teile nach dem Abschnitt Rangtexte, neu ("Neu für dich") und kauf ("Das darfst du jetzt kaufen oder einstellen").
-// Die Leute und seit 14.7.2 auch die Köpfe nennt der Rangtext selbst (leuteBringt, mgrBringt und abBringt nicht mehr).
+// Die Leute und seit 14.7.2 auch die Köpfe nennt der Rangtext selbst (leuteBringt, mgrBringt und abBringt nicht mehr, leuteBringt seit 18.1.2 entfernt).
 // Beim Verbandsvorstand und Vizepräsidenten hing neu am Weg des Gebiets (edel, frost, beide). Seit 17.4.2 gibt es den Weg nicht mehr, es gilt die Fassung beide, seit 17.4.5 als einzige in RAENGE
 // (Beerenauslese und Eiswein mit dem Verbandsvorstand, Trockenbeerenauslese mit dem Vizepräsidenten, Teil 1 und Abweichung 4 der Meilenstein-Notiz 17.4).
 function rangTeile(i){const n=SORTE_RANG.indexOf(i), id=n>0&&S?sortenFolge()[n]:null, ri=RAENGE[i], nu=ri.neu||[], so=`die ${n===1?'zweite':'dritte'} Rebsorte${id?' '+SORTEN[id].name:''}`;

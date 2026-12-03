@@ -32,7 +32,7 @@ const ROLLEN_NEU=1;
 // weder auf das Öchsle im Juni noch auf die Temperatur. warm bleibt nur als Schild (gebietArt: Warm, Mitte, Kühl). Das Wetter von Jahr zu Jahr bleibt.
 // Seit 17.4.3 (Annahme 10 im Bauplan 17.4.3): die Schwellen aus Konzept 17 Teil 3 Abschnitt 3 (Kabinett 73, Spätlese 85, Auslese 105, Beerenauslese 125,
 // Trockenbeerenauslese 150, Eiswein 125), der Tafelwein ohne Schwelle, EIS_OE_SCHWELLE (110) geht darin auf. Bis 17.4.2: tafel 50, kab 75, aus 95, Eiswein ab tafel.
-// Der Qualitätswein (qba, 60) ist seit 17.4.3.4 raus.
+// Der Qualitätswein (qba, 60) ist seit 17.4.3.4 als Schwelle raus. Die Stufe qba bleibt, weil jeder Sekt sie trägt (SEKT_GRUND).
 const MIN_NORMAL={tafel:0,kab:73,spat:85,aus:105,ba:125,tba:150,eis:125};
 // Boni je Gebiet, ohne Eintrag gilt 1 oder 0: preisF (Faktor auf jeden Preis), wettPlus (Punkte bei Wettbewerben),
 // seit 6.0 (Schritt 3) ertragF (Faktor auf die Lese-Menge) und sektPreisF (Faktor auf den Sekt-Preis). Steckbrief und Gegner rechnen sie mit (regionF).
@@ -236,13 +236,13 @@ const EP_MAX=100, EP_GRAND=90, EP_REBSTOCK_JAHRE=3; // EP_PREMIER steht seit 17.
 // Maschine (masch: 1 jede Erntemaschine, 'voll' nur der Vollernter, 0 nie). Seit 14.5.3 (Entscheidungen 30, 32, 39, 40 und 42) gilt jede Form für jede Sorte
 // (bis 14.4 der Einzelpfahl nur für die Spitzen-Sorte mit nur, der Kordon mit Maschine ab Rebstock).
 // Seit 14.5.1 (Bauplan 14.5, Entscheidungen 30, 32 und 39): qual Punkte der Form in der Qualität, menge Anteil der Menge für jede Sorte,
-// schutz am Kordon der Anteil, den Spätfrost und Regen im Oktober noch kosten (formSchutz). qual seit 14.5.2, menge und schutz seit 14.5.3.
+// schutz am Kordon der Anteil, den Spätfrost noch kostet (formSchutz, bis 17.4.1 auch Regen im Oktober). qual seit 14.5.2, menge und schutz seit 14.5.3.
 // Seit 17.6.1 (Teil 2 Abschnitt 3, Bauplan 17.6.1 Annahme 1): Kordon ep 3,0 (bis 17.6.1 2,5), siehe Abschnitt Konzept 17 (Rebschnitt).
 const FORMEN={flach:{name:'Flachbogen',ep:2.5,haErz:250,ha:250,masch:1,qual:5,menge:1},kordon:{name:'Kordon',ep:3,haErz:500,ha:375,masch:'voll',qual:10,menge:.95,schutz:.5},pfahl:{name:'Einzelpfahl',ep:4,haErz:750,ha:750,masch:0,qual:15,menge:.9}};
 // Empfohlene Form je Rolle für den alten Winzer, die Vorauswahl in den Lehrjahren und den Test-Spieler (Annahme 11).
 const FORM_PASST={menge:'flach',sekt:'kordon',spitze:'pfahl'};
-// Seit 14.5.3: Wetterverluste, die der Kordon zur Hälfte abfängt (FORMEN.kordon.schutz, Annahme 9): Spätfrost lässt SPAETFROST_MENGE der Menge,
-// Regen im Oktober REGEN_OKT_MENGE (beides bis 14.5.2 als Zahl in wachse).
+// Seit 14.5.3: Wetterverluste, die der Kordon zur Hälfte abfängt (FORMEN.kordon.schutz, Annahme 9): Spätfrost lässt SPAETFROST_MENGE der Menge
+// (bis 14.5.2 als Zahl in wachse). Bis 17.4.1 auch Regen im Oktober (REGEN_OKT_MENGE), seit 17.4.2 schützt der Kordon nur noch vor Spätfrost.
 const SPAETFROST_MENGE=.7; // REGEN_OKT_MENGE (.9) ist seit 17.4.2 weg, Regen kostet jetzt je Woche (KARTE_WIRKUNG)
 // FORM_WIRKUNG (Menge und Qualität je Rolle und Form) ist seit 14.5.3 weg, die Menge steht in FORMEN.menge, die Qualität in FORMEN.qual.
 // Wirkung je Pflegestufe für alle Rollen gleich: Jungrebe, Rebstock, Premier Cru, Grand Cru. Ersetzen PFLEGE_MENGE, SETZ_MENGE und PFLEGE_QP.
@@ -566,7 +566,7 @@ const ANREG_ANS=150, ANREG_FEHL=50, PANSCH={zocker:.4,vorsicht:.08,qualitaet:.04
 // Kellerausbau: drei Stufen (KELLER_PREISE), seit 8.6 gestaffelt nach KELLER_RANG: Jungwinzer, Winzermeister, Gutsherr (Maik 18.11.2026, vorher alle ab Jungwinzer). Jede Stufe kürzt die Reifezeit von Prädikatswein und Eiswein in der Flasche um einen Monat, und jeder Wein gewinnt beim Reifen KELLER_REIFE schneller an Wert.
 // Seit 11.6: KELLER_NAMEN gibt den drei Stufen im Kellerausbau Namen, nur für die Anzeige. S.keller bleibt die Zahl der Stufen.
 // Seit 13.5.8 (Maik 22.11.2026, Entscheidung 9): Die Freigabe hängt nicht mehr am Rang (KELLER_RANG ist weg), sondern am ersten angemeldeten Wein der Stufe in KELLER_WEIN:
-// Stufe 1 mit dem ersten Kabinett, Stufe 2 mit der ersten Spätlese, Stufe 3 mit der ersten Auslese. Ein höherer Wein gibt die Stufen darunter mit frei. Die Wirkung bleibt.
+// bis 14.4.1 Stufe 1 mit dem ersten Kabinett, Stufe 2 mit der ersten Spätlese, Stufe 3 mit der ersten Auslese (seit 14.4.2 siehe unten). Ein höherer Wein gibt die Stufen darunter mit frei. Die Wirkung bleibt.
 const MAKLER_PREIS=45000, MAKLER_HA=[0,1,1,1,2,2,2,3,3,3], WEINFEST_PREIS=30000, WEINFEST_ANS=10, KELLER_PREISE=[50000,120000,250000], KELLER_NAMEN=['Edelstahltank','Schatzkammer','Barrique-Keller'], KELLER_REIFE=.1, KELLER_WEIN=['spat',null,'aus'], R_WEINFEST=FREI.weinfest.r;
 // Seit 14.4.2 (Grundsatz der drei Sorten): Stufe 1 (Edelstahltank) mit der ersten Spätlese, Stufe 2 (bis 17.6.5.1 Großes Holzfass, seitdem Schatzkammer) am Rang KELLER_RANG (Gutsherr),
 // Stufe 3 (Barrique-Keller) mit der ersten Auslese. Je Stufe gilt entweder der Wein in KELLER_WEIN oder der Rang in KELLER_RANG.
@@ -2340,7 +2340,8 @@ const ANSCHNITT_TEXT={titelChef:'{sorte} schneiden', titelHelfer:'Anschnitt am {
 // mal Qualitätsfaktor (qual.ab plus qual.je je Qualitätspunkt, mal dem Anschnitt-Faktor vom Fass l.anQ, höchstens qual.max). Obendrauf bleibt, was das
 // Konzept nicht kennt: Sorte (SORTE_PREIS), Sterne, Medaillen- und Sekt-Punkte, Jahrhundertwein, Flaschenreife, Markt, Mode und Skandal, Spielstufe.
 // flasche: Teil 2 Spalte "Basis-Faktor" mal 5 € (Anker Tafelwein). Der Federweiße fehlt in Teil 2, 6 € im Verhältnis zum Tafelwein wie bis 17.6.3 (3,90 zu 3,25, Annahme 1).
-// qba (Qualitätswein) gibt es seit 17.4.3 nicht mehr, nur in Ständen davor, er rechnet wie Kabinett (Annahme von Claude 17.6.3.1). Der Sekt nimmt flasche.sekt.
+// qba (Qualitätswein) gibt es seit 17.4.3 nicht mehr als Stillwein, er rechnet wie Kabinett (Annahme von Claude 17.6.3.1). Die Stufe qba trägt jeder Sekt (SEKT_GRUND),
+// der Sekt nimmt flasche.sekt, flasche.qba greift, wo nur die Stufe zählt (schmier). Bis 18.1.2 stand hier "nur in Ständen davor", das stimmte nicht.
 // Ersetzt: STUFEN.preis (Liste dort), QUAL_PREIS_AB 0,5 und QUAL_PREIS_JE 0,01, PFLEGE_PREIS (Grand Cru 0,15), OE_PREIS_JE 0,01 und OE_PREIS_MAX 0,1, SEKT_F 1,6.
 // qual: 0,70 bei 0, 1,00 bei 25, 1,30 bei 50, 1,90 bei 100 Punkten (Maiks Vorschlag A vom 27.11.2026, Annahme 2), Stellschraube. max ist der "Spitzenwert" aus Teil 2.
 const PREIS17={
@@ -2350,7 +2351,7 @@ const PREIS17={
 };
 // --- Ansehen (seit 17.6.4.1, Teil 2 Abschnitt 5, Maiks Entscheidungen 1 bis 5 im Bauplan 17.6.4, Annahmen 1 bis 13) ---
 // wein: Grundwert je Weinstil für Rebstock, Premier Cru, Grand Cru (Teil 2 "Ansehenspunkte pro Jahrgang & Weinberg"), die Jungrebe zählt wie der Rebstock,
-// es zählt die Pflegestufe am Wein (l.pfl). Der Federweiße fehlt in Teil 2 und bekommt 0 wie der Tafelwein, qba (nur alte Stände) rechnet wie Kabinett.
+// es zählt die Pflegestufe am Wein (l.pfl). Der Federweiße fehlt in Teil 2 und bekommt 0 wie der Tafelwein, qba (die Stufe des Sekts, als Stillwein seit 17.4.3 weg) rechnet wie Kabinett.
 // Ersetzt: STUFEN.ans (Federweißer 3, Tafelwein 3, Qualitätswein 5, Kabinett 6, Spätlese 8, Auslese 14, Beerenauslese 22, Trockenbeerenauslese 34, Eiswein 28),
 // ANS_JE_QP (10), SEKT_ANS (8, einmal im Jahr) und JH_ANS (100). Alle Werte gehen wie jedes Ansehen durch ruhm (bis 17.7.8 mal DIFF.ans, Annahme 6, seitdem ohne Faktor der Spielstufe).
 // reifeAb/reife: Reife-Treffer ab 90 bringt +2, barrique +3 (Barrique-Ausbau, gebaut in 17.6.5), jh: das Jahrhundertwein-Siegel verdoppelt (Teil 2).
