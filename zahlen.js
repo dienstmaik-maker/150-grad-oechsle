@@ -63,19 +63,14 @@ const REGIONEN={
 // Seit 17.4.1.6: spiel, lohnt und strat nennen statt der alten Boni die Klimagruppe, bei Mosel und Rheinhessen ihre 10 %.
 // Plus der mittleren Gebiete als Satz für den Steckbrief (GEBIET_PLUS), die 10 % Ansehen der Mosel rechnet das Spiel erst ab 17.6.4.
 const GEBIET_PLUS={mosel:['10 % mehr Ansehen','Alles Ansehen ist hier 10 % mehr wert.'],rheinhessen:['10 % mehr Menge','Die Reben tragen 10 % mehr.']};
+// Seit 18.1.2 ohne strat: Die Partie spielt immer mit Rollen (S.rollen, ROLLEN_NEU), die Schritte stehen in GEBIET_ROLLEN.strat (gebietText).
 const GEBIET_TEXT={
-  mosel:{spiel:'Ausgewogen: edelsüße Weine und Eiswein gelingen beide ordentlich',sekt:3,lohnt:'Auf Riesling-Auslese setzen, Sekt in kühlen Jahren',
-    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer bringt im Herbst schnelles Geld für den Notfall.','Mittleres Klima: Die Trauben reifen normal, dafür ist alles Ansehen hier 10 % mehr wert.','Ab Winzer Sekt aus Riesling machen, er ist ein Sekt-Star.']},
-  rheingau:{spiel:'Prädikatsweine gelingen leichter, Eiswein ist schwer',sekt:3,lohnt:'Riesling darf lange reifen',
-    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Nicht zu viel Land auf einmal kaufen.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Spätburgunder kommt schon als Jungwinzer, mit dem Riesling hast du zwei Sekt-Stars.']},
-  rheinhessen:{spiel:'Ausgewogen: edelsüße Weine und Eiswein gelingen beide ordentlich',sekt:1,lohnt:'Auf große Mengen setzen',
-    strat:['Silvaner bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Mittleres Klima: Die Reben tragen hier 10 % mehr.','Sekt nur nebenbei, hier wächst keine Sekt-Star-Sorte.']},
-  pfalz:{spiel:'Prädikatsweine gelingen leichter, Eiswein ist schwer',erst:'Empfohlen für die erste Partie',sekt:2,lohnt:'Riesling darf lange reifen, auch als Sekt',
-    strat:['Riesling braucht lange im Keller, die ersten Jahre sind knapp. Federweißer hilft im Herbst über die Runden.','Warmes Klima: Die Trauben reifen schneller als in den mittleren und kühlen Gebieten.','Die Pfalz verzeiht viele Fehler, gut für den Anfang.']},
-  franken:{spiel:'Die Trauben sammeln langsamer Öchsle, dafür gelingt Eiswein am besten',sekt:1,lohnt:'Geduld, die Trauben reifen langsam',
-    strat:['Silvaner bringt schon nach 6 Monaten Geld, der Start ist entspannt.','Kühles Klima: Die Trauben reifen langsamer als in den warmen und mittleren Gebieten.','Für Könner: Franken bringt weniger Geld als die anderen Gebiete, jeder Fehler wiegt schwerer.']},
-  wuerttemberg:{spiel:'Rotwein-Land, Eiswein gelingt hier am besten',sekt:2,lohnt:'Auf Rotwein setzen',
-    strat:['Trollinger trägt viel und ist nach 6 Monaten verkaufsreif, damit kommt am Anfang Geld rein.','Kühles Klima: Die Trauben reifen langsamer als in den warmen und mittleren Gebieten.','Für Könner: Württemberg bringt weniger Geld als die warmen Gebiete, jeder Fehler wiegt schwerer.']}
+  mosel:{spiel:'Ausgewogen: edelsüße Weine und Eiswein gelingen beide ordentlich',sekt:3,lohnt:'Auf Riesling-Auslese setzen, Sekt in kühlen Jahren'},
+  rheingau:{spiel:'Prädikatsweine gelingen leichter, Eiswein ist schwer',sekt:3,lohnt:'Riesling darf lange reifen'},
+  rheinhessen:{spiel:'Ausgewogen: edelsüße Weine und Eiswein gelingen beide ordentlich',sekt:1,lohnt:'Auf große Mengen setzen'},
+  pfalz:{spiel:'Prädikatsweine gelingen leichter, Eiswein ist schwer',erst:'Empfohlen für die erste Partie',sekt:2,lohnt:'Riesling darf lange reifen, auch als Sekt'},
+  franken:{spiel:'Die Trauben sammeln langsamer Öchsle, dafür gelingt Eiswein am besten',sekt:1,lohnt:'Geduld, die Trauben reifen langsam'},
+  wuerttemberg:{spiel:'Rotwein-Land, Eiswein gelingt hier am besten',sekt:2,lohnt:'Auf Rotwein setzen'}
 };
 // Version 11.4: Sorten nach Rollen je Gebiet (Menge, Sekt, Spitze, in dieser Reihenfolge kommen sie auch) und die zweite Fassung von lohnt und strat.
 // REGIONEN_ROLLEN erbt alles andere vom Gebiet, eine umgestellte Zahl in REGIONEN gilt also für beide.
@@ -152,14 +147,14 @@ const FREI={wein_feder:{r:0},wein_tafel:{r:0},wein_kab:{r:2},wein_spat:{r:3},wei
   // Leute fallen nie zurück (S.leuteSt). Namen und Arbeiten bleiben bis zur Etappe für Köpfe und Helfer, wie sie sind.
   helfer1:{r:1},helfer2:{r:3},helfer3:{r:5},lagerarb1:{tat:'wein1'},lagerarb2:{r:2},lagerarb3:{tat:'sekt'},
   // Seit 14.7.2 (Bauplan 14.7, Annahmen 1 bis 3): zwei Köpfe, jede Stufe kommt genau mit ihrem Rang, ohne Abstand. Der Kellermeister ist kein Kopf mehr.
-  // Die Rangmeldung nennt sie (RAENGE.neu). bote bleibt ungenutzt, der Winzerbote meldet Einträge ohne ab, tat und ev nicht (boteArt).
-  mgr_handel1:{r:2,name:'die Handels-Managerin',bote:'🤝 Ab heute arbeitet eine Handels-Managerin für dich. Sie beliefert die Weinhandlungen, auch mit dem Federweißen.'},
-  mgr_handel2:{r:4,name:'Stufe 2 für die Handels-Managerin',bote:'🤝 Deine Handels-Managerin verkauft jetzt auch an Großhandel und Export.'},
-  mgr_handel3:{r:6,name:'Stufe 3 für die Handels-Managerin',bote:'🤝 Das Regal im eigenen Laden füllt ab jetzt deine Handels-Managerin.'},
-  mgr_weingut1:{r:3,name:'der Weingut-Manager',bote:'🌿 Ab heute arbeitet ein Weingut-Manager für dich. Er schreibt den Einsatzplan fürs Düngen und Schneiden.'},
-  mgr_weingut2:{r:4,name:'Stufe 2 für den Weingut-Manager',bote:'🌿 Fassraum und Flaschen kauft ab jetzt dein Weingut-Manager.'},
-  mgr_weingut3:{r:5,name:'Stufe 3 für den Weingut-Manager',bote:'🌿 Dein Weingut-Manager stellt ab jetzt die Leute ein.'},
-  masch_duenger:{r:2,name:'der Düngerstreuer',bote:'🚜 Neu bei den Maschinen: der Düngerstreuer. Er spart dir Helfer beim Düngen. Kaufen kannst du ihn von Januar bis März.'},
+  // Die Rangmeldung nennt sie (RAENGE.neu). Seit 18.1.2 ohne bote (auch der Düngerstreuer), der Winzerbote meldet Einträge ohne ab, tat und ev nicht (boteArt).
+  mgr_handel1:{r:2,name:'die Handels-Managerin'},
+  mgr_handel2:{r:4,name:'Stufe 2 für die Handels-Managerin'},
+  mgr_handel3:{r:6,name:'Stufe 3 für die Handels-Managerin'},
+  mgr_weingut1:{r:3,name:'der Weingut-Manager'},
+  mgr_weingut2:{r:4,name:'Stufe 2 für den Weingut-Manager'},
+  mgr_weingut3:{r:5,name:'Stufe 3 für den Weingut-Manager'},
+  masch_duenger:{r:2,name:'der Düngerstreuer'},
   masch_klein:{r:3},masch_abfuell:{r:3,name:'die Abfüllanlage'},masch_gross:{r:5},masch_abfuell2:{r:6,name:'der Ausbau der Abfüllanlage'},masch_laub:{r:7,name:'der Laubschneider'},
   // Die Sektanlage kommt mit dem ersten eigenen Sekt, zusammen mit Lagerarbeiter Stufe 3. Preis und Wirkung bleiben.
   sekt_anlage:{tat:'sekt',name:'die Degorgier- und Abfüllanlage im Sektkeller',bote:'🍾 Für deinen Sektkeller gibt es jetzt die Degorgier- und Abfüllanlage. Mit ihr kostet jede Flasche Sekt weniger, ausbauen kannst du sie in der Kellerei.'},
@@ -280,7 +275,6 @@ const FORM_MASCH_SATZ='Den Flachbogen darf jede Erntemaschine lesen, den Kordon 
 const FORM_VORAUS='Vorausgewählt ist die Form, die der alte Winzer empfiehlt. Du kannst sie ändern.';
 // Seit 14.2.5: Winzerbote, wenn eine Lage eine neue Boden-Stufe erreicht.
 const BODEN_LAGE_BOTE='🌱 {lage}: Der Boden ist jetzt {stufe}.';
-const LAUB_HAND_BOTE='✂️ Ab jetzt kannst du im Juni den Laubschnitt von Hand machen, in jedem Weinberg und bei jeder Sorte.';
 const VERSION='17.9';   // seit 17.9.5 der fertige Meilenstein 17.9 (Versionsregel), seit 17.9.9.5 die Etappe 17.9.9, seit 17.9.8.6 die Etappe 17.9.8, seit 17.9.7.7 die Etappe 17.9.7, seit 17.9.1.8 die Etappe 17.9.1, seit 17.8.8.9 der fertige Meilenstein 17.8, seit 17.8.7.8 die Etappe 17.8.7, seit 17.8.5.5 die Etappe 17.8.5, seit 17.8.4.6 die Etappe 17.8.4, seit 17.8.3.6 die Etappe 17.8.3, seit 17.8.2.7 die Etappe 17.8.2 (Regel 13 der Meilenstein-Notiz 17.8), davor 17.7 seit 17.7.9.9 wieder der Meilenstein (während 17.7.9.9 kurz 17.7.9), seit 17.7.9.8 wieder der Meilenstein 17.7 (während 17.7.9.8 kurz 17.7.9), seit 17.7.9.4 wieder der Meilenstein 17.7, seit 17.7.9.1 die Etappe 17.7.9, seit 17.7.7.9 der Meilenstein 17.7 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.7.8.6 die Etappe 17.7.8, seit 17.7.5.2 die Etappe 17.7.5, seit 17.7.4.4 die Etappe 17.7.4 (Regel 15 der Meilenstein-Notiz 17.7), seit 17.6.7 der Meilenstein 17.6, seit 17.6.6.6 die Etappe 17.6.6, seit 17.6.5.6 die Etappe 17.6.5, seit 17.6.4.5 die Etappe 17.6.4, seit 17.6.3.5 die Etappe 17.6.3, seit 17.6.2.5 die Etappe 17.6.2, seit 17.6.1.5 die Etappe 17.6.1 (Regel 12 der Meilenstein-Notiz 17.6), seit 17.5.6.6 der fertige Meilenstein 17.5 (Regel 14), seit 17.5.5.6 die Etappe 17.5.5, seit 17.5.4.5 die Etappe 17.5.4, seit 17.5.3.6 die Etappe 17.5.3, seit 17.5.2.7 die Etappe 17.5.2, seit 17.5.1.6 die Etappe 17.5.1 (Regel 14 der Meilenstein-Notiz 17.5), seit 17.4.6.6 der fertige Meilenstein 17.4 (Regel 12), seit 17.4.5.5 die Etappe 17.4.5, seit 17.4.4.7 die Etappe 17.4.4, seit 17.4.3.6 die Etappe 17.4.3, seit 17.4.2.6 die Etappe 17.4.2 (Regel 12 der Meilenstein-Notiz 17.4), seit 17.4.1.9 die Etappe 17.4.1 (Bauplan 17.4.1, Versionsregel), seit 17.3.8 der fertige Meilenstein (Versionsregel), seit 17.3.1 (Regel 9 der Meilenstein-Notiz 17.3): die Etappe, an der gebaut wird. Davor 16.9.1 seit dem Zusammenführen 15 und 16 (26.11.2026)
 // Seit 13.3.6 (Maik 21.11.2026): Im Umbau starten neue Partien ohne Spielführer, sonst verspricht er Dinge nach den alten Rängen.
 // Seit 17.8.4 (Bauplan 17.8.4, Annahme 2, Maik 21.11.2026): Neue Partien starten wieder mit Spielführer, alte Spielstände behalten ihren Schalter (S.fu.an).
@@ -1043,8 +1037,6 @@ const KOMP_TEXT={
   masch_abfuell:'Spülen, füllen, verkorken, etikettieren, alles an einem Band. Von Hand geht bei jeder Flasche ein Schluck daneben, die Anlage füllt auf den Millimeter genau. Und sie arbeitet sauber, kein Keim kommt mit in die Flasche.',
   hagel:'Ein Sommergewitter reicht. In wenigen Minuten zerfetzt Hagel die Blätter und schlägt die Trauben vom Stock. Meist trifft es nur einen schmalen Streifen, der Nachbar bleibt verschont. Angeschlagene Beeren faulen schnell, was noch hängt, will gut beobachtet werden.',
   spaetfrost:'Im Frühjahr treiben die Reben aus, und die jungen Triebe vertragen keinen Frost. Gefürchtet sind die Eisheiligen Mitte Mai. Eine einzige klare Nacht kann einen großen Teil der Ernte kosten, lange bevor eine Traube da ist. Manche Winzer stellen dann Frostkerzen zwischen die Zeilen.',
-  // kaelte seit 17.4.5 zum Nachtfrost, ohne eigene Lexikon-Seite.
-  kaelte:'Im Dezember bringt manchmal eine Woche Nachtfrost. Wer die Spitzen-Sorte bis dahin hängen lässt und genau in dieser Woche liest, keltert Eiswein. Regen und Graufäule können die Trauben vorher kosten.',
   edel:'Der Pilz Botrytis ist Fluch und Segen. Auf unreifen Trauben ist er schlicht Fäule und verdirbt die Ernte. Auf reifen Beeren macht er bei Morgennebel und Nachmittagssonne die Schale durchlässig, das Wasser verdunstet, Zucker und Aroma bleiben. Ohne ihn gäbe es keine Beerenauslese.',
   skandal:'1985 flog auf, dass Weine mit Glykol gesüßt worden waren, einem Stoff, der sonst in Frostschutzmitteln steckt. Über Nacht kaufte kaum noch jemand Wein, auch nicht von den ehrlichen Winzern. Bis das Vertrauen zurück war, vergingen Jahre. Seitdem sind die Weingesetze deutlich strenger.',
   kontrolle:'Weinkontrolleure haben eine feine Nase und das Recht, jeden Keller zu betreten. Sie kommen ohne Anmeldung, ziehen Proben und lesen das Kellerbuch. Wer sauber arbeitet, hat nach einer Stunde wieder seine Ruhe.',
@@ -1360,7 +1352,7 @@ const FU_WANN={
   'e1-02':()=>TAB==='stadt'&&SUB==='arbeit'&&(!S.ein||(einFrei('helfer')||einFrei('lagerarb'))&&fuLeuteBedarf()),
   // Seit 17.8.4: bei neuen Partien erst nach e1-01, weil das Spiel im Weinberg startet und e1-03 sonst vor der Geschichte käme.
   'e1-03':()=>TAB==='gut'&&SUB==='berg'&&(!S.ein||fuGes('e1-01')),
-  // Seit 17.8.4.7 (Monatsbremse): e1-04 kommt nicht mehr, der Satz zu "Nächster Monat" steht in e1-03.
+  // Seit 17.8.4.7 (Monatsbremse): e1-04 kommt nicht mehr, der Satz zu "Nächster Monat" steht in e1-03. Seit 18.1.2 ist e1-04 ganz entfernt.
   // Seit 10.2.1: e1-05 erst, wenn wirklich ein roter oder gelber Punkt an einem Reiter leuchtet (Maik 19.11.2026), e1-06 hängt nicht mehr an e1-05.
   // Seit 12.6: e1-05 fest im Februar, e1-06 beim ersten Tipp aufs Geld oder sobald zum ersten Mal Geld reinkommt (S.fu.ein1). Alte Spielstände wie vorher.
   'e1-05':()=>monatNr()>=1&&(!!S.ein||Object.keys(badges()).length>0),
@@ -1448,7 +1440,7 @@ const FU_KNIFF={
   'k11':()=>fuGenAnk()
 };
 // Fahrplan der ersten zwei Jahre (Paket A), nur diese Blasen fallen bei alten Spielständen nach der Zeit weg.
-const FU_PLAN=['e1-0a','e1-0b','e1-01','e1-02','e1-03','e1-04','e1-05','e1-06','e1-13','e1-14','e1-15','e1-16','e1-19','k01',...Object.keys(FU_MON)];
+const FU_PLAN=['e1-0a','e1-0b','e1-01','e1-02','e1-03','e1-05','e1-06','e1-13','e1-14','e1-15','e1-16','e1-19','k01',...Object.keys(FU_MON)];
 // Seit 17.8.4.7 (Maik 02.12.2026): Monatsbremse für alle Blasen. "Höchstens einen pro Monat, außer am Anfang", in den ersten vier Spielmonaten
 // der Lehrjahre FU_PRO_MON_START (Januar 3, Februar bis April 2), sonst und in Gesellenjahren und Meisterprüfung immer FU_PRO_MON. Wer nicht mehr passt, rückt in den nächsten Monat nach (S.fu.nr), außer FU_NUR_MON.
 const FU_PRO_MON=1, FU_PRO_MON_START=[3,2,2,2];
@@ -1487,7 +1479,6 @@ const FU_ERL={
   'e1-01':()=>S.ein?TAB==='gut'&&SUB==='berg':TAB==='stadt'&&SUB==='arbeit',
   'e1-02':()=>!S.ein&&helferReben()>=S.ha*HA_REBEN,
   'e1-03':()=>rebenGesamt()>0,
-  'e1-04':()=>monatNr()>0,
   'e1-06':()=>!!S.fu.geld,
   'e1-07':()=>rebenGesamt()>=S.ha*HA_REBEN,
   'e1-09':()=>S.duengungen>0,
@@ -1761,7 +1752,6 @@ const OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
 // Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz.
 const KLIMA_WORT={einfach:'in Ordnung',hoehe:'etwas kühler',sued:'deutlich wärmer',spitzenlage:'deutlich wärmer'},
   KLIMA_SORTE_WORT={menge:'die Sorte bildet weniger Zucker, weil sie viel trägt',sekt:'',spitze:'die Sorte sammelt Öchsle bis in den Dezember'},
-  KLIMA_GEBIET_WORT={kuehl:'das Gebiet ist kühl',mittel:'',warm:'das Gebiet ist warm'},
   KLIMA_KOMP='Jeder Weinberg hat sein eigenes Klima, es hängt an seiner Lage. Der einfache Hang ist {einfach}, die kühle Höhenlage {hoehe}, der steile Südhang und die Spitzenlage {sued}. Am einfachen Hang und in der Höhenlage kommen ab November keine Öchsle mehr dazu, am Südhang und in der Spitzenlage sammeln die Trauben bis in den Dezember. Wie hoch die Öchsle steigen können, bestimmt die Lage, wie schnell, das Klima deines Gebiets und das Wetter.';
 // Seit 17.6.2.1 (Bauplan 17.6.2, Annahme 4): Wagnis beim Weinprüfer, Urteil, Herabstufen und Presse sind weg, mit ihnen WAGNIS_AB_AKT (2), WAGNIS_JE_PUNKT (0,1),
 // DURCH_PREIS (0,25), DURCH_ANS_AB_AKT (3), DURCH_ANS (0,5), PRUEFER_ZEIGE, PRESSE_RAT_AB (0,8), PRESSE_ERFOLG (2), PRESSE_DURCH (3), PRESSE_JE_JAHR (1),
@@ -1898,16 +1888,10 @@ const WB_TEXT={
   helferDuengenJetzt:'Deine {wer} düngen diesen Weinberg beim Weiterblättern{geld}.', helferDuengenGeld:', sobald das Geld reicht',
   mehr:'Mehr', mehrKopf:'{sorte}: Mehr', chefMachen:'Zum Chef-Weinberg machen', chefAbgeben:'Rebschnitt und Düngen abgeben', einsatz:'📋 Einsatzplan',
   panel:'{titel}, Infos', zustand:'Zustand', kosten:'Kosten', tipps:'Tipps', wisch:'Nach unten wischen schließt das Panel.',
-  boden:{titel:'Boden und Düngung', klein:'Deine Weinberge, {ha} Hektar', schnitt:'Boden im Schnitt', chef:'Chef-Weinberg', chefKeiner:'Du machst alles selbst',
+  boden:{schnitt:'Boden im Schnitt', chef:'Chef-Weinberg', chefKeiner:'Du machst alles selbst',
     noch:'Noch kein Weinberg mit Reben', geduengt:'gedüngt {n} von {max}', sterben:'Zum Jahreswechsel gehen voraussichtlich {von} bis {bis} % der Reben ein',
     flaeche:'Fläche', bepflanzt:'Bepflanzt', platz:'Platz frei', leute:'Deine Leute reichen für', leistung:'Ernteleistung',
     chefAuto:'keiner, alles auf Automatik', gutJahr:'+{n} Punkte im guten Bodenjahr', jahr:'Jahresschnitt bisher {n} %', lage:'Lagen'},
-  // Seit 16.4.2 (Bild 22): Karte "Dein Betrieb" im Unterreiter Betrieb.
-  betrieb:{klein:'Anbaugebiet {gebiet}', fass:'Fassraum', fassUnter:'{bel} von {ges} l', flaschen:'Leere Flaschen', loehne:'Löhne im Monat',
-    hin:{leute:'Leute fehlen', fass:'Fassraum reicht nicht', fertig:'Alles im Lot'},
-    flaeche:'Fläche', bepflanzt:'Bepflanzt', platz:'Platz frei', lage:'Lagen', spitze:'Spitzenlage', kosten:'Feste Kosten im Monat', kredit:'Kredit, Restschuld',
-    gebiet:'Dein Gebiet', zeigen:'Steckbrief zeigen', zuklappen:'Zuklappen', frei:'frei', einsatz:'im Einsatz', masch:'Maschinen', basis:'Betriebskosten', rate:'Kreditrate',
-    familie:'Deine Leute', familieW:'Familie, schafft {ha} Hektar'},
   // Seit 16.4.4 (Maiks Entscheidung 2, Annahmen 5 und 6): Karte "Deine Leute" mit den zwei Köpfen und den zwei Leitern.
   leute:{titel:'Deine Leute', klein:'Köpfe und Leute im Betrieb', hin:{fehlen:'Leute fehlen', leistung:'Ernteleistung reicht nicht', fertig:'Alle an Bord'},
     stufe:'Stufe {st} von {n}', lohn:'{lohn} im Monat', kommt:'kommt mit dem nächsten Monat', keiner:'Noch niemand angestellt', fehlt1:'Es fehlt noch jemand', fehltN:'Es fehlen {n}',
@@ -1933,7 +1917,7 @@ const WB_TEXT={
   masch:{hin:{einsatz:'Im Einsatz', gelb:'Warten lohnt sich', rot:'Reparatur nötig', fahrer:'Keine Fahrerin', keller:'Kein Kellermensch', still:'Steht still'},
     zustand:'Zustand', einsatzL:'Einsatz', leistung:'Leistung bei der Lese', bonus:'Bonus', wirkt:'wirkt', weg:'fällt weg', wartung:'Wartung', jeP:'{p} je %', stufe:'Stufe',
     verkauf:'Verkaufen bringt', abJan:'Verkaufen geht wieder ab Januar.', kaufen:'Maschine kaufen', kaufKopf:'Kaufen geht von Januar bis März, warten das ganze Jahr.',
-    deckt:'Deckt übers Jahr ab', hat:'Du hast schon {ein}.', ausbau:'Abfüllanlage ausbauen', verbessern:'Verbessern', schonStufe2:'Deine Abfüllanlage ist schon auf Stufe 2.',
+    deckt:'Deckt übers Jahr ab', hat:'Du hast schon {ein}.', ausbau:'Abfüllanlage ausbauen', schonStufe2:'Deine Abfüllanlage ist schon auf Stufe 2.',
     regeln:'So arbeiten Maschinen', noch:'Noch keine eigene Maschine.',
     // Seit 17.3.4.2 (leute-maschinen.html, Maik 26.11.2026): Karte ohne Maschine, der Düngerstreuer wird nicht genannt.
     hand:{titel:'Noch alles von Hand', klein:'Deine Maschinen', hin:'Du machst alles selbst', unter:'Maschinen kommen nach und nach',

@@ -2580,7 +2580,6 @@ const FU_ZEIG={
   'e1-01':{tab:'gut',sub:'berg',sel:['#subs [data-id="berg"]']},
   'e1-02':{tab:'stadt',sub:'arbeit',sel:[fiSel('helfer'),fiSel('lagerarb')]},
   'e1-03':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
-  'e1-04':{tab:'gut',sub:'aktuell',sel:['#weiter']},   // seit 16.3.4 sitzt "Nächster Monat" im Klemmbrett
   'e1-05':{tab:'gut',sub:'aktuell',sel:[fiSel('ansteht')]},
   'e1-06':{tab:'gut',sub:'aktuell',sel:['#wb_rang']},   // seit 17.3.3.4 der Rang-Knopf auf dem Klemmbrett (bis 17.3.3 das Geld oben)
   'e1-07':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="formWahl"]','[data-a="pflanzAuftrag"]','[data-a="bInfo"][data-id^="feld_"]']},

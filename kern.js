@@ -3432,7 +3432,7 @@ function fuAlt(){
   if(m>=24){FU_PLAN.forEach(weg); return f}
   for(const id in FU_MON) if(fuMon(id)<m) weg(id);
   weg('e1-19');
-  if(m>0) ['e1-0a','e1-0b','e1-01','e1-02','e1-03','e1-04'].forEach(weg);
+  if(m>0) ['e1-0a','e1-0b','e1-01','e1-02','e1-03'].forEach(weg);
   if(m>1){weg('e1-05'); weg('e1-06')}
   if(m>=12||L.some(l=>l.status!=='trauben')) weg('e1-13');
   if(m>=12||L.some(l=>l.stufe)) weg('e1-14');
