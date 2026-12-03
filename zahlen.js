@@ -1938,7 +1938,7 @@ const WB_TEXT={
   // Seit 17.3.5.1 (Bauplan 17.3.5, Entscheidung 1, keller.html A): Trauben, Fässer und Flaschen als drei Karten im Ablauf, das Lager ist aufgelöst.
   keller:{keltern:'Trauben', kelternK:'keltern', faesser:'Fässer', faesserK:'Wein und Fassraum', flaschenT:'Flaschen', flaschenK:'voll und leer', sekt:'Sektkeller', abfuellen:'Wein abfüllen',
     trUnter:'{l} l Fassraum frei', mitAnlage:'Mit der Anlage', anlageAus:'Anlage gerade nicht im Einsatz', anlageNicht:'Anlage bei den Maschinen',
-    abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', sektRang:'Den Sektkeller gibt es ab dem Rang {rang}.', sektAnl:'Die {name} ({p}) gibt es {ab}, dann kostet jede Flasche die Hälfte.', imRathaus:'Im Rathaus anmelden', kmAbf:'Deine Kellerleute füllen ihn beim Weiterblättern ab{geld}.', kmAbfGeld:', sobald das Geld reicht',   /* seit 18.1.4.3 je Fass in der Karte Fässer */ keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
+    abfSatz:'Abgefüllt wird immer das ganze Fass, ein Liter je Flasche.', sektRang:'Den Sektkeller gibt es ab dem Rang {rang}.', sektAnl:'Die {name} ({p}) gibt es {ab}, dann kostet jede Flasche die Hälfte.', kmAbf:'Deine Kellerleute füllen ihn beim Weiterblättern ab{geld}.', kmAbfGeld:', sobald das Geld reicht',   /* seit 18.1.4.3 je Fass in der Karte Fässer */ keinAbf:'Gerade wartet kein angemeldeter Wein.', nochAnmelden:'erst im Rathaus anmelden', flVL:'{v} voll, {l} leer', zumBuch:'Zum Kellerbuch ›', fassraumT:'Fassraum',
     hin:{most:'{l} l Most bereit', keineTr:'Keine Trauben im Kelterhaus', fassLeer:'Alle Fässer sind leer', bald:'Ein Fass verdirbt bald', baldN:'{n} Fässer verderben bald',
       bereit:'Fass bereit zum Abfüllen', bereitN:'{n} Fässer bereit zum Abfüllen', kmAbf:'Deine Kellerleute füllen beim Weiterblättern ab',   /* seit 18.1.4.3 */ anmelden:'Wartet auf die Anmeldung', reift:'Reift im Fass',
       sektKauf:'Noch kein Sektkeller', sektTr:'Sekt-Trauben warten', sektFertig:'Sekt fertig zum Abfüllen', sektReift:'Reift noch', sektLeer:'Kein Sekt auf der Hefe',
@@ -2393,7 +2393,7 @@ const ANSEHEN17_TEXT={
   teile:{grund:'{wein}{pfl} {g}',pfl:['',' vom Premier Cru',' vom Grand Cru'],rt:'+{n} für den Reife-Treffer',ba:'+{n} für das Barrique',jh:'doppelt als Jahrhundertwein',mosel:'+{p} % an der Mosel'},
   meldung:' +{ans} Ansehen ({teile}).', schon:' Ansehen gab es für diesen Jahrgang und diese Stufe schon.',
   lehr:' Tafelwein und Kabinett vom jungen Weinberg bringen kein Ansehen. Das gibt es erst für bessere Weine und gepflegte Weinberge.',
-  fenster:'⭐ +{ans} Ansehen', fensterKein:'kein Ansehen', fensterFeder:'dafür ist kein Ansehen nötig',   // fensterFeder seit 17.9.7.5 (Maik 03.12.2026)
+  fenster:'⭐ +{ans} Ansehen', fensterKein:'kein Ansehen', fensterFeder:'bringt kein Ansehen',   // fensterFeder seit 17.9.7.5 (Maik 03.12.2026), seit 18.1.5.1 "bringt kein Ansehen" (bis dahin "dafür ist kein Ansehen nötig", gemeint war, dass er keins bringt)
   sekt:{allg:'Sekt bringt Ansehen, einmal je Weinberg und Jahrgang.',bringt:'Dieser Sekt bringt {ans} Ansehen, wenn er in den Sektkeller kommt.',
     schon:'Für diesen Sekt-Jahrgang hast du das Ansehen schon.'},
   alteReben:'Alte Reben: Deine Grand-Cru-Weinberge auf Terroir bringen ab jetzt jedes Jahr Ansehen, diesmal +{ans}.',

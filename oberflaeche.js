@@ -1889,7 +1889,7 @@ function kFass(){
   const Z=fa.map(l=>{const rest=8-l.fassMonate, ga=gaert(l)&&!l.stufe, gT=ga?wbT(TAKT_TEXT.gaert,{mon:gaerMon(l)}):''; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
       `${ga?gT[0].toUpperCase()+gT.slice(1)+'. ':l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">${abfFl(l)-S.flaschen===1?'Es fehlt 1 leere Flasche':`Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen`}.</span>`:''}${km(l)?' '+wbT(K.kmAbf,{geld:AP.get(l.id).fehlt?K.kmAbfGeld:''}):''}`,
-      ...(l.stufe?[`<button class="klein" data-a="abfFenster" data-id="${l.id}">Zum Abfüllen</button>`]:ga&&pruefeAnmeldung(l,'feder').length?[]:[`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.keller.imRathaus}</button>`]))});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus
+      ...(l.stufe?[`<button class="klein" data-a="abfFenster" data-id="${l.id}">Zum Abfüllen</button>`]:ga&&pruefeAnmeldung(l,'feder').length?[]:[`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.wein.zumAnm}</button>`]))});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus, seit 18.1.5.1 "Zur Anmeldung ›" wie Kellerbuch und Rathaus
   const raum=`<div class="wbtrenn">❦</div><h4 class="kanl">${K.fassraumT}</h4>`+kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
     +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`
     +`<div class="wbklein">${kf<500?'Für mehr Fassraum brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kf)} l.`}</div>`
@@ -2121,7 +2121,7 @@ function vStadt(){
         kZeilen(fa.map(l=>{const rest=8-l.fassMonate; return fz(dot(l.sorte)+lotName(l),
           `${num(l.liter)} l · ${l.oe}° Öchsle · gelesen als ${stilName(l.stil)}${mani(l)?' · 🤫 '+maniText(l):''}`,
           `<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${mon(rest)}.</span>`,
-          `<button class="klein" data-a="anmelden" data-id="${l.id}">Zur Anmeldung</button>`)}),   /* seit 17.9.7.4 (Maik 03.12.2026): erst "Zur Anmeldung", im Fenster "Wein anmelden" */'Kein Fasswein wartet auf die Anmeldung.'),{
+          `<button class="klein" data-a="anmelden" data-id="${l.id}">${WB_TEXT.wein.zumAnm}</button>`)}),   /* seit 17.9.7.4 (Maik 03.12.2026): erst "Zur Anmeldung", im Fenster "Wein anmelden", seit 18.1.5.1 mit › aus demselben Text wie Kellerei und Kellerbuch */'Kein Fasswein wartet auf die Anmeldung.'),{
         z:wbKv(T.fassweine,fa.length),
         i:'Im Rathaus meldest du deinen Fasswein an. Erst dann bekommt er seine Stufe und darf in die Flasche. Nach dem Tipp auf „Zur Anmeldung“ sagt dir der Weinprüfer, welche Stufe er bestätigt. Was zuerst verdirbt, steht oben.'});}
     // Seit 7.9: Wettbewerbe und Auktionen. Einreichen und Bieten gehen hier, die Tipps im Klemmbrett führen her.
@@ -3140,7 +3140,7 @@ const AKT={
   buchDetail(d){
     const l=lot(d.id); if(!l||l.status==='trauben') return;
     const fl=l.status==='flasche', L=l.stufe?lager(l):null, p=preis(l), W=wege(l), kn=[];
-    if(!fl&&!l.stufe) kn.push(`<button data-a="zumAnmelden" data-id="${l.id}">Im Rathaus anmelden</button>`);   // seit 17.3.6.2 der Sprung ins Rathaus wie an Fässern und Kellerbuch (Anmelden nur im Rathaus)
+    if(!fl&&!l.stufe) kn.push(`<button data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.wein.zumAnm}</button>`);   // seit 18.1.5.1 "Zur Anmeldung ›" (bis dahin "Im Rathaus anmelden"), seit 17.3.6.2 der Sprung ins Rathaus wie an Fässern und Kellerbuch (Anmelden nur im Rathaus)
     if(!fl&&l.stufe) kn.push(`<button data-a="abfuellen" data-id="${l.id}">Abfüllen (${num(l.liter)} Flaschen)</button>`);
     if(fl&&ladenFrei()) kn.push(l.regal?`<button data-a="regalRaus" data-id="${l.id}">Aus dem Regal nehmen</button>`:p?`<button data-a="regal" data-id="${l.id}">Ins Regal stellen</button>`:'');
     if(W.length&&!l.regal) kn.push(`<button data-a="verkaufen" data-id="${l.id}">Verkaufen ${W[0].flag} ${eur2(W[0].p)}</button>`);
