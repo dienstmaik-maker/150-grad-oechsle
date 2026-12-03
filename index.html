@@ -725,6 +725,8 @@ button,#tabs #weiter{border-image-slice:50% 42 fill;border-image-width:50% 18px}
 #tkopf.offen{box-shadow:0 0 0 1.5px #5d3f18,0 0 0 4px rgba(242,199,102,.55),0 2px 5px rgba(0,0,0,.6)}
 #top #tkopf b{position:absolute;right:-7px;top:-7px;font-size:16px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));animation:fkopfwink 2.4s ease-in-out infinite}
 body.fuoffen #top{z-index:16}
+/* Seit 17.9.8: Blase über dem offenen Fenster (FU_IM_FEN), ohne die Kreise zum Kopf, der hinter dem Fenster liegt */
+body.fuimfen #fuehrer{z-index:22}body.fuimfen .fkreis{display:none}
 .fkreis{position:fixed;z-index:17;box-sizing:border-box;border-radius:50%;border:2px solid var(--f-messing4);background:#f8efd6;box-shadow:0 0 0 1.5px #5d3f18,0 3px 6px rgba(20,10,4,.6);pointer-events:none;animation:fkreis .2s ease-out both}
 .fkreis.k1{width:8px;height:8px}.fkreis.k2{width:12px;height:12px;animation-delay:.06s}.fkreis.k3{width:17px;height:17px;animation-delay:.12s}
 @keyframes fkreis{from{transform:scale(0)}to{transform:none}}
@@ -1185,6 +1187,9 @@ main>.holzfuss{margin:0 4px 12px;font:italic 15px/1.4 var(--schrift);color:var(-
 .wkk.zu{background:linear-gradient(#6d4a2c,#4a2f1a);border-color:#3a2412}
 .wkk.zu small,.wkk.zu b{color:#e9d3a6;font-weight:400}
 .wkk.neu{box-shadow:0 0 0 3px #7b1e3a,0 2px 4px rgba(43,24,12,.25)}
+/* Seit 17.9.8: die nächste verdeckte Karte ist ein Knopf zum Aufdecken (leseKartenH), mit goldenem Rand */
+button.wkk{font:inherit;margin:0;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wkk.auf{border-color:#e0b65a;box-shadow:0 0 0 2px #e0b65a,0 2px 4px rgba(43,24,12,.25)}.wkk.auf b{font-weight:700;color:#fff4d6}
 .lspiel .wbbar.menge{margin:6px 0 2px}
 .lspiel .lstand{margin:6px 0 0;font-size:14px}
 #sheet .btns.lleise{justify-content:center;margin-top:4px}

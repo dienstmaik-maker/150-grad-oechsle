@@ -283,10 +283,13 @@ function leseNoch(id,oe){return leseSchwelle(id,oe).top?'':schwelleText(id,oe)}
 // Seit 17.5.2 (Bauplan 17.5.2 Annahme 7, Maiks Entscheidung 5): die vier Wochen des Monats als Karten im Holzrahmen nebeneinander, aufgedeckte mit ihrem Wetterbild
 // (WOCHE_BILD) und Namen, die neueste mit rotem Rahmen, verdeckte mit Rückseite (WOCHE_RUECK, bis dahin Traube im leeren Rahmen). Bis 17.5.1 eine Liste (leseWochen).
 // Seit 17.5.3 (Annahme 5): In der Meisterprüfung steht unter den Karten je aufgedeckte Woche ihre Wirkung auf diesen Weinberg (f.wk aus wochenBis).
-function leseKartenH(id){const m=S.monat, Z=m>=7&&m<=11?jgVon().stapel[m].zug:[], w=S.woche||0, f=S.felder[id], tw=i=>LESE_SPIEL.woche.replace('{w}',i+1);
+// Seit 17.9.8 (Bauplan 17.9.8, Annahme 3, Maik 03.12.2026: "Man klickt lieber auf die Wochenkarten, um sie aufzudecken"): Mit tipp ist die nächste verdeckte Karte
+// ein Knopf mit derselben Aktion wie "Noch eine Woche warten" (leseWarten) und heißt "Aufdecken". Der leise Knopf unten bleibt.
+function leseKartenH(id,tipp){const m=S.monat, Z=m>=7&&m<=11?jgVon().stapel[m].zug:[], w=S.woche||0, f=S.felder[id], tw=i=>LESE_SPIEL.woche.replace('{w}',i+1);
   const wk=S.schwer==='schwer'&&f&&f.wk&&w?Z.slice(0,w).map((k,i)=>f.wk[i]?`<b>${tw(i)}:</b> ${wirkText(f.wk[i])}`:'').filter(Boolean):[];
   return `<div class="wkr">${[0,1,2,3].map(i=>{const k=i<w?Z[i]:null, t=tw(i);
     return k?`<div class="wkk${i===w-1?' neu':''}"><small>${t}</small><span class="wkb"><img src="bilder/${WOCHE_BILD[k]}.jpg" alt=""></span><b>${KARTEN[k][1]}</b></div>`
+      :tipp&&i===w?`<button class="wkk zu auf" data-a="leseWarten" data-id="${id}" aria-label="${t} ${LESE_SPIEL.aufdecken}"><small>${t}</small><span class="wkb">${WOCHE_RUECK?`<img src="bilder/${WOCHE_RUECK}" alt="">`:`<i>${WOCHE_RUECK_SYM}</i>`}</span><b>${LESE_SPIEL.aufdecken}</b></button>`
       :`<div class="wkk zu"><small>${t}</small><span class="wkb">${WOCHE_RUECK?`<img src="bilder/${WOCHE_RUECK}" alt="">`:`<i>${WOCHE_RUECK_SYM}</i>`}</span><b>${LESE_SPIEL.verdeckt}</b></div>`}).join('')}</div>`
     +(wk.length?`<p class="lwirk">${wk.join('<br>')}</p>`:'')}
 // Wirkung einer Woche [Öchsle, reif, überreif, verloren] als Text, ganze Zahlen mit Vorzeichen, verlorene Prozent als Minus bei der Menge.
@@ -318,7 +321,7 @@ function leseTipp(id,Z=leseZeilen(id)){if(!Z||S.schwer==='schwer') return null;
 function lesefenZeig(h){const d=$('#sheet.an>div'); if(!d||!d.querySelector('.lesefen')) return frageSheet(h);
   d.innerHTML=(d.querySelector('.igriff')?'<i class="igriff"></i>':'')+h; const B=d.querySelectorAll('.btns'), u=B[B.length-1]; if(u&&!u.nextElementSibling) u.classList.add('unten')}
 function leseSpielSheet(id){const f=S.felder[id], so=SORTEN[id]; if(!f||!so) return; const T=LESE_SPIEL, Z=leseZeilen(id), w=S.woche||0, herbst=S.monat>=7&&S.monat<=11, frageSheet=lesefenZeig;
-  let h=`<div class="lesefen lspiel${S.schwer==='einfach'?'':' lvoll'}"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}</p>${herbst?leseKartenH(id):''}`;
+  let h=`<div class="lesefen lspiel${S.schwer==='einfach'?'':' lvoll'}"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}</p>${herbst?leseKartenH(id,!!Z&&w<4):''}`;
   if(!Z) return frageSheet(h+`<p class="rot">${f.faul?T.faeule:'Hier hängen keine Trauben mehr. Dieses Jahr gibt es hier nichts mehr zu lesen.'}</p><div class="btns unten"><button class="sec" data-a="close">${T.schliessen}</button></div></div>`);
   const vz=Z.zeilen[Z.vor], A=wbAnteile(f), X=LESE_ANZ, L=S.schwer==='einfach', M=S.schwer==='schwer', rl=rolleK(id);
   h+=`<div class="lwname">${stilName(vz.stil)} ${sterneH(vz.sterne)}${M?`<span class="tr">${vz.rt} %</span>`:''}${Z.frost&&vz.stil==='eis'?'<small>nur in dieser Woche</small>':''}</div>`;
@@ -1236,7 +1239,9 @@ function vhKbZeile(){jgSetzen(); const K=vhKauf(), g=['frosch','warte'].filter(q
   return `<button class="kbn kbvh" data-a="vhAuf"><span class="kbsym">🌦️</span><div><b>${SIEBEN_UI.zeile}</b> <em>${esc(SIEBEN_TEXT[S.jg.bauer].kurz)}</em>${g?`<small>${g}</small>`:''}</div><i class="kbpfeil">›</i></button>`}
 // Seit 17.3.3.3 (Maik 30.11.2026, Antwort 5A, Annahme 6): Hat der Spielführer einen Tipp, der noch nicht gelesen ist, steht er als grüne Zeile bei den Hinweisen.
 // Er zählt nicht in die Zahl der Aufgaben. Ein Tipp darauf öffnet die Blase (fuZeile).
-function kbFuZeile(){if(!fuBereit()) return ''; const da=FU_AKT&&!FU_WO, q=S.fu.q.some(id=>FUEHRER[id]&&fuErlaubt(id)); if(!da&&!q) return '';
+// Seit 17.9.8 (Bauplan 17.9.8, Annahme 6, Maik 03.12.2026: "wenn man Verstanden drückt, sollte er auf dem Klemmbrett auch weg sein"): nur, wenn jetzt wirklich eine Blase
+// kommen darf (fuNaechste mit Monatsbremse), bis 17.9.7 bei jeder erlaubten in der Warteschlange, auch wenn die Bremse sie zurückhielt.
+function kbFuZeile(){if(!fuBereit()) return ''; const da=FU_AKT&&!FU_WO, q=!!fuNaechste(); if(!da&&!q) return '';
   const P=FU_SPRECHER[da?fuSprecher(FU_AKT).s:fuStandSp()]||FU_SPRECHER.winzer;
   return `<button class="kbz hin" data-a="fuZeile"><span class="kbsym">💬</span><i></i><span>${wbT(KB_TEXT.fuehrer,{name:P.name})}</span><b>›</b></button>`}
 // Seit 17.3.3.3 (Klemmbrett A): Papyrus ohne Klemme, Banner und Hofbild. Oben links Monat und Jahr, darunter nur Besonderes (wetterBes, wie die Kopfzeile),
@@ -2462,7 +2467,7 @@ function wkReife(l){const T=WB_TEXT.wein, H=haltText(l), fl=l.status==='flasche'
   const bar=`<div class="wkreife" aria-hidden="true" style="background:linear-gradient(90deg,var(--f-reife-grau) 0 ${a}%,var(--f-balken) ${a}% ${b}%,var(--f-rot) ${b}% 100%)"><i style="left:${x}%"></i></div>`;
   const n=L.min-l.flMonate, t=H.r<=2?wbT(T.baldT,{n:H.r,mon:H.r===1?'Monat':'Monate'}):n>0?wbT(T.reiftIn,{n,mon:n===1?'Monat':'Monaten',r}):wbT(T.reifeB,{b:bo,r,h:H.t});
   return {bar,rot:H.r<=2,t}}
-// Knopf je Wein im Kellerbuch: Ordnung weiterschalten (Behalten, Verkaufen, Reifen) oder beim Wein im Fass "Zum Anmelden ›" ins Rathaus. Noch nicht verkaufsfertige Weine ohne Knopf.
+// Knopf je Wein im Kellerbuch: Ordnung weiterschalten (Behalten, Verkaufen, Reifen) oder beim Wein im Fass "Zur Anmeldung ›" ins Rathaus (bis 17.9.7 "Zum Anmelden ›"). Noch nicht verkaufsfertige Weine ohne Knopf.
 function kbKnopf(l){const T=WB_TEXT.wein;
   if(l.status!=='flasche') return l.stufe?'':`<div class="wgkn"><button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${T.zumAnm}</button></div>`;
   // Seit 17.6.5.3 (Bauplan 17.6.5 Annahme 4): "Einlagern" in die Schatzkammer bei jedem Wein, der nach schatzDarf hinein darf, auch vor der Mindestreife.
@@ -2583,7 +2588,8 @@ Object.assign(FU_WANN,{
   // seit 17.4.2 aus, bis das Minispiel in 17.5 kommt (Text bleibt bis 17.8).
   'w9':()=>!!mgrWarnung(),
   // Seit 17.8.4: h1 erklärt die Wochenkarten im August gleich nach e1-12 (Bauplan 17.8.4, Annahme 5).
-  'h1':()=>S.monat===7&&fuGes('e1-12'),
+  // Seit 17.9.8 (Bauplan 17.9.8, Annahme 2, Maik 03.12.2026): beim ersten Öffnen des Lese-Fensters, über dem Fenster (FU_IM_FEN), vor allem anderen dort.
+  'h1':()=>S.monat>=7&&S.monat<=11&&fuFen()==='lese',
   // Seit 13.4.9: h2 und h3 beim ersten angekündigten Los mit kühler Höhenlage und mit steilem Südhang (die Spitzenlage zählt mit).
   'h2':()=>S.rang>=R_AUKTION&&!!S.auktion&&S.auktion.lage==='hoehe',
   'h3':()=>S.rang>=R_AUKTION&&!!S.auktion&&S.auktion.lage==='sued',
@@ -2701,7 +2707,7 @@ const FU_ZEIG={
   'w7':{tab:'stadt',sub:'bank',sel:[fiSel('kredit')]},
   'w8':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_faesser"]']},
   'w9':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
-  'h1':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
+  'h1':{sel:['#sheet .wkk.auf','[data-a="lesen"]']},   // seit 17.9.8 im Lese-Fenster die Karte zum Aufdecken, bis 17.9.7 der Knopf Lesen im Weinberg
   'h2':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   'h3':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen')]},
   // Kniffe
@@ -2728,10 +2734,11 @@ function fuAbsaetze(t){
 // Seit 10.3: FU_WO = bei der Blase wurde "Zeig mir, wo" getippt (gilt als gelesen), FU_ZM = Monat, in dem sie aufging,
 // FU_SPAET = abgelegte Kern-Blasen und Warnungen mit ihrem Monat, sie kommen erst im nächsten Monat wieder.
 // Seit 12.7: FU_OFFEN = Blase offen, FU_VL = Verlauf beim Öffnen, FU_FILTER = 'alle' oder ein Sprecher, FU_POS = Stelle in der gefilterten Liste (hinten der neueste).
-let FU_AKT=null, FU_RUHE=0, FU_UHR=null, FU_PAUSE=false, FU_OFFEN=false, FU_WO=false, FU_ZM=-1, FU_SPAET={}, FU_VL=null, FU_FILTER='alle', FU_POS=0;
+// Seit 17.9.8: FU_IMFEN = die Blase steht über einem offenen Fenster (FU_IM_FEN), dann ohne "Zeig mir, wo" zu einem anderen Ort.
+let FU_IMFEN=false, FU_AKT=null, FU_RUHE=0, FU_UHR=null, FU_PAUSE=false, FU_OFFEN=false, FU_WO=false, FU_ZM=-1, FU_SPAET={}, FU_VL=null, FU_FILTER='alle', FU_POS=0;
 function fuBlaseZu(){
   ['#fuehrer','#fdunkel'].forEach(q=>{const x=$(q); if(x) x.remove()}); document.querySelectorAll('.fkreis').forEach(x=>x.remove());
-  document.body.classList.remove('fuoffen'); FU_OFFEN=false; FU_VL=null; fuKopfStell();
+  document.body.classList.remove('fuoffen','fuimfen'); FU_OFFEN=false; FU_IMFEN=false; FU_VL=null; fuKopfStell();
 }
 // Seit 12.6.2 (Maik 20.11.2026): Ein grüner Punkt zeigt den Weg der offenen Blase, erst am Hauptreiter, dann am Unterreiter, am Ziel ist er weg.
 // Er sitzt links, damit Rot und Gelb aus "Das steht an" rechts daneben sichtbar bleiben. Gilt auch, solange die Blase als Kopf am Rand wartet.
@@ -2768,7 +2775,7 @@ function fuOeffne(){
     for(let i=1;i<=3;i++){const c=document.createElement('i'); c.className='fkreis k'+i; document.body.appendChild(c)}
     const el=document.createElement('div'); el.id='fuehrer'; el.setAttribute('role','dialog'); document.body.appendChild(el);
   }
-  document.body.classList.add('fuoffen'); fuBlase(); fuKopfStell();
+  FU_IMFEN=$('#sheet').classList.contains('an'); document.body.classList.add('fuoffen'); document.body.classList.toggle('fuimfen',FU_IMFEN); fuBlase(); fuKopfStell();
 }
 // Inhalt der Blase für den Eintrag an FU_POS: Leiste mit Gesichtern, Name und Kurzname, Text, Knöpfe und Blättern.
 function fuBlase(){
@@ -2790,7 +2797,7 @@ function fuBlase(){
   el.setAttribute('aria-label',P.name);
   el.innerHTML=`${leiste}<div class="fnamen"><div><b class="fname">${P.name}</b><span class="frolle">${esc(b.n||P.rolle)}</span></div>${akt&&!FU_WO?'<span class="fneu">Neu</span>':''}</div>
     <div class="ftext">${fuAbsaetze(text)}</div><div class="fschatten">▼ weiter unten mehr</div>
-    <div class="fknopf">${FU_ZEIG[x.id]?`<button class="klein" data-a="fuWo" data-id="${x.id}">Zeig mir, wo</button>`:''}${akt?`<button class="klein" data-a="fuOk">${x.id==='e1-0a'&&FU_ZEIG[x.id]?'Bleib ruhig da':'Verstanden'}</button>`:'<button class="klein sec" data-a="fuZu">Zuklappen</button>'}</div>
+    <div class="fknopf">${FU_ZEIG[x.id]&&!(FU_IMFEN&&FU_ZEIG[x.id].tab)?`<button class="klein" data-a="fuWo" data-id="${x.id}">Zeig mir, wo</button>`:''}${akt?`<button class="klein" data-a="fuOk">${x.id==='e1-0a'&&FU_ZEIG[x.id]?'Bleib ruhig da':'Verstanden'}</button>`:'<button class="klein sec" data-a="fuZu">Zuklappen</button>'}</div>
     ${b.b?`<span class="fbuch" data-a="fuBuch" data-id="${b.b}">📖 Mehr im Buch</span>`:''}
     <div class="fblatt"><button data-a="fuBlatt" data-id="-1" aria-label="Älterer Tipp"${FU_POS<=0?' disabled':''}>‹</button><span>${FU_POS+1} von ${L.length}</span><button data-a="fuBlatt" data-id="1" aria-label="Neuerer Tipp"${FU_POS>=L.length-1?' disabled':''}>›</button></div>`;
   // Lange Tipps dunkeln das Spiel dahinter ab wie bisher.
@@ -2809,13 +2816,20 @@ function fuLage(){
   t.onscroll=pruef; pruef();
 }
 addEventListener('resize',()=>{fuTopMess(); if(FU_OFFEN) fuLage()});
+// Seit 17.9.8 (Bauplan 17.9.8, Annahme 2 und 7): Art des offenen Fensters von unten, '' ohne Fenster. lese ist das Minispiel "Noch warten?", schnitt das Fenster
+// "Schneiden" oder "Anschnitt festlegen", fen jedes andere. Für die Auslöser von h1 und z2-00 (FU_WANN) und die Blasen über dem Fenster (FU_IM_FEN).
+function fuFen(){if(typeof document==='undefined') return ''; const s=document.querySelector('#sheet.an'); return !s?'':s.querySelector('.lspiel')?'lese':s.querySelector('.anfen')?'schnitt':'fen'}
+// Seit 17.9.8 (Annahme 1): Zum nächsten Rang fehlt nur noch ein Balken (oder keiner), wie die Häkchen am Rang-Knopf (rangHaken, ohne Ansehen, wo der Rang keins braucht).
+function fuRangNah(){const H0=rangHaken(); if(!H0) return false; const H=rangOhneAns()?H0.slice(1):H0; return H.filter(x=>!x).length<=1}
 function fuehrerZeig(){
   if(!fuBereit()) return fuehrerWeg();
   if(!SUBS[TAB]) return fuehrerWeg();
   // Seit 10.3 (C1): Nur eine offene Blase hält die nächste auf. Ein geparkter Kopf macht Platz, sobald eine andere Blase dran ist.
-  if(FU_OFFEN||FU_PAUSE||$('#sheet').classList.contains('an')||$('#titel').classList.contains('an')||$('#buch').classList.contains('an')||S.pleite||S.pruefer||erbeOffen()) return;
+  // Seit 17.9.8: Über einem offenen Fenster nur Blasen, die zu diesem Fenster gehören (FU_IM_FEN, fuFen), sonst wartet jede Blase, bis es zu ist.
+  if(FU_OFFEN||FU_PAUSE||$('#titel').classList.contains('an')||$('#buch').classList.contains('an')||S.pleite||S.pruefer||erbeOffen()) return;
+  const fen=$('#sheet').classList.contains('an')?fuFen():''; if(fen&&!Object.values(FU_IM_FEN).includes(fen)) return;
   fuehrerPruef();
-  const id=fuNaechste(); if(!id) return;
+  const id=fuNaechste(fen); if(!id) return;
   const w=FU_RUHE-Date.now(); if(w>0){clearTimeout(FU_UHR); FU_UHR=setTimeout(fuehrerZeig,w+20); return}
   if(FU_AKT) fuAblegen();
   // Seit 12.7.2: Der Sprecher wird gemerkt, damit der Verlauf den Tipp später mit demselben Gesicht und Text zeigt.
@@ -2947,7 +2961,8 @@ const AKT={
   buch(d){BUCH=d.id||''; buchZeig()},
   buchZu(){BUCH=null; buchZeig(); fuehrerZeig()},
   // Version 8.1: Knöpfe der Sprechblase. "Zeig mir, wo" springt zum Ort und lässt dort golden leuchten, aufgeklappt wird nichts.
-  fuOk(){fuFertig(); FU_RUHE=Date.now()+350; fuehrerZeig()},
+  // Seit 17.9.8 (Annahme 6): danach neu zeichnen, damit die grüne Zeile auf dem Klemmbrett mit verschwindet. render() holt die nächste Blase (fuehrerZeig).
+  fuOk(){fuFertig(); FU_RUHE=Date.now()+350; const y=window.scrollY; render(); window.scrollTo(0,y)},
   fuStell(d){const f=S.fu; f.an=d.id==='aus'?0:1; f.nur=d.id==='neu'?1:0;
     // Seit 10.3 (C21): Wer ab dem dritten Jahr auf "Alle Tipps" stellt, bekommt den Fahrplan der ersten zwei Jahre nicht nachgeliefert.
     if(d.id==='alle'&&monatNr()>=24){FU_PLAN.forEach(id=>{if(!f.ges.includes(id)) f.ges.push(id)}); f.q=f.q.filter(id=>!FU_PLAN.includes(id))}

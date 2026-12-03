@@ -1380,7 +1380,17 @@ FU_WANN['e1-10']=()=>monatNr()===fuMon('e1-10')&&(!S.ein||fuMenge()>S.fassraum-f
 // mit Eiswein und Trauben der Spitzen-Sorte. 13.4.6 bis 17.8.3 aus. z2-00 nur mit Reben, k12 der Siebenschläfer im Juli des zweiten Jahres (bis 17.8.3 ein Kniff).
 FU_WANN['e1-17']=()=>S.monat===9&&stufeFrei('aus')&&feldHaengt().some(id=>hangVon(id)==='sued');
 FU_WANN['e1-18']=()=>S.monat===11&&stufeFrei('eis')&&feldHaengt().some(id=>rolleK(id)==='spitze');
-FU_WANN['z2-00']=()=>monatNr()===12&&rebenGesamt()>0;
+// Seit 17.9.8 (Bauplan 17.9.8, Annahme 1 und 7, Maik 03.12.2026: "dass die Information zur rechten Zeit da ist"): z2-00 auch beim ersten Tipp auf
+// "Schneiden" (im Fenster, fuFen), spätestens im Januar des zweiten Jahres wie bisher.
+FU_WANN['z2-00']=()=>rebenGesamt()>0&&(monatNr()===12||fuFen()==='schnitt');
+// Seit 17.9.8: weitere Blasen am Ereignis, der feste Monat bleibt als spätester Termin. Kellerbuch nach dem ersten Abfüllen (ohne Monat), Düngen sobald Düngen
+// zum ersten Mal ansteht (Boden auf 70 % oder weniger, wie die Aufgabe), Kredit beim ersten Besuch der Bank, Aufstieg, sobald zum nächsten Rang nur noch ein Balken fehlt
+// und die Pflanzzeit des ersten Jahres vorbei ist (vorher fehlt bei neuen Partien fast immer nur die bepflanzte Fläche, das ist noch keine Nachricht).
+FU_WANN['z2-03']=()=>S.lots.some(l=>l.status==='flasche');
+// Düngen am Ereignis erst ab dem zweiten Jahr, im ersten warnt w5 im Mai wie bisher (sonst nimmt e1-09 im April k01 den Platz).
+FU_WANN['e1-09']=()=>monatNr()===fuMon('e1-09')||!!S.ein&&monatNr()>=12&&weinberge().some(id=>duengOffen(id)&&S.felder[id].boden<=70);
+FU_WANN['z2-04']=()=>monatNr()===fuMon('z2-04')||!!S.ein&&TAB==='stadt'&&SUB==='bank';
+FU_WANN['z2-06']=()=>S.rang===0&&(monatNr()===fuMon('z2-06')||monatNr()>=3&&fuRangNah());
 FU_WANN['k12']=()=>S.monat===6&&monatNr()>=18;
 // Seit 10.3 (C15, C16): Pflanz-Blasen nur, wenn noch Boden frei ist. z2-05 kommt, sobald zum ersten Mal ein Wein zu einer Weinhandlung passt.
 FU_WANN['e1-07']=()=>monatNr()===2&&rebenGesamt()<S.ha*HA_REBEN;
@@ -1445,6 +1455,11 @@ const FU_HERBST=['e1-12','h1','e1-13','e1-14','e1-15','e1-16','e1-17','z2-07','e
 // Warnungen, die sofort nötig sind (Annahme Claude 17.8.4.7): w1, w2 und w4 stehen vor einer Entscheidung im Rathaus, w3 gilt nur diesen Monat,
 // w7 kostet jeden Monat Zinsen, w9 kostet Trauben. Sie kommen auch in einem vollen Monat und zählen mit. w5, w6 und w8 haben einen Monat Luft.
 const FU_SOFORT=['w1','w2','w3','w4','w7','w9'];
+// Seit 17.9.8 (Bauplan 17.9.8, Annahme 1): Blasen, die eine Handlung beim ersten Mal erklären, kommen sofort, ohne Monatsbremse und vor allen anderen wie FU_SOFORT:
+// die Wochenkarten beim ersten Öffnen der Lese, der Rebschnitt beim ersten Tipp auf "Schneiden", das Kellerbuch nach dem ersten Abfüllen, das erste Siegel.
+const FU_EREIGNIS=['h1','z2-00','z2-03','m5'];
+// Seit 17.9.8: Blasen, die über ihrem offenen Fenster kommen dürfen (sonst wartet jede Blase, bis das Fenster zu ist), mit der Art des Fensters (fuFen).
+const FU_IM_FEN={'h1':'lese','z2-00':'schnitt'};
 // Blasen, deren Text an ihren Monat gebunden ist (Pflanzzeit, vor der Lese, Austrieb, Januar, Siebenschläfer, Jahresende), gehen nach den Kern-Blasen vor.
 // Die übrigen Monats-Blasen (Kellerbuch, Düngen, Kredit, Aufstieg) stellen sich mit den anderen an, sonst schieben sie Blasen zu einem Ereignis monatelang
 // vor sich her (Probe 17.8.4.7: "Dein Rang" im Lehrjahr erst im Oktober des zweiten Jahres). FU_NUR_MON rücken nicht nach, ihr Text passt nur in ihren Monat.
@@ -1947,7 +1962,7 @@ const WB_TEXT={
   // Seit 17.3.5.4 (Bauplan 17.3.5, Entscheidung 2): Kellerbuch, Ordnung und Flaschenreife.
   wein:{titel:'Deine Weine', titelKb:'Kellerbuch', kleinKb:'alle deine Weine', band:'{n} Weine, geschätzter Wert {w}',
     nVerk:'{n} zum Verkaufen', anmFass:'Wein im Fass anmelden', ordV:'📌 Verkaufen', ordB:'Behalten', ordR:'⏳ Reifen', ordAria:'Ordnung weiterschalten: Behalten, Verkaufen, Reifen',
-    zumAnm:'Zum Anmelden ›', zumGh:'Zum Großhandel ›', soOrd:'So ordnest du', reifeT:'Flaschenreife',
+    zumAnm:'Zur Anmeldung ›', zumGh:'Zum Großhandel ›', soOrd:'So ordnest du', reifeT:'Flaschenreife',
     ordText:'📌 Verkaufen steht oben, auch im Großhandel. Behalten bleibt in der Mitte. ⏳ Reifen rutscht nach unten, bis der Wein nur noch ein Jahr hält. Was bald verdirbt, steht immer rot ganz oben. Die Ordnung ändert keinen Preis.',
     reifeText:'Je länger ein Wein in der Flasche lagert, desto mehr ist er wert. Grau: noch nicht verkaufsfertig. Grün: Jedes Jahr kommt Bonus dazu, wie viel, hängt an der Sorte und am Kellerausbau. Rot: Im letzten Jahr, bevor er verdirbt, solltest du ihn verkaufen.',
     iMgr:'Deine Handels-Managerin und die Daueraufträge verkaufen nur Weine auf 📌 Verkaufen und alles, was bald verdirbt. ⏳ Reifen kommt dazu, sobald der Wein nur noch ein Jahr hält. Behalten bleibt liegen, das verkaufst du selbst.',   // seit 17.6.3.4, seit 17.6.7.5 mit Reifen wie im Kellerbuch (Fund der Stichprobe)
@@ -2236,7 +2251,7 @@ const WOCHE_RUECK='woche-rueckseite.jpg', WOCHE_RUECK_SYM='🍇';
 // Texte (Annahmen 1, 4, 5, 9, 12, 13, Regel 12). haengen und haengenDez: der leise Knopf nach der vierten Woche (Annahme 4).
 // klemm: die Zeile auf dem Klemmbrett (Annahme 9). wetterVor und progHerbst: was Kopfzeile, Wetter-Fenster und Winzerbote im Herbst statt des Kartenwetters
 // sagen (Annahme 13). rueck: Vorsatz für die Rückblicke der Gegner im Winzerboten des Folgemonats (Annahme 12).
-const LESE_SPIEL={warten:'Noch eine Woche warten',jetzt:'Jetzt lesen',zurueck:'Zurück',spaeter:'Später',schliessen:'Schließen',verdeckt:'verdeckt',woche:'Woche {w}',
+const LESE_SPIEL={warten:'Noch eine Woche warten',jetzt:'Jetzt lesen',zurueck:'Zurück',spaeter:'Später',schliessen:'Schließen',verdeckt:'verdeckt',aufdecken:'Aufdecken',woche:'Woche {w}',
   haengen:'Bis nächsten Monat hängen lassen',haengenDez:'Hängen lassen, im Januar verfault alles',
   faeule:'Die Graufäule hat alle Trauben genommen, die noch am Stock hingen. Dieses Jahr gibt es hier nichts mehr zu lesen.',
   stand:'Gelesen wird der Stand der aufgedeckten Wochen. Eine aufgedeckte Woche gilt für alle Weinberge.',

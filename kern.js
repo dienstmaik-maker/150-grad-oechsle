@@ -2951,7 +2951,10 @@ function rangListe(){
 function stehtAn(){return aufgaben().some(a=>a.rot||a.halt)}
 // Gründe, aus denen "Weiter bis etwas ansteht" nach einem Monatswechsel anhält. Leer heißt: weiterblättern.
 // Schlagzeilen halten nur an, wenn sie dich selbst betreffen (Merkmal du bei schlag()), alle anderen stehen danach unter "Kurz gemeldet".
-function sprungHalt(){return [...TOP.filter(x=>x.du).map(x=>'Schlagzeile: '+x.t),...aufgaben().filter(a=>a.rot||a.halt).map(a=>(a.rot?'Rot: ':'Lese: ')+a.t)]}
+// Seit 17.9.8 (Bauplan 17.9.8, Annahme 5, Maik 03.12.2026: "muss zum Siebenschläfer anhalten, also spätestens, wenn man die Wetterwarte kaufen möchte"):
+// im Juli, solange Wetterfrosch und Wetterwarte noch nicht gefragt sind. Nur der Sprung hält, Klemmbrett und Aufgaben bleiben, wie sie sind.
+const siebenHalt=()=>vhKaufZeit()&&!vhKauf().frosch&&!vhKauf().warte;
+function sprungHalt(){return [...TOP.filter(x=>x.du).map(x=>'Schlagzeile: '+x.t),...aufgaben().filter(a=>a.rot||a.halt).map(a=>(a.rot?'Rot: ':'Lese: ')+a.t),...(siebenHalt()?['Siebenschläfer: Wetter fragen?']:[])]}
 // Marktbericht für die linke Spalte, solange keine Trauben hängen. f ist ein Faktor zum üblichen Preis.
 const proz=f=>{const p=Math.round((f-1)*100);return p?`${p>0?'+':'−'}${Math.abs(p)}\u00a0%`:'wie üblich'};
 // Konfetti je Szene: beim Start keins, dann dichter je höher der Rang.
@@ -3473,14 +3476,14 @@ function fuStufeText(b,k){const t=b[k]||b.t, z=b.z, st=fuSt(); return !z||st==='
 // Die Ausnahme am Anfang gilt nur in den Lehrjahren (Maik 02.12.2026: "Beim Gesellen ... schafft man einen pro Monat"), Gesellen und Meister von Anfang an FU_PRO_MON.
 const fuMonMax=()=>{const m=monatNr(); return fuSt()==='einfach'&&m>=0&&m<FU_PRO_MON_START.length?FU_PRO_MON_START[m]:FU_PRO_MON};
 const fuHerbstFrei=id=>FU_HERBST.includes(id)&&S.monat>=7;
-const fuMonFrei=id=>FU_SOFORT.includes(id)||fuHerbstFrei(id);
+const fuMonFrei=id=>FU_SOFORT.includes(id)||FU_EREIGNIS.includes(id)||fuHerbstFrei(id);
 const fuMonN=()=>S.fu.mz&&S.fu.mz.m===monatNr()?S.fu.mz.n:0;
 const fuMonVoll=()=>fuMonN()>=fuMonMax();
 const fuMonPasst=id=>fuMonFrei(id)||!fuMonVoll();
-function fuZaehl(id){if(!S||!S.fu||fuHerbstFrei(id)) return; S.fu.mz={m:monatNr(),n:fuMonN()+1}}
+function fuZaehl(id){if(!S||!S.fu||fuHerbstFrei(id)||FU_EREIGNIS.includes(id)) return; S.fu.mz={m:monatNr(),n:fuMonN()+1}}
 const fuNr=id=>!!(S.fu.nr&&S.fu.nr.includes(id));
 // Reihenfolge seit 17.8.4.7: sofortige Warnungen, Kern-Blasen, feste Monate, übrige Warnungen, Einstieg und Erstes Mal, Rang, Kniff.
-const fuVorrang=id=>{const b=FUEHRER[id]; return FU_SOFORT.includes(id)?0:b.k?1:FU_FEST.includes(id)?2:b.a==='warnung'?3:2+FU_ART[b.a]+1};
+const fuVorrang=id=>{const b=FUEHRER[id]; return FU_SOFORT.includes(id)||FU_EREIGNIS.includes(id)?0:b.k?1:FU_FEST.includes(id)?2:b.a==='warnung'?3:2+FU_ART[b.a]+1};
 // Bremse: Rang-Neuheiten und Kniffe höchstens eine je Monat. Kern-Blasen, Warnungen, Einstieg und der Fahrplan der ersten zwei Jahre sind ausgenommen (Annahme Claude),
 // k01 kommt fest gleich nach z2-01.
 // Seit 10.3 (C30): r3-4 hängt am November und ist von der Bremse ausgenommen.
@@ -3532,11 +3535,12 @@ function fuehrerPruef(){
   if(fuMonVoll()) for(const id of S.fu.q) if(id!==FU_AKT&&FUEHRER[id]&&fuErlaubt(id)&&!fuMonFrei(id)&&!fuNr(id)){(S.fu.nr=S.fu.nr||[]).push(id); neu=1}
   if(neu) save();
 }
-function fuNaechste(){
+// Seit 17.9.8: fen ist die Art des offenen Fensters (fuFen), dann kommen nur Blasen, die dort hingehören (FU_IM_FEN).
+function fuNaechste(fen){
   const m=monatNr();
   // Bei gleicher Art bleibt die Reihenfolge der Warteschlange, Rang-Neuheiten nach einem Sprung über mehrere Ränge Rang für Rang.
   const rw=id=>{const x=fuRang(id); return x?x.r*10+fuPlatz(id):0};
-  return S.fu.q.filter(id=>id!==FU_AKT&&FU_SPAET[id]!==m&&FUEHRER[id]&&fuErlaubt(id)&&fuMonPasst(id)&&!(fuBremse(id)&&S.fu.mon===m)).sort((a,b)=>fuVorrang(a)-fuVorrang(b)||rw(a)-rw(b))[0]||null;
+  return S.fu.q.filter(id=>id!==FU_AKT&&(!fen||FU_IM_FEN[id]===fen)&&FU_SPAET[id]!==m&&FUEHRER[id]&&fuErlaubt(id)&&fuMonPasst(id)&&!(fuBremse(id)&&S.fu.mon===m)).sort((a,b)=>fuVorrang(a)-fuVorrang(b)||rw(a)-rw(b))[0]||null;
 }
 // Hält "Weiter bis etwas ansteht" an? Nur Blasen mit "Hält an: ja", die übrigen warten auf den nächsten Halt.
 function fuHalt(){fuehrerPruef(); return fuBereit()&&S.fu.q.some(id=>FUEHRER[id]&&fuErlaubt(id)&&fuH(id)&&fuMonPasst(id))}
@@ -3591,7 +3595,7 @@ function fuZahl(t){
 function fuText(t,chef){
   t=fuZahl(t);
   return t.replace(/\{(Mein Lieber|mein Lieber|Nachbar|Sorte|Reife|Zuwachs|Haltbar|Sortenzuwachs|Frostjahre|Sektstar|Dritte Sorte|Langsorte|Langreife|Startgeld|Gebietsbild|Gebietszahl|Hürde ([^}]+))\}/g,(x,a,h)=>{
-    if(h) return R().min[FU_HUERDE[h]]+'°';
+    if(h) return R().min[FU_HUERDE[h]]+'° Öchsle';   // seit 17.9.8 mit "Öchsle" wie überall (Bauplan 17.9.8, Annahme 9)
     const L=sortenFolge().map(id=>SORTEN[id]), s=L[0];
     if(a==='Sorte') return s.name;
     if(a==='Reife') return s.minL;
