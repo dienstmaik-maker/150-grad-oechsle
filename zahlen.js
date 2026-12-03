@@ -1762,8 +1762,10 @@ const OE_MAX=175; // EDEL_OE, ROSIN_OE, EDEL_MENGE, ROSIN_MENGE seit 17.4.2 weg
 // Klima je Weinberg: Seit 17.4.2 rechnen Hang, Klimagruppe und Klimafaktor nach Konzept 17 (Abschnitt Konzept 17). Die festen Grad je Lage, Sorte und Gebiet
 // (KLIMA_LAGE, KLIMA_SORTE, KLIMA_GEBIET) und DECKEL_BASIS sind weg, der Deckel steht in DECKEL17. Die Worte bleiben als
 // Im Spiel nur in Worten, keine Zahlen. Ein Gebiet mit Wert 0 bekommt keinen Satz.
+// Seit 18.1.5.3 nennt KLIMA_SORTE_WORT nur, was die Rechnung tut: Die Spitzen-Sorte steht am Südhang und sammelt im November und Dezember weiter Öchsle (SUED_NOV_DEZ),
+// die Menge-Sorte rechnet wie der normale Hang, darum kein Satz mehr (bis 18.1.5.3 "die Sorte bildet weniger Zucker, weil sie viel trägt", Maik 25.11.2026: Worte passen zur Rechnung).
 const KLIMA_WORT={einfach:'in Ordnung',hoehe:'etwas kühler',sued:'deutlich wärmer',spitzenlage:'deutlich wärmer'},
-  KLIMA_SORTE_WORT={menge:'die Sorte bildet weniger Zucker, weil sie viel trägt',sekt:'',spitze:'die Sorte sammelt Öchsle bis in den Dezember'},
+  KLIMA_SORTE_WORT={menge:'',sekt:'',spitze:'die Sorte sammelt Öchsle bis in den Dezember'},
   KLIMA_KOMP='Jeder Weinberg hat sein eigenes Klima, es hängt an seiner Lage. Der einfache Hang ist {einfach}, die kühle Höhenlage {hoehe}, der steile Südhang und die Spitzenlage {sued}. Am einfachen Hang und in der Höhenlage kommen ab November keine Öchsle mehr dazu, am Südhang und in der Spitzenlage sammeln die Trauben bis in den Dezember. Wie hoch die Öchsle steigen können, bestimmt die Lage, wie schnell, das Klima deines Gebiets und das Wetter.';
 // Seit 17.6.2.1 (Bauplan 17.6.2, Annahme 4): Wagnis beim Weinprüfer, Urteil, Herabstufen und Presse sind weg, mit ihnen WAGNIS_AB_AKT (2), WAGNIS_JE_PUNKT (0,1),
 // DURCH_PREIS (0,25), DURCH_ANS_AB_AKT (3), DURCH_ANS (0,5), PRUEFER_ZEIGE, PRESSE_RAT_AB (0,8), PRESSE_ERFOLG (2), PRESSE_DURCH (3), PRESSE_JE_JAHR (1),

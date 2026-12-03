@@ -1810,7 +1810,7 @@ function vBerg(){
     const K=[], arm=k=>S.geld<k, kn={};
     // Seit 17.5.4.2 (Maiks Entscheidung 2, Variante A, Annahme 4): im Knopf Lesen klein die freien Lesetrupps wie der Preis am Schneiden-Knopf. Ist keiner frei,
     // ist der Knopf grau ohne Siegel, aber antippbar, ein Tipp sagt warum (AKT.lesen). Bis 17.5.3 ein kleiner Knopf mit Siegel ohne Zeile.
-    if(kannLesen){const tf=truppFrei(); kn.lesen=pk('lesen','Lesen','',{id,vb:tf>0,arm:tf<=0,klein:wbT(TRUPP_TEXT.knopf,{f:tf,n:truppMax()}).replace(/ (\S+ \S+)$/,'<br>$1')})}   // zweizeilig, "1 von 2" und "Trupps frei", neben dem Siegel ist eine Zeile zu kurz
+    if(kannLesen){const tf=truppFrei(); kn.lesen=pk('lesen','Lesen','',{id,arm:tf<=0,klein:wbT(TRUPP_TEXT.knopf,{f:tf,n:truppMax()}).replace(/ (\S+ \S+)$/,'<br>$1')})}   // zweizeilig, "1 von 2" und "Trupps frei" (eingeführt, als der Knopf noch ein Siegel trug). Seit 18.1.5.3 ohne Siegel, weil der Knopf nur das Minispiel öffnet, verbindlich ist erst "Lesen" in der Rückfrage (Wachssiegel nur auf Verbindlichem)
     if(schnitt&&!helferSchneidet(id)) kn.schneiden=pk('schneiden','Schneiden',eur(schnittKosten(id)),{id,arm:arm(schnittKosten(id))});
     if(dueng&&chefD) kn.duengen=pk('duengen','Düngen',eur(duengKosten(id)),{id,arm:arm(duengKosten(id))});
     if(laubHandOffen(id)&&!autoLaub(id)) K.push(pk('sommerHand','Laubschnitt',eur(laubHandKosten(id)),{id,arm:arm(laubHandKosten(id))}));
