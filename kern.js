@@ -1380,7 +1380,7 @@ function gegnerMonat(){
     }
     // Seit 17.4.2 (Annahme 12 im Bauplan 17.4.2): Statt des Kälteeinbruchs trifft die Gegner die Graufäule, im November oder Dezember (Monat im Code 10 und 11),
     // wenn der gezogene Stapel ihres Gebiets dort Graufäule hat, einmal im Jahr, mit denselben Beträgen und Chancen je Art wie vorher. Text
-    if((m===10||m===11)&&g.faulJ!==S.jahr&&jgZug(m,g.region).includes('faeule')&&auf>.2&&(g.poker||Math.random()<(g.typ==='vorsicht'?.2:.6))){g.faulJ=S.jahr; g.geld-=g.ha*(g.poker?2500:1500); g.poker=false; rueckNach(`Bei ${g.name} ${wo} hat die Graufäule geholt, was noch am Stock hing.`)}
+    if((m===10||m===11)&&g.faulJ!==S.jahr&&jgZug(m,g.region).includes('faeule')&&auf>.2&&(g.poker||Math.random()<(g.typ==='vorsicht'?.2:.6))){g.faulJ=S.jahr; g.geld-=g.ha*(g.poker?GEGNER_EUR_HA.faeulePoker:GEGNER_EUR_HA.faeule); g.poker=false; rueckNach(`Bei ${g.name} ${wo} hat die Graufäule geholt, was noch am Stock hing.`)}
     if(m===1&&g.jahre){g.ansehen+=rnd(t.ans[0],t.ans[1])*st*auf; if(Math.random()<.5) neu(1,`${g.name} meldet im Rathaus ${t.weine[rint(0,t.weine.length-1)]} an.`)}
     if(m===2&&!heim&&auf===1&&Math.random()<t.med*st){const P=PREISE.land[rint(0,2)]; g.ansehen+=P.ans*st; neu(4,`${g.name} holt ${P.t} bei der Landesprämierung ${wo}.`)}
     if((!heim||g.ha>=gegnerDeckel(g))&&Math.random()<1/18){
@@ -1390,7 +1390,7 @@ function gegnerMonat(){
     // Panschen im Oktober: Zocker oft, die anderen selten. Mal fliegt es gleich auf, sonst bleibt es eine Weile im Keller, manchmal mit Gerücht.
     if(m===9&&Math.random()<PANSCH[g.typ]){
       if(Math.random()<.35){g.ansehen=Math.max(0,g.ansehen-40); g.geld-=Math.round(Math.max(2000,g.geld*.1)); neu(5,`Weinkontrolle bei ${g.name}: gepanschter Wein gefunden. Das kostet Strafe und Ansehen.`)}
-      else{g.geld+=g.ha*(g.typ==='zocker'?2500:1000); g.pansch=rint(6,14); if(Math.random()<.4){g.geruecht=true; neu(8,`Man munkelt, bei ${g.name} werde heimlich nachgezuckert.`)}}
+      else{g.geld+=g.ha*(g.typ==='zocker'?GEGNER_EUR_HA.panschZocker:GEGNER_EUR_HA.pansch); g.pansch=rint(6,14); if(Math.random()<.4){g.geruecht=true; neu(8,`Man munkelt, bei ${g.name} werde heimlich nachgezuckert.`)}}
     }
     // Seit 17.4.2 (Annahme 12): Der Eiswein-Poker des Zockers gelingt, wenn im Dezember-Stapel seines Gebiets ein Nachtfrost gezogen ist (bis 17.4.2.3 über die Chance des Wegs).
     if(g.typ==='zocker'){
@@ -1400,8 +1400,8 @@ function gegnerMonat(){
       }
       if(m===11&&g.poker){
         g.poker=false;
-        if(jgZug(11,g.region).includes('frost')){g.ansehen+=16*st; g.geld+=g.ha*3000; g.eisJ=S.jahr; rueckNach(`Frost ${wo}: Der Eiswein-Poker von ${g.name} geht auf.`)}
-        else{g.geld-=g.ha*2500; g.eisPl=S.jahr; rueckNach(`Kein Frost ${wo}: ${g.name} verliert einen Teil der Ernte.`)}
+        if(jgZug(11,g.region).includes('frost')){g.ansehen+=16*st; g.geld+=g.ha*GEGNER_EUR_HA.eisFrost; g.eisJ=S.jahr; rueckNach(`Frost ${wo}: Der Eiswein-Poker von ${g.name} geht auf.`)}
+        else{g.geld-=g.ha*GEGNER_EUR_HA.eisOhne; g.eisPl=S.jahr; rueckNach(`Kein Frost ${wo}: ${g.name} verliert einen Teil der Ernte.`)}
       }
     }else if(m===8&&Math.random()<.3) neu(0,g.typ==='vorsicht'?`${g.name} liest früh und geht kein Risiko ein.`:`${g.name} lässt die Trauben für eine Auslese hängen.`);
     if(g.geld<0){g.kredit+=Math.round(-g.geld*1.15); g.geld=0}
@@ -1810,7 +1810,7 @@ function ansWein(l,st){const A=ANSEHEN17, g=(A.wein[st]||[0,0,0])[ansSpalte(l)]|
 // beim Sekt steht 'sekt' als Stufe. S.ansGeb hält nur die letzten Jahrgänge.
 const ansKey=(l,st)=>l.sorte+'|'+l.jahrgang+'|'+st, ansNeu=(l,st)=>!(S.ansGeb||[]).includes(ansKey(l,st));
 // Seit 17.6.4.2: schreibt das Ansehen eines Weins einmal gut (Anmeldung und Sekt), W sind die Teile aus ansWein für die Meldung, erst sagt, ob es noch offen war.
-function ansGutschrift(l,st){const ak=ansKey(l,st), AG=S.ansGeb=(S.ansGeb||[]).filter(k=>+k.split('|')[1]>=S.jahr-2), W=ansWein(l,st), erst=!AG.includes(ak);
+function ansGutschrift(l,st){const ak=ansKey(l,st), AG=S.ansGeb=(S.ansGeb||[]).filter(k=>+k.split('|')[1]>=S.jahr-ANS_GEB_JAHRE), W=ansWein(l,st), erst=!AG.includes(ak);
   if(!W.n||!erst) return {W,erst,ans:0}; AG.push(ak); return {W,erst,ans:ruhm(W.n,0,'Weine')}}
 // Die Teile als Text für die Meldung, zum Beispiel "+7 Ansehen (Spätlese vom Grand Cru 5, +2 für den Reife-Treffer)".
 function ansTeileText(W,st){const T=ANSEHEN17_TEXT.teile, P=[wbT(T.grund,{wein:st==='sekt'?'Sekt':STUFEN[st].name,pfl:T.pfl[W.sp]||'',g:W.g})];
@@ -3063,10 +3063,10 @@ function schatzEin(l,n){if(!schatzDarf(l)) return null; n=Math.max(1,Math.min(l.
 function schatzHolen(l){if(!inSchatzkammer(l)) return null; const j=schatzJahre(l); l.schatzM=(l.schatzM||0)+Math.max(0,zJetzt()-l.schatzAb);
   l.status='flasche'; delete l.schatzAb; if(j>0) l.schatzJ=j; l.ord='v'; return l}
 function schatzMonat(Z){for(const l of schatzWeine()) if(schatzJahre(l)>=KELLER17.SCHATZ_JAHRE){schatzHolen(l); Z.push(wbT(KELLER17_TEXT.schatz.vonSelbst,{name:lotName(l),n:num(l.liter),p:Math.round((schatzPreisF(l)-1)*100)}))}}
-const mgrDarf=l=>{if(inSchatzkammer(l)) return false; const r=lotRest(l); return r<=2||l.stufe==='feder'||l.ord==='v'||l.ord==='r'&&r<=12};
+const mgrDarf=l=>{if(inSchatzkammer(l)) return false; const r=lotRest(l); return r<=MGR_REST_WEG||l.stufe==='feder'||l.ord==='v'||l.ord==='r'&&r<=MGR_REST_REIF};
 function dauerAuftrag(){
   const d=S.dauer||{}, aL=aufgabeAktiv('laeden'), aH=aufgabeAktiv('handel'); if(!aL&&!aH) return;
-  const res=DAUER_RESERVE.includes(+d.reserve)?+d.reserve:0, frei=l=>lotRest(l)<=2?l.liter:Math.max(0,l.liter-res), L=[];
+  const res=DAUER_RESERVE.includes(+d.reserve)?+d.reserve:0, frei=l=>lotRest(l)<=MGR_REST_WEG?l.liter:Math.max(0,l.liter-res), L=[];
   const ls=()=>S.lots.filter(l=>l.status==='flasche'&&!l.regal&&l.liter>0&&preis(l)>0&&mgrDarf(l)).sort(BSORT_F.dringend);
   // Seit 14.7.6 (Annahme 24), seit dem Nachtrag vor 14.7.8 für jede einzelne Flasche (Maik 25.11.2026): in keinem Kanal eine Flasche unter mgrGrenze. Was nur wegen des Tagespreises liegen bleibt, zählt warte.
   let nL=0,eL=0,nH=0,eH=0; const warte=new Set(), wartet=(l,p)=>p<mgrGrenze(l)&&!!warte.add(l);
@@ -3190,7 +3190,7 @@ function mgrHandel(){
   const L=[], m=S.monat;
   if(aufgabeAktiv('regal')&&ladenFrei()){
     let raus=0, rein=0, rw=0;
-    for(const l of regalWeine()) if(lotRest(l)<=2){l.regal=false; raus+=l.liter; weinZusammen(l)}
+    for(const l of regalWeine()) if(lotRest(l)<=MGR_REST_WEG){l.regal=false; raus+=l.liter; weinZusammen(l)}
     rw=regalWeine().reduce((a,l)=>a+l.liter*preis(l),0);
     const res=DAUER_RESERVE.includes(+(S.dauer||{}).reserve)?+S.dauer.reserve:0, ziel=ladenEigen()*MGR_REGAL;
     for(const l of S.lots.filter(l=>l.status==='flasche'&&!l.regal&&preis(l)>0&&lotRest(l)>=MGR_REGAL_HALT&&mgrDarf(l)).sort(BSORT_F.dringend)){   // seit 17.6.3.4 nur nach mgrDarf

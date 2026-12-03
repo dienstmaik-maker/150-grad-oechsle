@@ -391,6 +391,10 @@ const R_SORTE2=FREI.sorte_sekt.r, R_SORTE3=FREI.sorte_spitze.r, R_SEKT=FREI.sekt
 // Seit 11.5 (Teil C2, Maik 20.11.2026): Löhne je Stufe 2.200, 3.500 und 5.500 € (bis 11.4: 500, 1.000 und 2.000), mal LOHN_F. e.lohn liest beides erst beim Abruf.
 const MGR_KOSTEN=[0,0,0], MGR_LOHN=[2200,3500,5500];
 const MGR_GLEICH=1;
+// Seit 18.1.3 (Bauplan 18.1.3 Annahme 3), Werte aus mgrDarf, dauerAuftrag und mgrHandel (Rest in Monaten, lotRest: Fass bis zum Abfüllen, Flasche bis zum Lagerende):
+// MGR_REST_WEG Rest, ab dem ein Wein weg muss (der Manager verkauft ihn immer, der Dauerauftrag nimmt ihn ganz, er geht aus dem Regal),
+// MGR_REST_REIF Rest, ab dem der Manager einen Reifen-Wein (ord 'r') verkaufen darf.
+const MGR_REST_WEG=2, MGR_REST_REIF=12;
 // Schritt E: Geldgrenze je Kopf, so viel bleibt mindestens auf dem Konto, Auswahl im Fenster des Kopfs. Seit 14.7.2 (Annahme 5) nimmt der Weingut-Manager seine
 // für Fassraum, Flaschen und das Einstellen, die Handels-Managerin ihre wie bisher. Ohne Weingut-Manager gilt MGR_PUFFER_START (Wartung durch die Kellerhelfer ab 14.7.3).
 const MGR_PUFFER=[0,20000,50000,100000,250000], MGR_PUFFER_START=20000;
@@ -558,6 +562,9 @@ const LAGER_SCHWANK=.2, REBEN_ANGEBOT=.15, LADEN_EIGEN=6000, LADEN_EIGEN_F=1.45,
 const HOFFEST_WETTER={sonnig:1.25,mild:1,regen:.7,kalt:.85,frost:.85};
 const BESTEN_KEY='oechsle-besten';
 // Seit 14.4.6 (Entscheidung 58): ANREG_ANS 150 und ANREG_FEHL 50 (bis 14.4.5 60 und 6).
+// Seit 18.1.3 (Bauplan 18.1.3 Annahme 2): Euro je Hektar der Gegner, bis dahin feste Zahlen in gegnerMonat. Chancen und Ansehen der Gegner stellt 18.4 neu ein.
+// faeule und faeulePoker: Graufäule ohne und mit Eiswein-Poker, pansch und panschZocker: Gewinn beim Panschen, eisFrost und eisOhne: Eiswein-Poker mit und ohne Frost.
+const GEGNER_EUR_HA={faeule:1500,faeulePoker:2500,pansch:1000,panschZocker:2500,eisFrost:3000,eisOhne:2500};
 const ANREG_ANS=150, ANREG_FEHL=50, PANSCH={zocker:.4,vorsicht:.08,qualitaet:.04}, SPITZE_HA=2, SPITZE_START=200000, SPITZE_ANS=30, LOHN_BILLIG=1900;
 // Paket 4 (15.11.2026): Ziele fürs Geld und Land ohne Auktionsglück.
 // Makler: ab Jungwinzer Land zum MAKLER_PREIS je Hektar, nur wenn für den nächsten Rang allein noch Land fehlt. Auktionen bleiben deutlich billiger.
@@ -2364,6 +2371,9 @@ const PREIS17={
 // verfaelscht: Abzug, wenn die Weinkontrolle Gepanschtes findet (Annahme 7, bis 17.6.4.3: STRAFE_ANS_AKT 0 im 2. und 150 im 3. Akt plus STRAFE_ANS_WEITER 10 je weiterem Wein).
 // faul: Abzug je Weinberg, dessen Trauben nach Dezember verfaulen (Annahme 8). mosel: +10 % auf jede Gutschrift an der Mosel (Maiks Entscheidung 5, Annahme 13).
 // Stellschraube für das Tempo sind seit 17.7.8 die Ansehens-Schwellen je Stufe (ANS_STUFE, bis 17.7.8 DIFF.ans), die Werte hier sind Konzept-Zahlen.
+// Seit 18.1.3 (Bauplan 18.1.3 Annahme 4): So viele Jahrgänge zurück merkt sich das Spiel, welche Weine ihr Ansehen schon gutgeschrieben haben
+// (S.ansGeb in ansGutschrift, Jahrgang ab S.jahr minus ANS_GEB_JAHRE). Fällt ein Jahrgang aus der Liste, könnte sein Wein wieder Ansehen bringen.
+const ANS_GEB_JAHRE=2;
 const ANSEHEN17={
   wein:{feder:[0,0,0],tafel:[0,0,0],qba:[0,1,2],kab:[0,1,2],sekt:[1,2,4],spat:[1,3,5],aus:[3,6,10],ba:[6,10,16],tba:[12,18,28],eis:[12,18,28]},
   reifeAb:90, reife:2, barrique:3, jh:2,
