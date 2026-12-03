@@ -1325,8 +1325,7 @@ function maschKarteTeile(ma,i){
   if(saison) add(M.verkauf,eur(T.preis*.5*ma.zustand/100));
   const K=[pk('maschWarten','Warten','',{id:i,aus:ma.zustand>=100,arm:S.geld<T.wart,klein:wbT(M.jeP,{p:eur(T.wart)})})];
   if(saison) K.push(pk('maschVerkauf','Verkaufen','+'+eur(T.preis*.5*ma.zustand/100),{id:i,sec:1}));
-  // "Verbessern" nur bei der Abfüllanlage, der Ausbau auf Stufe 2 wie bis 16.4.5 (Annahme 3), sonst wäre es eine neue Regel.
-  if(typ==='abfuell'&&abfStufe(ma)<2&&frei('masch_abfuell2')) K.push(pk('abfAusbau',M.verbessern,eur(ABF_PREIS2),{aus:!saison,arm:S.geld<ABF_PREIS2,sec:1}));
+  // Seit 17.9.5 (Fenster-Plan, Bauplan 17.3.4 Entscheidung 4): kein "Verbessern" mehr an der Abfüllanlage in der Kellerei, ausgebaut wird nur bei den Maschinen (maschKaufFenster, mk_ausbau).
   const cs=csKnopf('warten');
   const auf=wbInfo(maschWartZeile())+`<dl class="wbfakt">${L.join('')}</dl>`+(saison?'':`<div class="wbklein">${M.abJan}</div>`)+`<div class="wbkn">${K.join('')}${cs}</div>`;
   return {titel:T.name+nr,typ,kopf,auf};
@@ -1972,7 +1971,7 @@ function kSekt(){
 }
 // Wein abfüllen (Entscheidung 1.4): Schalter oder Chefsache-Zeile zum Abfüllen und die Info-Zeilen dazu. Ohne Abfüllanlage "Von Hand" und ein Sprung zu
 // "Maschine kaufen" im Betrieb, gekauft wird nur dort. Seit 16.5.3 steht die Abfüllanlage hier (bis 16.5.2 als Maschinen-Karte im Betrieb) mit Warten (maschWarten),
-// Verkaufen (maschVerkauf) und Verbessern (abfAusbau).
+// Verkaufen (maschVerkauf), bis 17.9.4 auch Verbessern (abfAusbau).
 // Seit 17.3.5.2 (Bauplan 17.3.5, Entscheidung 1, keller.html A): keine eigene Karte mehr, sondern ein Fenster von unten aus der Karte Fässer (AKT.abfFenster).
 // Je angemeldetem Fass von Hand und mit der Anlage nebeneinander, die Variante, die gerade gilt, ist umrandet, Abfüllen ruft denselben Befehl wie bisher (abfuellen).
 // Darunter die Info-Zeilen, der Chefsache-Schalter und die Abfüllanlage. ABF_AUF merkt sich, dass das Fenster offen ist, damit render() es nachzieht (abfNeu).
@@ -2931,7 +2930,7 @@ const frageSheet=(h,zu)=>openSheet(h,null,'frage',zu), pflichtSheet=h=>openSheet
 const wahlKnopf=(t,vor)=>`<button class="vb" id="wahlok" data-a="wahlOk"${vor?` data-wahl="${esc(JSON.stringify(vor))}"`:' disabled'}>${t}</button>`;
 // Wischen nach unten oder Tipp neben das Fenster, nie beim Pflichtfenster.
 function sheetWeg(){if(SART==='pflicht'||!$('#sheet').classList.contains('an')) return; const f=SZU; if(f) f(); else closeSheet()}
-// Seit dem Nachtrag zu 14.5.2 (Annahme 34): Nachfrage im Sommer, Lehrjahre mit Rat in Zahlen, Gesellenjahre mit kurzem Hinweis (SOMMER_FRAGE).
+// Seit dem Nachtrag zu 14.5.2 (Annahme 34): Nachfrage im Sommer, seit 17.9.5 Lehrjahre mit kurzem Hinweis, Gesellenjahre mit Rat in Zahlen (SOMMER_FRAGE).
 // Je Weinberg ein Knopf für die Arbeit, darunter "Weiter ohne".
 function zeigeSommerFrage(F){const A=SOMMER_ARBEIT[F[0].art], rat=SOMMER_FRAGE[S.schwer]==='rat', pz=x=>`${Math.round(x*100)} %`;
   const satz=x=>(rat?SOMMER_RAT:SOMMER_HINWEIS).replace('{sorte}',SORTEN[x.id].name).replace('{arbeit}',A.name).replace('{q}',x.q).replace('{vor}',x.vor)
