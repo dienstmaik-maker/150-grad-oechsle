@@ -1922,7 +1922,7 @@ function kFass(){
   const Z=fa.map(l=>{const rest=8-l.fassMonate, ga=gaert(l)&&!l.stufe, gT=ga?wbT(TAKT_TEXT.gaert,{mon:gaerMon(l)}):''; return fz(dot(l.sorte)+lotName(l),
       `${num(l.liter)} l · ${l.oe}° Öchsle · seit ${l.fassMonate} ${kMon(l.fassMonate)} im Fass${wbBalken(l.fassMonate/8*100,l.fassMonate>=5?'rot':'')}`,
       `${ga?gT[0].toUpperCase()+gT.slice(1)+'. ':l.stufe?'':'Noch nicht angemeldet. '}<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${kMon(rest)}.</span>${l.stufe&&abfFl(l)>l.liter?` Mit der Abfüllanlage ${num(abfFl(l))} Flaschen.`:''}${l.stufe&&S.flaschen<abfFl(l)?` <span class="rot">${abfFl(l)-S.flaschen===1?'Es fehlt 1 leere Flasche':`Es fehlen ${num(abfFl(l)-S.flaschen)} leere Flaschen`}.</span>`:''}`,
-      ...(l.stufe?[`<button class="klein" data-a="abfFenster" data-id="${l.id}">Abfüllen</button>`]:ga&&pruefeAnmeldung(l,'feder').length?[]:[`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.keller.imRathaus}</button>`]))});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus
+      ...(l.stufe?[`<button class="klein" data-a="abfFenster" data-id="${l.id}">Zum Abfüllen</button>`]:ga&&pruefeAnmeldung(l,'feder').length?[]:[`<button class="klein sec" data-a="zumAnmelden" data-id="${l.id}">${WB_TEXT.keller.imRathaus}</button>`]))});   // seit 17.3.5.2 öffnet Abfüllen das gemeinsame Fenster, seit 17.3.5.4 springt Anmelden ins Rathaus
   const raum=`<div class="wbtrenn">❦</div><h4 class="kanl">${K.fassraumT}</h4>`+kInfo([aufgabeAktiv('fass')&&`🌿 Dein ${KM} kauft fehlenden Fassraum beim Keltern dazu.`,csChef('fass')])
     +`<div class="kv"><span>Betreut (Kellerleute: ${S.lagerarb})</span><span>bis ${num(fassKap())} l</span></div>`
     +`<div class="wbklein">${kf<500?'Für mehr Fassraum brauchst du mehr Kellerleute.':`Möglich sind noch ${num(kf)} l.`}</div>`
@@ -2154,9 +2154,9 @@ function vStadt(){
         kZeilen(fa.map(l=>{const rest=8-l.fassMonate; return fz(dot(l.sorte)+lotName(l),
           `${num(l.liter)} l · ${l.oe}° Öchsle · gelesen als ${stilName(l.stil)}${mani(l)?' · 🤫 '+maniText(l):''}`,
           `<span class="${l.fassMonate>=5?'rot':''}">Verdirbt in ${rest} ${mon(rest)}.</span>`,
-          `<button class="klein" data-a="anmelden" data-id="${l.id}">Anmelden</button>`)}),'Kein Fasswein wartet auf die Anmeldung.'),{
+          `<button class="klein" data-a="anmelden" data-id="${l.id}">Zur Anmeldung</button>`)}),   /* seit 17.9.7.4 (Maik 03.12.2026): erst "Zur Anmeldung", im Fenster "Wein anmelden" */'Kein Fasswein wartet auf die Anmeldung.'),{
         z:wbKv(T.fassweine,fa.length),
-        i:'Im Rathaus meldest du deinen Fasswein an. Erst dann bekommt er seine Stufe und darf in die Flasche. Nach dem Tipp auf „Anmelden“ sagt dir der Weinprüfer, welche Stufe er bestätigt. Was zuerst verdirbt, steht oben.'});}
+        i:'Im Rathaus meldest du deinen Fasswein an. Erst dann bekommt er seine Stufe und darf in die Flasche. Nach dem Tipp auf „Zur Anmeldung“ sagt dir der Weinprüfer, welche Stufe er bestätigt. Was zuerst verdirbt, steht oben.'});}
     // Seit 7.9: Wettbewerbe und Auktionen. Einreichen und Bieten gehen hier, die Tipps im Klemmbrett führen her.
     // Wettbewerbe (Entscheidung 5.1 und 5.3): nur Landesprämierung und Bundeswettbewerb, Rot "Einreichen nur diesen Monat" unter derselben Bedingung wie die rote Zeile.
     const wI=`Bei der Landesprämierung im Februar treten die Winzer deines Gebiets mit Prädikatsweinen vom letzten Jahrgang an.${S.rang>=R_BUND?' Der Bundeswettbewerb ist alle drei Jahre im Juni, mit verkaufsreifen Prädikatsweinen und Sekten aus der Flasche.':''} Eingereicht wird im Monat der Ausschreibung, das Ergebnis steht im nächsten Winzerboten. Ein Platz auf dem Treppchen bringt Ansehen und Punkte für den Wein.`;
@@ -3623,7 +3623,7 @@ const AKT={
     const zeile=({st,g})=>{const s=STUFEN[st],ill=M&&!maniLegal(l,st);
       // Seit 17.6.4.4 (Annahme 10): Der Vorschlag nennt das Ansehen nach ANSEHEN17 samt Boni, Spielstufe und Mosel (ruhmWert), solange es für Jahrgang und Stufe offen ist.
       const aW=st===top&&!M?ansWein(l,st):null, aZ=aW&&ansNeu(l,st)?` · ${aW.n?wbT(ANSEHEN17_TEXT.fenster,{ans:ruhmWert(aW.n,'Weine')}):ANSEHEN17_TEXT.fensterKein}`:'';
-      return `<div class="stufe"><div class="row"><b>${g.length?'✗':'✓'} ${s.name}${st===top&&!M?` <small class="mut">${PRUEFER_TEXT.vorschlag}${aZ}</small>`:''}</b>${g.length?'':`<button class="klein ${st===top?'vb':'sec'}${ill?' wag':''}" data-a="anmeldeJa" data-id="${l.id}" data-st="${st}">${ill?`🤫 Unter der Hand (${eur(s.geb+schmier(l,st))})`:`Anmelden${s.geb?' ('+eur(s.geb)+')':''}`}</button>`}</div>${g.length?`<div class="mut">${g.map(esc).join(' · ')}</div>`:''}</div>`};
+      return `<div class="stufe"><div class="row"><b>${g.length?'✗':'✓'} ${s.name}${st===top&&!M?` <small class="mut">${PRUEFER_TEXT.vorschlag}${aZ}</small>`:''}</b>${g.length?'':`<button class="klein ${st===top?'vb':'sec'}${ill?' wag':''}" data-a="anmeldeJa" data-id="${l.id}" data-st="${st}">${ill?`🤫 Unter der Hand (${eur(s.geb+schmier(l,st))})`:`Wein anmelden${s.geb?' ('+eur(s.geb)+')':''}`}</button>`}</div>${g.length?`<div class="mut">${g.map(esc).join(' · ')}</div>`:''}</div>`};
     // Gepanschter Most geht am Weinprüfer vorbei (unter der Hand, Entscheidungen 53 und 59).
     // Unter dem Vorschlag zugeklappt "Andere Stufen": die niedrigeren als eine Knopfzeile und was gerade nicht geht, damit das Fenster bei 375 x 760 nicht rollt.
     // Gepanschter Most wie bisher je Stufe eine Zeile.

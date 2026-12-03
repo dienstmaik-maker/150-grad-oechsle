@@ -1857,7 +1857,7 @@ const WB_TEXT={
     gegner:'Gegner', hinweis:'Hinweis dieses Jahr', frei:'frei', gegeben:'gegeben', stimmKauf:'Stimmen kaufen',
     gh:{markt:'Markt diesen Monat', gut:'Marktlage gut', schwach:'Marktlage schwach', normal:'Marktlage normal', lage:'Marktlage', budget:'Budget übrig', weine:'Weine', reifL:'Flaschen verkaufsreif',
       best:'Bester Preis je Flasche', band:'{n} Weine, {r} Flaschen verkaufsreif', leer:'Kein Flaschenwein im Lager.', reif:'Flaschen verkaufsreif', bis:'bis {p} je Flasche',
-      erst:'reif in {n} {mon}', verkaufen:'Verkaufen'},
+      erst:'reif in {n} {mon}', verkaufen:'Zum Verkauf'},   // seit 17.9.7.4 (Maik 03.12.2026): erst "Zum Verkauf", im Fenster "Verkaufen"
     laeden:'Weinhandlungen', regalRein:'Ins Regal stellen', regal:'Dein Regal', konto:'Dein Konto', kredit:'Kredit',
     wh:{keinWein:'Noch kein passender Wein', nimmt1:'Eine Weinhandlung nimmt deinen Wein', nimmtN:'{n} Weinhandlungen nehmen deinen Wein', nichts:'Diesen Monat geht nichts mehr',
       passt1:'Ein Wein passt ins Regal', passtN:'{n} Weine passen ins Regal', keinReif:'Kein verkaufsreifer Wein', imRegal:'{n} Flaschen im Regal', leer:'Das Regal ist leer',
