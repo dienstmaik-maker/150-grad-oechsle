@@ -1000,6 +1000,10 @@ button.spgeb:active,button.spgeb:focus-visible{transform:none;background:rgba(25
    Seit 17.3.3.3 (Klemmbrett A, Maik 26. und 30.11.2026, klemmbrett.html): Papyrus statt Holzbrett, ohne Klemme, Banner und Hofbild. Oben links der Monat, darunter
    nur Besonderes (Frost, Regen zur Lese), rechts der Rang-Knopf (17.3.3.4). Hinweise mit grünem Punkt, die Monatsknöpfe stehen fest über der Leiste (.kbunten). */
 .klemmbrett{position:relative;margin:4px 0 12px;padding:14px 12px 10px;border-radius:10px;background:#f3e7ca url(bilder/papier.jpg) center/cover;border:2px solid #9a6a35;color:var(--f-tinte);--ink:var(--f-tinte);--mut:var(--f-leise);box-shadow:inset 0 0 22px rgba(120,80,30,.3),0 3px 8px rgba(20,10,4,.45)}
+/* Seit 17.9.7.6 (Maik 02. und 03.12.2026, Fassung B aus rahmen-klemmbrett.html): Timos Holzrahmen ums Klemmbrett, Ecken fest, Seiten gestreckt (rahmen-klemmbrett aus
+   wetterkarte-rahmen, halbe Größe), die Traube als eigenes Stück unverzerrt oben in der Mitte. Das Papier bleibt innen, der Rahmen ersetzt den dünnen braunen Rand. overflow sichtbar, sonst schneidet .fen die Traube ab. */
+.klemmbrett{margin:10px -4px 12px;padding:16px 10px 8px;overflow:visible;border-radius:0;border-style:solid;border-width:25.2px 21.6px;border-image:url(bilder/rahmen-klemmbrett.webp) 70 60 70 60 stretch;background-clip:padding-box}
+.klemmbrett::before{content:"";position:absolute;left:50%;top:-29.3px;width:63px;height:40.5px;transform:translateX(-50%);background:url(bilder/rahmen-klemmbrett-traube.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
 .kbmon{display:flex;align-items:flex-start;gap:8px;margin:0 0 6px}
 .kbmon>div{flex:1;min-width:0}
 .kbmon h2{margin:0;font:700 24px/1.1 var(--knopf);font-variant-caps:small-caps;letter-spacing:.02em;color:var(--f-titel)}
