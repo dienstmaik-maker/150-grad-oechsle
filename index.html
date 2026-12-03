@@ -748,6 +748,9 @@ html.brett main{padding-top:18px}
 .wbkopf{position:relative;display:flex;gap:10px;height:var(--wbk-h);padding:12px 8px 22px 10px}
 .wbbild{position:relative;flex:0 0 36%;height:100%;overflow:hidden;border-radius:6px;background:var(--f-grau-info) center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(90,50,20,.45),0 1px 3px rgba(0,0,0,.35)}
 button.wbbild{min-height:0;margin:0;padding:0;border:0;border-image:none;filter:none;text-shadow:none;transform:none;cursor:zoom-in}
+/* Seit 17.9.7.2 (Maik 03.12.2026): Urkunden zeigen das ganze Hochkant-Blatt, das Siegelbrett ein kleines Wachssiegel, beide auf dunklem Holz statt angeschnitten. */
+#wb_urkunden .wbbild{background-color:#5a3a1e;background-size:auto 92%}
+#wb_brett .wbbild{background-color:#6b3c1c;background-size:62% auto}
 .wblupe{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:rgba(43,24,12,.62);color:var(--f-hell);font:700 15px/24px var(--schrift);font-style:normal;text-align:center}
 .wbtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-right:30px;overflow:hidden}
 .wbtext[data-a]{cursor:pointer}

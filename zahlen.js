@@ -2002,9 +2002,9 @@ const FENSTER_BILD={
   // Stadt: Großhandel, Weinhandel, Bank, Arbeitsamt
   markt:'panorama-stadt-teil-2.jpg', ein_gross:'panorama-stadt-teil-2.jpg', gh_weine:'kellerbuch.jpg',
   laeden:'weinhandlung.jpg', regalRein:'laden.jpg', regal:'flasche-regal.jpg', ein_handel:'panorama-stadt-teil-3.jpg',
-  konto:'bank.jpg', kredit:'panorama-stadt-teil-4.jpg', ein_amt:'arbeit.jpg',
+  konto:'bank.jpg', kredit:'bank.jpg', ein_amt:'arbeit.jpg',   // seit 17.9.7.2 (Maik 03.12.2026, "Da gibt es noch ein schöneres"): bank.jpg und arbeit.jpg sind Timos Fassungen (vorher panorama-stadt-teil-4 und -5), die Namen bleiben wegen der Meldungen im Spielstand
   // Büro
-  rangliste:'*hof', ehrungen:'ehrung-saal.jpg', ruf:'ehrung-hof.jpg', botschafter:'weinbotschafter.jpg', urkunden:'urkunde.webp', brett:'siegelbrett-rahmen.webp',
+  rangliste:'*hof', ehrungen:'ehrung-saal.jpg', ruf:'ehrung-hof.jpg', botschafter:'weinbotschafter.jpg', urkunden:'vertrag-leer.webp', brett:'siegel-rot.webp',   // seit 17.9.7.2: Urkunden zeigen Timos Hochkant-Blatt, das Siegelbrett ein Wachssiegel (Maik 03.12.2026), bis dahin urkunde.webp und siegelbrett-rahmen.webp
   anleitung:'anleitung.jpg',   // seit 17.8.2.4 Timos Notizbuch des alten Winzers, bis dahin buero-wissen
   lexikon:'buero-wissen.webp', namen:'buero-familie.webp', meingut:'*hof', chronik:'erbschaft.jpg', besten:'buero-erfolge.webp',
   ton:'buero-einst.webp', fuehrer:'fuehrer-winzer.jpg', spiel:'titel.jpg', idee:'einladung.jpg',
