@@ -1636,9 +1636,16 @@ function wbMengeReihe(id,z){const W=wbReife(id); if(!W) return ''; const A=wbAnt
 function truppUnterwegs(){const T=TRUPP_TEXT, w=wbT(T.wieder,{mon:MON[(S.monat+1)%12]});
   if(S.gaestehaus||!frei('gaestehaus')) return meldung(T.unterwegs,w);
   openSheet(`${sbild('nah-gaestezimmer')}<h3>${esc(T.unterwegs)}</h3><p>${esc(w)} ${esc(T.gast)}</p><div class="btns lleise"><button class="leise" data-a="zumGaestehaus">${esc(T.gastSprung)}</button></div><div class="btns"><button class="sec" data-a="close">Okay</button></div>`)}
-function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
-  const pt=n=>wbT(WB_TEXT.punkte,{n:epT(n)}), st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt), bs=wbBoden(id), B=wbStufe(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt), Q=qualTeile(id);
+// Seit 17.9.9.1 (Bauplan 17.9.9, Maik 03.12.2026 Punkt 20, Annahme 2): ganz unten die bepflanzte Fläche des Weinbergs als Balken, gepflanzte Reben geteilt durch
+// gepflanzt plus freien Platz (platzFuer), darunter wie viele Reben noch fehlen, rechts der Knopf Pflanzen (oder Auftrag), solange die Pflanzzeit läuft und Platz frei ist.
+// Ohne Reben steht nur diese Reihe da, damit der Knopf Pflanzen auch auf einem leeren Weinberg neben seinem Balken steht.
+function wbFlaecheReihe(id,z,knopf){const f=S.felder[id], bep=f.reben||0, ges=bep+platzFuer(id), T=WB_TEXT.fl; if(ges<=0) return '';
+  const rest=ges-bep, voll=rest<10;
+  return z('sym-rebstufe',T.titel,wbT(T.wert,{n:Math.round(bep/ges*100)}),wbBalken(bep/ges*100),knopf,voll?wbT(T.voll,{n:rbn(bep)}):wbT(T.fehlt,{n:rbn(rest),g:rbn(ges)}))}
+function wbReihen(id,kn={}){const f=S.felder[id];
   const z=(sym,k,wert,bar,knopf,zweit)=>`<div class="wbreihe5"><img src="bilder/${sym}.webp" alt=""><div><div class="wbkv"><b>${k}</b><span>${wert}</span></div>${bar}${zweit?`<div class="wbzweit">${zweit}</div>`:''}</div><div class="wbrk">${knopf||''}</div></div>`;
+  if(!f.reben) return wbFlaecheReihe(id,z,kn.pflanzen);
+  const pt=n=>wbT(WB_TEXT.punkte,{n:epT(n)}), st=f.pflSt||0, R_=wbStufe(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt), bs=wbBoden(id), B=wbStufe(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt), Q=qualTeile(id);
   const T=WB_TEXT.boden, auto=WB_TEXT.auto;
   const oe=wbReifeReihe(id,z,kn.lesen)+wbMengeReihe(id,z);
   const pfl=z('sym-rebstufe',WB_TEXT.pflege,PFLEGE_STUFEN[st],wbBalken(R_.p),kn.schneiden||(helferSchneidet(id)?wbAuto(auto.schneiden):''),
@@ -1646,8 +1653,9 @@ function wbReihen(id,kn={}){const f=S.felder[id]; if(!f.reben) return '';
   const due=z('sym-duenger',WB_TEXT.dueng,`${f.boden} %`,wbBalken(f.boden,wbDuengKl(id)),kn.duengen||(helferDuengt(id)?wbAuto(auto.duengen):''),
     `${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}, <span class="${bodenSchnitt(id)<BODEN_GUT?'rot':''}">${wbT(T.jahr,{n:bodenSchnitt(id)})}</span>`);
   const bod=z('sym-bodenstufe',WB_TEXT.bod,BODEN_STUFEN[bs],wbBalken(B.p),'',wbStufeRest(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt));
-  const qu=z('siegel-qba',WB_TEXT.qual,wbT(WB_TEXT.von100,{n:Q.q}),wbBalken(Q.q),'');
-  return oe+pfl+due+bod+qu}
+  const qu=z('siegel-qba',WB_TEXT.qual,wbT(WB_TEXT.von100,{n:Q.q}),wbBalken(Q.q),'',WB_TEXT.qualAus);   // seit 17.9.9.1 mit Unterzeile (Maik: "die ergibt sich aus den Reben und dem Boden")
+  // Seit 17.9.9.1 (Maik 03.12.2026, Punkt 20): Dünger über Pflege und Boden, unten die bepflanzte Fläche. Bis 17.9.8 Öchsle, Menge, Pflege, Dünger, Boden, Qualität.
+  return oe+due+pfl+bod+qu+wbFlaecheReihe(id,z,kn.pflanzen)}
 function wbFakten(id){const f=S.felder[id], so=SORTEN[id], m=S.monat, F=WB_TEXT.fakt, L=[], add=(k,v,breit)=>L.push(`<div${breit?' class="breit"':''}><dt>${k}</dt><dd>${v}</dd></div>`);
   if(f.reben) add(F.reben,rbn(f.reben));
   // Seit 17.4.4.3 (Entwurf): ab August die erwartete Menge wie in der Reihe "Menge", davor die Menge am Stock wie bisher.
@@ -1858,7 +1866,8 @@ function vBerg(){
     if(dueng&&chefD) kn.duengen=pk('duengen','Düngen',eur(duengKosten(id)),{id,arm:arm(duengKosten(id))});
     if(laubHandOffen(id)&&!autoLaub(id)) K.push(pk('sommerHand','Laubschnitt',eur(laubHandKosten(id)),{id,arm:arm(laubHandKosten(id))}));
     if(ausdOffen(id)&&!autoAusd(id)) K.push(pk('ausduennen','Ausdünnen',eur(ausdKosten(id)),{id,arm:arm(ausdKosten(id))}));
-    if(pflanz&&platz) K.push(helferKann(3)?`<button class="klein" data-a="${formFrage(id)?'formWahl':'pflanzAuftrag'}" data-id="${id}" data-weiter="pflanzAuftrag">Auftrag</button>`:`<button class="klein" data-a="${formFrage(id)?'formWahl':'pflanzen'}" data-id="${id}" data-weiter="pflanzen">Pflanzen</button>`);
+    // Seit 17.9.9.1 (Annahme 2): Pflanzen und Auftrag stehen neben dem Balken "Bepflanzte Fläche" (wbFlaecheReihe), bis 17.9.8 unten bei den Knöpfen.
+    if(pflanz&&platz) kn.pflanzen=helferKann(3)?`<button class="pk" data-a="${formFrage(id)?'formWahl':'pflanzAuftrag'}" data-id="${id}" data-weiter="pflanzAuftrag"><span>Auftrag</span></button>`:`<button class="pk" data-a="${formFrage(id)?'formWahl':'pflanzen'}" data-id="${id}" data-weiter="pflanzen"><span>Pflanzen</span></button>`;
     if(wbMehrListe(id).length) K.push(`<button class="klein sec" data-a="bMehr" data-id="${id}">${WB_TEXT.mehr}</button>`);
     // Zeilen über den Knöpfen: was das Ausdünnen bringt (die Chance des alten Wagnisses ist seit 17.4.2 weg).
     const kl=[
@@ -2624,7 +2633,7 @@ const FU_ZEIG={
   'e1-04':{tab:'gut',sub:'aktuell',sel:['#weiter']},   // seit 16.3.4 sitzt "Nächster Monat" im Klemmbrett
   'e1-05':{tab:'gut',sub:'aktuell',sel:[fiSel('ansteht')]},
   'e1-06':{tab:'gut',sub:'aktuell',sel:['#wb_rang']},   // seit 17.3.3.4 der Rang-Knopf auf dem Klemmbrett (bis 17.3.3 das Geld oben)
-  'e1-07':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="bInfo"][data-id^="feld_"]']},
+  'e1-07':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="formWahl"]','[data-a="pflanzAuftrag"]','[data-a="bInfo"][data-id^="feld_"]']},
   'e1-08':{sel:['#top .wtr']},
   'e1-09':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'e1-10':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_faesser"]']},   // seit 16.5.6 das i der Karte Fassraum, seit 17.3.5.1 der Karte Fässer (Lager aufgelöst)
@@ -2640,7 +2649,7 @@ const FU_ZEIG={
   'z2-01':{tab:'stadt',sub:'amt',karte:'anmelden',sel:['[data-a="anmelden"]',fiSel('anmelden')]},
   'e1-19':{tab:'gut',sub:'aktuell',sel:['[data-a="weiterBis"]']},
   'k01':{tab:'gut',sub:'aktuell',sel:['[data-a="weiterBis"]']},
-  'z2-02':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="bInfo"][data-id^="feld_"]']},
+  'z2-02':{tab:'gut',sub:'berg',sel:['[data-a="pflanzen"]','[data-a="formWahl"]','[data-a="pflanzAuftrag"]','[data-a="bInfo"][data-id^="feld_"]']},
   'z2-03':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},   // seit 16.5.5 Deine Weine im Lager
   'z2-04':{tab:'stadt',sub:'bank',sel:[fiSel('kredit')]},
   'z2-05':{tab:'stadt',sub:'laeden',sel:[fiSel('laeden'),'#subs [data-id="laeden"]']},

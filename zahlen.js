@@ -1844,6 +1844,8 @@ const EINSATZ_TEXT={
 const WB_TEXT={
   oe:'Öchsle', reb:'Rebstufe', bod:'Bodenstufe', dueng:'Dünger', stand:'Stand',
   // Seit 17.3.3.1 (Weinbergkarte A, Balkenliste in Maiks Reihenfolge).
+  // Seit 17.9.9.1 (Maik 03.12.2026, Punkt 20): Unterzeile der Qualität und die Reihe "Bepflanzte Fläche" unten auf der Weinbergkarte.
+  qualAus:'kommt aus Reben und Boden deines Weinbergs', fl:{titel:'Bepflanzte Fläche', wert:'{n} %', fehlt:'es fehlen {n} von {g} Reben', voll:'alle {n} Reben stehen'},
   formen:'Erziehungsform', formSatz:'Dein {form} bringt {m} % Menge und {q} Punkte Qualität.', pflege:'Pflege', qual:'Qualität', von100:'{n} von 100', hoechste:'höher geht es nicht', abAug:'Lese ab August', geschnitten:'✂️ geschnitten', auto:{schneiden:'Helferinnen schneiden', duengen:'Helferinnen düngen'},
   bis:'{st}, noch {n} bis {next}', top:'{st}, höher geht es nicht', unter:'noch {n} bis {next}', punkte:'{n} Punkte', grad:'{n}°',
   erwartet:'rund {l} l erwartet', gelesen:'Für dieses Jahr gelesen', teil:'Ein Teil ist gelesen, der Rest ist verloren', leer:'Keine Trauben mehr am Stock', nicht:'Nicht angebaut',
