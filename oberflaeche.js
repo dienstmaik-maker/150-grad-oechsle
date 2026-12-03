@@ -1491,9 +1491,12 @@ function prueferBox(l){
   const qual=bar(T.qual,l.qp||0,100,n?ANSPRUCH[n]:null,qRot,qSt)+`<div class="wbunter">${wbT(T.qualZeile,{qp:l.qp||0})}${n?nz(ANSPRUCH[n],!qRot):''}</div>`;
   let satz;
   if(P.luecke==='gaert') satz=wbT(rolleDarf(l.sorte,'feder')&&!pruefeAnmeldung(l,'feder').length?T.gaertFeder:T.gaert,{mon:gaerMon(l)});   // seit 17.8.7: Federweißer-Vorschlag nicht mehr gegen "danach prüfe ich"
-  else{const L=P.luecke, s=L==='oben'?T.oben:L==='rang'?wbT(T.rang,{stufe:N,rang:rangN(stufeFreiAb(n))})
+  // Seit 18.1.5.4 (Maik 03.12.2026, Antwort 3A): Auch nach der Lücke Rang folgt, was an Reife und Qualität fehlt (bis dahin "nur die erste Lücke", Maik 27.11.2026).
+  else{const L=P.luecke, qa=q&&q.qp>0?' '+wbT(ohne?T.qualAuchM:q.qp===1?T.qualAuch1:T.qualAuch,{n:q.qp}):'';
+    const s=L==='oben'?T.oben:L==='rang'?wbT(T.rang,{stufe:N,rang:rangN(stufeFreiAb(n))})
+        +(q.stil||q.oe>0?' '+(ohne?T.rangReifeM:q.oe>0?wbT(T.rangOe,{n:q.oe}):wbT(T.rangStil,{stil:stilName(l.stil)})):'')+qa
       :L==='reife'?(ohne?wbT(T.reifeM,{stufe:N}):q.oe>0?wbT(T.reifeOe,{stufe:N,n:q.oe,min:mindest(n)}):wbT(T.reifeStil,{stufe:N,stil:stilName(l.stil)}))
-        +(q.qp>0?' '+wbT(ohne?T.qualAuchM:q.qp===1?T.qualAuch1:T.qualAuch,{n:q.qp}):'')   // seit 17.8.7 auch die zweite Lücke
+        +qa   // seit 17.8.7 auch die zweite Lücke
       :L==='qual'?wbT(ohne?T.qualM:q.qp===1?T.qualN1:T.qualN,{stufe:N,n:q.qp}):L==='masch'?T.masch:'';
     satz=(s?s+' ':'')+(b?wbT(T.best,{stufe:`<b>${STUFEN[b].name}</b>`}):T.keine)}
   return `<div class="pruef"><h4>${T.kopf}</h4>${reife}${qual}<p>${satz}</p></div>`}
@@ -1521,6 +1524,10 @@ const wbPlus=f=>f.plus>0?` <span class="plus">+${f.plus}°</span>`:'';
 const wbUeber=id=>{const W=wbReife(id); return !!W&&Math.round(S.felder[id].ueber||0)>=1&&STIL_TRAUBEN[W.z.stil]!=='ueber'};
 // Seit 16.1.7 (Maik 25.11.2026): "Düngen nötig" ab einem Jahresschnitt des Bodens unter der ersten Stufe von VERLUST (darunter steigt das Rebensterben), rot unter DUENG_ROT, statt der eigenen 80 %. Dünger-Balken rot wie der rote Hinweis.
 const wbDuengNoetig=id=>bodenSchnitt(id)<VERLUST[0][0], wbDuengRot=id=>bodenSchnitt(id)<DUENG_ROT;
+// Seit 18.1.5.4 (Maik 03.12.2026, Antwort 2A): In Lehr- und Gesellenjahren steht unter BODEN_GUT gelb "Düngen hilft", weil nur Jahre ab BODEN_GUT für die Bodenstufe zählen.
+// "Düngen nötig" bleibt unter VERLUST[0][0], wo Reben sterben. In der Meisterprüfung bleibt alles wie bis 18.1.5 (Maik: "nicht für den Meisterrang").
+// wbBodenKl färbt den Jahresschnitt im Detail: unter BODEN_GUT rot, in Lehr- und Gesellenjahren zwischen VERLUST[0][0] und BODEN_GUT gelb (gold) wie der Hinweis.
+const wbDuengHilft=id=>S.schwer!=='schwer'&&bodenSchnitt(id)<BODEN_GUT, wbBodenKl=id=>bodenSchnitt(id)>=BODEN_GUT?'':wbDuengHilft(id)&&!wbDuengNoetig(id)?'gold':'rot';
 const wbBalken=(p,kl)=>`<div class="wbbar${kl?' '+kl:''}"><i style="width:${Math.round(p)}%"></i></div>`;
 // Seit 17.3.3.1 (Bauplan 17.3.3, Weinbergkarte A, Maik 30.11.2026): zugeklappt unter dem Hinweis nur noch eine kleine Zeile, davor die Phase,
 // im Juni die erwartete Menge (Entscheidung 5 aus 16.1). Seit 17.4.4.1 (Annahme 1, Entwurf "84° +3° · Kabinett ★★★★☆"): vom 1. August bis zur Lese
@@ -1535,7 +1542,7 @@ function wbZuZeile(id){const f=S.felder[id], W=wbReife(id);
   return `<div class="wbunter wbzz"><b class="zahl">${W.oe}°</b>${wbPlus(f)} · ${stilName(W.z.stil)} ${sterneH(W.z.sterne)}</div>`}
 // Dünger-Balken (Weinbergkarte A): zugeklappt immer zu sehen, rot wie der rote Hinweis, gelb, sobald "Düngen nötig" gilt (dieselben Grenzen wie der Hinweis).
 // Seit 17.3.8.5 (Maik 01.12.2026, "Der gehört natürlich daneben, nicht ins Bild rein"): rechts neben dem Bild unter der Öchsle-Zeile statt unten im Bild.
-const wbDuengKl=id=>wbDuengRot(id)?'rot':wbDuengNoetig(id)?'gelb':'';
+const wbDuengKl=id=>wbDuengRot(id)?'rot':wbDuengNoetig(id)||wbDuengHilft(id)?'gelb':'';   // seit 18.1.5.4 auch gelb bei "Düngen hilft"
 const wbDuengZeile=id=>{const f=S.felder[id]; return f.reben?`<div class="wbal wbdue"><b>${WB_TEXT.dueng}</b>${wbBalken(f.boden,wbDuengKl(id))}<b class="zahl">${f.boden} %</b></div>`:''};
 // Graue Info-Zeile (Entscheidungen 13, 14 und 21): Leute draußen mit 🧑‍🌾, der Weingut-Manager mit Timos Mitarbeiter-Symbol, sonst das Zeichen am Satzanfang.
 function wbInfo(t,wer,kl){if(!t) return ''; const s=String(t), m=/^([^\p{L}\d<(„"]+)\s+/u.exec(s), rest=m?s.slice(m[0].length):s;
@@ -1600,7 +1607,7 @@ function wbReihen(id,kn={}){const f=S.felder[id];
   const pfl=z('sym-rebstufe',WB_TEXT.pflege,PFLEGE_STUFEN[st],wbBalken(R_.p),kn.schneiden||(helferSchneidet(id)?wbAuto(auto.schneiden):''),
     wbStufeRest(st,f.ep||0,epSchwelle(id),PFLEGE_STUFEN,pt)+(f.schnitt===S.jahr?`, ${WB_TEXT.geschnitten}`:''));
   const due=z('sym-duenger',WB_TEXT.dueng,`${f.boden} %`,wbBalken(f.boden,wbDuengKl(id)),kn.duengen||(helferDuengt(id)?wbAuto(auto.duengen):''),
-    `${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}, <span class="${bodenSchnitt(id)<BODEN_GUT?'rot':''}">${wbT(T.jahr,{n:bodenSchnitt(id)})}</span>`);
+    `${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}, <span class="${wbBodenKl(id)}">${wbT(T.jahr,{n:bodenSchnitt(id)})}</span>`);
   const bod=z('sym-bodenstufe',WB_TEXT.bod,BODEN_STUFEN[bs],wbBalken(B.p),'',wbStufeRest(bs,wbBodenP(id),BODEN_SCHWELLE,BODEN_STUFEN,pt));
   const qu=z('siegel-qba',WB_TEXT.qual,wbT(WB_TEXT.von100,{n:Q.q}),wbBalken(Q.q),'',WB_TEXT.qualAus);   // seit 17.9.9.1 mit Unterzeile (Maik: "die ergibt sich aus den Reben und dem Boden")
   // Seit 17.9.9.1 (Maik 03.12.2026, Punkt 20): Dünger über Pflege und Boden, unten die bepflanzte Fläche. Bis 17.9.8 Öchsle, Menge, Pflege, Dünger, Boden, Qualität.
@@ -1736,7 +1743,7 @@ function wbPanel(iId){
 // Seit 17.3.3.1 (Annahme 2): Was die Karte "Boden und Düngung" je Weinberg zeigte, steht im Info-Panel der Weinbergkarte, mit denselben Werten.
 function wbBodenZustand(id){const f=S.felder[id]; if(!f.reben) return ''; const T=WB_TEXT.boden, st=wbBoden(id), v=verlustSpanne(bodenSchnitt(id)), fp=frostPlus();
   return wbKv('Bodenstufe',`${BODEN_STUFEN[st]}, ${epT(wbBodenP(id))} von ${BODEN_MAX} Punkten${st<BODEN_STUFEN.length-1?`, ab ${BODEN_SCHWELLE[st+1]} Punkten ${BODEN_STUFEN[st+1]}`:''}`)
-    +wbKv('Boden',`${f.boden} %, ${bodenText(f.boden)}, ${wbT(T.jahr,{n:bodenSchnitt(id)})}, ${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}`,bodenSchnitt(id)<BODEN_GUT?'rot':'')
+    +wbKv('Boden',`${f.boden} %, ${bodenText(f.boden)}, ${wbT(T.jahr,{n:bodenSchnitt(id)})}, ${wbT(T.geduengt,{n:f.duengN||0,max:DUENG_MAX})}`,wbBodenKl(id))
     +(istSL(id)?'':wbKv('Gutes Bodenjahr',wbT(T.gutJahr,{n:epT(BODEN_PUNKTE[lageVon(id)]*wbZd(id))})))
     +wbKv('Rebensterben',wbT(T.sterben,{von:v[1]+fp,bis:v[2]+fp}))}
 // Annahme 4: Satz, was die eigene Form für Menge und Qualität bringt, darunter die Formen dieses Weinbergs im Vergleich.
@@ -1782,6 +1789,7 @@ function vBerg(){
       :laubHandOffen(id)&&!autoLaub(id)?['gelb',H.laub]:ausdOffen(id)&&!autoAusd(id)?['gelb',H.ausd]:pflanz&&platz&&!f.reben?['gelb',H.pflanzen]
       :kannLesen&&truppFrei()<=0?['grau',TRUPP_TEXT.unterwegs]   /* seit 17.5.4.2 (Annahme 2): kein Lesetrupp frei */
       :kannLesen&&wbUeber(id)?['gelb',H.ueber]:kannLesen?['gelb',H.lesen]
+      :dueng&&chefD&&wbDuengHilft(id)?['gelb',H.duengHilft]   /* seit 18.1.5.4 (Maik 03.12.2026, Antwort 2A): unter BODEN_GUT, nicht in der Meisterprüfung */
       :!f.reben?['grau',H.leer]:f.gelesen?['grau',H.gelesen]:['gruen',H.fertig];
     // Graue Info-Zeilen (Entscheidungen 13, 14, 21): Macht jemand anderes die Arbeit, steht statt des Knopfs die Zeile.
     const I=[], mg=x=>I.push(wbInfo(x,'mgr')), le=x=>I.push(wbInfo(x,'leute')), so_=(x,kl)=>I.push(wbInfo(x,'',kl)), wer=leuteStName('helfer',leuteSt('helfer'));

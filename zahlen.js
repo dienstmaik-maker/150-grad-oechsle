@@ -1777,6 +1777,8 @@ const PRUEFER_TEXT={kopf:'🔍 Der Weinprüfer sagt',reife:'Reife aus dem Weinbe
   reifeZeile:'{oe}°, gelesen als {stil}',reifeOhne:'{oe}° Öchsle',qualZeile:'{qp} Punkte, von Reben und Boden',naechst:' · {stufe} ab {wert}',
   gaert:'Der Wein gärt noch bis {mon}, danach prüfe ich ihn.',gaertFeder:'Der Wein gärt noch bis {mon}. Als Federweißer kannst du ihn schon jetzt anmelden, alles andere prüfe ich danach.',
   rang:'{stufe} gibt es erst als {rang}.',
+  // Seit 18.1.5.4 (Maik 03.12.2026, Antwort 3A): Nach dem Rang nennt der Weinprüfer auch die fehlende Reife (rangOe, rangStil, rangReifeM) und Qualität (qualAuch).
+  rangOe:'Den Trauben aus deinem Weinberg fehlen außerdem {n}° Öchsle.',rangStil:'Außerdem hast du die Trauben nur als {stil} gelesen.',rangReifeM:'Außerdem reicht die Reife der Trauben aus deinem Weinberg nicht.',
   reifeOe:'Für {stufe} fehlen den Trauben aus deinem Weinberg {n}° Öchsle, nötig sind {min}°.',
   reifeStil:'Die Öchsle hätten die Trauben aus deinem Weinberg für {stufe}, gelesen hast du sie aber als {stil}.',
   reifeM:'Für {stufe} reicht die Reife der Trauben aus deinem Weinberg nicht.',
@@ -1894,7 +1896,7 @@ const WB_TEXT={
       koepfe:'Köpfe', imDienst:'{n} von {m} im Dienst', hoechste:'Höchste Stufe erreicht',
       // Seit 17.3.4.3 (Fenster-Plan, Arbeitsamt, Soll für Nr. 1 und 2): Titel ist die Stufe wie im Ort Leute (leuteTitel), darunter wofür.
       einH:'einstellen für den Weinberg', einL:'einstellen für den Keller'}},   // Soll "einstellen, für deine Weinberge" passt bei 375 nicht einzeilig
-  hin:{fass:'Trauben müssen ins Fass', leute:'Leute fehlen', leistung:'Ernteleistung reicht nicht', duengen:'Düngen nötig', schneiden:'Reben schneiden',
+  hin:{fass:'Trauben müssen ins Fass', leute:'Leute fehlen', leistung:'Ernteleistung reicht nicht', duengen:'Düngen nötig', duengHilft:'Düngen hilft', schneiden:'Reben schneiden',
     laub:'Laubschnitt offen', ausd:'Ausdünnen offen', pflanzen:'Pflanzen möglich', eis:'Eiswein möglich', ueber:'Überreif',
     lesen:'Lesen möglich', fertig:'Alles erledigt', leer:'Nicht angebaut', gelesen:'Gelesen', gesperrt:'Noch gesperrt'},
   helferDuengen:'Deine {wer} düngen beim Weiterblättern, wenn der Boden mager wird.',
