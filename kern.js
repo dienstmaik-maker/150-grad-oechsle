@@ -973,7 +973,7 @@ function raumPlan(){const B=kellerBel(false); let f=S.fassraum-B.fass, t=B.T-B.t
   return {frei:l=>l.barr?Infinity:f+(tankLos(l)?t:0), nimm(l,n){if(l.barr) return; if(tankLos(l)){const x=Math.min(n,t); t-=x; n-=x} f-=n},
     mehr(n){f+=n; if((S.keller||0)>=1) t+=Math.round(n*KELLER17.EDELSTAHL_F)}}}
 // Fasskauf, der eine Lücke von fehlt Litern schließt: Für Sekt und Menge-Sorte wächst der Tank mit, jeder gekaufte Liter bringt dann 1 plus EDELSTAHL_F Liter.
-const fassKaufFuer=(fehlt,tank)=>Math.ceil(fehlt/(tank&&tankRaum()?1+KELLER17.EDELSTAHL_F:1)/500)*500;
+const fassKaufFuer=(fehlt,tank)=>Math.ceil(fehlt/(tank&&tankRaum()?1+KELLER17.EDELSTAHL_F:1)/FASS_SCHRITT)*FASS_SCHRITT;
 // Freier Raum vor der Lese einer Partie der Sorte id (ohne id wie bis 17.6.5: nur Fassraum), mit den Trauben dieses Monats.
 function fassFrei(id){const B=kellerBel(taktAn()); return S.fassraum-B.fass+(id&&tankLos({sorte:id})?B.T-B.tank:0)}
 // Seit 17.6.5.4 (Annahme 8): Barrique-Keller (Stufe 3). Eine Lese der Spitzen-Sorte ab Auslese liegt im Barrique, wenn sie ganz in den freien Barrique-Raum passt
@@ -1939,8 +1939,8 @@ function lager(l){const b=lagerBasis(l), h=l.hefe||SEKT_REIFE, s=l.schatzM||0;re
 function lagerBasis(l){
   // Bis 14.7.1 zählte der Kellermeister als Kopf auf Stufe 3 wie ein Stück Kellerausbau dazu (mgrReife), seit 14.7.2 ist er kein Kopf mehr.
   const so=SORTEN[l.sorte], K=S.keller||0, rf=so.reife*(1+KELLER_REIFE*(S.keller||0));
-  if(l.stufe==='feder') return {min:0,max:3,rate:0};
-  if(l.stufe==='tafel'||l.stufe==='qba') return {min:2,max:Math.max(24,Math.round(so.maxL/3)),rate:rf/2};
+  if(l.stufe==='feder') return {min:0,max:FEDER_HALTBAR,rate:0};
+  if(l.stufe==='tafel'||l.stufe==='qba') return {min:TAFELWEIN_RUHE,max:Math.max(24,Math.round(so.maxL/3)),rate:rf/2};
   if(l.stufe==='eis') return {min:Math.max(1,Math.round(so.minL*1.5)-K),max:Infinity,rate:rf};
   return {min:Math.max(1,so.minL-K),max:so.maxL,rate:rf};
 }
@@ -2241,7 +2241,7 @@ function neuesSpiel(){
   if(NEU.schwer===MEISTER_STUFE&&!meisterFrei()) NEU.schwer=MEISTER_VON; // seit 13.7.7, gesperrt bis zur ersten Übergabe in den Gesellenjahren
   const reg=REG(NEU.region,!!ROLLEN_NEU);
   S={v:1,v13:1,v147:1,v174:1,ord17:1,chefsache:{...CHEFSACHE_START},sektWahl:SEKT_REIFE,zf:zfNeu(),name:NEU.name.trim().slice(0,NAME_MAX)||'Rebenreich',ich:(NEU.ich||'').trim().slice(0,30),anrede:NEU.anrede==='w'?'w':'m',region:NEU.region,jahr:2027,monat:0,geld:startGeld(NEU.schwer,NEU.region),ha:3,hang:{einfach:3,hoehe:0,sued:0},bodenSt:0,bodenP:{einfach:0,hoehe:0,sued:0},duengungen:0,
-    felder:{},fassraum:6000,flaschen:3000,lots:[],nextId:1,wetter:'kalt',wetterNext:'kalt',prognose:'kalt',markt:1,ansehen:0,ansV:1,leuteV:1,
+    felder:{},fassraum:6000,flaschen:START_FLASCHEN,lots:[],nextId:1,wetter:'kalt',wetterNext:'kalt',prognose:'kalt',markt:1,ansehen:0,ansV:1,leuteV:1,
     jahrEin:0,jahrAus:0,edel33:1,bericht:null,helfer:ALLEIN_HA?0:1,lagerarb:ALLEIN_FASS?0:1,maschinen:[],kredit:null,ehrungen:[],ehrZeig:0,meilen:0,mahnung:0,pleite:false,kontr:{in:rint(24,48),scharf:0},fu:fuNeu(),zeit:0,zeitAb:0,zeitRang:[],rangMon:{0:START_JAHR*12},freiBote:{},taten:{},komp:{},kompV:3,v121:1,ein:{f:[]},...(ROLLEN_NEU?{rollen:1}:{})};
   for(const id of reg.sorten){S.felder[id]={reben:0,pflSt:0,ep:0,boden:BODEN_START}; feldReset(S.felder[id])}
   etappe3(3,NEU.schwer);
@@ -2270,7 +2270,7 @@ function verfallListe(){
     else if(l.status==='trauben') v.push(`${num(l.liter)}\u00a0l ${SORTEN[l.sorte].name}-Trauben sind nicht gekeltert${l.mgrNot&&aufgabeAktiv('fass')?(l.mgrNot==='geld'?`, dein ${MGR_BEREICHE.weingut.name} kauft keinen Fassraum unter deiner Geldgrenze`:`, deinem ${MGR_BEREICHE.weingut.name} fehlen Kellerleute für mehr Fassraum`):''}`);
     else if(l.status==='sektTr'&&!gaert(l)) v.push(`${num(l.liter)} Flaschen ${SORTEN[l.sorte].name}-Sekt sind nicht im Sektkeller`);
     else if(l.status==='fass'&&l.stufe==='feder') v.push(`Federweißer ${l.jahrgang} ${SORTEN[l.sorte].name} ist nicht abgefüllt`);
-    else if(l.status==='fass'&&l.fassMonate>=7) v.push(`${lotName(l)} liegt zu lange im Fass`);
+    else if(l.status==='fass'&&l.fassMonate>=FASS_MAX) v.push(`${lotName(l)} liegt zu lange im Fass`);
     else if(l.status==='flasche'&&l.flMonate>=lager(l).max) v.push(`${lotName(l)} hat seine Haltbarkeit erreicht`);
   }
   return v;
@@ -2460,12 +2460,12 @@ function monatLauf(){
   if(S.schau&&S.monat===WELT_MONAT&&S.amt) schauAuswerten();
   kellerTeilKeltern();   // seit 15.6.4, vor dem Verderben
   if(weg.length){Z.push('Verdorben: '+weg.join('; ')+'.')}
-  S.lots=S.lots.filter(l=>!(l.status==='trauben'||(l.status==='sektTr'&&!gaert(l))||   /* seit 17.5.5: Sekt-Trauben verderben erst im Monat nach der Gärzeit */(l.status==='fass'&&(l.stufe==='feder'||l.fassMonate>=7))||(l.status==='flasche'&&l.flMonate>=lager(l).max)));
+  S.lots=S.lots.filter(l=>!(l.status==='trauben'||(l.status==='sektTr'&&!gaert(l))||   /* seit 17.5.5: Sekt-Trauben verderben erst im Monat nach der Gärzeit */(l.status==='fass'&&(l.stufe==='feder'||l.fassMonate>=FASS_MAX))||(l.status==='flasche'&&l.flMonate>=lager(l).max)));
   for(const l of S.lots){if(l.status==='fass')l.fassMonate++; else if(l.status==='flasche'||l.status==='hefe'||l.status==='schatz')l.flMonate++}   // seit 17.6.5.3 reift er auch in der Schatzkammer weiter
   schatzMonat(Z);   // seit 17.6.5.3: nach SCHATZ_JAHRE Jahren kommt ein Wein von selbst aus der Schatzkammer
   const K=kosten(); zahle(K.basis+K.loehne+K.zins); S.geld-=K.tilgung;
   if(S.kredit){S.kredit.rest-=K.tilgung; if(S.kredit.erb) S.kredit.erb=Math.max(0,S.kredit.erb-K.tilgung); if(S.kredit.rest<=0){S.kredit=null; Z.push('Dein Kredit ist abbezahlt.')}}
-  if(S.geld<0){uz=Math.round(-S.geld*.01); zahle(uz)}
+  if(S.geld<0){uz=Math.round(-S.geld*DISPO_ZINS); zahle(uz)}
   // Für den Bodenschnitt zählt der Stand am Monatsende. S.nass merkt den Regenmonat für den Hinweis im Weinberg. Seit 14.7.4 je bepflanztem Weinberg.
   for(const id of weinberge()){const f=S.felder[id]; if(f.reben>0){f.bodenSum=(f.bodenSum||0)+f.boden; f.bodenN=(f.bodenN||0)+1}}
   S.nass=S.wetter==='regen'?S.monat:null;
@@ -2555,7 +2555,7 @@ function monatLauf(){
     if(S.mahnung>=3&&genNr()>=STUNDUNG_AB_GEN&&S.stundGen!==genNr()){S.mahnung=0; S.stundGen=genNr(); S.stundBis=monatNr()+STUNDUNG_MONATE; schlag(88,STUNDUNG_TEXT[0],STUNDUNG_TEXT[1].replace('{n}',STUNDUNG_MONATE),'bank',{du:1})}
     else if(S.mahnung>=3){S.pleite=true; S.pleiteP=S.rang?bestenEintrag():0; schlag(90,`Pfändung bei ${S.name}`,'Der Gerichtsvollzieher steht vor der Tür. Dein Weingut ist pleite.','pleite',{du:1})}
     else{ruhm(-6); schlag(58,`${S.mahnung}. Mahnung der Bank`,`Deine Schulden von ${eur(schulden()-erbRest())} liegen über dem Kreditrahmen von ${eur(rahmen())}. Das kostet 6 Ansehen. Beim dritten Mal kommt der Gerichtsvollzieher.`,'bank',{du:1})}
-  }else{S.mahnung=0; if(S.geld<0) Z.push('Dein Konto ist im Minus. Die Bank nimmt dafür 1 % Zinsen im Monat.')}
+  }else{S.mahnung=0; if(S.geld<0) Z.push(`Dein Konto ist im Minus. Die Bank nimmt dafür ${pz(DISPO_ZINS)} Zinsen im Monat.`)}
   // Seit 10.1: Endet die Partie in diesem Januar (spielEnde in generationMonat), passiert danach nichts mehr.
   if(!S.pleite){generationMonat(Z); if(!S.ende){geschichteMonat(); etappe3Monat(Z); feierNach()}}
   // Die Zeitung zeigt den Bericht: kopf ist die Schlagzeile, art die Artikel, zeilen "Kurz gemeldet", wetter die Ereignisse im Weinberg, ehr die neuen Ehrungen.
@@ -2897,7 +2897,7 @@ function aufgaben(){
     else if(!maklerGrund()&&S.geld>=MAKLER_PREIS&&S.geld-MAKLER_PREIS<jk) A.push({t:S.schwer==='einfach'?'💶 Ein Hektar beim Makler ließe zu wenig Geld für die laufenden Kosten übrig':`💶 Ein Hektar beim Makler ließe weniger als ein Jahr laufende Kosten (${eur(jk)}) auf dem Konto`,tab:'stadt',sub:'amt',ruhig:1})}
   // Version 7.3: Düngen steht an, sobald der Boden auf 70 % oder weniger fällt (Gelb), seit 7.9 Rot ab DUENG_ROT. Düngt der Weingut-Manager, nur ein ruhiger Hinweis.
   // Seit 14.7.4 je Weinberg: der Chef-Weinberg (und ohne Erntehelfer jeder) gelb oder rot, Weinberge auf Automatik als ruhiger Hinweis.
-  {const D=weinberge().filter(id=>duengOffen(id)&&S.felder[id].boden<=70), bt=id=>`${SORTEN[id].name} ${S.felder[id].boden}\u00a0%`;
+  {const D=weinberge().filter(id=>duengOffen(id)&&S.felder[id].boden<=DUENG_GELB), bt=id=>`${SORTEN[id].name} ${S.felder[id].boden}\u00a0%`;
     const dh=D.filter(helferDuengt), dc=D.filter(id=>!helferDuengt(id)), r=dc.some(id=>S.felder[id].boden<=DUENG_ROT);
     if(dh.length) A.push({t:`Boden mager (${dh.map(bt).join(', ')}): deine Erntehelferinnen düngen beim Weiterblättern`,tab:'gut',sub:'berg',ruhig:1});
     if(dc.length) A.push({t:`🌱 Düngen ist ${r?'überfällig':'dran'}: ${dc.map(bt).join(', ')}`,tab:'gut',sub:'berg',rot:r?1:0})}
@@ -3383,7 +3383,7 @@ function kellerWein(l,st){if(!l||l.sekt||!STUFEN[st]) return ''; if(STUFEN[st].r
   return nach>K+1?` Damit kannst du deinen Keller bis Stufe ${nach} (${KELLER_NAMEN[nach-1]}) ausbauen.`:` Damit kannst du deinen Keller ausbauen, Stufe ${K+1} (${KELLER_NAMEN[K]}).`}
 function kellerRangText(){return ` Stufe 1 (${KELLER_NAMEN[0]}) gibt es mit ${kellerMit(0)}, Stufe 2 (${KELLER_NAMEN[1]}) mit ${kellerMit(1)}, Stufe 3 (${KELLER_NAMEN[2]}) mit ${kellerMit(2)}.`}
 // Feste Reihenfolge im Kellerbuch und im Großhandel (seit 7.4 ohne Sortier-Knöpfe): Was zuerst verdirbt, steht oben. Danach verkaufen auch die Manager.
-const lotRest=l=>l.status==='fass'?8-l.fassMonate:lager(l).max-l.flMonate;
+const lotRest=l=>l.status==='fass'?FASS_MAX+1-l.fassMonate:lager(l).max-l.flMonate;
 // Haltbarkeit als kurzer Text, wie im Kellerbuch.
 function haltText(l){const fl=l.status==='flasche', r=fl?(lager(l).max===Infinity?Infinity:lager(l).max-l.flMonate):8-l.fassMonate; return {r,t:r===Infinity?'unbegrenzt haltbar':`noch ${r} ${r===1?'Monat':'Monate'} haltbar${fl?'':' im Fass'}`}}
 // Für welchen Eintrag auf dem Siegelbrett ein Wein zählt (seit 11.8, D1), nach denselben Regeln wie kompVerkauf. Wein im Fass und gepanschter Wein zählen nie.
@@ -3572,7 +3572,7 @@ function fuFrostJahre(){const f=WINTER_FROST; return f>=.4?'fast jedes zweite Ja
 // NAME ist eine Konstante aus zahlen.js mit Punkt und [Zahl] dahinter (geprüft in _fuehrer_bauen.py). {Schwelle Rang} ist die Ansehens-Schwelle des Rangs in der eigenen Spielstufe (ANS_STUFE).
 function fuWert(pfad){if(!/^[A-Z][A-Z0-9_]*(\.[A-Za-z_]\w*|\[\d+\])*$/.test(pfad)) return null; try{return Function('return '+pfad)()}catch(e){return null}}
 function fuZahl(t){
-  return t.replace(/\{(€|#|%\+|%) ([^}]+)\}/g,(x,a,p)=>{const v=fuWert(p); if(typeof v!=='number') return x; return a==='€'?(Number.isInteger(v)?eur(v):eur2(v)):a==='#'?num(v):a==='%'?pz(v):pz(v-1)})
+  return t.replace(/\{(€|#-|#|%\+|%-|%) ([^}]+)\}/g,(x,a,p)=>{const v=fuWert(p); if(typeof v!=='number') return x; return a==='€'?(Number.isInteger(v)?eur(v):eur2(v)):a==='#'?num(v):a==='#-'?num(-v):a==='%'?pz(v):a==='%-'?pz(-v):pz(v-1)})   // seit 18.1.3 auch #- und %- mit umgedrehtem Vorzeichen (Anschnitt: -5 wird 5)
     .replace(/\{Schwelle ([^}]+)\}/g,(x,r)=>{const i=RAENGE.findIndex(R=>R.name===r||R.kurz===r), A=ANS_STUFE[S.schwer]||ANS_STUFE.mittel; return i<0?x:num(A[i])});
 }
 function fuText(t,chef){

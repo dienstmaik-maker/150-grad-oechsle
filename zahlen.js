@@ -194,6 +194,11 @@ const WETTER={sonnig:['☀️','sonnig'],mild:['⛅','mild'],regen:['🌧️','R
 // Seit 11.5 (Teil D, Maik 20.11.2026): Die Anzeige zeigt 4.000 Reben je Hektar statt 1.000. Im Spielstand und in der Rechnung bleibt alles, wie es ist,
 // nur Zahl, Preis und Ertrag je Rebe rechnen bei der Anzeige mit STOCK_F um. So ändert sich am Geld nichts, und alte Spielstände brauchen keinen Umbau.
 const STOCK_F=4; const HA_REBEN=1000, FASS_PREIS=1.2, FLASCHE_PREIS=.35, DUENGER_HA=250, BODEN_MONAT=3, BODEN_REGEN=5;
+// Seit 18.1.3 (Bauplan 18.1.3 Annahme 6): Zahlen aus den Zahlen-Sätzen des Spielführers, die die Logik bis dahin als Ziffer hatte, gleiche Werte.
+// FASS_SCHRITT Liter je Fass-Kauf (fassKaufFuer), FASS_MAX Monate im Fass, ab denen ein Wein verdirbt (lotRest, verfallListe), START_FLASCHEN leere Flaschen
+// beim Start (neuesSpiel), TAFELWEIN_RUHE Monate, die Tafelwein und Qualitätswein in der Flasche ruhen, FEDER_HALTBAR Monate, die Federweißer hält
+// (lagerBasis), DISPO_ZINS Zinsen je Monat auf ein Konto im Minus (monatWeiter), DUENG_GELB Boden in Prozent, ab dem Düngen ansteht (aufgaben, e1-09).
+const FASS_SCHRITT=500, FASS_MAX=7, START_FLASCHEN=3000, TAFELWEIN_RUHE=2, FEDER_HALTBAR=3, DISPO_ZINS=.01, DUENG_GELB=70;
 // Seit 14.7.4 (Bauplan 14.7, Annahme 10): Bodenstand in Prozent je Weinberg, BODEN_START beim Start (wie bis 14.7.3 der Stand fürs Gut), höchstens DUENG_MAX Düngungen
 // je Weinberg und Jahr (bis 14.7.3 drei fürs Gut). Gezahlt wird DUENGER_HA je Hektar des Weinbergs.
 const BODEN_START=80, DUENG_MAX=3;
@@ -1387,7 +1392,7 @@ FU_WANN['z2-00']=()=>rebenGesamt()>0&&(monatNr()===12||fuFen()==='schnitt');
 // und die Pflanzzeit des ersten Jahres vorbei ist (vorher fehlt bei neuen Partien fast immer nur die bepflanzte Fläche, das ist noch keine Nachricht).
 FU_WANN['z2-03']=()=>S.lots.some(l=>l.status==='flasche');
 // Düngen am Ereignis erst ab dem zweiten Jahr, im ersten warnt w5 im Mai wie bisher (sonst nimmt e1-09 im April k01 den Platz).
-FU_WANN['e1-09']=()=>monatNr()===fuMon('e1-09')||!!S.ein&&monatNr()>=12&&weinberge().some(id=>duengOffen(id)&&S.felder[id].boden<=70);
+FU_WANN['e1-09']=()=>monatNr()===fuMon('e1-09')||!!S.ein&&monatNr()>=12&&weinberge().some(id=>duengOffen(id)&&S.felder[id].boden<=DUENG_GELB);
 FU_WANN['z2-04']=()=>monatNr()===fuMon('z2-04')||!!S.ein&&TAB==='stadt'&&SUB==='bank';
 FU_WANN['z2-06']=()=>S.rang===0&&(monatNr()===fuMon('z2-06')||monatNr()>=3&&fuRangNah());
 FU_WANN['k12']=()=>S.monat===6&&monatNr()>=18;
@@ -1470,7 +1475,7 @@ const FU_NUR_MON=['e1-07','k12','k02','k04','k06'];
 // Seit 10.3 (C33): Amtsantritt, Weltweinschau, Spielende und der Abschied des alten Winzers kommen auch in der mittleren Stellung.
 // Seit 17.8.5: dazu die Übergabe-Sätze der Eltern (g2-0, g3-0).
 const FU_IMMER=['a1','p1','p2','g2-0','g2-1','g3-0'];
-const FU_HUERDE={'Kabinett':'kab','Spätlese':'spat','Auslese':'aus','Beerenauslese':'ba','Eiswein':'eis'};
+const FU_HUERDE={'Kabinett':'kab','Spätlese':'spat','Auslese':'aus','Beerenauslese':'ba','Trockenbeerenauslese':'tba','Eiswein':'eis'};
 // Seit 17.8.4 (Bauplan 17.8.4, Annahme 7, Maik 02.12.2026): das Gebiet als Bild in Worten für e1-0b, nie mit Zahlen. Warm alle Prädikatsweine leichter und Eiswein
 // deutlich schwieriger, kühl andersherum, mittel beides mittelgut mit dem Ausgleich des Gebiets. zahl ist der Ausgleich mit Zahl für den Zahlen-Satz.
 const FU_GEBIET={
