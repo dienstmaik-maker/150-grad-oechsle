@@ -337,7 +337,7 @@ const WO={mosel:'an der Mosel',rheingau:'im Rheingau',rheinhessen:'in Rheinhesse
 // auch ansW 0), weil Weine erst ab Spitzenqualität Ansehen bringen (Teil 2). Bis dahin ans 30, 120 und 210 (ansW 300). Fläche und Vermögen bleiben, ab Weingutsbesitzer alles wie bisher.
 const RAENGE=[
   {name:'Neuling',kurz:'Neuling',ans:0,ha:0,verm:0,rahmen:20000,haAlt:0,deckel:5},
-  {name:'Jungwinzer',kurz:'Jungwinzer',w:'Jungwinzerin',kw:'Jungwinzerin',ans:0,ha:3,verm:100000,rahmen:40000,haAlt:3,deckel:9,neu:['ein geschenkter Hang vom alten Winzer','Erntehelferinnen'],kauf:['Land beim Makler im Rathaus']},
+  {name:'Jungwinzer',kurz:'Jungwinzer',w:'Jungwinzerin',kw:'Jungwinzerin',ans:0,ha:3,verm:100000,rahmen:40000,haAlt:3,deckel:9,neu:['Erntehelferinnen'],kauf:['Land beim Makler im Rathaus']},   // seit 17.9.9.3 ohne den geschenkten Hang, den kündigt der alte Winzer selbst an (r3-0)
   {name:'Winzer',kurz:'Winzer',w:'Winzerin',kw:'Winzerin',ans:0,ha:7,verm:250000,rahmen:80000,haAlt:4,deckel:17,neu:['Kabinett','Spenden fürs Dorf','dein Kellergeselle füllt ab und klebt die Etiketten','die Handels-Managerin verkauft an die Weinhandlungen'],kauf:['der Düngerstreuer']},
   {name:'Winzermeister',kurz:'Winzermeister',w:'Winzermeisterin',kw:'Winzermeisterin',ans:0,ansW:0,ha:14,verm:600000,rahmen:160000,haAlt:5,deckel:32,neu:['Spätlese','die Landesprämierung','Winzergesellen mit dem Laubschnitt von Hand','der Weingut-Manager schreibt den Einsatzplan fürs Düngen und Schneiden'],kauf:['die Erntemaschine','die Abfüllanlage','mit der ersten Spätlese der Edelstahltank im Keller']},
   {name:'Weingutsbesitzer',kurz:'Gutsbesitzer',w:'Weingutsbesitzerin',kw:'Gutsbesitzerin',ans:600,ha:18,verm:1500000,rahmen:300000,haAlt:6,deckel:42,neu:['{sorte} für den Sekt','das Weinfest','kühle Höhenlagen bei den Auktionen','deine Handels-Managerin verkauft an Großhandel und Export, dein Weingut-Manager kauft Fassraum und Flaschen'],kauf:['der Sektkeller']},
@@ -1213,7 +1213,7 @@ const NAME_MAX=14;
 // Steht im Fenster "Dein Stand" (Tipp aufs Geld) und im Rang-Fenster unter Aktuelles. Erreichte Ränge mit Haken, der aktuelle mit Pfeil,
 // die kommenden ausgegraut mit Schloss und rechts dem, was sie freischalten.
 // Seit 17.8.8.8 nach FREI: Spitzen-Sorte und Südhang beim Weinbaurat, der Bundeswettbewerb beim Verbandsvorstand (bis dahin je einen Rang zu früh genannt).
-const LEITER=['','Geschenkter Hang, Auktionen','Kabinett, Düngerstreuer','Spätlese, Landesprämierung, Erntemaschine','Sekt, Sektkeller, Weinfest','Vollernter, Rebmeisterinnen, Ausdünnen, Schatzkammer','Spitzen-Sorte, Südhang, Weinhandlung','Auslese, Beerenauslese, Eiswein, Bundeswettbewerb, Hoffest','Trockenbeerenauslese, Kontrollen','der Stuhl im Festsaal'];
+const LEITER=['','Erntehelferinnen, Auktionen','Kabinett, Düngerstreuer','Spätlese, Landesprämierung, Erntemaschine','Sekt, Sektkeller, Weinfest','Vollernter, Rebmeisterinnen, Ausdünnen, Schatzkammer','Spitzen-Sorte, Südhang, Weinhandlung','Auslese, Beerenauslese, Eiswein, Bundeswettbewerb, Hoffest','Trockenbeerenauslese, Kontrollen','der Stuhl im Festsaal'];
 const RANGL_I='Vorn steht der höchste Rang, bei gleichem Rang entscheidet das Ansehen. Was die anderen treiben, steht im Winzerboten.';
 const SPRUNG_MAX=12;
 /* ---- Infoseite: erscheint nach jedem Monatswechsel als Vollbild, die Zeitung "Der Winzerbote" vor dem Bild der Jahreszeit. Kopfleiste und Reiter fehlen, "Weiter" blendet aus und führt zu Aktuelles ---- */
@@ -1410,6 +1410,8 @@ const FU_EIGEN={
   'l4':()=>aufgabeAktiv('plan')&&fuGes('r6-1'), 'l5':()=>mgrSt('weingut')>=1&&fuGes('l4'),
   // Seit 14.6.7 (Prüfregel F4, jede Blase erst, wenn ihr Thema da ist): Blasen, deren Thema seit 14.4 an einem anderen Rang, einer Tat oder einem Ereignis hängt,
   // kommen mit ihrer Freischaltung (FREI) statt mit dem Rang aus ihrer Kennung. Kauf-Tipp Laubschneider nur von Januar bis März. Inhalt bleibt
+  // Seit 17.9.9.3 (Maik 03.12.2026, Punkt 18, Annahme 3): r3-0 kommt mit dem geschenkten Hang (S.geschenkM, nur wenn der Spielführer beim Aufstieg an war).
+  'r3-0':()=>S.geschenkM!=null,
   'r3-2':()=>frei('sorte_sekt'), 'r3-3':()=>kellerFrei(0), 'r3-4':()=>frei('spende'), 'r4-2':()=>frei('export'), 'r4-3':()=>sektRang(), 'r5-3':()=>frei('weinfest'),
   'r6-2':()=>frei('sorte_spitze'), 'r6-3':()=>frei('masch_laub')&&fuKauf(monatNr()), 'r7-1':()=>frei('bund'), 'r8-1':()=>frei('laden'), 'r9-3':()=>frei('kontrolle'),
   'r10-1':()=>frei('spitzenlage'),
@@ -1457,7 +1459,7 @@ const FU_HERBST=['e1-12','h1','e1-13','e1-14','e1-15','e1-16','e1-17','z2-07','e
 const FU_SOFORT=['w1','w2','w3','w4','w7','w9'];
 // Seit 17.9.8 (Bauplan 17.9.8, Annahme 1): Blasen, die eine Handlung beim ersten Mal erklären, kommen sofort, ohne Monatsbremse und vor allen anderen wie FU_SOFORT:
 // die Wochenkarten beim ersten Öffnen der Lese, der Rebschnitt beim ersten Tipp auf "Schneiden", das Kellerbuch nach dem ersten Abfüllen, das erste Siegel.
-const FU_EREIGNIS=['h1','z2-00','z2-03','m5'];
+const FU_EREIGNIS=['h1','z2-00','z2-03','m5','r3-0'];   // r3-0 seit 17.9.9.3: der alte Winzer schenkt den Hang im Monat des Aufstiegs zum Jungwinzer
 // Seit 17.9.8: Blasen, die über ihrem offenen Fenster kommen dürfen (sonst wartet jede Blase, bis das Fenster zu ist), mit der Art des Fensters (fuFen).
 const FU_IM_FEN={'h1':'lese','z2-00':'schnitt'};
 // Blasen, deren Text an ihren Monat gebunden ist (Pflanzzeit, vor der Lese, Austrieb, Januar, Siebenschläfer, Jahresende), gehen nach den Kern-Blasen vor.

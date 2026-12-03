@@ -2650,7 +2650,9 @@ function etappe3Monat(Z){
     S.rangNeu=S.jahr*12+S.monat;
     zeitAufstieg(alt,S.rang); rangMonMerk(alt,S.rang);
     // Seit 13.3.7 (Nachtrag 3): Zum Jungwinzer schenkt der alte Winzer einen Hektar kahlen Hang, übergeben über den Makler. S.geschenkHa merkt ihn für die Lage (13.4.9).
-    if(alt<1&&S.rang>=1&&!S.geschenk){S.geschenk=S.jahr; landDazu('einfach',GESCHENK_HA); S.geschenkHa=GESCHENK_HA; Z.push(GESCHENK_TEXT)}
+    // Seit 17.9.9.3 (Maik 03.12.2026, Punkt 18: "nicht aus der Zeitung", nicht bei der Feier, "Sonst nimmt man ja schon die Überraschung."): Mit Spielführer kündigt der
+    // alte Winzer den Hang selbst an (Blase r3-0, S.geschenkM ist ihr Monat), gleicher Monat wie bisher. Ohne Spielführer bleibt die Zeile im Winzerboten.
+    if(alt<1&&S.rang>=1&&!S.geschenk){S.geschenk=S.jahr; landDazu('einfach',GESCHENK_HA); S.geschenkHa=GESCHENK_HA; if(S.fu&&S.fu.an) S.geschenkM=monatNr(); else Z.push(GESCHENK_TEXT)}
     S.feier={von:alt,zu:S.rang,platz:bestenEintrag()}; if(S.rang<R_MAX) S.aufBrief=S.rang;
     schlag(95,`Aufstieg: Du bist jetzt ${rangN(S.rang)}`,`${rangSatz(S.rang)}${rahmenSatz(S.rang)}${r.weg?' '+anr(r.weg,r.wegW):''}`,wgBild(S.rang+1,'sommer'),{sonder:1,gold:1,du:1});   // Seit 12.4.3: Weingut-Bild der neuen Stufe statt 'aufstieg' (Maik 20.11.2026)
     // Seit 14.4.8: Auftakt des 2. und 3. Akts als eigene Schlagzeile im Monat des Aufstiegs, je Partie einmal (S.auftakt).

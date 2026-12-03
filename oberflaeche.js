@@ -2658,6 +2658,8 @@ const FU_ZEIG={
   'z2-07':{tab:'gut',sub:'berg',sel:['[data-a="lesen"]','[data-a="bInfo"][data-id^="feld_"]']},
   'z2-08':{tab:'gut',sub:'keller',karte:()=>fuWeinKarte(),sel:['.bzeile[data-a="buchDetail"]','.wkband']},
   // Paket B: Rang-Neuheiten. Beim Befördern leuchtet der Knopf des Managers im Arbeitsamt.
+  // Seit 17.9.9.3: der geschenkte Hang, die Karte des einfachen Hangs (bei offener Karte der Knopf Pflanzen).
+  'r3-0':{tab:'gut',sub:'berg',sel:()=>{const id=weinberge().find(i=>!istSL(i)&&lageVon(i)==='einfach'); return id?[`#wb_${id} [data-a="pflanzen"]`,`#wb_${id} [data-a="formWahl"]`,`#wb_${id}`]:[]}},
   'r3-1':{tab:'stadt',sub:'amt',sel:[fiSel('auktionen'),fiSel('makler')]},
   'r3-2':{tab:'gut',sub:'berg',sel:['[data-a="bInfo"][data-id^="feld_"]']},
   'r3-3':{tab:'gut',sub:'keller',sel:['[data-a="bInfo"][data-id="k_ausbau"]']},   // seit 16.5.6 das i der Karte Kellerausbau, seit 17.3.5.3 k_ausbau
