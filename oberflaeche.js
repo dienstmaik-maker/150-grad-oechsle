@@ -1443,7 +1443,7 @@ function bKarte(id,titel,inhalt,o={}){
 function bueroWissen(){
   return bKarte('anleitung','Spielanleitung',`<div class="wbklein">„Aufschlagen“ öffnet das Buch vorn, „Mehr im Buch“ in den Info-Panels schlägt das passende Kapitel auf.</div>`,{sym:'📖',
       kopf:`<div class="wbunter">Alles zum Nachschlagen in ${buchKap().length} kurzen Kapiteln, von der Bedienung bis zum Spielführer.</div>`,unter:kKn(pk('buch','Aufschlagen','')),
-      i:'Das Büro öffnet mit vier Kacheln, ein Tipp öffnet den Bereich. Danach wechselst du unten über die Zungen, ein Tipp auf Büro in der Leiste bringt dich zu den Kacheln zurück. <b>Erfolge:</b> deine Rangliste, Ehrungen, Ruf des Hauses, Weinbotschafter, Urkunden und das Siegelbrett. <b>Wissen:</b> Spielanleitung und Weinlexikon. <b>Familie:</b> die Namenstafel, Mein Weingut, Chronik und Bestenliste. <b>Einstellungen:</b> Ton, Spielführer, dein Spiel mit den Spielständen und deine Idee. Das kleine i erklärt jede Karte kurz, „Mehr im Buch“ schlägt das passende Kapitel auf.'})
+      i:'Das Büro öffnet gleich den ersten Bereich, gewechselt wird unten über die Zungen. <b>Erfolge:</b> deine Rangliste, Ehrungen, Ruf des Hauses, Weinbotschafter, Urkunden und das Siegelbrett. <b>Wissen:</b> Spielanleitung und Weinlexikon. <b>Familie:</b> die Namenstafel, Mein Weingut, Chronik und Bestenliste. <b>Einstellungen:</b> Ton, Spielführer, dein Spiel mit den Spielständen und deine Idee. Das kleine i erklärt jede Karte kurz, „Mehr im Buch“ schlägt das passende Kapitel auf.'})
     +vLexikon();
 }
 // Seit 16.7.4 (Bauplan 16.7, Entscheidungen 6 und 8): Einstellungen als Karten in der Reihenfolge Ton, Spielführer, Dein Spiel, Deine Idee, darunter die Fußnote zu den Bildern.
