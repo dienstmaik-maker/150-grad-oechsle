@@ -1163,7 +1163,7 @@ function fz(name,angaben,zustand,...kn){return `<div class="fz"><b>${name}</b>${
 // ein Tipp führt an denselben Ort wie bisher. "Aufgaben (N)" zählt wie der Reiter die Zeilen ohne ruhig, die grauen Hinweise stehen darunter ohne Zahl (Annahme 2).
 // Keine Kästchen zum Abhaken, das Spiel hakt selbst ab (Maik 25.11.2026, 18:49 Uhr). Texte sind
 const KB_SYM={berg:'traube',gut:'traktor',keller:'fass',stadt:'haendler'};
-const kbSym=a=>KB_SYM[a.tab==='gut'&&a.sub==='berg'?'berg':a.tab]||'traktor';
+const kbSym=a=>KB_SYM[a.tab==='gut'&&(a.sub==='berg'||a.sub==='keller')?a.sub:a.tab]||'traktor';   // seit 18.1.4.2 die Kellerei (seit 17.3.1 im Reiter gut) mit dem Fass, Symbol nach dem Ort, an den die Zeile führt
 const kbZeile=a=>`<button class="kbz ${a.rot?'rot':a.ruhig?'hin':'gelb'}" data-a="${a.akt||'tab'}" data-id="${a.tab||''}" data-sub="${a.sub||''}"><img src="bilder/aufg-${kbSym(a)}.webp" alt=""><i></i><span>${esc(a.t)}</span><b>›</b></button>`;
 const kbTitel=t=>`<div class="kbtitel"><span class="kbranke">❧</span><h3>${t}</h3><span class="kbranke r">❧</span></div>`;
 // Seit 16.3.3 bis 17.3.2 standen hier die Neuigkeiten (Wetter mit Vorhersage, Aufstieg, bis zu drei Schlagzeilen, kbNeu).

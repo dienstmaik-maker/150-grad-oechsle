@@ -2876,14 +2876,18 @@ function aufgaben(){
   // Seit 17.5.5 (Annahme 5): Sekt in der Gärzeit steht nicht auf dem Klemmbrett, die Kellerleute legen ihn am Ende des letzten Gärmonats in den Sektkeller.
   for(const l of S.lots) if(l.status==='sektTr'&&(kellerMacht('sekt')?!(gaert(l)&&zJetzt()<l.gaerBis):!gaert(l))) A.push(kellerMacht('sekt')?{t:`${SORTEN[l.sorte].name}-Sekt: deine Kellerleute legen ihn beim Weiterblättern in den Sektkeller`,tab:'gut',sub:'keller',ruhig:1}:{t:`${SORTEN[l.sorte].name}-Sekt muss diesen Monat in den Sektkeller`,rot:1,tab:'gut',sub:'keller'});
     else if(sektFertig(l)&&!kellerMacht('sekt')) A.push({t:`🍾 ${lotName(l)}: die Hefezeit ist um, jetzt abfüllen`,tab:'gut',sub:'keller'});
+  // Seit 18.1.4.2 (Bauplan 18.1.4, Annahme 3, Timos Kabinett im Januar): Füllen die Kellerleute ein angemeldetes Fass beim Weiterblättern ab (kellerAbfPlan, dieselbe
+  // Bedingung wie lagerArbeit), steht es ruhig wie beim Keltern, kauft der Weingut-Manager erst Flaschen dazu, mit "sobald das Geld reicht" wie beim Düngen der Erntehelfer.
+  // Fehlen Flaschen und kauft niemand, ist Abfüllen Chefsache oder fehlt der Kellergeselle, bleibt die Aufgabe gelb (bis 18.1.4.1 ruhig, sobald der Manager Flaschen kaufte).
+  const AP=kellerAbfPlan(), abfKm=l=>`deine Kellerleute füllen beim Weiterblättern ab${AP.get(l.id).fehlt?', sobald das Geld reicht':''}`;
   for(const l of S.lots) if(l.status==='fass'){
-    if(l.stufe==='feder') A.push({t:`Federweißer ${SORTEN[l.sorte].name} muss diesen Monat abgefüllt werden`,rot:1,tab:'gut',sub:'keller'});
+    if(l.stufe==='feder') A.push(kellerAbfRuhig(AP,l)?{t:`Federweißer ${SORTEN[l.sorte].name}: ${abfKm(l)}`,tab:'gut',sub:'keller',ruhig:1}:{t:`Federweißer ${SORTEN[l.sorte].name} muss diesen Monat abgefüllt werden`,rot:1,tab:'gut',sub:'keller'});
     else if(l.fassMonate>=5) A.push({t:`${lotName(l)}: verdirbt im Fass in ${8-l.fassMonate} Monaten`,rot:1,tab:l.stufe?'gut':'stadt',sub:l.stufe?'keller':'amt'});
   }
   const anm=S.lots.filter(anmeldbar).length;
   if(anm) A.push({t:`${anm} ${anm===1?'Fass kann':'Fässer können'} im Rathaus angemeldet werden`,tab:'stadt',sub:'amt'});
   const abf=S.lots.filter(l=>l.status==='fass'&&l.stufe&&l.stufe!=='feder');
-  for(const l of abf) A.push({t:`${lotName(l)} kann abgefüllt werden`+(S.flaschen<abfFl(l)?` (es fehlen ${num(abfFl(l)-S.flaschen)} Flaschen)`:''),tab:'gut',sub:'keller',ruhig:aufgabeAktiv('flaschen')&&!chefsache('abfuellen')?1:0});
+  for(const l of abf){const fe=AP.has(l.id)?AP.get(l.id).fehlt:Math.max(0,abfFl(l)-S.flaschen); A.push(kellerAbfRuhig(AP,l)?{t:`${lotName(l)}: ${abfKm(l)}`,tab:'gut',sub:'keller',ruhig:1}:{t:`${lotName(l)} kann abgefüllt werden`+(fe?` (es fehlen ${num(fe)} Flaschen)`:''),tab:'gut',sub:'keller'})}
   // Seit 8.2 führt die Warnung ins Kellerbuch (dort ist der Wein markiert und hat die passenden Knöpfe). Steht er im Regal, sagt sie das gleich dazu.
   for(const l of S.lots) if(l.status==='flasche'&&lager(l).max-l.flMonate<=2) A.push({t:`${lotName(l)}: nur noch ${lager(l).max-l.flMonate} Monate haltbar`+(l.regal?', steht im Regal, erst rausnehmen':''),rot:1,tab:'gut',sub:'keller'});   // seit 16.5.5 ins Lager (Deine Weine)
   if(m<=2&&S.verlust) for(const id of weinberge()) if(S.verlust[id]) A.push({t:`Über den Winter sind ${rbn(S.verlust[id])} ${SORTEN[id].name}-Reben eingegangen. Nachpflanzen`,tab:'gut',sub:'berg',ruhig:aufgabeAktiv('reben')||helferKann(3)?1:0});
@@ -3282,6 +3286,13 @@ const lagerKann=n=>!!S.lagerarb&&leuteSt('lagerarb')>=n;
 // angemeldeter Wein im Fass (auch der Federweißer). Abgefüllt wird nur, wenn die leeren Flaschen fürs ganze Fass reichen (lagerArbeit, kellerAbfPlan).
 const kellerAbf=()=>lagerKann(2)&&abgabe('abfuellen')&&kellerMacht('abfuellen');
 const kellerFuelltAb=l=>l.status==='fass'&&!!l.stufe&&kellerAbf();
+// Seit 18.1.4.2: was die Kellerleute beim nächsten Weiterblättern abfüllen, der Reihe nach wie lagerArbeit (die leeren Flaschen reichen fürs ganze Fass oder es
+// wird übersprungen). Je Fass {fehlt: leere Flaschen, die dafür noch fehlen, mgr: der Weingut-Manager kauft fehlende Flaschen vorher dazu (mgrBetrieb läuft vor
+// leuteArbeit)}. Ohne Kellergesellen oder auf Chefsache leer. Klemmbrett (aufgaben) und Karte Fässer (kFass) lesen ihn.
+function kellerAbfPlan(){const M=new Map(); if(!kellerAbf()) return M; let fl=S.flaschen; const mgr=aufgabeAktiv('flaschen');
+  for(const l of S.lots.filter(kellerFuelltAb)){const n=abfFl(l); if(fl>=n){fl-=n; M.set(l.id,{fehlt:0,mgr})} else M.set(l.id,{fehlt:n-fl,mgr})} return M}
+// Ruhig steht ein Fass, wenn die Kellerleute es sicher abfüllen oder der Weingut-Manager die fehlenden Flaschen kauft, den Federweißer nur mit Flaschen, er verdirbt sonst.
+const kellerAbfRuhig=(P,l)=>{const p=P.get(l.id); return !!p&&(!p.fehlt||(p.mgr&&l.stufe!=='feder'))};
 // Seit 15.6.4 (Bauplan 15.6, Maik zu 15.5): Passt eine Partie nicht ganz in den freien Fassraum, keltern die Kellerleute auf Automatik beim Monatswechsel,
 // was noch passt, nur der Rest verdirbt wie bisher. Erst beim Monatswechsel, damit die "Letzte Warnung" bleibt und der Spieler vorher Fassraum kaufen kann.
 // kellerTeil() gibt je Partie die Liter, die so gekeltert werden (der freie Fassraum reicht der Reihe nach), ohne Kellerleute oder auf Chefsache leer.
