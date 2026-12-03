@@ -2043,6 +2043,11 @@ const JH_PHASEN=[{bis:25,p:0},{bis:60,p:4},{bis:95,p:10},{bis:Infinity,p:18}], J
 // --- Wetterkarten (Teil 1 Abschnitt 6, Kalibrierte Stapel-Mischungen) ---
 // Kurznamen der Karten: sonne Sonne, gold Goldener Herbst, kuehl Kühle Nächte, regen Regen, faeule Graufäule, frost Nachtfrost.
 const KARTEN={sonne:['☀️','Sonne'],gold:['🍂','Goldener Herbst'],kuehl:['🌙','Kühle Nächte'],regen:['🌧️','Regen'],faeule:['🍄','Graufäule'],frost:['❄️','Nachtfrost']};
+// Monatsgrenzen (seit 18.1.3, Bauplan 18.1.3 Annahme 1): Monat im Code, 0 ist Januar. Nur Grenzen, die an mehr als einer Stelle stehen, einzelne
+// Kalendermonate bleiben Ziffern mit Kommentar. LESE_AB bis LESE_BIS ist die Lese August bis Dezember (herbstMon in kern.js, Schlüssel von STAPEL),
+// WINTER_AB bis WINTER_BIS Dezember bis Februar (Winterwetter und Winterfrost), ERNTEDANK_MON der September mit dem Erntedank-Segen (SP_SEGEN),
+// FEST_AB bis FEST_BIS Juni bis August, die Zeit für Weinfest und Hoffest (FESTE).
+const LESE_AB=7, LESE_BIS=11, WINTER_AB=11, WINTER_BIS=1, ERNTEDANK_MON=8, FEST_AB=5, FEST_BIS=7;
 // Grundstapel je Monat mit 10 Karten (Stellschraube), davon STAPEL_ZUG gezogen (Teil 1 Abschnitt 6). Schlüssel sind Monate im Code (7 August bis 11 Dezember).
 // August bis Oktober gleich in allen Gebieten, November und Dezember je Klimagruppe (Reihenfolge Grundstapel, Region, Jahrgang).
 const STAPEL_ZUG=4;

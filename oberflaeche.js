@@ -276,7 +276,7 @@ function leseNoch(id,oe){return leseSchwelle(id,oe).top?'':schwelleText(id,oe)}
 // Seit 17.5.3 (Annahme 5): In der Meisterprüfung steht unter den Karten je aufgedeckte Woche ihre Wirkung auf diesen Weinberg (f.wk aus wochenBis).
 // Seit 17.9.8 (Bauplan 17.9.8, Annahme 3, Maik 03.12.2026: "Man klickt lieber auf die Wochenkarten, um sie aufzudecken"): Mit tipp ist die nächste verdeckte Karte
 // ein Knopf mit derselben Aktion wie "Noch eine Woche warten" (leseWarten) und heißt "Aufdecken". Der leise Knopf unten bleibt.
-function leseKartenH(id,tipp){const m=S.monat, Z=m>=7&&m<=11?jgVon().stapel[m].zug:[], w=S.woche||0, f=S.felder[id], tw=i=>LESE_SPIEL.woche.replace('{w}',i+1);
+function leseKartenH(id,tipp){const m=S.monat, Z=herbstMon(m)?jgVon().stapel[m].zug:[], w=S.woche||0, f=S.felder[id], tw=i=>LESE_SPIEL.woche.replace('{w}',i+1);
   const wk=S.schwer==='schwer'&&f&&f.wk&&w?Z.slice(0,w).map((k,i)=>f.wk[i]?`<b>${tw(i)}:</b> ${wirkText(f.wk[i])}`:'').filter(Boolean):[];
   return `<div class="wkr">${[0,1,2,3].map(i=>{const k=i<w?Z[i]:null, t=tw(i);
     return k?`<div class="wkk${i===w-1?' neu':''}"><small>${t}</small><span class="wkb"><img src="bilder/${WOCHE_BILD[k]}.jpg" alt=""></span><b>${KARTEN[k][1]}</b></div>`
@@ -311,7 +311,7 @@ function leseTipp(id,Z=leseZeilen(id)){if(!Z||S.schwer==='schwer') return null;
 // Ist das Lese-Fenster schon offen (Warten, Jetzt lesen, Zurück), wird nur der Inhalt getauscht, damit es nicht jedes Mal neu von unten hochfährt.
 function lesefenZeig(h){const d=$('#sheet.an>div'); if(!d||!d.querySelector('.lesefen')) return frageSheet(h);
   d.innerHTML=(d.querySelector('.igriff')?'<i class="igriff"></i>':'')+h; const B=d.querySelectorAll('.btns'), u=B[B.length-1]; if(u&&!u.nextElementSibling) u.classList.add('unten')}
-function leseSpielSheet(id){const f=S.felder[id], so=SORTEN[id]; if(!f||!so) return; const T=LESE_SPIEL, Z=leseZeilen(id), w=S.woche||0, herbst=S.monat>=7&&S.monat<=11, frageSheet=lesefenZeig;
+function leseSpielSheet(id){const f=S.felder[id], so=SORTEN[id]; if(!f||!so) return; const T=LESE_SPIEL, Z=leseZeilen(id), w=S.woche||0, herbst=herbstMon(S.monat), frageSheet=lesefenZeig;
   let h=`<div class="lesefen lspiel${S.schwer==='einfach'?'':' lvoll'}"><h3>${so.name} lesen</h3><p class="lmon">${LAGEN[lageVon(id)]?LAGEN[lageVon(id)].kurz+' · ':''}${MON[S.monat]} ${S.jahr}</p>${herbst?leseKartenH(id,!!Z&&w<4):''}`;
   if(!Z) return frageSheet(h+`<p class="rot">${f.faul?T.faeule:'Hier hängen keine Trauben mehr. Dieses Jahr gibt es hier nichts mehr zu lesen.'}</p><div class="btns unten"><button class="sec" data-a="close">${T.schliessen}</button></div></div>`);
   const vz=Z.zeilen[Z.vor], A=wbAnteile(f), X=LESE_ANZ, L=S.schwer==='einfach', M=S.schwer==='schwer', rl=rolleK(id);
@@ -712,7 +712,7 @@ function vMonat(){
   // Artikel: höchstens ein kleines Foto, und nie dasselbe wie oben.
   let frei=1;
   const art=(erst?[]:b.art||[]).map(a=>{const f=(frei||a.foto)&&a.bild&&a.bild!==k.bild?(a.foto||(frei=0),foto(a,'klein')):''; return `<div class="zart">${f}<h3>${esc(a.t)}</h3>${a.text?`<p>${esc(a.text)}</p>`:''}${liste(a)}</div>`}).join('');
-  const haengt=S.monat>=7&&weinberge().some(id=>S.felder[id].menge>0&&!S.felder[id].gelesen);
+  const haengt=S.monat>=LESE_AB&&weinberge().some(id=>S.felder[id].menge>0&&!S.felder[id].gelesen);
   const nah=wg?nahBild(st):null;
   // Seit 16.2.1: Kachel Boden wie die Sorten-Karten (wbDuengNoetig, wbDuengRot), bis 16.1 Rot und Düngen ist dran unter 80.
   const bodenW=weinberge().filter(id=>S.felder[id].reben>0), bodenRot=bodenW.some(wbDuengRot), bodenDran=bodenW.some(id=>duengOffen(id)&&!helferDuengt(id)&&wbDuengNoetig(id));
@@ -1019,7 +1019,7 @@ function leuteKopfKarte(b){
 // Darunter Anzahl und Lohn, aufgeklappt was sie schaffen, die rote Zeile zu Fehlenden, was sie können, und der Weg ins Arbeitsamt.
 function leuteGruppe(k){
   const T=WB_TEXT.leute, st=leuteSt(k), n=S[k], fe=leuteFehlen()[k], h=k==='helfer', ms=h?maschHelfer():0, WM=`${MGR_BEREICHE.weingut.sym} Dein ${MGR_BEREICHE.weingut.name}`;
-  const knapp=h&&leseFaktor()<1&&feldHaengt().length&&S.monat>=7;
+  const knapp=h&&leseFaktor()<1&&feldHaengt().length&&S.monat>=LESE_AB;
   const hw=fe?['rot',fe===1?T.fehlt1:wbT(T.fehltN,{n:fe})]:knapp?['rot',T.hin.leistung]:n?['gruen',T.hin.fertig]:['grau',T.keiner];
   const kopf=`<div class="hinw ${hw[0]}"><i></i><em>${hw[1]}</em></div><div class="wbunter">${n?wbT(T.anzahl,{n})+' · '+wbT(T.lohn,{lohn:eur(lohnSumme(k))}):h?wbT(T.hand.familie,{ha:wbHa(ALLEIN_HA)}):wbT(T.hand.selbst,{l:num(ALLEIN_FASS),fl:num(ALLEIN_FL)})}</div>`;
   const L=[], add=(t,v,kl)=>L.push(`<div><dt>${t}</dt><dd${kl?` class="${kl}"`:''}>${v}</dd></div>`);
@@ -1132,7 +1132,7 @@ function mgrVorstellen(){
 // Weinfest ab Winzermeister, ab Verbandsvorstand wird daraus das Hoffest. Beide teilen sich Bild, Monate und S.festJahr.
 // Seit 7.4 als Fenster: {h, jetzt} oder vor dem Rang {zu}. jetzt heißt: Es ist Festzeit und noch nicht gefeiert, dann steht das Fenster im Betrieb oben.
 function hoffestHtml(){
-  const art=festArt(), F=FESTE[art||'weinfest'], m=S.monat, zeit=m>=5&&m<=7, schon=S.festJahr===S.jahr;
+  const art=festArt(), F=FESTE[art||'weinfest'], m=S.monat, zeit=m>=FEST_AB&&m<=FEST_BIS, schon=S.festJahr===S.jahr;
   const fI=`${F.text} bringt Ansehen. Gefeiert wird von Juni bis August, einmal im Jahr. Das Wetter im Festmonat entscheidet mit: Sonne bringt mehr, Regen weniger.${art!=='hoffest'?` Ab dem Rang ${RAENGE[R_HOFFEST].name} wird daraus das große Hoffest.`:''}`;
   if(!art) return {zu:''};   // bis 17.3.1 fenster() mit o.zu, das nichts zeichnete (fenster() seit 18.1.2 entfernt)
   // Seit 17.3.2.1 im Grundmuster (bKarte), das Bild des Festes links statt als Band im Inhalt.
@@ -1187,7 +1187,7 @@ function kbLage(){
   // die Zeile "Lesewoche 2 von 4: Regen" mit der zuletzt aufgedeckten Karte. Mit dem neuen Monat (S.woche 0) geht sie wieder.
   {const K=leseKarten(); if(K.length){const k=K[K.length-1]; Z.push(zeile(KARTEN[k][0],LESE_SPIEL.klemm.replace('{w}',K.length),KARTEN[k][1]))}}
   // Seit 17.5.4.2 (Annahme 4): von August bis Dezember (im Code 7 bis 11), solange ein Weinberg hängt, die freien Lesetrupps.
-  if(m>=7&&m<=11&&feldHaengt().length) Z.push(zeile('🧺',TRUPP_TEXT.klemm,wbT(TRUPP_TEXT.klemmZ,{f:truppFrei(),n:truppMax()})));
+  if(herbstMon(m)&&feldHaengt().length) Z.push(zeile('🧺',TRUPP_TEXT.klemm,wbT(TRUPP_TEXT.klemmZ,{f:truppFrei(),n:truppMax()})));
   if(vhZeile()) Z.push(vhKbZeile());
   const lg=S.markt>1.04?'gut':S.markt<.96?'schwach':'normal', mr=marktRest(), mf=marktFrei();
   Z.push(zeile('⚖️',wbT(T.markt,{lage:T[lg]}),wbT(T.preise,{p:proz(S.markt)}),'',wbT(T.budget,{r:eur(mr),f:eur(mf)})));
@@ -1503,7 +1503,7 @@ function wbStufe(st,z,SW,N,fmt){if(st>=N.length-1) return {p:100,t:wbT(WB_TEXT.t
 // Seit 17.4.4 (Bauplan 17.4.4, Annahmen 1 bis 4): Reife des Weinbergs aus der Lese-Rechnung (leseZeilen), damit Karte und Lese-Fenster dasselbe sagen.
 // z ist die Zeile, die das Lese-Fenster oben nennt (vorausgewählt nach Geld, Annahme 2), zo die Zielzone ihres Weinstils (REIFE_ZONE), noch der Satz nach Annahme 3.
 // Vom 1. August (Monat im Code 7, im Konzept 8) bis zur Lese, solange der Weinberg Trauben trägt. Bis 17.4.3 stand hier wbOe mit der Öchsle-Stufe des alten Spiels.
-function wbReife(id){const f=S.felder[id]; if(!f||!f.reben||S.monat<7) return null; const L=leseZeilen(id); if(!L) return null;
+function wbReife(id){const f=S.felder[id]; if(!f||!f.reben||S.monat<LESE_AB) return null; const L=leseZeilen(id); if(!L) return null;
   const z=L.zeilen[L.vor], zo=REIFE_ZONE[STIL_ZONE[z.stil]]||REIFE_ZONE.menge;
   return {L,z,zo,oe:L.oe,sa:L.sa,noch:wbNoch(id,L.oe,zo)}}
 // Annahme 3: Abstand zur nächsten Schwelle der Leiter des Weinbergs (LESE_STIL), die Rang, Rolle und Deckel erlauben; gibt es keine, die Zielzone.
@@ -1528,7 +1528,7 @@ const wbBalken=(p,kl)=>`<div class="wbbar${kl?' '+kl:''}"><i style="width:${Math
 // Seit 17.4.4.8: kurz (zugeklappte Zeile) mit den Kurzformen aus WB_TEXT.zu, sonst passten "Gelesen im …" und die Graufäule nicht in die Zeile.
 function wbZustand(id,kurz){const f=S.felder[id], m=S.monat, K=WB_TEXT.zu;
   if(f.reben&&f.gelesen&&f.lese&&f.lese.j===S.jahr) return wbT(kurz?K.gelesen:WB_TEXT.geleseIm,{m:MON[f.lese.m],l:num(f.lese.l),e:f.lese.st==='sekt'?'Flaschen':'l',st:stilName(f.lese.st)});
-  if(f.reben&&f.faul&&m>=7) return kurz?K.faul:WB_TEXT.faul;
+  if(f.reben&&f.faul&&m>=LESE_AB) return kurz?K.faul:WB_TEXT.faul;
   return !f.reben?WB_TEXT.nicht:f.gelesen?WB_TEXT.gelesen:f.teil&&f.menge<=0?(kurz?K.teil:WB_TEXT.teil):m<5?PHASE[m]:m===5?wbT(WB_TEXT.erwartet,{l:num(f.menge)}):f.menge<=0?WB_TEXT.leer:m===6?WB_TEXT.abAug:''}
 function wbZuZeile(id){const f=S.felder[id], W=wbReife(id);
   if(!W) return `<div class="wbunter wbzz">${wbZustand(id,1)}</div>`;
@@ -1725,10 +1725,10 @@ function wbPanel(iId){
       +wbKv(EINSATZ_TEXT.schnitt,`${wer}, +${epT(epJahrSoll(id))} Punkte im guten Jahr, ${Math.round(zd*100)}\u00a0% Zuwachs beim Düngen`)}
   else z=P.nicht;
   k+=wbKv('Preis je Rebe',eur2(rebenPreis(id)/STOCK_F))+wbKv('Ertrag je Rebe',`rund ${String(Math.round(so.ertrag*(R().ertragF||1)/STOCK_F*10)/10).replace('.',',')} l`);
-  const lese=m>=7&&f.reben&&f.menge>0&&!f.gelesen?`<div class="hilfe">${leseHilfe(f)}</div>`:'';
+  const lese=m>=LESE_AB&&f.reben&&f.menge>0&&!f.gelesen?`<div class="hilfe">${leseHilfe(f)}</div>`:'';
   if(f.reben&&bonusMasch('duenger')) k+=wbKv('Düngerstreuer',`${STREU_PLUS} statt ${DUENG_PLUS} Punkte Boden, ${Math.round(STREU_RABATT*100)} % billiger`);
   // Seit 17.3.5.6 (Kapitel "Keller und Technik" wird ⓘ): die Erziehungsformen im Vergleich (KOMP.form) stehen hier, wo man die Form wählt.
-  const tipp=`<p style="margin:0 0 6px">${wbFeldI(id)}</p>${f.reben?`<p style="margin:0 0 6px">${KOMP.form.text()}</p>`:''}${lese}<p style="margin:0 0 6px">${wbBodenTipp()}</p>${mib(m>=7?'lese':'berg')}`;
+  const tipp=`<p style="margin:0 0 6px">${wbFeldI(id)}</p>${f.reben?`<p style="margin:0 0 6px">${KOMP.form.text()}</p>`:''}${lese}<p style="margin:0 0 6px">${wbBodenTipp()}</p>${mib(m>=LESE_AB?'lese':'berg')}`;
   return wbPanelRahmen(`${S.rollen?(istSL(id)?SL_NAME:LAGEN[lageVon(id)].kurz)+', ':''}${so.name}`,wbAbschnitt(`<img src="bilder/${wbSiegel((wbReife(id)||{z:{stil:'tafel'}}).z.stil)}.webp" alt="">`,P.rp.titel,wbReifePanel(id))
     +wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.zustand,z)
     +(f.reben?wbAbschnitt('<img src="bilder/sym-rebstufe.webp" alt="">',P.formen,wbFormVergleich(id)):'')+wbAbschnitt('🪙',P.kosten,k)+wbAbschnitt('💡',P.tipps,tipp));
@@ -1772,7 +1772,7 @@ function vBerg(){
     const da=!!f.reben||sorteFrei(id), sv=S.rollen?sicht('berg_'+(istSL(id)?'sl':rolleK(id)),da):da?'da':'grau';
     if(sv==='aus') continue;
     if(sv==='grau'){zu+=wbKarte(id,titel,klein,wbGrauKopf(sorteAb(id)),'',{gesperrt:1,iName:so.name}); continue}   // seit 17.3.2.2 der graue Zustand des Grundmusters
-    const sektOhne=sektSorte(id)&&!S.sektkeller, kannLesen=m>=7&&f.menge>0&&!f.gelesen&&!sektOhne /* seit 17.4.3 auch im Dezember jeder hängende Weinberg */, pflanz=m<=2&&sorteFrei(id)&&!sektOhne&&!(istSL(id)&&slPlatz()<10), schnitt=schnittOffen(id), haengt=f.reben&&f.menge>0&&!f.gelesen&&m>5&&m<7;
+    const sektOhne=sektSorte(id)&&!S.sektkeller, kannLesen=m>=LESE_AB&&f.menge>0&&!f.gelesen&&!sektOhne /* seit 17.4.3 auch im Dezember jeder hängende Weinberg */, pflanz=m<=2&&sorteFrei(id)&&!sektOhne&&!(istSL(id)&&slPlatz()<10), schnitt=schnittOffen(id), haengt=f.reben&&f.menge>0&&!f.gelesen&&m>5&&m<7;
     // Seit 16.1.3 (Entscheidung 8): ein Hinweis je Karte, der wichtigste zuerst. Rot vor Düngen, Schneiden, Sommerarbeit, Pflanzen, Eiswein und Überreif, Lesen, erledigt.
     // Laubschnitt, Ausdünnen und Pflanzen sind zwischen Schneiden und Überreif eingeordnet (Annahme der Bau-Sitzung 16.1).
     const H=WB_TEXT.hin, platz=platzFuer(id)>=10, chefD=f.reben&&!helferDuengt(id), dueng=f.reben&&duengOffen(id), lf=f.reben&&leuteFehlen().helfer;
@@ -2548,7 +2548,7 @@ Object.assign(FU_WANN,{
   'w9':()=>!!mgrWarnung(),
   // Seit 17.8.4: h1 erklärt die Wochenkarten im August gleich nach e1-12 (Bauplan 17.8.4, Annahme 5).
   // Seit 17.9.8 (Bauplan 17.9.8, Annahme 2, Maik 03.12.2026): beim ersten Öffnen des Lese-Fensters, über dem Fenster (FU_IM_FEN), vor allem anderen dort.
-  'h1':()=>S.monat>=7&&S.monat<=11&&fuFen()==='lese',
+  'h1':()=>herbstMon(S.monat)&&fuFen()==='lese',
   // Seit 13.4.9: h2 und h3 beim ersten angekündigten Los mit kühler Höhenlage und mit steilem Südhang (die Spitzenlage zählt mit).
   'h2':()=>S.rang>=R_AUKTION&&!!S.auktion&&S.auktion.lage==='hoehe',
   'h3':()=>S.rang>=R_AUKTION&&!!S.auktion&&S.auktion.lage==='sued',
@@ -3317,7 +3317,7 @@ const AKT={
   },
   hoffest(){
     const art=festArt(), F=FESTE[art];
-    if(!art||S.festJahr===S.jahr||S.monat<5||S.monat>7) return;
+    if(!art||S.festJahr===S.jahr||S.monat<FEST_AB||S.monat>FEST_BIS) return;
     if(S.geld<F.preis) return meldung('Zu wenig Geld',`Das ${F.name} kostet ${eur(F.preis)}.`,'hoffest');
     const wa=wetterAnz(), a=Math.round(festAns(F)*(wa&&HOFFEST_WETTER[wa]||1));   // seit 17.5.2 mit dem gezeigten Wetter (Annahme 13), im August sonst Kartenwetter, seit 17.7.8 ohne DIFF.ans
     frageSheet(`${sbild('hoffest')}<h3>🎉 ${F.name} feiern?</h3><p>${F.kurz}. Das kostet ${eur(F.preis)}.</p><p class="mut">Gefeiert wird Ende ${MON[S.monat]}, das Wetter: ${wa?WETTER[wa].join(' '):LESE_SPIEL.wetterVor}. Damit bringt das Fest rund ${a} Ansehen.</p><div class="btns"><button class="sec" data-a="close">Lieber nicht</button><button class="vb" data-a="hoffestJa">Feiern</button></div>`);

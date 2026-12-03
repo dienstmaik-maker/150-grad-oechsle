@@ -1528,7 +1528,7 @@ function altHefe(){if(S.v1358) return; for(const l of S.lots) if(l.sekt&&l.statu
 function wuerfelWetter(m,u){
   const r=u!=null?u:Math.random(), fr=WINTER_FROST;
   let t;
-  if(m===11||m<=1) t=[['frost',fr],['kalt',.4],['regen',.2],['mild',1]];
+  if(m===WINTER_AB||m<=WINTER_BIS) t=[['frost',fr],['kalt',.4],['regen',.2],['mild',1]];
   else if(m===10) t=[['kalt',.45],['regen',.3],['mild',1]];
   else if(m===3) t=[['frost',.1],['kalt',.1],['regen',.3],['sonnig',.2],['mild',1]];
   else if(m===2||m===4) t=[['frost',.03],['kalt',.1],['regen',.3],['sonnig',.2],['mild',1]];
@@ -1550,7 +1550,7 @@ function neuePrognose(){
 // Vorhersage als Text. Seit 13.4.2 gibt es den Kälteeinbruch als eigene Vorhersage nicht mehr.
 // Seit 17.5.2 (Bauplan 17.5.2 Annahme 13): Für einen Monat von August bis Dezember (im Code 7 bis 11) der feste Satz LESE_SPIEL.progHerbst, auch im Juli für August.
 // Gerechnet wird weiter mit S.prognose, nur die Anzeige verrät die Karten nicht mehr.
-const herbstMon=m=>m>=7&&m<=11;
+const herbstMon=m=>m>=LESE_AB&&m<=LESE_BIS;   // seit 18.1.3 mit den Monatsgrenzen aus zahlen.js
 const progText=()=>herbstMon((S.monat+1)%12)?LESE_SPIEL.progHerbst:WETTER[S.prognose].join(' ');
 // Seit 17.5.2 (Annahme 13): das Wetter, das die Anzeigen zeigen. Januar bis Juli S.wetter, von August bis Dezember das Wetter der zuletzt aufgedeckten Woche
 // (kartenWetter mit dieser einen Karte, viermal gezählt, damit eine Karte allein die Schwellen von KARTEN_WETTER erreicht, vorläufige Rechnung), vor der ersten Woche null.
@@ -1564,7 +1564,7 @@ function tempFuer(m,w,streu){
 }
 // Seit 17.3.2.5 (Maik 30.11.2026, Entscheidung "Das Wetter steht oben nur bei Frost oder Regen zur Lese"): Besonderes ist Frost oder Regen von September bis November.
 // Seit 17.5.2 mit dem gezeigten Wetter (wetterAnz), im Herbst mit der Temperatur ohne Streuung, damit S.temp nichts über die übrigen Karten verrät.
-const wetterBes=()=>{const w=wetterAnz(); return w==='frost'||(w==='regen'&&S.monat>=8&&S.monat<=10)};
+const wetterBes=()=>{const w=wetterAnz(); return w==='frost'||(w==='regen'&&S.monat>=8&&S.monat<=10)};   // 8 bis 10 ist September bis November, Kalender, nur hier
 const wetterText=()=>{const w=wetterAnz(); if(w==null) return LESE_SPIEL.wetterVor;
   return `${WETTER[w].join(' ')}, ${herbstMon(S.monat)?tempFuer(S.monat,w):S.temp!=null?S.temp:tempFuer(S.monat,w)} °C`};
 
@@ -1600,12 +1600,12 @@ function wendeWoche(id,k,m,w,gf=gebietF(),kf=klimaF()){
 // wochenBis(n) rechnet alle hängenden Weinberge bis Woche n, gelesene rechnen nicht weiter. Graufäule nimmt alle hängenden Trauben (Annahme 6),
 // der Erntedank-Segen kommt in der ersten Septemberwoche dazu (Annahme 8). L sammelt die Zeilen für den Winzerboten.
 function wochenBis(n,L=[]){
-  const m=S.monat; if(m<7||m>11) return L;
+  const m=S.monat; if(!herbstMon(m)) return L;
   const Z=jgVon().stapel[m].zug, gf=gebietF(), kf=klimaF();
   while((S.woche||0)<Math.min(n,Z.length)){
     const w=S.woche=(S.woche||0)+1, k=Z[w-1], H=feldHaengt();
     for(const id of H){const f=S.felder[id]; if(f.sa==null||f.unreif==null) hangStart(id); if(w===1){f.oeM=f.oe; f.wk=[]} const v=wirkStand(f); wendeWoche(id,k,m,w,gf,kf);
-      if(m===8&&w===1&&S.segenJ===S.jahr&&f.menge>0) f.oe=Math.min(DECKEL17[hangVon(id)],f.oe+SP_SEGEN);
+      if(m===ERNTEDANK_MON&&w===1&&S.segenJ===S.jahr&&f.menge>0) f.oe=Math.min(DECKEL17[hangVon(id)],f.oe+SP_SEGEN);
       f.plus=Math.round(f.oe-f.oeM); (f.wk=f.wk||[])[w-1]=wirkDiff(v,wirkStand(f))}
     if(k==='faeule'&&H.length){const N=H.map(id=>SORTEN[id].name).join(', ');
       L.push(`Graufäule in der ${w}. Woche: Die hängenden Trauben sind verloren (${N}).`);
@@ -1619,14 +1619,14 @@ function herbstEnde(){
   const N=S.wocheNach||{L:[],T:[]}; delete S.wocheNach; TOP.push(...N.T);
   const L=[...N.L,...wochenBis(4)];
   // Seit 17.6.4.3 (Annahme 8): Jeder Weinberg, dessen Trauben verfaulen, kostet ANSEHEN17.faul Ansehen (Graufäule bleibt Wetter und kostet nur die Trauben).
-  if(S.monat===11) for(const id of feldHaengt()){S.felder[id].menge=0; L.push(`Die hängenden ${SORTEN[id].name}-Trauben sind im Dezember verfault.`+wbT(ANSEHEN17_TEXT.faul,{ans:ruhm(-ANSEHEN17.faul)}))}
+  if(S.monat===LESE_BIS) for(const id of feldHaengt()){S.felder[id].menge=0; L.push(`Die hängenden ${SORTEN[id].name}-Trauben sind im Dezember verfault.`+wbT(ANSEHEN17_TEXT.faul,{ans:ruhm(-ANSEHEN17.faul)}))}
   return L;
 }
 // Beim Monatswechsel nach S.monat++ mit dem neuen Monat m: Spätfrost, Menge im Juni, Startwerte am 1. August, S.woche auf 0.
 function wachse(m){
   const reg=R(), L=[]; S.woche=0;
   // Seit 8.2: Erntedank-Segen nach der Spende fürs Kirchenfenster, einmal im September SP_SEGEN Öchsle mehr. Seit 17.4.2 in der ersten Septemberwoche (wochenBis).
-  if(m===8&&S.spSegen){S.spSegen=0; S.segenJ=S.jahr; if(feldHaengt().length) L.push(`Erntedank-Segen: Deine Trauben bekommen diesen Monat ${SP_SEGEN}° Öchsle extra.`)}
+  if(m===ERNTEDANK_MON&&S.spSegen){S.spSegen=0; S.segenJ=S.jahr; if(feldHaengt().length) L.push(`Erntedank-Segen: Deine Trauben bekommen diesen Monat ${SP_SEGEN}° Öchsle extra.`)}
   const w=S.wetter;
   // Seit 14.4.4 alle Weinberge, die Spitzenlage würfelt wie der Weinberg ihrer Sorte (si der Sorte). Seit 17.4.2 rechnet sie wie der Südhang (hangVon).
   for(const [si,id] of weinberge().map(x=>[reg.sorten.indexOf(stamm(x)),x])){
@@ -1637,7 +1637,7 @@ function wachse(m){
     if(m===5) f.menge=Math.round(f.reben*pflegeMenge(f,id)*formMenge(id)*so.ertrag*(reg.ertragF||1)*(.6+.4*f.boden/100)*(1+BODEN_ST_MENGE*wbBoden(id))*f.frostF*festR(.9,1.1,fest(6,si,S.jahr,m))*anWirk(f).liter); // seit 17.6.1 mal dem Anschnitt (anWirk, Annahme 3)
     // Seit 17.4.2: Am 1. August die Startwerte des Hangs (hangStart), danach rechnen die Wochen (wochenBis). Juli, Monatsreihen, Regen im Oktober
     // und das Warten ab November nach dem alten Monatsmodell sind weg.
-    if(m===7&&f.menge>0&&!f.gelesen) hangStart(id);
+    if(m===LESE_AB&&f.menge>0&&!f.gelesen) hangStart(id);
   }
   return L;
 }
@@ -1683,7 +1683,7 @@ function jgHagel(j){
 // Seit 17.5.1 dazu die Zeichen des Jahres und die Ansagen von Bauernregel, Wetterfrosch und Wetterwarte (vhJahr), gleich für ganz Deutschland wie der Jahrgang.
 function jahrgang(j=S.jahr,r=S.region){
   const art=jgArt(j), kl=REGIONEN[r].klima, st={};
-  for(let m=7;m<=11;m++) st[m]=jgZiehe(j,m,jgStapel(m,art,kl));
+  for(let m=LESE_AB;m<=LESE_BIS;m++) st[m]=jgZiehe(j,m,jgStapel(m,art,kl));
   return {j,r,art,klima:kl,stapel:st,hagel:jgHagel(j),...vhJahr(j,art)};
 }
 /* ================= Siebenschläfer und Wettervorhersage (seit 17.5.1, Bauplan 17.5.1, Maiks Entscheidung vom 01.12.2026) ================= */
@@ -1733,7 +1733,7 @@ const mgrWarnAb=()=>MGR_WARN_STUFE[S.schwer]!=null?MGR_WARN_STUFE[S.schwer]:MGR_
 // Seit 17.4.3 die Zeile mit mehr Geld aus leseZeilen (bis dahin die beste Leseart).
 function haengWert(id){const z=leseZeilen(id); return z?z.zeilen[z.vor].wert:0}
 function mgrWarnung(){
-  if(mgrSt('weingut')<1||S.monat<10) return null;
+  if(mgrSt('weingut')<1||S.monat<10) return null;   // 10 ist November, Kalender, nur hier
   const W=feldHaengt(); if(!W.length) return null;
   const w=W.reduce((a,id)=>a+haengWert(id),0), ges=weinberge().reduce((a,id)=>a+haengWert(id)+(S.felder[id].leseW||0),0);
   return ges>0&&w>mgrWarnAb()*ges?{ids:W,anteil:w/ges}:null;
@@ -1852,7 +1852,7 @@ function feldLiter(f,la){const r=f.reif/100,u=f.ueber/100; return Math.round(f.m
 // Annahme 6) deckt das Minispiel die Wochen einzeln auf: Die Frost-Woche gilt für jeden Weinberg, der in ihr gelesen wird, auch für einen, der erst danach
 // geöffnet wird (gekoppelte Zeitlinie), ein weiteres Warten beendet sie. Die Ausnahme "Nachtfrost in Woche 4" aus 17.4.3 ist damit weg.
 // Nachtfrost kommt nur im Dezember (Monat im Code 11, im Konzept 12).
-const frostWoche=f=>S.monat===11&&f.frostW>0&&f.frostW===(S.woche||0);
+const frostWoche=f=>S.monat===11&&   /* 11 ist Dezember, Kalender des Nachtfrosts, nicht die Lese-Grenze */f.frostW>0&&f.frostW===(S.woche||0);
 // Weinstil nach Teil 3 mit Maiks Leiter (Annahme 2), aus den ganzen Grad der Anzeige (feldQ, 17.4.2.7). Die Spitzen-Sorte hat unter der Auslese
 // die Leiter der Menge-Sorte (Frage 1, Antwort A). Sorten ohne Rolle rechnen wie die Menge-Sorte (rolleK).
 function stilRoh(id,oe,frost){const rl=rolleK(id), M=R().min;
@@ -1884,22 +1884,22 @@ function leseZeilen(id){const f=S.felder[id]; if(!f||!(f.menge>0)||f.gelesen) re
 // Lesen am Monatsende (17.4.3 Annahme 1): deckt alle restlichen Wochen des Monats auf, für alle Weinberge zusammen (wochenBis).
 // Zeilen für den Winzerboten und Schlagzeilen (Graufäule) hebt S.wocheNach bis zum Monatswechsel auf, weil monatWeiter TOP leert (herbstEnde).
 // Seit 17.5.2 (Bauplan 17.5.2 Annahme 10) ruft das Lese-Fenster sie nicht mehr, sie bleibt für lese() ohne Minispiel und für Prüfskripte.
-function leseAufdecken(){const m=S.monat; if(m<7||m>11||(S.woche||0)>=4) return;
+function leseAufdecken(){const m=S.monat; if(!herbstMon(m)||(S.woche||0)>=4) return;
   const t=TOP.length, L=wochenBis(4), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t))}
 // Minispiel "Noch warten?" (seit 17.5.2, Bauplan 17.5.2 Annahmen 2 und 5, Regel 4 der Meilenstein-Notiz): "Noch eine Woche warten" rechnet über wochenBis
 // genau eine Woche weiter, für alle hängenden Weinberge zugleich, das Minispiel selbst rechnet nichts. Graufäule nimmt dabei sofort alle hängenden Trauben.
 // Zeilen und Schlagzeilen hebt S.wocheNach wie bei leseAufdecken bis zum Monatswechsel auf, so steht jede Graufäule genau einmal im Winzerboten.
 // Gibt die aufgedeckte Karte zurück, nach der vierten Woche oder außerhalb von August bis Dezember (Monat im Code 7 bis 11) null.
-function leseWoche(){const m=S.monat, w=S.woche||0; if(m<7||m>11||w>=4) return null;
+function leseWoche(){const m=S.monat, w=S.woche||0; if(!herbstMon(m)||w>=4) return null;
   const t=TOP.length, L=wochenBis(w+1), N=S.wocheNach=S.wocheNach||{L:[],T:[]}; N.L.push(...L); N.T.push(...TOP.splice(t)); return jgVon().stapel[m].zug[w]||null}
 // Die aufgedeckten Karten des laufenden Lesemonats (0 bis 4, Reihenfolge der Wochen), für Fenster, Klemmbrett und Kopfzeile. Außerhalb des Herbsts leer.
-const leseKarten=()=>{const m=S.monat; return m>=7&&m<=11?jgVon().stapel[m].zug.slice(0,S.woche||0):[]};
+const leseKarten=()=>{const m=S.monat; return herbstMon(m)?jgVon().stapel[m].zug.slice(0,S.woche||0):[]};
 /* ---- Anzeige je Spielstufe im Minispiel (seit 17.5.3, Bauplan 17.5.3 Annahmen 2 bis 5). Nur Anzeige, rechnet nichts am Spielstand. ---- */
 // Rest-Stapel (Annahme 2, Maiks Entscheidung 5 vom 01.12.2026, Frage 4 A): der übliche Stapel des Monats m (im Code 7 August bis 11 Dezember, im Konzept 8 bis 12)
 // und der Klimagruppe ohne Jahrgangs-Tausch (jgStapel mit 'normal'), weniger die w aufgedeckten Karten, nie unter 0. Der echte Stapel würde den geheimen
 // Jahrgang schon im August verraten. Sortiert nach KARTEN, nie nach Woche, damit die Reihenfolge der gezogenen Karten geheim bleibt.
 // Nach der vierten Woche null: In diesem Monat kommt keine Karte mehr (Annahme von Claude 17.5.3.1, wie beim Geisterbalken).
-function restStapel(m=S.monat,w=S.woche||0){if(m<7||m>11||w>=STAPEL_ZUG) return null;
+function restStapel(m=S.monat,w=S.woche||0){if(!herbstMon(m)||w>=STAPEL_ZUG) return null;
   const N={}; for(const k of jgStapel(m,'normal',R().klima)) N[k]=(N[k]||0)+1;
   for(const k of jgVon().stapel[m].zug.slice(0,w)) if(N[k]>0) N[k]--;
   return Object.fromEntries(Object.keys(KARTEN).filter(k=>N[k]>0).map(k=>[k,N[k]]))}
@@ -1919,7 +1919,7 @@ function leseGeist(id){const N=restStapel(), f=S.felder[id]; if(!N||!f||!(f.meng
   const m=S.monat, w=(S.woche||0)+1, gf=gebietF(), kf=klimaF(), W=[];
   for(const k of Object.keys(N)){if(k==='faeule') continue; const c=JSON.parse(JSON.stringify(f));
     try{S.felder[id]=c; if(c.sa==null||c.unreif==null) hangStart(id); wendeWoche(id,k,m,w,gf,kf);
-      if(m===8&&w===1&&S.segenJ===S.jahr&&c.menge>0) c.oe=Math.min(DECKEL17[hangVon(id)],c.oe+SP_SEGEN);
+      if(m===ERNTEDANK_MON&&w===1&&S.segenJ===S.jahr&&c.menge>0) c.oe=Math.min(DECKEL17[hangVon(id)],c.oe+SP_SEGEN);
       W.push(Math.min(oeGrenze(id),Math.round(c.oe)))} finally{S.felder[id]=f}}
   return W.length?[Math.min(...W),Math.max(...W)]:null}
 // Wirkung je Karte (Annahme 5): wochenBis merkt sich je Weinberg und Woche in f.wk, was sich geändert hat, nur für die Anzeige in der Meisterprüfung:
@@ -2472,7 +2472,7 @@ function monatLauf(){
   const WE=herbstEnde(); // seit 17.4.2: den alten Monat bis Woche 4 fertig rechnen, nach Dezember verfault, was noch hängt
   S.monat++;
   for(const id of weinberge()){const f=S.felder[id]; if(f.reben>0) f.boden=Math.max(0,f.boden-(S.nass!=null?BODEN_REGEN:BODEN_MONAT))}
-  if(S.monat>11){
+  if(S.monat>11){   // nach Dezember (11) beginnt das neue Jahr, keine Monatsgrenze
     const ein=S.jahrEin, aus=S.jahrAus, gew=ein-aus;
     let jb=`Einnahmen ${eur(ein)}, Ausgaben ${eur(aus)}, ${gew>=0?'Gewinn':'Verlust'} ${eur(Math.abs(gew))}.`;
     // Seit 8.2: Spenden senken den Gewinn vor der Steuer, höchstens um SP_DECKEL (spAbzug).
@@ -2512,7 +2512,7 @@ function monatLauf(){
   }
   S.wetter=S.wetterNext; S.temp=tempFuer(S.monat,S.wetter,fest(8,0)); neuePrognose();
   // Frost fürs Reben-Sterben mitzählen: Wintermonate und Spätfrost zur Blüte. Der Kälteeinbruch im November zählt nicht.
-  if(S.wetter==='frost'){if(S.monat===11||S.monat<=1) S.winterFrost=(S.winterFrost||0)+1; else if(S.monat===3||S.monat===4) S.spaetFrost=true}
+  if(S.wetter==='frost'){if(S.monat===WINTER_AB||S.monat<=WINTER_BIS) S.winterFrost=(S.winterFrost||0)+1; else if(S.monat===3||S.monat===4) S.spaetFrost=true}
   // Rebenmarkt: in der Pflanzzeit jeden Monat neu gewürfelt, ohne Vorschau.
   S.rebenF=S.monat<=2?Math.round(rnd(1-REBEN_SCHWANK,1+REBEN_SCHWANK)*100)/100:1;
   // Seit 13.7.5: Weinpreise je Stufe (DIFF.markt), in der Meisterprüfung dazu der Landpreis (DIFF.land) und der Satz zum Markt.
@@ -2545,7 +2545,7 @@ function monatLauf(){
   // Seit 8.2: Artikel zu den Spenden, die im letzten Monat voll geworden sind.
   if(S.spBote&&S.spBote.length){for(const s of S.spBote) spBote(s); S.spBote=[]}
   if(S.stBote&&S.stBote.length){stBote(S.stBote); S.stBote=[]}
-  if(S.monat===7) schlag(30,'Die Lese beginnt','Ab jetzt kannst du lesen. Wer länger hängen lässt, bekommt mehr Öchsle, riskiert aber Regen und Graufäule.','lese',{archiv:1});
+  if(S.monat===LESE_AB) schlag(30,'Die Lese beginnt','Ab jetzt kannst du lesen. Wer länger hängen lässt, bekommt mehr Öchsle, riskiert aber Regen und Graufäule.','lese',{archiv:1});
   // Schritt G 7.0: Der Kredit für die Erbschaftssteuer (erbRest) zählt nicht gegen den Kreditrahmen.
   // Seit 14.4.5 (Entscheidung 4): Stundung. Bei der dritten Mahnung in Folge gibt es ab der Generation STUNDUNG_AB_GEN einmal je Generation STUNDUNG_MONATE Monate ohne Mahnung
   // statt der Pfändung (S.stundBis, S.stundGen), die Zinsen laufen weiter, danach zählt die Bank von vorn.
@@ -2912,9 +2912,9 @@ function aufgaben(){
   }}
   // Seit 8.2: gelber Punkt im Rathaus im November und Dezember, solange die Spende des Rangs offen ist. Nie rot.
   {const s=spOffen(); if(s&&m>=10) A.push({t:`🤝 Spende für ${SPENDEN[s].z}: ${vonGeld(spBezahlt(),SPENDEN[s].b)}. Vor Silvester gespendet senkt sie die Steuer`,tab:'stadt',sub:'amt'})}
-  if(m>=7&&weinberge().some(id=>{const f=S.felder[id];return f.menge>0&&!f.gelesen})) A.push({t:'Lese möglich',tab:'gut',sub:'berg',...(m===7?{ruhig:1}:{halt:1})});
+  if(m>=LESE_AB&&weinberge().some(id=>{const f=S.felder[id];return f.menge>0&&!f.gelesen})) A.push({t:'Lese möglich',tab:'gut',sub:'berg',...(m===LESE_AB?{ruhig:1}:{halt:1})});
   if(ladenFrei()&&!aufgabeAktiv('regal')&&!regalWeine().length&&S.lots.some(l=>l.status==='flasche'&&preis(l)>0)) A.push({t:'🍷 Das Regal deiner Weinhandlung ist leer',tab:'stadt',sub:'laeden',ruhig:1});
-  {const art=festArt(); if(art&&m>=5&&m<=7&&S.festJahr!==S.jahr&&S.geld>=FESTE[art].preis) A.push({t:`🎉 Das Geld reicht für ein ${FESTE[art].name}`,tab:'stadt',sub:'amt',ruhig:1})}
+  {const art=festArt(); if(art&&m>=FEST_AB&&m<=FEST_BIS&&S.festJahr!==S.jahr&&S.geld>=FESTE[art].preis) A.push({t:`🎉 Das Geld reicht für ein ${FESTE[art].name}`,tab:'stadt',sub:'amt',ruhig:1})}
   const vk=S.lots.filter(l=>preis(l)>0&&!l.regal).length;
   if(vk) A.push({t:`${vk} ${vk===1?'Wein ist':'Weine sind'} verkaufsreif`,tab:'stadt',sub:'handel',ruhig:1});
   // Seit 16.7.5 (Bauplan 16.7, Entscheidung 7.2, Briefing Entscheidung 18): Solange der eigene Name fehlt, eine graue Aufgabe. Nur ruhig, nie rot und nie halt,
@@ -3174,7 +3174,7 @@ function mgrBetrieb(){
 // so viele Erntehelfer ein, wie die Handlese braucht, solange 5.000 € plus Vermittlung auf dem Konto sind. Liefert die Zahl der Eingestellten.
 // Läuft beim Weiterblättern und gleich nach dem Monatswechsel, weil Edelfäulnis und Frost erst dort kommen.
 function mgrHandlese(){
-  if(!aufgabeAktiv('helfer')||S.monat<7) return 0;
+  if(!aufgabeAktiv('helfer')||S.monat<LESE_AB) return 0;
   let n=0;
   for(const id of weinberge()){const f=S.felder[id]; if(!(f.menge>0)||f.gelesen||!handFeld(f)) continue;
     while(S.helfer<handBedarf(f)&&S.geld>=5000+VERMITTLUNG&&n<40){zahle(VERMITTLUNG); S.helfer++; S.loehne.helfer.push(S.angebot.helfer); S.loehne.helfer.sort((x,y)=>x-y); n++}}
@@ -3207,7 +3207,7 @@ function mgrHandel(){
     if(l){w.ein={id:l.id,name:lotName(l),p:wettPunkte(l),sorte:l.sorte,stufe:l.stufe,sekt:l.sekt?1:0}; L.push(`${lotName(l)} ${land?'zur Landesprämierung':'zum Bundeswettbewerb'} eingereicht`)}
   }
   const art=festArt(), F=FESTE[art];
-  if(aufgabeAktiv('fest')&&art&&S.festJahr!==S.jahr&&m>=5&&m<=7&&(S.wetter==='sonnig'||m===7)&&S.geld>=F.preis+mgrPuffer('handel')){
+  if(aufgabeAktiv('fest')&&art&&S.festJahr!==S.jahr&&m>=FEST_AB&&m<=FEST_BIS&&(S.wetter==='sonnig'||m===FEST_BIS)&&S.geld>=F.preis+mgrPuffer('handel')){
     zahle(F.preis); S.festJahr=S.jahr; S.fest={w:S.wetter,art}; L.push(`das ${F.name} für Ende ${MON[m]} ausgerichtet`);
   }
   handelMelde(L); if(L.length) save();
@@ -3291,7 +3291,7 @@ const kellerWartet=()=>kellerMacht('warten')&&abgabe('warten');
 const kellerZahl=n=>`${num(n)} ${n===1?'Kellermensch':'Kellerleute'}`;
 function kellerWarten(L){
   if(!kellerWartet()) return; const pu=mgrPuffer('weingut');
-  if(S.monat<7||!weinberge().some(id=>S.felder[id].menge>0&&!S.felder[id].gelesen))
+  if(S.monat<LESE_AB||!weinberge().some(id=>S.felder[id].menge>0&&!S.felder[id].gelesen))
     for(const ma of S.maschinen.filter(x=>x.zustand<MGR_WART_AB)){
       const W=mTyp(ma).wart, n=Math.min(100-ma.zustand,Math.floor((S.geld-pu)/W)); if(n<1) continue;
       zahle(n*W); ma.zustand+=n; L.push(`${maschName(ma)} auf ${ma.zustand} % gewartet`);
@@ -3458,7 +3458,7 @@ function fuStufeText(b,k){const t=b[k]||b.t, z=b.z, st=fuSt(); return !z||st==='
 // zählen nicht und sind frei, die Warnungen aus FU_SOFORT sind frei und zählen. Die alte Bremse unten bleibt für Rang-Neuheiten und Kniffe untereinander.
 // Die Ausnahme am Anfang gilt nur in den Lehrjahren (Maik 02.12.2026: "Beim Gesellen ... schafft man einen pro Monat"), Gesellen und Meister von Anfang an FU_PRO_MON.
 const fuMonMax=()=>{const m=monatNr(); return fuSt()==='einfach'&&m>=0&&m<FU_PRO_MON_START.length?FU_PRO_MON_START[m]:FU_PRO_MON};
-const fuHerbstFrei=id=>FU_HERBST.includes(id)&&S.monat>=7;
+const fuHerbstFrei=id=>FU_HERBST.includes(id)&&S.monat>=LESE_AB;
 const fuMonFrei=id=>FU_SOFORT.includes(id)||FU_EREIGNIS.includes(id)||fuHerbstFrei(id);
 const fuMonN=()=>S.fu.mz&&S.fu.mz.m===monatNr()?S.fu.mz.n:0;
 const fuMonVoll=()=>fuMonN()>=fuMonMax();
