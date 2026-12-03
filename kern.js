@@ -3270,13 +3270,18 @@ function helferArbeit(L){
 function lagerArbeit(L){
   if(!S.lagerarb) return; const st=leuteSt('lagerarb');
   if(st>=1&&abgabe('keltern')&&kellerMacht('keltern')) for(const l of S.lots.filter(l=>l.status==='trauben')) if(l.liter<=raumFuer(l)){delete l.mgrNot;   /* seit 17.6.5.2 mit Tank */ l.status='fass'; l.fassMonate=0; L.push(`${num(l.liter)}\u00a0l ${SORTEN[l.sorte].name} gekeltert`)}
-  if(st>=2&&abgabe('abfuellen')&&kellerMacht('abfuellen')) for(const l of S.lots.filter(l=>l.status==='fass'&&l.stufe)) if(S.flaschen>=abfFl(l)){const an=bonusMasch('abfuell'); fuelleAb(l); L.push(`${lotName(l)} abgefüllt${an?' mit der Abfüllanlage':''}`)}
+  if(kellerAbf()) for(const l of S.lots.filter(kellerFuelltAb)) if(S.flaschen>=abfFl(l)){   /* seit 18.1.4.1 über kellerAbf und kellerFuelltAb wie Klemmbrett und Karte Fässer */const an=bonusMasch('abfuell'); fuelleAb(l); L.push(`${lotName(l)} abgefüllt${an?' mit der Abfüllanlage':''}`)}
   // Seit 13.5.8 (Entscheidung 6): Stufe 3 legt den Sekt in den Sektkeller und füllt ihn ab, wenn die vom Spieler gewählte Hefezeit um ist. Abgefüllt wird am Ende
   // des Monats, in dem sie endet (beim Weiterblättern vor dem Monatswechsel), so ist er im selben Monat verkäuflich wie beim Spieler, der am Monatsanfang abfüllt.
   if(st>=3&&abgabe('sekt')&&kellerMacht('sekt')){for(const l of sektTrauben()) if(sektUmlagern(l,1)) L.push(`${num(l.liter)} Flaschen ${lotName(l)} in den Sektkeller gelegt`);
     for(const l of sektAufHefe()) if(l.flMonate+1>=lager(l).min){sektAbfuellen(l); L.push(`${lotName(l)} abgefüllt`)}}
 }
 const lagerKann=n=>!!S.lagerarb&&leuteSt('lagerarb')>=n;
+// Seit 18.1.4.1 (Bauplan 18.1.4, Annahme 2): eine Bedingung für das Abfüllen der Kellerleute, die lagerArbeit, das Klemmbrett (aufgaben) und die Karte Fässer (kFass)
+// gemeinsam lesen, damit die Anzeige nie etwas anderes sagt als die Arbeit. kellerAbf: Kellergeselle (Stufe 2), Abfüllen nicht Chefsache. kellerFuelltAb: dazu ein
+// angemeldeter Wein im Fass (auch der Federweißer). Abgefüllt wird nur, wenn die leeren Flaschen fürs ganze Fass reichen (lagerArbeit, kellerAbfPlan).
+const kellerAbf=()=>lagerKann(2)&&abgabe('abfuellen')&&kellerMacht('abfuellen');
+const kellerFuelltAb=l=>l.status==='fass'&&!!l.stufe&&kellerAbf();
 // Seit 15.6.4 (Bauplan 15.6, Maik zu 15.5): Passt eine Partie nicht ganz in den freien Fassraum, keltern die Kellerleute auf Automatik beim Monatswechsel,
 // was noch passt, nur der Rest verdirbt wie bisher. Erst beim Monatswechsel, damit die "Letzte Warnung" bleibt und der Spieler vorher Fassraum kaufen kann.
 // kellerTeil() gibt je Partie die Liter, die so gekeltert werden (der freie Fassraum reicht der Reihe nach), ohne Kellerleute oder auf Chefsache leer.
