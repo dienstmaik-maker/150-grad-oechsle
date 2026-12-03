@@ -155,7 +155,6 @@ function leuteKommen(Z){
 }
 // Seit 14.4.3: Name einer Stufe, bei den Erntehelfern Erntehelfer, Winzergesellen, Rebmeister, sonst "Lagerarbeiter Stufe 2".
 const leuteStName=(k,n)=>(LEUTE_ST[k].stufen||[])[n-1]||`${LEUTE_ST[k].name} Stufe ${n}`;
-const leuteBringt=i=>LEUTE_K.flatMap(k=>[1,2,3].filter(n=>FREI[k+n].r===i&&!FREI[k+n].ab&&!FREI[k+n].tat).map(n=>`${leuteStName(k,n)}: ${LEUTE_ST[k].kann[n-1]}`));
 // Seit 13.5.1: Maschinen kommen über FREI (Schlüssel masch_ und der Typ).
 // Seit 14.2.4 auch kein Laubschneider an der Mosel, dort gibt es den Laubschnitt von Hand (Annahme 18).
 const maschFrei=id=>frei('masch_'+id), maschFreiText=id=>freiText('masch_'+id); // seit 17.4.1.6 ohne Steillage
@@ -284,8 +283,6 @@ const sternF=(id,r)=>[0,STERN_PREIS_1,STERN_PREIS_2,STERN_PREIS_3][sternZahl(id,
 const bodenText=b=>b>=BODEN_GUT?'sehr gut':b>=80?'gut':'zu mager, Nachdüngen hilft';
 // Stufe zu einem Zählerstand: die höchste Schwelle, die der Zähler erreicht hat (Boden und ab 13.2.2 Rebpflege).
 const stufeZu=(z,SW)=>{let s=0; for(let i=1;i<SW.length;i++) if(z>=SW[i]) s=i; return s};
-// Seit 13.2.6: Satz für den Weinberg aus Stufe s und Zähler z, zum Beispiel "Rebstock, noch 3 gute Jahre bis Premier Cru". Wortlaut seit 13.8.
-const stufeSatz=(s,z,SW,N)=>{if(s>=N.length-1) return `${N[s]}, höher geht es nicht`; const r=SW[s+1]-z; return `${N[s]}, in ${r} ${r===1?'gutem Jahr':'guten Jahren'} ${N[s+1]}`};
 // Seit 13.8.6: Zeile im Winzerboten zur neuen Pflegestufe, beim ersten Mal je Partie mit Moment (S.gesch). Seit 13.8.7 kommt beim ersten Grand Cru
 // jeder Rolle eine Feier, bei der Spitzen-Sorte nur ohne Terroir, sonst gleich der vollendete Weinberg (vollendetPruef).
 // Seit 14.2.1: Bodenpunkte je Lage (S.bodenP) statt des Boden-Zählers. wbBodenP ist der Boden eines Weinbergs in Punkten, wbBoden seine Stufe.
@@ -430,8 +427,6 @@ function bringtTeile(i){const t=rangTeile(i); return [...t.neu,...t.kauf]}
 function rangSatz(i){const t=rangTeile(i); return `${RANG_KOPF.neu}: ${t.neu.join(', ')}.${t.kauf.length?` ${RANG_KOPF.kauf}: ${t.kauf.join(', ')}.`:''}`}
 // Seit 13.5.8 kommt der Kellerausbau nicht mehr mit dem Rang (bis dahin kellerBringt), sondern mit dem ersten Wein der Stufe (kellerFrei).
 function bringt(i){return bringtTeile(i).join(', ')}
-// Version 8.2: der ganze Satzteil nach "bringt", beim Präsidenten "bringt dir den Sieg" statt "bringt: der Sieg".
-function bringtSatz(i){return i===R_MAX?'bringt dir den Stuhl im Festsaal':`bringt: ${bringt(i)}`}
 // Seit 11.5 (Teil B) hängt daran auch die neue Grenze fürs Land, wenn sie mit dem Rang wächst.
 // Seit 14.4.8 ohne den Satz zum Besitz-Deckel je Rang, den gibt es für dich seit 14.4.5 nicht mehr (weicher Deckel je Lage).
 function rahmenSatz(i){const r=RAENGE[i];return r.rahmen>RAENGE[i-1].rahmen?` Dein Kreditrahmen steigt auf ${eur(r.rahmen)}.`:''}
@@ -517,8 +512,6 @@ function landDeckel(lg,r){return LAND_DECKEL[lg][landR(r)]}
 function landBesitz(lg){return Math.round((hangHa(lg)-(lg==='sued'&&S.spitze?SPITZE_HA:0))*10)/10}
 function landAufschlag(lg,haNach,r){const s=landSchwelle(lg,r), d=landDeckel(lg,r); if(haNach<=s) return 0; if(haNach>d+1e-9) return null;
   return ((r==null?S.rang:r)<=LAND_FRUEH_BIS?LAND_AUFSCHLAG_FRUEH:LAND_AUFSCHLAG)*Math.pow((haNach-s)/(d-s),2)}
-// Preisfaktor für den Stand nach dem Kauf: Preisniveau der Lage mal (1 + Aufschlag), über dem Deckel Infinity.
-function landPreisF(lg,haNach,r){const a=landAufschlag(lg,haNach,r); return a==null?Infinity:(AUK_PREIS_LAGE[lg]||1)*(1+a)}
 // Wie viel Land in der Lage bis zum Deckel noch geht, am Südhang höchstens suedRest().
 function landRest(lg){const x=Math.max(0,landDeckel(lg)-landBesitz(lg)); return lg==='sued'?Math.min(x,suedRest()):x}
 // Faktor des Aufschlags für dich auf ein Los (1 ohne Aufschlag und bei der Spitzenlage) und dein Preis beim Zuschlag für ein Gebot x.
@@ -856,7 +849,6 @@ function landDazu(lg,ha){const H=S.hang=S.hang||{einfach:S.ha,hoehe:0,sued:0}; H
 function suedRest(){return Math.max(0,SUED_MAX-hangHa('sued')-(S.spitzeAuk?0:SPITZE_HA))}
 // Freier Platz in Reben. Seit dem Nachtrag zu 14.5 (jede Lage eine Sorte) für jede Sorte nur auf ihrer eigenen Lage (lagePlatz), die Spitzenlage auf ihrem eigenen Platz.
 // Bis dahin durften Menge- und Sekt-Sorte überall stehen, die Warnung vor belegtem Südhang und der Sekt-Abzug vom einfachen Hang sind weg.
-const suedPlatz=()=>lagePlatz('sued');
 function platzFuer(id){return istSL(id)?slPlatz():lagePlatz(lageVon(id))}
 // Satz, warum eine Sorte nicht gepflanzt werden kann, in Worten (LAGE_SATZ).
 function lageKeinSatz(id){const lg=lageVon(id); return LAGE_SATZ.kein.replace('{sorte}',SORTEN[id].name).replace('{lage}',LAGE_SATZ.auf[lg]).replace('{woher}',LAGE_SATZ.woher[lg])}
@@ -1732,6 +1724,7 @@ function jgSetzen(){if(!S.jg||S.jg.j!==S.jahr||S.jg.r!==S.region||S.jg.warte==nu
 /* ================= Jahrhundertjahre (seit 13.6.1, seit 17.4.1.4 aus dem Jahrgang) ================= */
 // Seit 17.4.1.4: Ein Jahrhundertjahr ist ein Jahrgang 'jh' (jgArt, Phasen und Abstand nach Konzept 17 Teil 3), es gibt keinen Vorgeschmack mehr.
 // Bis 17.4.1.3 lagen vier um Jahr 91 (JH_ERST), alle JH_ABSTAND Jahre, das erste nur als Vorgeschmack (JH_VOR). jhListe(bis) sind die Jahrhundertjahre der Partie bis bis.
+// Nur für Werkzeuge (seit 18.1.2 vermerkt): das Spiel ruft jhListe nicht auf, _pruefung.js liest damit die Jahrhundertjahre.
 function jhListe(bis=S.jahr){const A=jgArten(bis), J=[]; for(let j=START_JAHR;j<=bis;j++) if(A[j]==='jh') J.push(j); return J}
 // Seit 17.4.2 (Annahme 11 im Bauplan 17.4.2): Die Warnung des Weingut-Managers (Maiks Regel) kommt im November und Dezember (Monat im Code 10 und 11),
 // wenn die noch hängenden Weinberge, gelesen als bester Weinstil von jetzt, mehr als MGR_WARN der Ernte des Jahres ausmachen, weil die Graufäule droht.
@@ -1789,6 +1782,7 @@ function besteStufe(q){let b=null; for(const st of REIHE) if(!pruefeQualitaet(st
 // Von 14.5.5 bis 17.6.2.2 (prueferNaechste, jetzt prueferSagt): die nächste Stufe über der besten sicheren, die der Wein überhaupt werden kann: Die Rolle darf sie machen, gefrorene Trauben gehen nur
 // zum Eiswein (oder bis Qualitätswein), der Eiswein nur aus gefrorenen Trauben, mit Edelfäulnis kein Kabinett und keine Spätlese. Dazu, was ihr fehlt,
 // pruefeQualitaet nennt zuerst den Rang, dann die Öchsle, dann die Punkte (Annahme 16).
+// Nur für Werkzeuge (seit 18.1.2 vermerkt): das Spiel ruft kannWerden nicht auf, _testbot.js fragt damit ab, welche Stufe ein Wein noch werden kann.
 const kannWerden=(q,st)=>rolleDarf(q.sorte,st)&&unterStil(q,st); // seit 17.4.3 mit dem Weinstil als Deckel (bis dahin gefrorene Trauben und Edelfäulnis)
 // Seit 17.6.2.2 (Bauplan 17.6.2, Annahmen 1 bis 3 und 10): Der Weinprüfer bestätigt die beste Stufe (besteStufe, mit dem Weinstil als Deckel) und sagt, was zur
 // nächsten fehlt. Nächste Stufe: die erste über der besten, die die Rolle machen darf, auch über dem Weinstil (dann fehlt die Reife), der Eiswein nur aus einer
@@ -1821,8 +1815,6 @@ function ansGutschrift(l,st){const ak=ansKey(l,st), AG=S.ansGeb=(S.ansGeb||[]).f
 // Die Teile als Text für die Meldung, zum Beispiel "+7 Ansehen (Spätlese vom Grand Cru 5, +2 für den Reife-Treffer)".
 function ansTeileText(W,st){const T=ANSEHEN17_TEXT.teile, P=[wbT(T.grund,{wein:st==='sekt'?'Sekt':STUFEN[st].name,pfl:T.pfl[W.sp]||'',g:W.g})];
   if(W.rt) P.push(wbT(T.rt,{n:W.rt})); if(W.ba) P.push(wbT(T.ba,{n:W.ba})); if(W.jh>1) P.push(T.jh); if(ansRegF()>1) P.push(wbT(T.mosel,{p:Math.round((ansRegF()-1)*100)})); return P.join(', ')}   // seit 17.8.7 mit dem Mosel-Teil, sonst passte die Klammer nicht zur Summe
-// Name der Stufe für die Lese-Hilfe (bis 14.5.3 beim Eiswein mit seiner Wertstufe nach den Öchsle).
-const stufeText=st=>STUFEN[st].name;
 // Seit 13.4.2: auch gefrorene Trauben liest die Hand, wie früher, als es Eiswein nur mit Edelfäulnis gab.
 // Seit 13.5.5 liest die Hand jedes Feld der Spitzen-Sorte, eine Maschine springt dort nie mehr ein (handFehlt bleibt leer, q.masch kommt nicht mehr vor).
 // Seit 14.2.4 auch jeder Weinberg, dessen Form keine Maschine erlaubt (formMasch).
@@ -1831,7 +1823,6 @@ const stufeText=st=>STUFEN[st].name;
 const handFeld=f=>!formMasch(feldId(f));
 const handBedarf=f=>Math.max(0,Math.ceil((f.reben-alleinReben())/HAND_REBEN));
 const handFehlt=f=>false;
-const handlese=f=>handFeld(f)&&!handFehlt(f);
 // Seit 13.2.3: Auch die überreife Lese (+5°) bleibt unter der Grenze des Weinbergs.
 // Seit 14.5.5 mit der Qualität des Weinbergs (qp), dem dritten Schlüssel.
 // Seit 17.4.2.7: Die Wochen rechnen die Öchsle mit Kommastellen (wendeWoche), der Wein bekommt sie gerundet auf ganze Grad, wie die Anzeige.
@@ -1941,10 +1932,6 @@ const wirkDiff=(a,b)=>b.map((x,i)=>Math.round((x-a[i])*10)/10);
 // Version 5.0: Edelfäulnis-Regel des Gebiets als kurzer Text (kühl erst ab Auslese, Mitte vorher selten).
 function edelRegel(){return 'Edelfäulnis kommt am Südhang und in der Spitzenlage ab Oktober von selbst'} // seit 17.4.2 (Teil 1 Abschnitt 3)
 const inMonaten=n=>{const t=S.monat+n; return `${MON[t%12]} ${S.jahr+Math.floor(t/12)}`};
-function verkaufAb(sorte,st){
-  const abf=STUFEN[st].rang>=3?12:S.monat+1, t=abf+lagerBasis({sorte,stufe:st}).min, n=t-S.monat;
-  return `⏳ verkaufsfertig frühestens ${MON[t%12]} ${S.jahr+Math.floor(t/12)} (in ${n} ${n===1?'Monat':'Monaten'})`;
-}
 /* ================= Lagerung und Preis ================= */
 // Seit 12.1: Sekt mit langem Hefelager ruht länger und hält um genauso viele Monate länger.
 // Seit 17.6.5.3: Die Monate in der Schatzkammer (l.schatzM) verlängern die Haltbarkeit, dort verdirbt nichts (Annahme 5).
@@ -3040,8 +3027,6 @@ function weltFeier(){
 function urkRang(e){if(e.r!=null) return e.r; const m=/jetzt (.+)\.$/.exec(e.t||''); return m?RAENGE.findIndex(x=>x.name===m[1]):-1}
 function wgSicht(){if(!WG_SICHT||WG_SICHT.m!==monatNr()) WG_SICHT={m:monatNr(),st:S.rang+1}; return WG_SICHT}
 function wgSeit(i){if(!i) return `Der Anfang, ${START_JAHR}`; const e=(S.ehrungen||[]).find(e=>e.a&&urkRang(e)===i); return e&&e.j?`Aufstieg ${MON[e.m]} ${e.j}`:'Aufstieg'}
-// Kopf jeder Ansicht: das Bild des Ortes mit dem Titel darin.
-function kopf(titel){return ortBild(titel)}
 function vGut(){
   // Seit 17.3.1 (Bauplan 17.3.1, Leiste B): Betrieb mit Weinberg, Kellerei, Leute und Maschinen, alle auf dem Holzbrett ohne Bild oben. Der Ort Betrieb und das Büro als Zunge entfallen,
   // "Dein Betrieb" steht bis 17.3.3 unter dem Klemmbrett (Annahme 4), das Fest im Rathaus.
@@ -3124,11 +3109,6 @@ function dauerInfo(k){
 // Wann ein Manager etwas erledigt hat, als Monat (und Jahr, wenn es nicht das laufende ist).
 function mgrWann(z){const j=Math.floor(z/12); return MON[z%12]+(j!==S.jahr?' '+j:'')}
 function mgrLogbuch(b,t){const m=S.manager[b], z=S.jahr*12+S.monat, L=m.log=m.log||[], e=L[L.length-1]; if(e&&e.z===z) e.t=t; else L.push({z,t}); if(L.length>MGR_LOG) L.splice(0,L.length-MGR_LOG)}
-// Manager im Betrieb: {h} für die, die der Rang schon erlaubt, {zu} für die gesperrten (seit 10.6 leer, bis 10.5 zugeklappt mit Schloss unten).
-function mgrHtml(){
-  const B=Object.keys(MGR_BEREICHE), da=b=>mgrSt(b)>0||frei(mgrK(mgrEintrag(b,1)));
-  return {h:B.filter(da).map(mgrPersonal).join(''),zu:B.filter(b=>!da(b)).map(mgrPersonal).join('')};
-}
 function mgrStufenText(e,st){const t=mgrAufg(e).map(k=>MGR_AUFGABEN[k].kurz); return `${e.stufe<=st?'✅':frei(mgrK(e))?'⬜':'🔒'} Stufe ${e.stufe} (${freiText(mgrK(e))})${t.length?': '+t.join(', '):''}`}
 // Was früher der Gutsverwalter tat, seit 7.0 (Schritt D) aufgeteilt: Weingut-Manager (Reben, Düngen, Erntehelfer) und Kellermeister (Keltern, Lagerarbeiter, ab Stufe 2 Abfüllen und Sekt).
 // Läuft beim Weiterblättern vor der Leute-Sperre, in derselben Reihenfolge wie beim Verwalter. Berichte stehen in S.mgrLog für die nächste Zeitung.
@@ -3393,7 +3373,6 @@ const KELLER_MIT={kab:'dem ersten Kabinett',spat:'der ersten Spätlese',aus:'der
 // Probestände bis 13.6 ohne S.kellerWR bekommen ihn einmal aus Kellerbuch und gebauten Stufen.
 // Seit 14.4.2: je Stufe ein Wein (KELLER_WEIN) oder ein Rang (KELLER_RANG), KELLER_ROLLE und S.kellerWR sind weg.
 const kellerMit=k=>KELLER_RANG[k]!=null?`dem Rang ${rangN(KELLER_RANG[k])}`:KELLER_MIT[KELLER_WEIN[k]]||'dem ersten '+STUFEN[KELLER_WEIN[k]].name;
-const lotRolle=l=>l&&SORTEN[l.sorte]?SORTEN[l.sorte].rolle:null;
 function altKellerW(){let w=0; for(const l of S.lots||[]) if(l.stufe&&!l.sekt&&STUFEN[l.stufe]) w=Math.max(w,STUFEN[l.stufe].rang); for(let k=0;k<(S.keller||0)&&k<KELLER_WEIN.length;k++) if(KELLER_WEIN[k]) w=Math.max(w,STUFEN[KELLER_WEIN[k]].rang); S.kellerW=w}
 function kellerFrei(k){if(S.kellerW==null) altKellerW(); if(k>=KELLER_WEIN.length) return false; return KELLER_RANG[k]!=null?S.rang>=KELLER_RANG[k]:S.kellerW>=STUFEN[KELLER_WEIN[k]].rang}
 // Bei jeder Anmeldung: Gibt der Wein eine neue Stufe frei, kommt der Satz für die Meldung zurück, sonst ''.

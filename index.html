@@ -85,15 +85,6 @@ main>h3{font-size:17px;margin:16px 0 8px;padding-left:10px;border-left:4px solid
 .sb .lohnt{margin-top:8px;padding:6px 10px;border-radius:8px;background:rgba(123,30,58,.09);font-weight:700;color:var(--f-titel);font-size:14px}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.gchips .wahl{flex:1 1 30%;margin:0;padding:9px 4px;text-align:center;font-weight:600;font-size:14px}.gchips .gs{display:block;width:44px;height:44px;margin:0 auto 4px}
 .fussnote{font-size:13px;color:var(--mut);margin:2px 4px 14px;text-align:center}/* seit 17.3.8.8 13 statt 12 Pixel (Einheits-Check, Fibel ab 13) */
-/* Version 11.2: vier Kacheln oben im Büro (Erfolge, Wissen, Familie, Einstellungen), die gewählte hat den weinroten Rand. */
-.bkach{display:flex;gap:6px;margin:0 0 12px}.bkach .wahl{flex:1 1 0;min-width:0;min-height:58px;margin:0;padding:7px 0 6px;text-align:center;font-weight:600;font-size:11px;line-height:1.15;white-space:nowrap}
-.bkach .wahl i{display:block;font-style:normal;font-size:20px;line-height:24px;margin-bottom:2px}.bkach .wahl.an{font-weight:700;color:var(--f-wein)}
-/* Seit der Optik 2.0 (10.5): schmaler Pergament-Rahmen wie beim aktiven Unterreiter, die gewählte Kachel hell mit weinroter Linie, die anderen etwas dunkler. */
-.bkach .wahl{border-image:url(bilder/karte-neu.webp) 56 fill/9px stretch;filter:brightness(.86)}.bkach .wahl.an{filter:none;outline:2px solid var(--f-wein);outline-offset:-4px;border-radius:9px}
-/* Seit 16.7.1 (Bild 09): Das Büro öffnet mit den vier Kacheln groß zwei mal zwei, im Bereich die schmale Leiste mit dem Motiv der Kachel klein. */
-.bgross{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 2px 16px}.bgross .bkg{position:relative;display:block;width:100%;aspect-ratio:360/380;margin:0;padding:0;border:0;border-radius:14px;background:transparent center/100% 100% no-repeat;box-shadow:0 4px 10px rgba(40,20,5,.45)}
-.bgross .bkg:active{transform:translateY(2px);box-shadow:0 2px 5px rgba(40,20,5,.45)}.bgross .bkg .lneu{position:absolute;top:10%;right:9%;margin:0}
-.bklein .wahl{min-height:50px;padding:3px 0 5px}.bklein .wahl i{width:100%;height:28px;margin:0 0 2px;background-repeat:no-repeat;background-size:auto 50px;background-position:50% 82%}
 /* Seit 16.7.2: Doppelbalken "Bepflanzt" in der Rang-Karte, hell das gekaufte, dunkel das bepflanzte Land (wie .bar.fl im alten Rang-Fenster). */
 /* Seit 16.7.3 (Bild 16): das Siegelbrett in der Karte, Rahmen und Banner aus dem Bild, die runden Felder zeichnet das Spiel. Seit 16.7.8 zwei Reihen zu je fünf Feldern (Menge, Kür),
    als Nächstes dran mit hellem Ring (.dran), noch nicht dran blass, Namen 13 Pixel auf dunklem Schild und die Album-Zeile dunkel auf Papyrus (Stilfibel, Probleme 2 und 3). */
@@ -213,7 +204,6 @@ button.wahl.neuwahl.an{background:none;color:var(--f-warn-schrift);text-shadow:0
 .fin .zwei.stufu{flex-direction:column;gap:6px}.fin .zwei.stufu .wahl{padding:8px 6px}
 .mgrportraet{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;background:#f8f0dc center/cover no-repeat;border:3px solid var(--wein);box-shadow:0 3px 8px rgba(0,0,0,.3)}
 .fen .wahl.schalter{padding:8px 11px;font-size:15px;margin:0 0 6px}.fen .wahl.an{box-shadow:0 0 0 1px var(--f-wein) inset}
-.pkopf{display:flex;gap:12px;align-items:center;margin:0 0 10px}.pkopf>div:last-child{flex:1}.mgrbild{width:52px;height:52px;flex:none;border-radius:50%;background:#f8f0dc center/cover no-repeat;border:2px solid var(--wein);box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px}
 .chip{flex:none;min-height:40px;padding:6px 12px;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .wq{padding:7px 0;border-bottom:1px solid var(--line)}.wq b{display:block}.wq span{font-size:14px}
@@ -678,7 +668,6 @@ button.fi.wort{width:auto;padding:0 11px;font:600 13px/1 system-ui,-apple-system
 .bz3.dws{display:flex;justify-content:space-between;align-items:center}.ksg3.klein .ksg{width:13px;height:13px;margin:0 0 0 3px}
 .lneu{display:inline-block;margin-left:7px;padding:0 6px;border-radius:8px;background:#e5a93c;color:#2b180c;font-size:11px;font-weight:800;line-height:17px;vertical-align:2px}
 .lpunkt{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:#e5a93c;vertical-align:1px}
-.bkach .wahl .lneu{margin-left:4px;font-size:10px;line-height:14px;padding:0 4px}
 #ksiegel .ksg{width:30px;height:30px;margin:0}#ksiegel b{display:block}#ksiegel small{display:block;font-size:13px;color:var(--f-grau-info)}
 /* Seit 16.8.2: kurze Meldungen auf demselben Schild, Titel und Text je eine Zeile in Alegreya. #kmess misst unsichtbar, ob es passt. */
 #ksiegel.kurz{font-family:var(--schrift);padding:9px 16px}#ksiegel.kurz small{font-size:14px;color:var(--f-leise)}
@@ -1096,7 +1085,7 @@ button.pk.arm{filter:grayscale(1) brightness(.94)}
 .mib{line-height:18px;padding:13px 12px 13px 0;margin:-6px 0 -13px}
 #subs button{font-size:13px}
 #subs{gap:2px}#subs button{padding-left:0;padding-right:0}#subs button>b{letter-spacing:-.01em}   /* seit 17.3.8.8: fünf Stadt-Zungen bei 375 mit Luft, "Großhandel" passte nur auf den Pixel genau */
-.bkach .wahl{font-size:13px}.lneu,.bkach .wahl .lneu{font-size:13px;line-height:17px}
+.lneu{font-size:13px;line-height:17px}
 button.pk>small{font-size:13px}
 .bzeile .bz3{font-size:13px}
 .hinw{color:var(--f-hinw-orange)}.hinw.rot{color:var(--f-hinw-rot)}.hinw.gruen{color:var(--f-hinw-gruen)}.hinw.grau{color:var(--f-hinw-grau)}

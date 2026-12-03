@@ -78,7 +78,6 @@ function fx(name,mal){
     else setTimeout(()=>{const el=new Audio('ton/'+name+'.mp3'); el.volume=TON.fxLaut/100; spiel(el)},i*400);
   }
 }
-function tonKnoepfe(){return `<div class="card"><h3>🔊 Ton</h3>${tonZeilen()}</div>`}
 
 /* ================= Bilder ================= */
 // Alle Bilder liegen als Dateien im Ordner bilder (gebaut von _medien_bauen.py).
@@ -88,11 +87,6 @@ let PANO_ALT={tab:null}, ORT_ALT=null;
 // Je Ort eine eigene Hintergrundfarbe (Klasse am html-Element). Die Leiste des Handys ganz oben bekommt die Farbe der Kopfleiste.
 function ortFarbe(tab){const h=document.documentElement; h.className='ort-'+tab; const m=$('meta[name="theme-color"]'); if(m) m.content=getComputedStyle(h).getPropertyValue('--kopf').trim()||'#7b1e3a'}
 const sbild=n=>`<div class="sbild" style="background-image:url(bilder/${n}.jpg)${SBILD_POS[n]?';background-position:'+SBILD_POS[n]:''}"></div>`;
-// Das Bild des Ortes mit Holzrahmen. Unten im Bild steht, wo man ist. Gewechselt wird über die Leiste unten, durch Wischen übers Bild oder Tippen auf ein Motiv.
-function ortBild(titel){
-  const L=SUBS[TAB];
-  return `<div class="pano ${TAB} s-${SUB} teile" data-a="bild"><div class="ptitel"><b>${L.find(s=>s[0]===SUB)[1]} ${esc(titel)}</b></div></div>`;
-}
 // Dauer des Jahreszeiten-Wechsels im Winzerboten und wann danach die Zeitung herunterrollt (zuerst 2,5 s, Maik 18.11.2026: länger, jetzt 4 s und 1,5 s Ruhe).
 let JZ_DAUER=4000, JZ_ROLLE=600+JZ_DAUER+1500, JZ_TEILE=18;
 // Teilchen beim Jahreszeiten-Wechsel: Blüten, Laub, Schnee, im Sommer ein paar aufsteigende Lichtpunkte.
@@ -257,9 +251,6 @@ function handText(f,vor){
 }
 // Von 17.4.2 bis 17.4.4.4 stand hier reifeZeile, eine schlichte Zeile mit Öchsle, Säure und reifen Trauben unter der Lese-Hilfe (Annahme 14 im Bauplan 17.4.2),
 // bis die Balken kamen. Seitdem steht die Reife als eigener Abschnitt mit zwei Balken im Info-Panel des Weinbergs (wbReifePanel).
-// Seit 16.1.7 (Maik 25.11.2026): die beste Weinstufe, die jetzt gelesen werden kann. Seit 17.4.3 der Weinstil aus leseZeilen (am Rang gedeckelt), Lese-Hilfe
-// und Siegel am Öchsle-Balken rechnen damit. Bis 17.4.2 über die drei Lesearten (Weitergabe 2 aus 17.4.2).
-function besteJetzt(f){const z=leseZeilen(feldId(f)); return {best:z?z.zeilen[0].stil:null}}
 // Lese-Hilfe im Info-Panel (seit 17.4.3): was die Lese jetzt brächte, die Zeilen wie im Lese-Fenster, in den Gesellenjahren dazu "noch X Grad bis …",
 // in der Meisterprüfung mit dem Reife-Treffer. Gerechnet mit dem Stand von jetzt, die Lese deckt vorher die restlichen Wochen des Monats auf.
 function leseHilfe(f){
@@ -520,10 +511,6 @@ function bestenZeilen(){
     rechts:bestenZeit(e)+(e.zs!=null?`<small class="bzs">${zeitTxt(e.zs)}</small>`:'')}));
 }
 const bestenZeile=x=>`<div class="rl ${x.du?'du':''}"><span>${x.platz}.</span><div><b>${esc(x.name)}</b><span class="mut">${esc(x.sub)}</span></div><b class="rz">${x.rechts}</b></div>`;
-function bestenHtml(){
-  const L=bestenZeilen();
-  return `<div class="card"><h3>🏆 Bestenliste</h3>${L.length?L.map(bestenZeile).join(''):`<div class="mut">Noch leer. ${BESTEN_I}</div>`}</div>`;
-}
 // Bilanz in der Sonderausgabe: Zahlen, Bestenliste, Knopf für ein neues Spiel.
 function endeHtml(k){
   const st=k.stand||{}, L=bestenZeilen();
@@ -628,12 +615,6 @@ function rangLeiter(){const r=S.rang;
 // Seit 16.7.2 ist vRang() gelöscht (Fenster "Aktueller Rang" aus Aktuelles, seit 16.3.5 ungenutzt), sein Inhalt steht in der Karte "Dein Rang" im Büro (bueroRang).
 // Version 10.0: Balken der Stimmung von 0 bis 100, der Strich ist die Marke des Herausforderers.
 function amtBalken(){const A=S.amt, s=stimmZ(); return `<div class="bar stb ${s>=A.marke?'':'g'}"><i style="width:${s}%"></i><u style="left:${A.marke}%"></u></div>`}
-// Seit 10.1: Zeile zur Weltweinschau in der Rang-Karte, erst nach dem Brief. Seit 16.7.2 als kleine Zeile (die Wertezeile brach bei 375 Pixeln um).
-function weltZeile(){
-  const A=S.amt; if(!A||!A.brief) return '';
-  // Seit 13.6.3: Kronen und was gerade ansteht.
-  return `<div class="wbklein">🌍 Weltweinschau: ${A.ehren?`alle Kronen, die letzte ${A.ehren.j}`:`${kronen().length} von ${KRONEN.length} Kronen · ${schauAnm()?'Anmeldung diesen Monat':S.schau?'Schau im '+MON[WELT_MONAT]:'Anmeldung im '+wettNaechst('welt')}`}</div>`;
-}
 // Seit 16.6.3 (Bauplan 16.6, Entscheidungen 4 und 5.1, 5.2): Karte "Weltweinschau" im Kartenbaustein, die Schau steht nur noch hier (nicht mehr in "Wettbewerbe").
 // Zu: Hinweis (Rot "Anmelden nur diesen Monat" unter derselben Bedingung wie bisher die rote Zeile), Balken der Kronen. Auf: die drei Kronen mit Jahr und Generation,
 // welche dran ist, Favorit, und direkt über dem Anmelde-Knopf (schau, unverändert) der Kronen-Hinweis aus kroneFehltText: Rot, solange angemeldet werden kann,
@@ -1095,18 +1076,6 @@ function mgrLogHtml(b){
   return `<div style="margin-top:8px"><b>Zuletzt erledigt</b></div>`+(L.length?L.slice().reverse().map(e=>`<div style="margin-top:3px"><b>${mgrWann(e.z)}:</b> ${esc(e.t)}</div>`).join('')
     :`<div>Noch nichts. Hier stehen später die letzten sechs Monate, in denen ${mgrG(b).er} etwas erledigt hat.</div>`);
 }
-function mgrPersonal(b){
-  const M=MGR_BEREICHE[b], st=mgrSt(b), E=MANAGER.filter(e=>e.bereich===b), G=mgrG(b), n=mgrNaechste(b), id='p_'+b;
-  const mI=`${G.Er} erledigt beim Weiterblättern, was du hier einschaltest, und berichtet im Winzerboten. Einkäufe zahlt ${G.er} aus deiner Kasse. ${G.Er} gehört fest zum Gut und steigt mit deinem Rang von selbst auf.`;
-  const stufen=`<div class="fstand" style="margin:6px 0 0">${E.map(e=>mgrStufenText(e,st)).join('<br>')}</div>`;
-  if(!st&&!frei(mgrK(E[0]))) return fenster(id,M.name,'',{zu:freiText(mgrK(E[0])),buch:'manager',i:mI+stufen});
-  if(!st) return fenster(id,M.name,`<div class="kv"><span>Stufe</span><span>kommt mit dem nächsten Monat</span></div>${stufen}`,{
-    buch:'manager',i:mI});
-  return fenster(id,M.name,`<div class="pkopf">${M.bild?`<div class="mgrbild" style="background-image:url(bilder/${M.bild})"></div>`:''}<div>
-    <div class="kv"><span>Stufe</span><span>${st} von ${E.length}</span></div><div class="kv"><span>Lohn im Monat</span><span>${eur(mgrEintrag(b,st).lohn)}</span></div></div></div>
-    ${mgrSchalter(b)}`,{
-    links:n?`Stufe ${n.stufe} kommt ${freiText(mgrK(n))}.`:'',buch:'manager',i:mI+mgrLogHtml(b)});
-}
 function pufferChips(b){const p=mgrPuffer(b); return `<div class="chips" style="flex-wrap:wrap">${MGR_PUFFER.map(n=>`<button class="chip ${p===n?'an':''}" data-a="mgrPuffer" data-b="${b}" data-id="${n}">${n?eur(n):'nichts'}</button>`).join('')}</div>`}
 // Seit 17.3.1 (Maik 30.11.2026, geändert 01.12.2026 in 17.2.9): Die Karte "Köpfe" im Arbeitsamt (mgrAmt, mgr_amt) entfällt, die Köpfe stehen nur im Ort Leute.
 // Schalter je Aufgabe der erreichten Stufen, darunter die noch fehlenden Stufen und die Auswahl für Reserve und Geldgrenze.
@@ -1186,16 +1155,6 @@ function kz(links,...kn){return `<div class="kz${links?'':' reihe'}"><div>${link
 // Seit 17.3.2.1 im Grundmuster A (wbKarte, Kennung ein_<Ort>): zugeklappt der erste Satz, aufgeklappt der Rest, ohne i, weil es nichts zu erklären gibt.
 function einKarte(id,titel,text){const s=String(text), i=s.search(/[.!?] /), k=i>0?s.slice(0,i+1):s, r=i>0?s.slice(i+2):'';
   return wbKarte('ein_'+id,titel,'',`<div class="wbunter">${k}</div>`,r?`<div class="wbklein">${r}</div>`:'',{ohneI:1,iName:titel,kl:'einkarte'})}
-function fenster(id,titel,inhalt,o={}){
-  if(einZu(id)) return '';
-  const auf=FI_AUF.has(id), buch=o.buch===undefined?BUCH_ORT[SUB]:o.buch;
-  const i=o.iWort?`<button class="fi wort" data-a="${o.iAkt}">${o.iWort}</button>`
-    :o.i?`<button class="fi${auf?' an':''}" data-a="fi" data-id="${id}" aria-label="Erklärung zu ${esc(titel)}" aria-expanded="${auf}"><i>i</i></button>`:'';
-  const info=o.i&&!o.iWort?`<div class="finfo"${auf?'':' hidden'}>${o.i}${buch?mib(buch):''}</div>`:'';
-  if(o.zu) return '';
-  const kern=Array.isArray(inhalt)?(inhalt.length?`<div class="fzl">${inhalt.join('')}</div>`:`<div class="fleer">${o.leer||'Gerade gibt es hier nichts zu tun.'}</div>`):(inhalt||'');
-  return `<section class="card fen${o.kl?' '+o.kl:''}"><header class="fkopf"><h3>${titel}</h3>${i}</header>${info}<div class="fin">${(o.hin||[]).filter(Boolean).map(t=>`<div class="hilfe">${t}</div>`).join('')}${o.stand?`<div class="fstand">${o.stand}</div>`:''}${kern}${o.links||[].concat(o.kn||[]).length?kz(o.links||'',...[].concat(o.kn||[])):''}</div></section>`;
-}
 // Zeile im Fenster für einen Wein oder Posten: Name, graue Angaben, darunter links Zustand oder Warnung, rechts der Knopf.
 function fz(name,angaben,zustand,...kn){return `<div class="fz"><b>${name}</b>${angaben?`<div class="mut">${angaben}</div>`:''}${zustand||kn.length?kz(zustand||'',...kn):''}</div>`}
 // Klemmbrett (seit 16.3.1 der alte Ort Aktuelles ohne Zunge und ohne Bild, "Das steht an" seit Version 4.4 ganz oben).
@@ -1402,15 +1361,6 @@ function namenFenster(){
     sym:'✍️',kopf:kHin('','Dein Name fehlt noch'),buch:'',hin:[S.ein?'✍️ Beim Start ist dein Name leer geblieben, trag ihn hier ein.':'✍️ Seit Version 7.9 gibt es zwei Namen: deinen eigenen und den des Weinguts. Trag hier beide ein.'],kn:'<button class="klein" data-a="namenJa">Speichern</button>',
     i:'Dein Name steht künftig auf Urkunden, in der Bestenliste, in der Chronik und im Winzerboten. Der Name des Weinguts steht am Hof und in den Schlagzeilen. Urkunden, die schon an der Wand hängen, bleiben, wie sie sind.'});
 }
-// Seit 16.7.1 (Bauplan 16.7, Entscheidung 1, Timos Bild 09): Das Büro öffnet mit den Kacheln groß zwei mal zwei (BUERO ''), ein Tipp öffnet den Bereich.
-// Im Bereich steht oben eine schmale Leiste mit den Kacheln klein zum Wechseln, der offene Bereich hervorgehoben. Die Zunge Büro führt zurück zu den großen Kacheln (AKT.sub).
-// Die Bilder sind die Kacheln aus Bild 09 (bilder/buero-<Bereich>.webp), in der Leiste nur ihr Motiv. Fehlen Bereiche (bueroBer), stehen nur die Kacheln, die es gibt.
-// Seit 17.3.1 (Annahme 1): Die Bereiche sind die Zungen des Reiters Büro, die kleine Leiste mit den Kacheln im Bereich entfällt, gewählt wird über die Zunge.
-// Seit 17.9.7.3 ohne Aufrufer (Maik 03.12.2026: "Das Büro braucht keine Hauptansicht"), bleibt für Update 18 stehen.
-function bueroKacheln(){const BB=bueroBer();
-  return `<div class="bgross" role="list" aria-label="Bereiche im Büro">${BB.map(([k,s,n])=>`<button class="bkg" role="listitem" data-a="buero" data-id="${k}" aria-label="${n}" style="background-image:url(bilder/buero-${k}.webp)">${bueroNeu(k)}</button>`).join('')}</div>`}
-// Seit 16.7.4 (Entscheidung 5): neue Seiten im Weinlexikon zeigen "Neu" klein an der Kachel Wissen.
-const bueroNeu=k=>k==='wissen'&&(lexInit(),lexNeuZahl())?'<span class="lneu">Neu</span>':'';
 // Seit 16.7.2 (Bauplan 16.7, Entscheidungen 2 und 3): Die Erfolge sind Karten im Kartenbaustein (sKarte), Kennungen wie die alten Fenster, offen ist immer nur eine.
 // Reihenfolge nach Briefing Entscheidung 18: Dein Rang, Ehrungen, Ruf des Hauses, Weinbotschafter, Deine Urkunden, Siegelbrett (16.7.3).
 function bueroErfolge(){
